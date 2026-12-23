@@ -114,7 +114,7 @@ namespace dc::game
 
     // CCollisionMDT::Intersection(float *, float *, float *): it calls vu_maxmin3, sceVu0OuterProduct,
     // sceVu0InnerProduct, IntersectionPoint_line_poly3, sceVu0CopyVector.
-    DC_FUNCTION(0x125120, "Intersection__13CCollisionMDTFPfPfPf", int, CCollisionMDT_Intersection, (Pointer<CCollisionMDT> self, Pointer<FVector> vector, Pointer<FVector> q, Pointer<Float> a3))
+    DC_FUNCTION(0x125120, "Intersection__13CCollisionMDTFPfPfPf", int, CCollisionMDT_Intersection, (Pointer<CCollisionMDT> self, Pointer<FVector> vector, Pointer<FVector> q, Pointer<Float> hitPos))
     {
         Frame<0x130> frame;
         Pointer<FVector> a(frame + 0xa0);
@@ -171,7 +171,7 @@ namespace dc::game
                                     if (!flag)
                                     {
                                         f = f2;
-                                        sceVu0CopyVector(a3, out);
+                                        sceVu0CopyVector(hitPos, out);
                                         flag = 1;
                                     }
                                     else
@@ -179,7 +179,7 @@ namespace dc::game
                                         if (f2 < f)
                                         {
                                             f = f2;
-                                            sceVu0CopyVector(a3, out);
+                                            sceVu0CopyVector(hitPos, out);
                                         }
                                         flag = 1;
                                     }
@@ -194,12 +194,12 @@ namespace dc::game
     }
 
     // CCollisionMDT::GetVertexAddress(int *): a leaf (no calls).
-    DC_FUNCTION(0x1254f0, "GetVertexAddress__13CCollisionMDTFPi", int, CCollisionMDT_GetVertexAddress, (Pointer<CCollisionMDT> self, Pointer<int> a1))
+    DC_FUNCTION(0x1254f0, "GetVertexAddress__13CCollisionMDTFPi", int, CCollisionMDT_GetVertexAddress, (Pointer<CCollisionMDT> self, Pointer<int> vertexCount))
     {
         if (!self->mdtData)
             return 0;
-        *a1 = self->mdtData->vertexCount;
-        if (*a1 <= 0)
+        *vertexCount = self->mdtData->vertexCount;
+        if (*vertexCount <= 0)
             return 0;
         return self->mdtData.address + self->mdtData->vertexOffset;
     }

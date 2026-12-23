@@ -21,10 +21,10 @@ namespace dc::game
     {    // gp: pi/2
     }
 
-    DC_FUNCTION(0x123e40, "Sinf__Ff", Float, Sinf, (Float a0))
+    DC_FUNCTION(0x123e40, "Sinf__Ff", Float, Sinf, (Float angle))
     {
-        bool c = a0 < 0.0f;
-        uint64_t sinSteps = uint64_t(fptosi((c ? -a0 : a0) * world().sinSteps));
+        bool c = angle < 0.0f;
+        uint64_t sinSteps = uint64_t(fptosi((c ? -angle : angle) * world().sinSteps));
         int i = int(sinSteps) & 1023;
         if (int64_t(sinSteps) < 0 && i)
             i -= 1024;
@@ -43,9 +43,9 @@ namespace dc::game
             SinTable[i] = sinf(3.1415927f * (2.0f * Float(i)) / w.sinSize).bits;
     }
 
-    DC_FUNCTION(0x123f00, "Cosf__Ff", Float, Cosf, (Float a0))
+    DC_FUNCTION(0x123f00, "Cosf__Ff", Float, Cosf, (Float angle))
     {
-        return Sinf(1.5707964f + a0);
+        return Sinf(1.5707964f + angle);
     }
 
     // void RotMatrixY(float m[4][4], float angle): the rotation about y (m[0][0] = m[2][2] = cos, m[2][0] = sin,
@@ -100,18 +100,18 @@ namespace dc::game
     }
 
     // AngleCmp(float, float, float): a leaf (no calls).
-    DC_FUNCTION(0x123b30, "AngleCmp__Ffff", int, AngleCmp, (Float a0, Float y, Float a2))
+    DC_FUNCTION(0x123b30, "AngleCmp__Ffff", int, AngleCmp, (Float x, Float y, Float tolerance))
     {
-        Float f = a0 - y;
+        Float f = x - y;
         if (0.0f == f)
             return 0;
         if (f > 3.1415927f)
             f -= 6.2831855f;
         if (f < -3.1415927f)
             f += 6.2831855f;
-        if (f > a2)
+        if (f > tolerance)
             return 1;
-        if (f < -a2)
+        if (f < -tolerance)
             return -1;
         return 0;
     }
@@ -155,7 +155,7 @@ namespace dc::game
     }
 
     // CCamera::Step(int): it calls CCamera::GetDir, sceVu0Normalize, atan2f, sqrtf.
-    DC_FUNCTION(0x123f30, "Step__7CCameraFi", void, CCamera_Step, (Pointer<CCamera> self, int a1))
+    DC_FUNCTION(0x123f30, "Step__7CCameraFi", void, CCamera_Step, (Pointer<CCamera> self, int steps))
     {
         Frame<0x60> frame;
         Pointer<FVector> dir(frame + 0x40);
@@ -164,7 +164,7 @@ namespace dc::game
             return;
         if (self->speed <= 0.0f)
             self->speed = 1.0f;
-        if (a1 < 0)
+        if (steps < 0)
         {
             for (int i = 0; turn(i < 3); i++)
             {
@@ -174,7 +174,7 @@ namespace dc::game
         }
         else
         {
-            for (int i = 0; turn(i < a1); i++)
+            for (int i = 0; turn(i < steps); i++)
             {
                 for (int i2 = 0; turn(i2 < 3); i2++)
                 {
@@ -216,7 +216,7 @@ namespace dc::game
         sceVu0Normalize(direction, direction);
         self->angleH = atan2f(-direction->x, -direction->z);
         Float x = dir->x;
-        Float f = sqrtf(x * x + dir->z * dir->z);
-        self->angleV = -atan2f(dir->y, f);
+        Float length = sqrtf(x * x + dir->z * dir->z);
+        self->angleV = -atan2f(dir->y, length);
     }
 }

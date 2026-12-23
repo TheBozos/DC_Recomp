@@ -832,7 +832,7 @@ namespace dc::game
         int row = menuAtoraSel().board.cursor;
         int part = menuAtoraSel().part;
         int flag = 0;
-        int n = 0;
+        int result = 0;
         int se = -1;
         if (CGamePad_Down(GamePad, 4096))
         {
@@ -1077,7 +1077,7 @@ namespace dc::game
                 if (w.atoraTipInfo->itemId < 0)
                 {
                     menuAtoraSel().choicePart = uint16_t(menuAtoraSel().part);
-                    n = 100;
+                    result = 100;
                 }
                 else
                     AtoraMenuTipCancel();
@@ -1086,7 +1086,7 @@ namespace dc::game
         if (row != menuAtoraSel().board.cursor || part != menuAtoraSel().part)
             se = 0;
         ComMenuSePlay(se);
-        return n;
+        return result;
     }
 
     // int AtoraTipKey(): the Atla tips' keys.
@@ -1095,7 +1095,7 @@ namespace dc::game
         Frame<0x90> frame;
         Pointer<AtoraTipKeyFrame> atoraTipKeyFrame(frame + 0x0);
         World &w = world();
-        int n = 0;
+        int result = 0;
         int row = menuAtoraSel().board.cursor;
         int page = menuAtoraSel().page;
         int boardKind = menuAtoraSel().board.tab;
@@ -1110,12 +1110,12 @@ namespace dc::game
             if (atoraInfo && !atoraCompOrEvent)
             {
                 int boardScroll = menuAtoraSel().board.topRow;
-                int n2;
+                int fromPos;
                 if (menuAtoraSel().board.cursor < boardScroll * 5 + 10)
-                    n2 = 2;
+                    fromPos = 2;
                 else
-                    n2 = 5;
-                int atoraBoardGoToPos = AtoraBoardGoToPos(AddressOf(atoraTipKeyFrame, movable[0]), n2, 0);
+                    fromPos = 5;
+                int atoraBoardGoToPos = AtoraBoardGoToPos(AddressOf(atoraTipKeyFrame, movable[0]), fromPos, 0);
                 if (atoraTipKeyFrame->movable[atoraBoardGoToPos])
                     menuAtoraSel().board.cursor = atoraBoardGoToPos + 1;
                 else
@@ -1151,7 +1151,7 @@ namespace dc::game
             {
                 ComMenuSePlay(2);
                 if (w.atoraTipInfo->itemId < 0)
-                    n = 100;
+                    result = 100;
                 else
                     AtoraMenuTipCancel();
             }
@@ -1161,7 +1161,7 @@ namespace dc::game
                 SeitonAtoraTipBoard();
             }
         }
-        return n;
+        return result;
     }
 
     // void AtoraMenuTipCancel(): the tip chosen given back (its part -1).

@@ -33,10 +33,10 @@ namespace dc::game
             chr_file[i] = 0;
         for (int i = 0; turn(i < count2); i++)
         {
-            int n = GetStackString(arg++);
-            if (n)
+            int path = GetStackString(arg++);
+            if (path)
             {
-                GetFileName(fileName, n);
+                GetFileName(fileName, path);
                 printf("%s\n", fileName);
                 chr_file[i] = readBuffer;
                 LoadFileBG(fileName, chr_file[i], fileSize);

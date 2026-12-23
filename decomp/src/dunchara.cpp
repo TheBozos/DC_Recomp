@@ -255,34 +255,15 @@ namespace dc::game
         weaponFx().colorG = colorG;
         weaponFx().colorB2 = colorB;
         weaponFx().colorB = colorB;
-        Float f;
-        if (n3 >= 0)
-            f = Float(n3);
-        else
-        {
-            Float f2 = Float(int((uint32_t(n3) >> 1) | (n3 & 1)));
-            f = f2 + f2;
-        }
+        Float f = fromUnsigned(n3);
         int whole = fptoui(f / 10.0f);
         weaponFx().glowR2 = whole;
         weaponFx().glowR = whole;
-        if (n2 >= 0)
-            f = Float(n2);
-        else
-        {
-            Float f2 = Float(int((uint32_t(n2) >> 1) | (n2 & 1)));
-            f = f2 + f2;
-        }
+        f = fromUnsigned(n2);
         whole = fptoui(f / 10.0f);
         weaponFx().glowG2 = whole;
         weaponFx().glowG = whole;
-        if (n >= 0)
-            f = Float(n);
-        else
-        {
-            Float f2 = Float(int((uint32_t(n) >> 1) | (n & 1)));
-            f = f2 + f2;
-        }
+        f = fromUnsigned(n);
         whole = fptoui(f / 10.0f);
         weaponFx().glowB2 = whole;
         weaponFx().glowB = whole;

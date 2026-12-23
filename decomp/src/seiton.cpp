@@ -351,35 +351,35 @@ namespace dc::game
     }
 
     // GetTipKind(int): a leaf (no calls).
-    DC_FUNCTION(0x21c020, "GetTipKind__Fi", int, GetTipKind, (int a0))
+    DC_FUNCTION(0x21c020, "GetTipKind__Fi", int, GetTipKind, (int tipNo))
     {
-        if (a0 < 0 || a0 >= 100)
+        if (tipNo < 0 || tipNo >= 100)
             return 0;
-        if (a0 >= 0 && a0 < 40)
+        if (tipNo >= 0 && tipNo < 40)
             return 1;
-        if (a0 >= 40)
+        if (tipNo >= 40)
             return 2;
         return 0;
     }
 
     // CompTip(int, int): it calls GetTipKind.
-    DC_FUNCTION(0x21c090, "CompTip__Fii", int, CompTip, (int a0, int a1))
+    DC_FUNCTION(0x21c090, "CompTip__Fii", int, CompTip, (int tipA, int tipB))
     {
-        Pointer<SortRank> sortRank = (tip_table + GetTipKind(a0)).as<SortRank>();
+        Pointer<SortRank> sortRank = (tip_table + GetTipKind(tipA)).as<SortRank>();
         int rank = sortRank->rank;
-        sortRank = (tip_table + GetTipKind(a1)).as<SortRank>();
+        sortRank = (tip_table + GetTipKind(tipB)).as<SortRank>();
         int rank2 = sortRank->rank;
-        if (a0 < 0)
+        if (tipA < 0)
             rank = 3;
-        if (a1 < 0)
+        if (tipB < 0)
             rank2 = 3;
         if (rank2 < rank)
             return 1;
         if (rank < rank2)
             return -1;
-        if (a1 < a0)
+        if (tipB < tipA)
             return 1;
-        if (a0 >= a1)
+        if (tipA >= tipB)
             return 0;
         return -1;
     }

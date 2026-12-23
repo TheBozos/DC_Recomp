@@ -27,14 +27,14 @@ namespace dc::game
         return self;
     }
 
-    DC_FUNCTION(0x1583a0, "GetMapFlag__9CSaveDataFii", int, CSaveData_GetMapFlag, (Pointer<CSaveData> self, int mapNo, int a2))
+    DC_FUNCTION(0x1583a0, "GetMapFlag__9CSaveDataFii", int, CSaveData_GetMapFlag, (Pointer<CSaveData> self, int mapNo, int mapFlag))
     {
-        if (mapNo < 0 || mapNo >= kMaps || a2 < 0)
+        if (mapNo < 0 || mapNo >= kMaps || mapFlag < 0)
             return 0;
-        int n = a2 >> 5;
+        int n = mapFlag >> 5;
         if (n >= kFlagWords)
             return 0;
-        return (self->mapFlags[n + mapNo * 16] & (1 << (a2 & 31))) != 0;
+        return (self->mapFlags[n + mapNo * 16] & (1 << (mapFlag & 31))) != 0;
     }
 
     // int EdGetMapFlag(int flag): the current map's flag (flag > 0), from the save record.

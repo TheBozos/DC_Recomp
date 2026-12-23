@@ -121,24 +121,24 @@ namespace dc::game
     DC_WAITS_FOR(0x1976a0, kEdEventScript);
 
     // set_obj_scale(OBJ_HANDLE *, float *): it calls CFrame::SetScale.
-    DC_FUNCTION(0x18ac50, "set_obj_scale__FP10OBJ_HANDLEPf", void, set_obj_scale, (Pointer<ObjectHandle> objectHandle, Pointer<Float> a1))
+    DC_FUNCTION(0x18ac50, "set_obj_scale__FP10OBJ_HANDLEPf", void, set_obj_scale, (Pointer<ObjectHandle> objectHandle, Pointer<Float> scale))
     {
         Pointer<CMapParts> mapParts = objectHandle->mapParts;
         if (mapParts)
         {
-            mapParts->vtable->setScalePtr(mapParts, a1);
+            mapParts->vtable->setScalePtr(mapParts, scale);
             return;
         }
         Pointer<CCharacter> character = objectHandle->character;
         if (character)
         {
-            character->vtable->setScalePtr(character, a1);
+            character->vtable->setScalePtr(character, scale);
             return;
         }
         for (int frame = 0; turn(frame < 12); frame++)
         {
             if (objectHandle->frames[frame])
-                CFrame_SetScale(objectHandle->frames[frame], a1);
+                CFrame_SetScale(objectHandle->frames[frame], scale);
         }
     }
 
@@ -172,18 +172,18 @@ namespace dc::game
 
     // init_obj_anime(int, int, int, int, float *, float *, float *): it calls GetObjAnime, GetObjHandle,
     // sceVu0CopyVector, InitObjAnime.
-    DC_FUNCTION(0x18add0, "init_obj_anime__FiiiiPfPfPf", void, init_obj_anime, (int a0, int a1, int type, int mode, Pointer<Float> a4, Pointer<Float> a5, Pointer<Float> a6))
+    DC_FUNCTION(0x18add0, "init_obj_anime__FiiiiPfPfPf", void, init_obj_anime, (int animeNo, int handleNo, int type, int mode, Pointer<Float> speeds, Pointer<Float> from, Pointer<Float> goal))
     {
-        Pointer<ObjAnimeSeq> objAnime = GetObjAnime(a0);
-        int objHandle = GetObjHandle(a1);
+        Pointer<ObjAnimeSeq> objAnime = GetObjAnime(animeNo);
+        int objHandle = GetObjHandle(handleNo);
         if (!objAnime || !objHandle)
             return;
         objAnime->type = type;
         objAnime->mode = mode;
         objAnime->frameName[0] = 0;
-        sceVu0CopyVector(AddressOf(objAnime, speed[0]), a4);
-        sceVu0CopyVector(AddressOf(objAnime, start[0]), a5);
-        sceVu0CopyVector(AddressOf(objAnime, end[0]), a6);
+        sceVu0CopyVector(AddressOf(objAnime, speed[0]), speeds);
+        sceVu0CopyVector(AddressOf(objAnime, start[0]), from);
+        sceVu0CopyVector(AddressOf(objAnime, end[0]), goal);
         InitObjAnime3(objHandle + 8, 12, objAnime);
     }
 
@@ -221,32 +221,32 @@ namespace dc::game
     }
 
     // set_attr_obj(OBJ_HANDLE *, CFrameAttr &, int, int): it calls CFrame::SetAttr.
-    DC_FUNCTION(0x18afd0, "set_attr_obj__FP10OBJ_HANDLER10CFrameAttrii", void, set_attr_obj, (Pointer<ObjectHandle> objectHandle, Pointer<FrameAttributes> frameAttributes, int a2, int a3))
+    DC_FUNCTION(0x18afd0, "set_attr_obj__FP10OBJ_HANDLER10CFrameAttrii", void, set_attr_obj, (Pointer<ObjectHandle> objectHandle, Pointer<FrameAttributes> frameAttributes, int attr, int on))
     {
         if (objectHandle->character)
         {
             if (!objectHandle->character->rootFrame)
                 return;
-            CFrame_SetAttr(objectHandle->character->rootFrame, frameAttributes, a2, a3);
+            CFrame_SetAttr(objectHandle->character->rootFrame, frameAttributes, attr, on);
             return;
         }
         for (int frame = 0; turn(frame < 12); frame++)
         {
             if (objectHandle->frames[frame])
-                CFrame_SetAttr(objectHandle->frames[frame], frameAttributes, a2, a3);
+                CFrame_SetAttr(objectHandle->frames[frame], frameAttributes, attr, on);
         }
     }
 
     // GetActSeq(int): a leaf (no calls).
-    DC_FUNCTION(0x18b090, "GetActSeq__Fi", Pointer<CActionSeq>, GetActSeq, (int a0))
+    DC_FUNCTION(0x18b090, "GetActSeq__Fi", Pointer<CActionSeq>, GetActSeq, (int seqNo))
     {
-        if (a0 >= 0 && a0 < 10)
-            return (g_ActSeq + a0 * 208).as<CActionSeq>();
+        if (seqNo >= 0 && seqNo < 10)
+            return (g_ActSeq + seqNo * 208).as<CActionSeq>();
         return nullptr;
     }
 
     // turn_chara(CCharacter *, float *, float): it calls sceVu0SubVector, atan2f, AngleInterpolate.
-    DC_FUNCTION(0x18b0e0, "turn_chara__FP10CCharacterPff", void, turn_chara, (Pointer<CCharacter> character2, Pointer<Float> a1, Float a2))
+    DC_FUNCTION(0x18b0e0, "turn_chara__FP10CCharacterPff", void, turn_chara, (Pointer<CCharacter> character2, Pointer<Float> target, Float rate))
     {
         Frame<0x70> frame;
         Pointer<FVector> position(frame + 0x40);
@@ -254,14 +254,14 @@ namespace dc::game
         Pointer<FVector> delta(frame + 0x60);
         character2->vtable->getPositionPtr(character2, position);
         character2->vtable->getRotationPtr(character2, xyz);
-        sceVu0SubVector(delta, a1, position);
+        sceVu0SubVector(delta, target, position);
         Float angle = atan2f(delta->x, delta->z);
-        xyz->y = AngleInterpolate(xyz->y, angle, a2, 0);
+        xyz->y = AngleInterpolate(xyz->y, angle, rate, 0);
         character2->vtable->setRotationPtr(character2, xyz);
     }
 
     // GetScene(int): a leaf (no calls).
-    DC_FUNCTION(0x18b1b0, "GetScene__Fi", Pointer<CCharacter>, GetScene, (int a0))
+    DC_FUNCTION(0x18b1b0, "GetScene__Fi", Pointer<CCharacter>, GetScene, (int unused))
     {
         return SceneData;
     }
@@ -306,17 +306,17 @@ namespace dc::game
     }
 
     // GetVillagerInfo(int): a leaf (no calls).
-    DC_FUNCTION(0x18b320, "GetVillagerInfo__Fi", Pointer<int>, GetVillagerInfo, (int a0))
+    DC_FUNCTION(0x18b320, "GetVillagerInfo__Fi", Pointer<int>, GetVillagerInfo, (int villagerNo))
     {
-        if (a0 >= 0 && a0 < 16)
-            return edEventInfo().villagerInfo + a0 * 36;
+        if (villagerNo >= 0 && villagerNo < 16)
+            return edEventInfo().villagerInfo + villagerNo * 36;
         return nullptr;
     }
 
     // GetWorldRotY(float): a leaf (no calls).
-    DC_FUNCTION(0x18b480, "GetWorldRotY__Ff", Float, GetWorldRotY, (Float a0))
+    DC_FUNCTION(0x18b480, "GetWorldRotY__Ff", Float, GetWorldRotY, (Float angle))
     {
-        Float y = a0 + worldCoordTurn().y;
+        Float y = angle + worldCoordTurn().y;
         if (y > 3.141592f)
             y -= 6.283184f;
         if (y < -3.141592f)
@@ -325,10 +325,10 @@ namespace dc::game
     }
 
     // GetWorldRot(float *, float *): it calls sceVu0CopyVector, GetWorldRotY.
-    DC_FUNCTION(0x18b4d0, "GetWorldRot__FPfPf", void, GetWorldRot, (Pointer<Float> a0, Pointer<Float> a1))
+    DC_FUNCTION(0x18b4d0, "GetWorldRot__FPfPf", void, GetWorldRot, (Pointer<Float> worldRot, Pointer<Float> angles))
     {
-        sceVu0CopyVector(a0, a1);
-        a0[1] = GetWorldRotY(a0[1]);
+        sceVu0CopyVector(worldRot, angles);
+        worldRot[1] = GetWorldRotY(worldRot[1]);
     }
 
     // GetLocalRotY(float): a leaf (no calls).
@@ -343,10 +343,10 @@ namespace dc::game
     }
 
     // GetLocalRot(float *, float *): it calls sceVu0CopyVector, GetLocalRotY.
-    DC_FUNCTION(0x18b5b0, "GetLocalRot__FPfPf", void, GetLocalRot, (Pointer<Float> a0, Pointer<Float> a1))
+    DC_FUNCTION(0x18b5b0, "GetLocalRot__FPfPf", void, GetLocalRot, (Pointer<Float> localRot, Pointer<Float> angles))
     {
-        sceVu0CopyVector(a0, a1);
-        a0[1] = GetLocalRotY(a0[1]);
+        sceVu0CopyVector(localRot, angles);
+        localRot[1] = GetLocalRotY(localRot[1]);
     }
 
     // GetPosition(RS_STACKDATA *, float *): it calls GetStackFloat, GetWorldPos.
@@ -390,15 +390,15 @@ namespace dc::game
     }
 
     // GetFileName(char *, char *): it calls strcpy, strcat.
-    DC_FUNCTION(0x18b7b0, "GetFileName__FPcPc", void, GetFileName, (Pointer<char> a0, Pointer<char> a1))
+    DC_FUNCTION(0x18b7b0, "GetFileName__FPcPc", void, GetFileName, (Pointer<char> fileName, Pointer<char> path))
     {
-        if (*a1 == 47)
+        if (*path == 47)
         {
-            strcpy(a0, a1 + 1);
+            strcpy(fileName, path + 1);
             return;
         }
-        strcpy(a0, g_CurrentDir_3);
-        strcat(a0, a1);
+        strcpy(fileName, g_CurrentDir_3);
+        strcat(fileName, path);
     }
 
     // _TEST(RS_STACKDATA *, int): a leaf (no calls).

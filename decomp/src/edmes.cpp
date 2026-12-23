@@ -21,7 +21,7 @@ namespace dc::game
     // void EdSetSystemMes(int message, int frames, int pos, int wait, int *values, int value): its values copied (4,
     // to 0x1D242F0, -1 for a negative one, when given; one more to 0x1D24338 when >= 0), the window made, the state
     // set. s1 message, s0 frames; a1 the index, t0 the list; the loop's head 0x173414.
-    DC_FUNCTION(0x1733e0, "EdSetSystemMes__FiiiiPii", void, EdSetSystemMes, (int message, int frames, int pos, int wait, Pointer<int> values, int value))
+    DC_FUNCTION(0x1733e0, "EdSetSystemMes__FiiiiPii", void, EdSetSystemMes, (int message, int frames, int pos, int wait, Pointer<int> values, int messageNo))
     {
         World &w = world();
         w.edSystemMesWait = wait;
@@ -37,8 +37,8 @@ namespace dc::game
                 values++;
             }
         }
-        if (value >= 0)
-            editSystemMes().number = value;
+        if (messageNo >= 0)
+            editSystemMes().number = messageNo;
         ClsMes_MakeMesWin(EditSystemMes, message);
         w.edSystemMes = message;
         w.edSystemMesLeft = frames;
@@ -49,7 +49,7 @@ namespace dc::game
     // after the text (its width (+ 0x18) times 16 - (+ 0x28 - 30), halved...), any other hides them (-1). Then as
     // EdSetSystemMes, whose message becomes the help (frames: the help's), the system message none again. t2 the
     // values, t1 value; at 0x1D20000 as the original leaves it.
-    DC_FUNCTION(0x1734a0, "EdSetHelpMes__FiiiPii", void, EdSetHelpMes, (int message, int frames, int pos, Pointer<int> values, int value))
+    DC_FUNCTION(0x1734a0, "EdSetHelpMes__FiiiPii", void, EdSetHelpMes, (int message, int frames, int pos, Pointer<int> values, int messageNo))
     {
         World &w = world();
         if (message == 120)
@@ -78,7 +78,7 @@ namespace dc::game
         editSystemMes().minWidth = w.edHelpIconX;
         editSystemMes().minHeight = w.edHelpIconY;
         editSystemMes().anchorMode = edSystemMesPos;
-        EdSetSystemMes(message, frames, pos, 0, values, value);
+        EdSetSystemMes(message, frames, pos, 0, values, messageNo);
         editSystemMes().anchorMode = w.edSystemMesPos;
         w.edHelpMes = w.edSystemMes;
         w.edHelpMesLeft = w.edSystemMesLeft;
@@ -256,7 +256,7 @@ namespace dc::game
     }
 
     // EdFishingAngleHelpMEs(int): a leaf (no calls).
-    DC_FUNCTION(0x173a20, "EdFishingAngleHelpMEs__Fi", void, EdFishingAngleHelpMEs, (int a0))
+    DC_FUNCTION(0x173a20, "EdFishingAngleHelpMEs__Fi", void, EdFishingAngleHelpMEs, (int unused))
     {
     }
 }

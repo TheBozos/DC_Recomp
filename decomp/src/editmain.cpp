@@ -97,14 +97,14 @@ namespace dc::game
             w.editModeDayOn = 1;
             w.editModeDayOnStarted = 1;
         }
-        Float f = 0.0011133334f;
+        Float hours = 0.0011133334f;
         Pointer<CSaveData> configData = CSaveData_GetConfigData(w.saveDataPtr);
         if (!configData->daySpeed)
-            f /= 2.0f;
+            hours /= 2.0f;
         if (w.edStopDay)
-            f = 0.0f;
+            hours = 0.0f;
         if (w.editModeDayOn && w.gameMode == 1)
-            CSaveData_AddNowTime(w.saveDataPtr, f);
+            CSaveData_AddNowTime(w.saveDataPtr, hours);
         if (CGamePad_Down2(GamePad, 16384))
             w.editModeDayOn = !w.editModeDayOn;
         if (w.editNowTime >= 12.0f)
@@ -1160,8 +1160,8 @@ namespace dc::game
             {
                 Float editNowTime = w.editNowTime / 3.0f;
                 fptosi(editNowTime);
-                int n = fptosi(editNowTime);
-                EdMapJump(n, menu_2->names[w.edMapListCursor]);
+                int unused = fptosi(editNowTime);
+                EdMapJump(unused, menu_2->names[w.edMapListCursor]);
                 w.gameMode = 12;
                 do
                 {
@@ -2027,11 +2027,11 @@ namespace dc::game
     }
 
     // int GetCollision(CCPoly *, CBoxVu0 *): the ground's collision polygons near a box.
-    DC_FUNCTION(0x17f3f0, "GetCollision__FP6CCPolyP7CBoxVu0", int, GetCollision, (int n1_Alloc, int a1))
+    DC_FUNCTION(0x17f3f0, "GetCollision__FP6CCPolyP7CBoxVu0", int, GetCollision, (int n1_Alloc, int boxCorners))
     {
         Frame<0x30> frame;
         Pointer<FVector> vector(frame + 0x20);
-        sceVu0AddVector(vector, a1, a1 + 16);
+        sceVu0AddVector(vector, boxCorners, boxCorners + 16);
         sceVu0ScaleVector(vector, vector, 0.5f);
         return CEditGround_PickUpPoly2(world().editGround, n1_Alloc, vector->x, vector->y, vector->z);
     }
@@ -2130,7 +2130,7 @@ namespace dc::game
     }
 
     // int CheckEditToWalk(float *): whether a point can be walked to (the ground, the debug move).
-    DC_FUNCTION(0x17fd20, "CheckEditToWalk__FPf", int, CheckEditToWalk, (Pointer<Float> a0))
+    DC_FUNCTION(0x17fd20, "CheckEditToWalk__FPf", int, CheckEditToWalk, (Pointer<Float> pos))
     {
         Frame<0x110> frame;
         Pointer<FVector> vector(frame + 0xb0);
@@ -2197,7 +2197,7 @@ namespace dc::game
                 }
             }
         }
-        sceVu0CopyVector(a0, vector);
+        sceVu0CopyVector(pos, vector);
         return flag;
     }
 
@@ -2319,7 +2319,7 @@ namespace dc::game
     }
 
     // CheckMotionTime(float, float, float): a leaf (no calls).
-    DC_FUNCTION(0x177690, "CheckMotionTime__Ffff", int, CheckMotionTime, (Float motionTimeA, Float motionTimeB, Float a2))
+    DC_FUNCTION(0x177690, "CheckMotionTime__Ffff", int, CheckMotionTime, (Float motionTimeA, Float motionTimeB, Float time))
     {
         Float f = motionTimeA - motionTimeB;
         if (f < 0.0f)
@@ -2327,12 +2327,12 @@ namespace dc::game
         if (f > 1.5f)
             return 0;
         int flag = 1;
-        if (a2 < motionTimeA)
+        if (time < motionTimeA)
             flag = 0;
         if (flag)
         {
             flag = 1;
-            if (a2 >= motionTimeB)
+            if (time >= motionTimeB)
                 flag = 0;
         }
         return flag & 255;
@@ -2364,9 +2364,9 @@ namespace dc::game
     }
 
     // GetEditDataDir(char *): it calls strcpy.
-    DC_FUNCTION(0x1777d0, "GetEditDataDir__FPc", void, GetEditDataDir, (Pointer<char> a0))
+    DC_FUNCTION(0x1777d0, "GetEditDataDir__FPc", void, GetEditDataDir, (Pointer<char> editDataDir))
     {
-        strcpy(a0, EditDataDir);
+        strcpy(editDataDir, EditDataDir);
     }
 
     // cat_end(): a leaf (no calls).

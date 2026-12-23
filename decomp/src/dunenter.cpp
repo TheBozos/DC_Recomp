@@ -289,29 +289,29 @@ namespace dc::game
         Pointer<uint64_t> value(frame + 0x0);
         Pointer<uint8_t> bytes(frame + 0x90);
         Pointer<ScreenRect> screenRect(frame + 0xd0);
-        Pointer<int> value2(frame + 0x104);
-        Pointer<int> value3(frame + 0x108);
-        Pointer<int> value4(frame + 0x10c);
+        Pointer<int> y3(frame + 0x104);
+        Pointer<int> height(frame + 0x108);
+        Pointer<int> value2(frame + 0x10c);
         World &w = world();
         int btGetFloorLevel = floor2;
-        *value2 = y;
+        *y3 = y;
         if (y >= bottom)
             return;
-        *value3 = 28;
+        *height = 28;
         int x2 = 0;
         int dungeon = dEnterMenu().dungeon;
-        *value4 = dungeon << 5;
+        *value2 = dungeon << 5;
         if (dungeon >= 6)
         {
             x2 = 128;
-            *value4 = (dungeon - 6) << 5;
+            *value2 = (dungeon - 6) << 5;
         }
-        MenuTextureClip(value2, value4, value3, top, bottom);
-        int y2 = *value2;
-        int h = *value3;
+        MenuTextureClip(y3, value2, height, top, bottom);
+        int y2 = *y3;
+        int h = *height;
         if (y2 + h >= top)
         {
-            DrawMenu2DSprite(w.dunEnterFloorTexture, Rect(x, y2, 112, h), Rect(x2, *value4, 112, h), alpha);
+            DrawMenu2DSprite(w.dunEnterFloorTexture, Rect(x, y2, 112, h), Rect(x2, *value2, 112, h), alpha);
         }
         if (dEnterMenu().dungeon == 5)
             btGetFloorLevel = BtGetFloorLevel(btGetFloorLevel - 1);
@@ -335,9 +335,9 @@ namespace dc::game
         copyBlock(bytes, 0x2941e0, 49, 16);
         int menuLangFlag = GetMenuLangFlag();
         dungeon = n + (x + int8_t(*Pointer<uint8_t>(dEnterMenu().dungeon + (menuLangFlag * 7 + value.address) + 144)));
-        *value2 = y;
+        *y3 = y;
         *screenRect = {0, 192, 16, 28};
-        if (y + *value3 < top)
+        if (y + *height < top)
             return;
         *value = uint64_t(alpha);
         DrawMenuNumber2(btGetFloorLevel, dungeon, y, screenRect, w.dunEnterFloorTexture, 0, top, bottom, *value);
@@ -385,7 +385,7 @@ namespace dc::game
     }
 
     // void DunEnterBoard(int, int, int): the dungeon entry board drawn: the floors, the monsters left, the Atla got.
-    DC_FUNCTION(0x227700, "DunEnterBoard__Fiii", void, DunEnterBoard, (int a0, int a1, int alpha))
+    DC_FUNCTION(0x227700, "DunEnterBoard__Fiii", void, DunEnterBoard, (int x, int y, int alpha))
     {
         Frame<0x260> frame;
         Pointer<DunEnterBoardFrame> dunEnterBoardFrame(frame + 0x0);
@@ -396,10 +396,10 @@ namespace dc::game
         Pointer<IntRect> intRect(frame + 0x220);
         Pointer<IntRect> intRect2(frame + 0x240);
         World &w = world();
-        Float f = Float(a0);
-        int top = a1 + 25;
-        int bottom = a1 + 239;
-        int n = a1 + 28 - dEnterMenu().top * 40;
+        Float f = Float(x);
+        int top = y + 25;
+        int bottom = y + 239;
+        int n = y + 28 - dEnterMenu().top * 40;
         int listY = fptosi(Float(n) - dEnterMenu().listY);
         dEnterMenu().listY += Float(listY >> 2);
         if (abs(listY) < 2)
@@ -407,24 +407,24 @@ namespace dc::game
         int clipY = fptosi(dEnterMenu().listY);
         *source = {32, 32, 40, 7};
         int alpha2 = (alpha * 80) >> 7;
-        int x = fptosi(32.0f + f);
+        int x4 = fptosi(32.0f + f);
         if (!dEnterMenu().top)
         {
-            DrawMenu2DSprite(w.dunEnterTexture, Rect(x - 10, 115, 10, 3), source, alpha2);
+            DrawMenu2DSprite(w.dunEnterTexture, Rect(x4 - 10, 115, 10, 3), source, alpha2);
             for (int i = 0; turn(i < 11); i++)
             {
-                DrawMenu2DSprite(w.dunEnterTexture, Rect(x, 115, 40, 3), source, alpha2);
-                x += 40;
+                DrawMenu2DSprite(w.dunEnterTexture, Rect(x4, 115, 40, 3), source, alpha2);
+                x4 += 40;
             }
-            DrawMenu2DSprite(w.dunEnterTexture, Rect(x, 115, 10, 3), source, alpha2);
+            DrawMenu2DSprite(w.dunEnterTexture, Rect(x4, 115, 10, 3), source, alpha2);
         }
-        x = a0 + 32;
+        x4 = x + 32;
         for (int i = 0; turn(i < 100); i++)
         {
             dunEnterBoardFrame->clipV = 32;
             dunEnterBoardFrame->clipHeight = 40;
             dunEnterBoardFrame->clipY = clipY;
-            Float x2 = Float(x);
+            Float x2 = Float(x4);
             if (clipY >= bottom)
                 break;
             if (top >= clipY + 40)
@@ -454,14 +454,14 @@ namespace dc::game
                 else
                 {
                     dunEnterBoardFrame->clipY = clipY + 4;
-                    DrawDunEnterFloorName(x, dunEnterBoardFrame->clipY, i + 1, top, bottom, alpha);
+                    DrawDunEnterFloorName(x4, dunEnterBoardFrame->clipY, i + 1, top, bottom, alpha);
                     int dungeon = dEnterMenu().dungeon;
                     if (i == maxFloorTbl_3[dungeon] - 1)
                     {
                         uint64_t dword = dunEnterBoardInit().dword10;
                         copyBytes(values, 0x2941c0, 16);
                         values[2] = dword;
-                        int x3 = x + 130;
+                        int x3 = x4 + 130;
                         dunEnterBoardFrame->clipY = clipY + 6;
                         dunEnterBoardFrame->clipHeight = 24;
                         dunEnterBoardFrame->clipV = dungeon * 24 + 32;
@@ -476,7 +476,7 @@ namespace dc::game
                     }
                     else if (dungeon < 6)
                     {
-                        int x3 = x + 114;
+                        int x3 = x4 + 114;
                         dunEnterBoardFrame->clipY = clipY;
                         dunEnterBoardFrame->clipHeight = 32;
                         dunEnterBoardFrame->clipV = 32;
@@ -507,43 +507,42 @@ namespace dc::game
             }
         }
         MenuTextureReload(w.dunEnterTexture->group);
-        int y = fptosi(dEnterMenu().listY) - 1;
+        int y2 = fptosi(dEnterMenu().listY) - 1;
         for (int i = 0; turn(i < 100); i++)
         {
             if (i == maxFloorTbl_3[dEnterMenu().dungeon] - 1)
                 break;
             if (dEnterMenu().floors - 1 >= i)
             {
-                if (y < bottom)
-                    DrawGetAtoraNumBoard(i, a0 + 366, y, top, bottom, alpha);
-                y += 40;
+                if (y2 < bottom)
+                    DrawGetAtoraNumBoard(i, x + 366, y2, top, bottom, alpha);
+                y2 += 40;
             }
         }
-        DunEnterBoardWaku(a0, a1, alpha);
+        DunEnterBoardWaku(x, y, alpha);
     }
 
     // void DrawEnemyNum(int, int, int, int, int, int): a number drawn with the board's digits.
-    DC_FUNCTION(0x227ec0, "DrawEnemyNum__Fiiiiii", void, DrawEnemyNum, (int a0, int y, int top, int bottom, int kills, int alpha))
+    DC_FUNCTION(0x227ec0, "DrawEnemyNum__Fiiiiii", void, DrawEnemyNum, (int x, int y, int top, int bottom, int kills, int alpha))
     {
         Frame<0xc0> frame;
         Pointer<IntRect> source(frame + 0xa0);
         Pointer<MenuClipY> menuClipY(frame + 0xb4);
         Pointer<MenuClipV> menuClipV(frame + 0xb8);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xbc);
-        int x = a0;
-        int n = kills;
-        for (int numberKeta = GetNumberKeta(n); turn(numberKeta > 0); numberKeta--)
+        int number = kills;
+        for (int numberKeta = GetNumberKeta(number); turn(numberKeta > 0); numberKeta--)
         {
             menuClipY->y = y;
-            int n2 = n % 10;
+            int n = number % 10;
             x -= 11;
             menuClipV->v = 72;
             menuClipHeight->height = 12;
             MenuTextureClip(menuClipY, menuClipV, menuClipHeight, top, bottom);
             int height = menuClipHeight->height;
-            *source = {n2 * 12 + 32, menuClipV->v, 12, height};
+            *source = {n * 12 + 32, menuClipV->v, 12, height};
             DrawMenu2DSprite(world().dunEnterTexture, Rect(x, menuClipY->y, 12, height - 1), source, alpha);
-            n /= 10;
+            number /= 10;
         }
     }
 

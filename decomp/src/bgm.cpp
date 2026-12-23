@@ -35,13 +35,13 @@ namespace dc::game
         Pointer<uint8_t> bytes = AddressOf(setBGMFileFrame, infoName[0]);
         for (;;)
         {
-            int n = *text;
-            if (!n)
+            int letter = *text;
+            if (!letter)
                 break;
             loopTurned();
-            if (int8_t(n) == 46)
+            if (int8_t(letter) == 46)
                 break;
-            *bytes = n;
+            *bytes = letter;
             text++;
             bytes++;
         }
@@ -107,7 +107,7 @@ namespace dc::game
 
     // void SndBgmPlay(int): the loaded tune played (SQ_Play) at its default volume, unless locked, none or playing.
     // a2 the argument (unused).
-    DC_FUNCTION(0x159b30, "SndBgmPlay__Fi", void, SndBgmPlay, (int a0))
+    DC_FUNCTION(0x159b30, "SndBgmPlay__Fi", void, SndBgmPlay, (int bgmNo))
     {
         World &w = world();
         if (w.sndBgmLocked)
@@ -116,7 +116,7 @@ namespace dc::game
             return;
         if (w.bgmState == 1)
             return;
-        CSound_SQ_Play(CSnd, 0, a0);
+        CSound_SQ_Play(CSnd, 0, bgmNo);
         w.bgmVol = SndGetDefaultBgmVol();
         w.bgmState = 1;
     }
@@ -322,20 +322,20 @@ namespace dc::game
     }
 
     // SndSetCamera(float *, float *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x159740, "SndSetCamera__FPfPf", void, SndSetCamera2, (Pointer<Float> a0, Pointer<Float> a1))
+    DC_FUNCTION(0x159740, "SndSetCamera__FPfPf", void, SndSetCamera2, (Pointer<Float> position, Pointer<Float> direction))
     {
-        sceVu0CopyVector(camera_pos, a0);
-        sceVu0CopyVector(camera_dir, a1);
+        sceVu0CopyVector(camera_pos, position);
+        sceVu0CopyVector(camera_dir, direction);
     }
 
     // GetBGMFile(int, char *, char *): it calls sprintf.
-    DC_FUNCTION(0x159790, "GetBGMFile__FiPcPc", int, GetBGMFile, (int no, Pointer<char> a1, Pointer<char> a2))
+    DC_FUNCTION(0x159790, "GetBGMFile__FiPcPc", int, GetBGMFile, (int no, Pointer<char> packFile, Pointer<char> fileName))
     {
         Frame<0x40> frame;
         Pointer<uint8_t> text(frame + 0x30);
         sprintf(text, "bgm%d", no);
-        sprintf(a1, "sound/bgm/%s.snd", text);
-        return sprintf(a2, "%s.txt", text);
+        sprintf(packFile, "sound/bgm/%s.snd", text);
+        return sprintf(fileName, "%s.txt", text);
     }
 
     // SndBgmFadeOutStop(): it calls SndGetBgmVol, sceGsSyncV, fptosi, SndSetBgmVol, SndStep, SndBgmStop.
@@ -362,10 +362,10 @@ namespace dc::game
     }
 
     // BtGetFloorLevel(int): a leaf (no calls).
-    DC_FUNCTION(0x1b77c0, "BtGetFloorLevel__Fi", int, BtGetFloorLevel, (int a0))
+    DC_FUNCTION(0x1b77c0, "BtGetFloorLevel__Fi", int, BtGetFloorLevel, (int floorNo))
     {
-        if (a0 >= 0 && a0 < 25)
-            return yearFloorTbl[a0];
+        if (floorNo >= 0 && floorNo < 25)
+            return yearFloorTbl[floorNo];
         return 0;
     }
 
@@ -382,9 +382,9 @@ namespace dc::game
 
     // CWeaponElement::Set(float (*)[4], float *, float, int, float): it calls CWeaponElement::Init_Cold,
     // CWeaponElement::Init_Wind, CWeaponElement::Init_Fire, CWeaponElement::Init_Thunder, CWeaponElement::Init_Holy.
-    DC_FUNCTION(0x1b7840, "Set__14CWeaponElementFPA4_fPffif", void, CWeaponElement_Set, (Pointer<CWeaponElement> self, Pointer<FMatrix> anchor, Pointer<Float> anchor2, Float a3, int kind, Float spread))
+    DC_FUNCTION(0x1b7840, "Set__14CWeaponElementFPA4_fPffif", void, CWeaponElement_Set, (Pointer<CWeaponElement> self, Pointer<FMatrix> anchor, Pointer<Float> anchor2, Float charge, int kind, Float spread))
     {
-        self->power = 0.01f * (1.0f + a3);
+        self->power = 0.01f * (1.0f + charge);
         self->kind = kind;
         self->spread = spread;
         self->anchor = anchor;
@@ -462,7 +462,7 @@ namespace dc::game
     }
 
     // CWeaponElement::Init_Holy(float *): it calls fptosi, fptodp, dpadd, dptofp, rand.
-    DC_FUNCTION(0x1b7aa0, "Init_Holy__14CWeaponElementFPf", void, CWeaponElement_Init_Holy, (Pointer<CWeaponElement> self, Pointer<Float> a1))
+    DC_FUNCTION(0x1b7aa0, "Init_Holy__14CWeaponElementFPf", void, CWeaponElement_Init_Holy, (Pointer<CWeaponElement> self, Pointer<Float> anchor))
     {
         self->count = fptosi(12.0f * self->power) + 2;
         self->emitTime = fptosi(20.0f * self->power) + 10;
@@ -560,8 +560,8 @@ namespace dc::game
                         self->offsets[offset].w = 1.0f;
                         int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
                         self->cells[offset] = pick * 48;
-                        Float f = Float(rand());
-                        self->emitWait = fptosi(Float(self->emitInterval) * f / 2.1474836e+09f) + 1;
+                        Float roll = Float(rand());
+                        self->emitWait = fptosi(Float(self->emitInterval) * roll / 2.1474836e+09f) + 1;
                         break;
                     }
                 }
@@ -591,11 +591,11 @@ namespace dc::game
             int cells = self->cells[offset];
             if (self->alphas[offset] > 0.0f)
             {
-                Float f = self->sizeScale * (self->sizes[offset] * self->scales[offset]);
+                Float size = self->sizeScale * (self->sizes[offset] * self->scales[offset]);
                 pos->x = vector->x + self->offsets[offset].x;
                 pos->y = vector->y + self->offsets[offset].y;
                 pos->z = vector->z + self->offsets[offset].z;
-                if (MGRotTransPers3DSprite(intVector, intVector4, pos, f, f / 2.0f, 0) == 1)
+                if (MGRotTransPers3DSprite(intVector, intVector4, pos, size, size / 2.0f, 0) == 1)
                 {
                     intVector2[0] = intVector4[0];
                     intVector2[1] = intVector->y;
@@ -610,7 +610,7 @@ namespace dc::game
     }
 
     // CWeaponElement::Init_Cold(float *): it calls fptosi, fptodp, dpadd, dptofp, rand.
-    DC_FUNCTION(0x1b8480, "Init_Cold__14CWeaponElementFPf", void, CWeaponElement_Init_Cold, (Pointer<CWeaponElement> self, Pointer<Float> a1))
+    DC_FUNCTION(0x1b8480, "Init_Cold__14CWeaponElementFPf", void, CWeaponElement_Init_Cold, (Pointer<CWeaponElement> self, Pointer<Float> anchor))
     {
         self->count = fptosi(12.0f * self->power) + 2;
         self->emitTime = fptosi(20.0f * self->power) + 10;
@@ -709,8 +709,8 @@ namespace dc::game
                         self->offsets[offset].w = 1.0f;
                         int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
                         self->cells[offset] = pick * 48;
-                        Float f = Float(rand());
-                        self->emitWait = fptosi(Float(self->emitInterval) * f / 2.1474836e+09f) + 1;
+                        Float roll = Float(rand());
+                        self->emitWait = fptosi(Float(self->emitInterval) * roll / 2.1474836e+09f) + 1;
                         break;
                     }
                 }
@@ -740,11 +740,11 @@ namespace dc::game
             int cells = self->cells[offset];
             if (self->alphas[offset] > 0.0f)
             {
-                Float f = self->sizeScale * (self->sizes[offset] * self->scales[offset]);
+                Float size = self->sizeScale * (self->sizes[offset] * self->scales[offset]);
                 pos->x = vector->x + self->offsets[offset].x;
                 pos->y = vector->y + self->offsets[offset].y;
                 pos->z = vector->z + self->offsets[offset].z;
-                if (MGRotTransPers3DSprite(intVector, intVector4, pos, f, f / 2.0f, 0) == 1)
+                if (MGRotTransPers3DSprite(intVector, intVector4, pos, size, size / 2.0f, 0) == 1)
                 {
                     intVector2[0] = intVector4[0];
                     intVector2[1] = intVector->y;
@@ -760,7 +760,7 @@ namespace dc::game
 
     // CWeaponElement::Init_Wind(float *): it calls fptosi, fptodp, dpadd, dptofp, rand, sceVu0CopyVector,
     // sceVu0Normalize, sceVu0ScaleVector.
-    DC_FUNCTION(0x1b8e90, "Init_Wind__14CWeaponElementFPf", void, CWeaponElement_Init_Wind, (Pointer<CWeaponElement> self, Pointer<Float> a1))
+    DC_FUNCTION(0x1b8e90, "Init_Wind__14CWeaponElementFPf", void, CWeaponElement_Init_Wind, (Pointer<CWeaponElement> self, Pointer<Float> anchor))
     {
         self->count = fptosi(10.0f * self->power) + 1;
         self->emitTime = fptosi(20.0f * self->power) + 10;
@@ -873,8 +873,8 @@ namespace dc::game
                     self->spins[offset] = 0.09817475f + 0.1963495f * Float(rand()) / 2.1474836e+09f;
                     int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
                     self->cells[offset] = pick * 48;
-                    Float f = Float(rand());
-                    self->emitWait = fptosi(Float(self->emitInterval) * f / 2.1474836e+09f) + 1;
+                    Float roll = Float(rand());
+                    self->emitWait = fptosi(Float(self->emitInterval) * roll / 2.1474836e+09f) + 1;
                 }
             }
         }

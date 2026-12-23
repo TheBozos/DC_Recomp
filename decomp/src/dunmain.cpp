@@ -665,7 +665,7 @@ namespace dc::game
         Pointer<FVector> vector6(frame + 0x200);
         Pointer<FVector> rotation2(frame + 0x210);
         Pointer<FVector> filter(frame + 0x220);
-        Pointer<int> value(frame + 0x230);
+        Pointer<int> point2(frame + 0x230);
         Pointer<IntRect> box(frame + 0x630);
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0x680);
         Pointer<GsTex0Reg> gsTex0Reg2(frame + 0x688);
@@ -696,32 +696,11 @@ namespace dc::game
             MGSetPLight(main_light, main_lightcolor);
             MGSetAmbient(main_ambientlight);
             int dunBgColour = world().dunBgColour[0];
-            Float red;
-            if (dunBgColour >= 0)
-                red = Float(dunBgColour);
-            else
-            {
-                Float f = Float(int((uint32_t(dunBgColour) >> 1) | (dunBgColour & 1)));
-                red = f + f;
-            }
+            Float red = fromUnsigned(dunBgColour);
             dunBgColour = world().dunBgColour[1];
-            Float green;
-            if (dunBgColour >= 0)
-                green = Float(dunBgColour);
-            else
-            {
-                Float f = Float(int((uint32_t(dunBgColour) >> 1) | (dunBgColour & 1)));
-                green = f + f;
-            }
+            Float green = fromUnsigned(dunBgColour);
             dunBgColour = world().dunBgColour[2];
-            Float blue;
-            if (dunBgColour >= 0)
-                blue = Float(dunBgColour);
-            else
-            {
-                Float f = Float(int((uint32_t(dunBgColour) >> 1) | (dunBgColour & 1)));
-                blue = f + f;
-            }
+            Float blue = fromUnsigned(dunBgColour);
             MGSetBGColor2(red, green, blue, 128.0f);
             MGSetFogParm(mainFogRate().fogNear, mainFogRate().fogFar, world().dunFogColour[0], world().dunFogColour[1], world().dunFogColour[2], mainFogRate().fogParam2, mainFogRate().fogParam3);
         }
@@ -730,32 +709,11 @@ namespace dc::game
             MGSetPLight(sub_light, sub_lightcolor);
             MGSetAmbient(sub_ambientlight);
             int dunBgColour = world().dunBgColour2[0];
-            Float red;
-            if (dunBgColour >= 0)
-                red = Float(dunBgColour);
-            else
-            {
-                Float f = Float(int((uint32_t(dunBgColour) >> 1) | (dunBgColour & 1)));
-                red = f + f;
-            }
+            Float red = fromUnsigned(dunBgColour);
             dunBgColour = world().dunBgColour2[1];
-            Float green;
-            if (dunBgColour >= 0)
-                green = Float(dunBgColour);
-            else
-            {
-                Float f = Float(int((uint32_t(dunBgColour) >> 1) | (dunBgColour & 1)));
-                green = f + f;
-            }
+            Float green = fromUnsigned(dunBgColour);
             dunBgColour = world().dunBgColour2[2];
-            Float blue;
-            if (dunBgColour >= 0)
-                blue = Float(dunBgColour);
-            else
-            {
-                Float f = Float(int((uint32_t(dunBgColour) >> 1) | (dunBgColour & 1)));
-                blue = f + f;
-            }
+            Float blue = fromUnsigned(dunBgColour);
             MGSetBGColor2(red, green, blue, 128.0f);
             MGSetFogParm(subFogRate().fogNear, subFogRate().fogFar, world().dunFogColour2[0], world().dunFogColour2[1], world().dunFogColour2[2], subFogRate().fogParam2, subFogRate().fogParam3);
         }
@@ -1265,7 +1223,7 @@ namespace dc::game
                 if (messageId != -1)
                 {
                     dngMesStb().anchorMode = 8;
-                    ClsMes_AutoSet(DngMesStb, value);
+                    ClsMes_AutoSet(DngMesStb, point2);
                     ClsMes_DrawMesWin(DngMesStb);
                 }
             }
@@ -1320,7 +1278,7 @@ namespace dc::game
     // through NameExchg, read into the temporary texture buffer (LoadTempTexture into 0x1F066C0, 8), the buffer's
     // size in qwords taken from the allocator at 0x1F066C0, the texture by its name from the second table (0x1DC2920:
     // dunStartLogoTexture, MainDraw draws it) and the name kept at 0x1F06880. The size in qwords.
-    DC_OVERLAY_FUNCTION(dun, 0x1dc1180, "LoadStartLogo__Fi", void, LoadStartLogo, (int n))
+    DC_OVERLAY_FUNCTION(dun, 0x1dc1180, "LoadStartLogo__Fi", void, LoadStartLogo, (int dunNumber))
     {
         Frame<0x90> frame;
         Pointer<LoadStartLogoFrame> loadStartLogoFrame(frame + 0x0);
@@ -1334,11 +1292,11 @@ namespace dc::game
         copyBytes(frame + 0x50, 0x1dc2920 /* "floor00", "floor01", "floor02", "floor03" */, 16);
         *AddressOf(loadStartLogoFrame, textures[4]).as<uint64_t>() = textures;
         loadStartLogoFrame->textures[6] = texture.bits;
-        loadStartLogoFrame->loadList[0] = NameExchg(loadStartLogoFrame->files[n], 0);
+        loadStartLogoFrame->loadList[0] = NameExchg(loadStartLogoFrame->files[dunNumber], 0);
         loadStartLogoFrame->loadList[1] = 0;
         btStartLogoBuffer().used = 0;
         CDataAlloc2_1_Alloc(BtStartLogoBuffer, (((LoadTempTexture(AddressOf(loadStartLogoFrame, loadList[0]), 8, btStartLogoBuffer().base) >> 6) + 1) << 6) >> 4);
-        int textures2 = loadStartLogoFrame->textures[n];
+        int textures2 = loadStartLogoFrame->textures[dunNumber];
         world().dunStartLogoTexture = CTextureManager_GetTexture2(TexManager, textures2, -1).address;
         strcpy(floor_name, textures2);
     }
@@ -1362,7 +1320,7 @@ namespace dc::game
         Pointer<FileSize> fileSize(frame + 0x1a0);
         Pointer<FileSize> fileSize2(frame + 0x1a4);
         Pointer<FileSize> fileSize3(frame + 0x1a8);
-        Pointer<int> value(frame + 0x1ac);
+        Pointer<int> size(frame + 0x1ac);
         World &w = world();
         CFrameAttr_construct(frameAttributes);
         frameAttributes->renderByte = 1;
@@ -1380,7 +1338,7 @@ namespace dc::game
         int readBuffer2 = readBuffer + ((uint32_t(((fileSize2->size >> 6) + 1) << 6) >> 2) << 2);
         LoadFile("commenu/weapon/c01w01.chr", readBuffer2, fileSize3);
         int readBuffer3 = readBuffer2 + ((uint32_t(((fileSize3->size >> 6) + 1) << 6) >> 2) << 2);
-        LoadFile(file, readBuffer3, value);
+        LoadFile(file, readBuffer3, size);
         wait_now_loading_vsync();
         LoadChara2(w.dunStatus->chara, 1, w.readBuffer, readBuffer, readBuffer2, readBuffer3);
         CFrame_SetPosition2(w.dunMainChara, 200.0f, 0.0f, 150.0f);
@@ -1540,20 +1498,20 @@ namespace dc::game
             }
             case 5:
             {
-                int result2 = CharaChangeLoop();
-                w.dunCharaChanged = result2;
-                if (result2)
+                int result = CharaChangeLoop();
+                w.dunCharaChanged = result;
+                if (result)
                     w.dunMenuMode = 1;
                 break;
             }
             default:
             {
-                int result2 = DngEscapeMsgLoop();
-                if (result2 > 0)
+                int result = DngEscapeMsgLoop();
+                if (result > 0)
                 {
                     Pointer<int> escapeResult = btEventInfo().escapeResultPtr;
                     if (escapeResult)
-                        escapeResult[1] = result2;
+                        escapeResult[1] = result;
                     btEventInfo().escapeResultPtr = nullptr;
                     w.dunMenuMode = 1;
                 }
@@ -1877,7 +1835,7 @@ namespace dc::game
 
     // LoadTempTexture(char **, int, char *): it calls LoadFile, wait_now_loading_vsync,
     // CTextureManager::DeleteTextureBlock, CTextureManager::LoadTextureBlockEX.
-    DC_OVERLAY_FUNCTION(dun, 0x1dabed0, "LoadTempTexture__FPPciPc", int, LoadTempTexture, (Pointer<int> a0, int slot, Pointer<char> base))
+    DC_OVERLAY_FUNCTION(dun, 0x1dabed0, "LoadTempTexture__FPPciPc", int, LoadTempTexture, (Pointer<int> loadList, int slot, Pointer<char> base))
     {
         Frame<0xc0> frame;
         Pointer<LoadTempTextureFrame> loadTempTextureFrame(frame + 0x0);
@@ -1888,7 +1846,7 @@ namespace dc::game
         int i = 0;
         for (;;)
         {
-            int file = a0[texture];
+            int file = loadList[texture];
             if (!file)
             {
                 CTextureManager_DeleteTextureBlock(TexManager, slot);

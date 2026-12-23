@@ -66,14 +66,14 @@ namespace dc::game
     }
 
     // void CStockItem::SetItemToPos(int, short *, short *): an item put at a place.
-    DC_FUNCTION(0x23f6c0, "SetItemToPos__10CStockItemFiPsPs", void, CStockItem_SetItemToPos, (Pointer<CStockItem> self, int count2, Pointer<int16_t> a2, Pointer<int16_t> a3))
+    DC_FUNCTION(0x23f6c0, "SetItemToPos__10CStockItemFiPsPs", void, CStockItem_SetItemToPos, (Pointer<CStockItem> self, int count2, Pointer<int16_t> itemNo, Pointer<int16_t> itemCount))
     {
         int items = self->items[count2];
-        self->items[count2] = uint16_t(*a2);
-        *a2 = items;
+        self->items[count2] = uint16_t(*itemNo);
+        *itemNo = items;
         int counts = self->counts[count2];
-        self->counts[count2] = uint16_t(*a3);
-        *a3 = counts;
+        self->counts[count2] = uint16_t(*itemCount);
+        *itemCount = counts;
     }
 
     // void CStockItem::GetItemInfo(int, short *, short *): the item at a place.
@@ -229,14 +229,14 @@ namespace dc::game
 
     // void PlusAttachmentVolume(ATTACH_LIST *, ATTACH_LIST *, float): an attachment's values added to another's,
     // scaled.
-    DC_FUNCTION(0x225810, "PlusAttachmentVolume__FP11ATTACH_LISTP11ATTACH_LISTf", void, PlusAttachmentVolume, (Pointer<AttachList> attachList, Pointer<AttachList> attachList2, Float a2))
+    DC_FUNCTION(0x225810, "PlusAttachmentVolume__FP11ATTACH_LISTP11ATTACH_LISTf", void, PlusAttachmentVolume, (Pointer<AttachList> attachList, Pointer<AttachList> attachList2, Float rate))
     {
         for (int i = 0; turn(i < 4); i++)
-            attachList->values[i] = fptosi(Float(attachList->values[i]) + Float(attachList2->values[i]) * a2);
+            attachList->values[i] = fptosi(Float(attachList->values[i]) + Float(attachList2->values[i]) * rate);
         for (int element = 0; turn(element < 5); element++)
-            attachList->elements[element] = fptosi(Float(attachList->elements[element]) + Float(attachList2->elements[element]) * a2);
+            attachList->elements[element] = fptosi(Float(attachList->elements[element]) + Float(attachList2->elements[element]) * rate);
         for (int vsValue = 0; turn(vsValue < 10); vsValue++)
-            attachList->vsValues[vsValue] = fptosi(Float(attachList->vsValues[vsValue]) + Float(attachList2->vsValues[vsValue]) * a2);
+            attachList->vsValues[vsValue] = fptosi(Float(attachList->vsValues[vsValue]) + Float(attachList2->vsValues[vsValue]) * rate);
     }
 
     // TransWepNoNewToOld(int): it calls printf.
@@ -326,11 +326,11 @@ namespace dc::game
     }
 
     // DrawFullSizePicture(CTexture *, int, int, int): it calls DrawMenu2DSprite.
-    DC_FUNCTION(0x2327d0, "DrawFullSizePicture__FP8CTextureiii", void, DrawFullSizePicture, (Pointer<CTexture> texture, int x, int y, int a3))
+    DC_FUNCTION(0x2327d0, "DrawFullSizePicture__FP8CTextureiii", void, DrawFullSizePicture, (Pointer<CTexture> texture, int x, int y, int alpha))
     {
         if (!texture)
             return;
-        DrawMenu2DSprite(texture, Rect(x, y, menuDispRc().w, menuDispRc().h), g_MenuDispRc, a3);
+        DrawMenu2DSprite(texture, Rect(x, y, menuDispRc().w, menuDispRc().h), g_MenuDispRc, alpha);
     }
 
     // EastKingTextureEnter(): it calls ReadBGSync, SndBgmSyncBG, GetReadBGFile, sprintf, GetPackFile,
@@ -521,10 +521,10 @@ namespace dc::game
     }
 
     // rand_check(float): it calls rand, fptosi.
-    DC_FUNCTION(0x240050, "rand_check__Ff", int, rand_check, (Float a0))
+    DC_FUNCTION(0x240050, "rand_check__Ff", int, rand_check, (Float chance))
     {
         int roll = rand();
-        Float f = 1000.0f * a0;
+        Float f = 1000.0f * chance;
         fptosi(f);
         if (roll % 1000 >= fptosi(f))
             return 0;

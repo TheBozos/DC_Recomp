@@ -57,7 +57,7 @@ namespace dc::game
     {
         world().playTimeCounting = on;
     }
-    DC_FUNCTION(0x140f30, "PlayTimeCount__Fi", void, PlayTimeCount, (int))
+    DC_FUNCTION(0x140f30, "PlayTimeCount__Fi", void, PlayTimeCount, (int unused))
     {
         if (world().playTimeCounting)
             CSaveData_AddPlayTime(world().saveDataPtr, 1);
@@ -133,37 +133,37 @@ namespace dc::game
     DC_FUNCTION(0x140510, "CheckChar__Fc", int, CheckChar2, (int token))
     {
         int flag = 0;
-        int n = int8_t(token);
-        if (n == 32)
+        int letter = int8_t(token);
+        if (letter == 32)
             flag = 1;
-        if (n == 9)
+        if (letter == 9)
             flag = 1;
-        if (n == 10)
+        if (letter == 10)
             flag = 1;
-        if (n == 13)
+        if (letter == 13)
             return 0;
         return !flag;
     }
 
     // keyCtrl(float, float, MOTION_INFO *): a leaf (no calls).
-    DC_FUNCTION(0x140570, "keyCtrl__FffP11MOTION_INFO", int, keyCtrl, (Float a0, Float lYf, Pointer<MotionInfo> motionInfo))
+    DC_FUNCTION(0x140570, "keyCtrl__FffP11MOTION_INFO", int, keyCtrl, (Float stick, Float lYf, Pointer<MotionInfo> motionInfo))
     {
-        if (0.0f == lYf && 0.0f == a0)
+        if (0.0f == lYf && 0.0f == stick)
             return 0;
-        if (a0 < 0.0f)
-            a0 *= -1.0f;
+        if (stick < 0.0f)
+            stick *= -1.0f;
         if (lYf < 0.0f)
             lYf *= -1.0f;
         Float f;
-        if (a0 < lYf)
+        if (stick < lYf)
             f = lYf;
         else
-            f = a0;
+            f = stick;
         f = 0.8f * (0.1f + f);
         *Pointer<uint32_t>(motionInfo.address + 40) = f.bits;
         if (f >= 0.7f)
             *Pointer<uint32_t>(motionInfo.address + 40) = 0x3f333333;
-        if (a0 + lYf < 0.85f)
+        if (stick + lYf < 0.85f)
             return 2;
         return 1;
     }
@@ -215,19 +215,19 @@ namespace dc::game
     }
 
     // LoadOverlay(int): it calls strcmp, strcpy, strcat, mwLoadOverlay.
-    DC_FUNCTION(0x140aa0, "LoadOverlay__Fi", void, LoadOverlay, (int a0))
+    DC_FUNCTION(0x140aa0, "LoadOverlay__Fi", void, LoadOverlay, (int mainMode))
     {
         Frame<0xb0> frame;
         Pointer<uint8_t> bytes(frame + 0x30);
-        Pointer<uint8_t> bytes2(binfile[a0]);
+        Pointer<uint8_t> bytes2(binfile[mainMode]);
         if (!*bytes2)
             return;
         if (!strcmp(bytes2, now_binfile))
             return;
-        strcpy(now_binfile, binfile[a0]);
+        strcpy(now_binfile, binfile[mainMode]);
         int address = overlayLoadAddress().address;
         copyBlock(bytes, "cdrom0:\\", 128, 32);
-        strcat(bytes, binfile[a0]);
+        strcat(bytes, binfile[mainMode]);
         strcat(bytes, ";1");
         mwLoadOverlay(bytes.address, address);
     }
@@ -270,13 +270,13 @@ namespace dc::game
     // MoveImageTest(sceVif1Packet *, int, int, int, const CRect<i> &, int, int, int, int, int, int): it calls
     // sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag,
     // sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x140660, "MoveImageTest__FP13sceVif1PacketiiiRC8CRect<i>iiiiii", int, MoveImageTest, (int vif1Packet, int tex, int tex2, int a3, Pointer<IntRect> intRect, int tex3, int tex4, int a7, int slotPos, int slotPos2, int a10))
+    DC_FUNCTION(0x140660, "MoveImageTest__FP13sceVif1PacketiiiRC8CRect<i>iiiiii", int, MoveImageTest, (int vif1Packet, int tex, int tex2, int sourceFormat, Pointer<IntRect> intRect, int tex3, int tex4, int destFormat, int slotPos, int slotPos2, int pixelOrder))
     {
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(vif1Packet, 80, (uint64_t(a7) << 56) | ((uint64_t(tex4) << 48) | ((uint64_t(tex3) << 32) | ((uint64_t(a3) << 24) | (uint64_t(tex) | (uint64_t(tex2) << 16))))));
-        sceVif1PkAddGsAD(vif1Packet, 81, (uint64_t(a10) << 59) | ((uint64_t(slotPos2) << 48) | ((uint64_t(slotPos) << 32) | (uint64_t(intRect->x) | (uint64_t(intRect->y) << 16)))));
+        sceVif1PkAddGsAD(vif1Packet, 80, (uint64_t(destFormat) << 56) | ((uint64_t(tex4) << 48) | ((uint64_t(tex3) << 32) | ((uint64_t(sourceFormat) << 24) | (uint64_t(tex) | (uint64_t(tex2) << 16))))));
+        sceVif1PkAddGsAD(vif1Packet, 81, (uint64_t(pixelOrder) << 59) | ((uint64_t(slotPos2) << 48) | ((uint64_t(slotPos) << 32) | (uint64_t(intRect->x) | (uint64_t(intRect->y) << 16)))));
         sceVif1PkAddGsAD(vif1Packet, 82, uint64_t(intRect->w) | (uint64_t(intRect->h) << 32));
         sceVif1PkAddGsAD(vif1Packet, 83, 2);
         sceVif1PkCloseGifTag(vif1Packet);

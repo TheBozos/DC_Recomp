@@ -290,11 +290,11 @@ namespace dc::game
         }
         if (w.btGetStep == 2)
         {
-            Float f = Float(charaMain().motion.motionInfo[34].endFrame);
+            Float endFrame = Float(charaMain().motion.motionInfo[34].endFrame);
             Float motionFrame = charaMain().motion.state.time;
-            if (motionFrame < f - 0.5f)
+            if (motionFrame < endFrame - 0.5f)
                 return 0;
-            if (motionFrame > f)
+            if (motionFrame > endFrame)
                 return 0;
             ItemGetMes(w.btGateKeyItem, -1, 40, 1);
             btActStatus().motion = 35;
@@ -1232,11 +1232,11 @@ namespace dc::game
     }
 
     // ParabolicInitialVector(float *, float *, float *, float, float): a leaf (no calls).
-    DC_FUNCTION(0x1d4080, "ParabolicInitialVector__FPfPfPfff", void, ParabolicInitialVector, (Pointer<FVector> vector, Pointer<FVector> vector2, Pointer<FVector> vector3, Float a3, Float a4))
+    DC_FUNCTION(0x1d4080, "ParabolicInitialVector__FPfPfPfff", void, ParabolicInitialVector, (Pointer<FVector> vector, Pointer<FVector> vector2, Pointer<FVector> vector3, Float gravity, Float steps))
     {
-        vector->x = (vector3->x - vector2->x) / a4;
-        vector->y = (2.0f * (vector3->y - vector2->y) - a4 * (a3 * a4)) / (2.0f * a4);
-        vector->z = (vector3->z - vector2->z) / a4;
+        vector->x = (vector3->x - vector2->x) / steps;
+        vector->y = (2.0f * (vector3->y - vector2->y) - steps * (gravity * steps)) / (2.0f * steps);
+        vector->z = (vector3->z - vector2->z) / steps;
         vector->w = 1.0f;
         vector->y *= -1.0f;
     }
@@ -1266,18 +1266,18 @@ namespace dc::game
         if (selectedSlot <= 0)
             return 0;
         selectedSlot = self[selectedSlot + 1].selectedSlot;
-        int n = -1;
+        int result = -1;
         if (selectedSlot == -1)
             return 0;
         if (selectedSlot != 170 && selectedSlot != 155 && selectedSlot != 154 && selectedSlot != 153 && selectedSlot != 149 && selectedSlot != 148)
         {
             if (selectedSlot == 151 || selectedSlot == 150 || selectedSlot == 147 || selectedSlot == 146 || selectedSlot == 145)
-                n = 2;
+                result = 2;
         }
         else
-            n = 4;
-        if (n != -1)
-            return n;
+            result = 4;
+        if (result != -1)
+            return result;
         if (int16_t(*(WeaponList + (selectedSlot * 20 + 9108)).as<uint16_t>()) & 2)
             return 1;
         if (selectedSlot == 235)

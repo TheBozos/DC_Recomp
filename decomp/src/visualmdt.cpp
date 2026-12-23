@@ -18,30 +18,30 @@ namespace dc::game
 
     // int CVisualMDTVu1::DrawVu1(unsigned int *, float (*)[4], RenderInfo *, VU1_PROGRAM, ...): the model's packet
     // built at a buffer.
-    DC_FUNCTION(0x1360e0, "DrawVu1__13CVisualMDTVu1FPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualMDTVu1_DrawVu1, (Pointer<CVisualMDTVu1> self, Pointer<int> current, Pointer<FMatrix> matrix, int mgRenderInfo2, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x1360e0, "DrawVu1__13CVisualMDTVu1FPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualMDTVu1_DrawVu1, (Pointer<CVisualMDTVu1> self, Pointer<int> current, Pointer<FMatrix> matrix, int mgRenderInfo2, int program, int colors, int colorCount, int keepLights))
     {
         self->vuData = AddressOf(self, vuData0)[*DBuffID];
         if (self->allocEachDraw)
             self->vuData = CDataAlloc2_1_Alloc64(*ActiveData, self->vuDataSize).address;
-        int packetWords = CVisualVu1_DrawVu12(self, current, matrix, mgRenderInfo2, a4, a5, a6, a7);
+        int packetWords = CVisualVu1_DrawVu12(self, current, matrix, mgRenderInfo2, program, colors, colorCount, keepLights);
         self->vuData = AddressOf(self, vuData0)[*DBuffID];
         return packetWords;
     }
 
     // int CVisualMDTVu1::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, ...): the model's packet
     // built in a VIF1 packet.
-    DC_FUNCTION(0x136200, "DrawVu1__13CVisualMDTVu1FP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualMDTVu1_DrawVu12, (Pointer<CVisualMDTVu1> self, int vif1Packet, Pointer<FMatrix> matrix, int mgRenderInfo2, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x136200, "DrawVu1__13CVisualMDTVu1FP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualMDTVu1_DrawVu12, (Pointer<CVisualMDTVu1> self, int vif1Packet, Pointer<FMatrix> matrix, int mgRenderInfo2, int program, int colors, int colorCount, int keepLights))
     {
         self->vuData = AddressOf(self, vuData0)[*DBuffID];
-        return CVisualVu1_DrawVu1(self, vif1Packet, matrix, mgRenderInfo2, a4, a5, a6, a7);
+        return CVisualVu1_DrawVu1(self, vif1Packet, matrix, mgRenderInfo2, program, colors, colorCount, keepLights);
     }
 
     // SetVuData(int, P *, unsigned int, P *, P, P, i): a leaf (no calls).
-    DC_FUNCTION(0x135970, "SetVuData__FiP1PUiP1P1P1P1i", int, SetVuData, (int a0, Pointer<int> out, Pointer<int> a2, int a3, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x135970, "SetVuData__FiP1PUiP1P1P1P1i", int, SetVuData, (int count, Pointer<int> out, Pointer<int> indexes, int vertices, int normals, int texCoords, int colors, int primitive))
     {
-        *out = a0 | 32768;
+        *out = count | 32768;
         Pointer<int> words;
-        if (a7 != 4)
+        if (primitive != 4)
         {
             out[1] = 0x302dc000;
             words = out + 2;
@@ -53,40 +53,40 @@ namespace dc::game
         }
         *words = 1042;
         words[1] = 0;
-        words[2] = a0;
-        words[3] = a7;
-        if (a6)
+        words[2] = count;
+        words[3] = primitive;
+        if (colors)
             words[4] = 256;
         else
             words[4] = 0;
         int address = int((out + 8).address);
-        int n = a0 << 4;
+        int n = count << 4;
         int address2 = address + n;
         int address3 = address2 + n;
         int address4 = address3 + n;
-        for (int i = a0; turn(i > 0); i--)
+        for (int i = count; turn(i > 0); i--)
         {
-            *Pointer<Quad>(address) = *Pointer<Quad>(a3 + (*a2 << 4));
+            *Pointer<Quad>(address) = *Pointer<Quad>(vertices + (*indexes << 4));
             address += 16;
-            *Pointer<Quad>(address2) = *Pointer<Quad>(a4 + (a2[1] << 4));
+            *Pointer<Quad>(address2) = *Pointer<Quad>(normals + (indexes[1] << 4));
             address2 += 16;
-            *Pointer<Quad>(address3) = *Pointer<Quad>(a5 + (a2[2] << 4));
+            *Pointer<Quad>(address3) = *Pointer<Quad>(texCoords + (indexes[2] << 4));
             address3 += 16;
-            a2 += 3;
-            if (a6)
+            indexes += 3;
+            if (colors)
             {
-                *Pointer<Quad>(address4) = *Pointer<Quad>(a6 + (*a2 << 4));
+                *Pointer<Quad>(address4) = *Pointer<Quad>(colors + (*indexes << 4));
                 address4 += 16;
-                a2++;
+                indexes++;
             }
         }
-        if (a6)
-            return (a0 << 2) + 2;
-        return a0 * 3 + 2;
+        if (colors)
+            return (count << 2) + 2;
+        return count * 3 + 2;
     }
 
     // CVisualMDTVu1::RemakeData(unsigned int *): it calls CVisualVu1::CreateVUdataFromMDTRemake.
-    DC_FUNCTION(0x136240, "RemakeData__13CVisualMDTVu1FPUi", int, CVisualMDTVu1_RemakeData, (Pointer<CVisualMDTVu1> self, Pointer<int> a1))
+    DC_FUNCTION(0x136240, "RemakeData__13CVisualMDTVu1FPUi", int, CVisualMDTVu1_RemakeData, (Pointer<CVisualMDTVu1> self, Pointer<int> unused))
     {
         int mdtData = self->mdtData.address;
         if (!mdtData)
@@ -96,10 +96,10 @@ namespace dc::game
 
     // CVisualShadow::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int): it calls
     // CDataAlloc2_1_::Align64, CVisualShadow::CreateVUdataShadowCLIP, CDataAlloc2_1_::Alloc, CVisualMDTVu1::DrawVu1.
-    DC_FUNCTION(0x1363e0, "DrawVu1__13CVisualShadowFP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualShadow_DrawVu12, (Pointer<CVisualShadow> self, int vif1Packet, Pointer<FMatrix> matrix, Pointer<MgRenderInfo> mgRenderInfo2, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x1363e0, "DrawVu1__13CVisualShadowFP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualShadow_DrawVu12, (Pointer<CVisualShadow> self, int vif1Packet, Pointer<FMatrix> matrix, Pointer<MgRenderInfo> mgRenderInfo2, int program, int colors, int colorCount, int keepLights))
     {
         if (mgRenderInfo2->drawMode != 2)
-            return CVisualMDTVu1_DrawVu12(self, vif1Packet, matrix, mgRenderInfo2, a4, a5, a6, a7);
+            return CVisualMDTVu1_DrawVu12(self, vif1Packet, matrix, mgRenderInfo2, program, colors, colorCount, keepLights);
         int vuBuffer = self->vuBuffer0;
         int vuBuffer2 = self->vuBuffer1;
         int vuDataSize = self->vuDataSize;
@@ -109,7 +109,7 @@ namespace dc::game
         CDataAlloc2_1_Alloc(*ActiveData, createVUdataShadowCLIP);
         self->vuBuffer0 = self->vuData.address;
         self->vuBuffer1 = self->vuData.address;
-        int packetWords = CVisualMDTVu1_DrawVu12(self, vif1Packet, matrix, mgRenderInfo2, a4, a5, a6, a7);
+        int packetWords = CVisualMDTVu1_DrawVu12(self, vif1Packet, matrix, mgRenderInfo2, program, colors, colorCount, keepLights);
         self->vuBuffer0 = vuBuffer;
         self->vuBuffer1 = vuBuffer2;
         self->vuDataSize = vuDataSize;
@@ -117,7 +117,7 @@ namespace dc::game
     }
 
     // CVisualShadow::RemakeData(unsigned int *): it calls CVisualShadow::CreateVUdataShadow.
-    DC_FUNCTION(0x136840, "RemakeData__13CVisualShadowFPUi", int, CVisualShadow_RemakeData, (Pointer<CVisualShadow> self, Pointer<int> a1))
+    DC_FUNCTION(0x136840, "RemakeData__13CVisualShadowFPUi", int, CVisualShadow_RemakeData, (Pointer<CVisualShadow> self, Pointer<int> unused))
     {
         if (!self->mdtData)
             return 0;
@@ -384,7 +384,7 @@ namespace dc::game
 
     // CVisualVu1::CreateVUdataFromMDT(unsigned int *, unsigned int *, int, int): it calls
     // CTextureManager::GetTextureHandle, CTextureManager::GetTexture, SetTEX0, SetMaterial, SetVuData.
-    DC_FUNCTION(0x135aa0, "CreateVUdataFromMDT__10CVisualVu1FPUiPUiii", int, CVisualVu1_CreateVUdataFromMDT, (Pointer<CVisualVu1> self, Pointer<int> vuData, Pointer<int> model, int a3, int a4))
+    DC_FUNCTION(0x135aa0, "CreateVUdataFromMDT__10CVisualVu1FPUiPUiii", int, CVisualVu1_CreateVUdataFromMDT, (Pointer<CVisualVu1> self, Pointer<int> vuData, Pointer<int> model, int unused, int unused2))
     {
         Frame<0x140> frame;
         Pointer<Quad> values(frame + 0x130);
@@ -398,12 +398,12 @@ namespace dc::game
         uint32_t address3 = model.address + model[12];
         if (model[12] <= 0)
             address3 = address;
-        int n6 = model.address + model[8];
+        int colors = model.address + model[8];
         int n7;
         if (model[8] <= 0)
         {
             n7 = 3;
-            n6 = 0;
+            colors = 0;
         }
         else
             n7 = 4;
@@ -413,38 +413,38 @@ namespace dc::game
         for (int i2 = 0; turn(i2 < int(count)); i2++)
         {
             int i3 = words[1];
-            uint32_t n10 = *words;
+            uint32_t primitive = *words;
             int n11 = words[2];
-            int n12 = address4 + n11 * 96;
+            int material = address4 + n11 * 96;
             words += 3;
             if (n11 != -1)
             {
-                int textureHandle = CTextureManager_GetTextureHandle(TexManager, n12 + 52, -1);
+                int textureHandle = CTextureManager_GetTextureHandle(TexManager, material + 52, -1);
                 Pointer<CTexture> texture = CTextureManager_GetTexture(TexManager, textureHandle);
                 Pointer<CTexture> texture2 = CTextureManager_GetTexture(TexManager, textureHandle);
                 int n13 = i + SetTEX0(vuData + i, texture->tex0, texture2->tex1);
-                i = n13 + SetMaterial(vuData + n13, n12);
+                i = n13 + SetMaterial(vuData + n13, material);
             }
             int n13 = 54;
-            if (n6)
+            if (colors)
                 n13 = 33;
             int flag = 0;
             for (; turn(i3 > 0); i3 -= n13)
             {
-                int n14 = n13;
+                int count2 = n13;
                 if (i3 < n13)
-                    n14 = i3;
+                    count2 = i3;
                 vuData[i] = 0;
                 vuData[i + 1] = 0;
                 vuData[i + 2] = 0;
                 vuData[i + 3] = 0x6c008000;
-                int setVuData = SetVuData(n14, vuData + (i + 4), words, address, address2, address3, n6, n10);
-                if (n10 == 4 && n13 < i3)
+                int setVuData = SetVuData(count2, vuData + (i + 4), words, address, address2, address3, colors, primitive);
+                if (primitive == 4 && n13 < i3)
                 {
                     words = Pointer<int>(words.address - (n7 << 3));
                     i3 += 2;
                 }
-                words = words + n14 * n7;
+                words = words + count2 * n7;
                 vuData[i + 3] |= setVuData << 16;
                 vuData[i + 4 + setVuData * 4] = 0;
                 vuData[i + 4 + setVuData * 4 + 1] = 0;
@@ -479,7 +479,7 @@ namespace dc::game
     DC_REPLACED(0x135aa0);
 
     // CVisualVu1::CreateVUdataFromMDTRemake(unsigned int *, unsigned int *, int): it calls SetMaterial.
-    DC_FUNCTION(0x135e50, "CreateVUdataFromMDTRemake__10CVisualVu1FPUiPUii", int, CVisualVu1_CreateVUdataFromMDTRemake, (Pointer<CVisualVu1> self, Pointer<int> vuData, Pointer<int> mdtData, int a3))
+    DC_FUNCTION(0x135e50, "CreateVUdataFromMDTRemake__10CVisualVu1FPUiPUii", int, CVisualVu1_CreateVUdataFromMDTRemake, (Pointer<CVisualVu1> self, Pointer<int> vuData, Pointer<int> mdtData, int unused))
     {
         int i = 0;
         uint32_t n = 0;
@@ -562,10 +562,10 @@ namespace dc::game
 
     // CVisualShadow::DrawVu1(unsigned int *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int): it calls
     // CDataAlloc2_1_::Align64, CVisualShadow::CreateVUdataShadowCLIP, CDataAlloc2_1_::Alloc, CVisualMDTVu1::DrawVu1.
-    DC_FUNCTION(0x136290, "DrawVu1__13CVisualShadowFPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualShadow_DrawVu1, (Pointer<CVisualShadow> self, Pointer<int> a1, Pointer<FMatrix> matrix, Pointer<MgRenderInfo> mgRenderInfo2, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x136290, "DrawVu1__13CVisualShadowFPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualShadow_DrawVu1, (Pointer<CVisualShadow> self, Pointer<int> current, Pointer<FMatrix> matrix, Pointer<MgRenderInfo> mgRenderInfo2, int program, int colors, int colorCount, int keepLights))
     {
         if (mgRenderInfo2->drawMode != 2)
-            return CVisualMDTVu1_DrawVu1(self, a1, matrix, mgRenderInfo2, a4, a5, a6, a7);
+            return CVisualMDTVu1_DrawVu1(self, current, matrix, mgRenderInfo2, program, colors, colorCount, keepLights);
         int vuBuffer = self->vuBuffer0;
         int vuBuffer2 = self->vuBuffer1;
         int vuDataSize = self->vuDataSize;
@@ -575,7 +575,7 @@ namespace dc::game
         CDataAlloc2_1_Alloc(*ActiveData, createVUdataShadowCLIP);
         self->vuBuffer0 = self->vuData.address;
         self->vuBuffer1 = self->vuData.address;
-        int packetWords = CVisualMDTVu1_DrawVu1(self, a1, matrix, mgRenderInfo2, a4, a5, a6, a7);
+        int packetWords = CVisualMDTVu1_DrawVu1(self, current, matrix, mgRenderInfo2, program, colors, colorCount, keepLights);
         self->vuBuffer0 = vuBuffer;
         self->vuBuffer1 = vuBuffer2;
         self->vuDataSize = vuDataSize;

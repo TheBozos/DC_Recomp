@@ -268,9 +268,9 @@ namespace dc::game
     }
 
     // FrameNameComp(char *, char *): it calls StrCmp.
-    DC_FUNCTION(0x1286e0, "FrameNameComp__FPcPc", int, FrameNameComp, (Pointer<char> a0, Pointer<char> a1))
+    DC_FUNCTION(0x1286e0, "FrameNameComp__FPcPc", int, FrameNameComp, (Pointer<char> nameA, Pointer<char> nameB))
     {
-        return StrCmp(a0, a1);
+        return StrCmp(nameA, nameB);
     }
 
     // CFrame::ScaleBoundBox(float *): it calls sceVu0AddVector, sceVu0ScaleVector, sceVu0SubVector.
@@ -408,7 +408,7 @@ namespace dc::game
     }
 
     // CFrame::DrawVu1(sceVif1Packet *, RenderInfo *): a leaf (no calls).
-    DC_FUNCTION(0x12a1b0, "DrawVu1__6CFrameFP13sceVif1PacketP10RenderInfo", int, CFrame_DrawVu12, (Pointer<CFrame> self, int a1, int a2))
+    DC_FUNCTION(0x12a1b0, "DrawVu1__6CFrameFP13sceVif1PacketP10RenderInfo", int, CFrame_DrawVu12, (Pointer<CFrame> self, int packet, int unused))
     {
         return 0;
     }
@@ -421,26 +421,26 @@ namespace dc::game
     }
 
     // CVisualVu1::RemakeData(unsigned int *): a leaf (no calls).
-    DC_FUNCTION(0x134bb0, "RemakeData__10CVisualVu1FPUi", int, CVisualVu1_RemakeData, (Pointer<CVisualVu1> self, Pointer<int> a1))
+    DC_FUNCTION(0x134bb0, "RemakeData__10CVisualVu1FPUi", int, CVisualVu1_RemakeData, (Pointer<CVisualVu1> self, Pointer<int> unused))
     {
         return 0;
     }
 
     // SetMaterial(unsigned int *, MDT_MATERIAL *): a leaf (no calls).
-    DC_FUNCTION(0x134d40, "SetMaterial__FPUiP12MDT_MATERIAL", int, SetMaterial, (Pointer<int> out, int a1))
+    DC_FUNCTION(0x134d40, "SetMaterial__FPUiP12MDT_MATERIAL", int, SetMaterial, (Pointer<int> out, int material))
     {
         Frame<0x10> frame;
         Pointer<Quad> values(frame + 0x0);
-        if (!a1)
+        if (!material)
             return 20;
         *out = 0;
         out[1] = 0;
         out[2] = 0;
         out[3] = 0x6c040025;
         copyBytes(values, 0x250eb0, 16);
-        *(out + 4).as<Quad>() = *Pointer<Quad>(a1);
-        *(out + 8).as<Quad>() = *Pointer<Quad>(a1 + 16);
-        *(out + 12).as<Quad>() = *Pointer<Quad>(a1 + 32);
+        *(out + 4).as<Quad>() = *Pointer<Quad>(material);
+        *(out + 8).as<Quad>() = *Pointer<Quad>(material + 16);
+        *(out + 12).as<Quad>() = *Pointer<Quad>(material + 32);
         *(out + 16).as<Quad>() = values[0];
         return 20;
     }
@@ -634,7 +634,7 @@ namespace dc::game
 
     // CFrame::GetBoundBox(CBoxVu0 *, int): it calls sceVu0CopyVector, sceVu0ApplyMatrix, VectorMaxMin,
     // CFrame::GetBoundBox.
-    DC_FUNCTION(0x128790, "GetBoundBox__6CFrameFP7CBoxVu0i", void, CFrame_GetBoundBox, (Pointer<CFrame> self, int a1, int a2))
+    DC_FUNCTION(0x128790, "GetBoundBox__6CFrameFP7CBoxVu0i", void, CFrame_GetBoundBox, (Pointer<CFrame> self, int box, int children))
     {
         Frame<0xa0> frame;
         Pointer<FVector> vector(frame + 0x50);
@@ -646,77 +646,77 @@ namespace dc::game
         *vector2 = {self->boxA.x, self->boxA.y, self->boxA.z, 1.0f};
         if (!self->parent)
         {
-            sceVu0CopyVector(a1 + 16, vector);
-            sceVu0CopyVector(a1, vector2);
+            sceVu0CopyVector(box + 16, vector);
+            sceVu0CopyVector(box, vector2);
         }
         else
         {
-            sceVu0ApplyMatrix(a1, AddressOf(self, restMatrix), AddressOf(self, boxCorners[0]));
-            sceVu0CopyVector(a1 + 16, a1);
+            sceVu0ApplyMatrix(box, AddressOf(self, restMatrix), AddressOf(self, boxCorners[0]));
+            sceVu0CopyVector(box + 16, box);
             for (int i = 1; turn(i < 8); i++)
             {
                 sceVu0ApplyMatrix(transformed, AddressOf(self, restMatrix), AddressOf(self, boxCorners[i]));
-                int n = a1 + 16;
-                VectorMaxMin2(a1, n, transformed, a1, n);
+                int n = box + 16;
+                VectorMaxMin2(box, n, transformed, box, n);
             }
         }
-        if (a2)
+        if (children)
         {
             for (Pointer<CFrame> child = self->child; turn(child); child = child->brother)
             {
                 CFrame_GetBoundBox(child, boundBox, 1);
-                int n = a1 + 16;
-                VectorMaxMin3(a1, n, a1, n, boundBox, vector3);
+                int n = box + 16;
+                VectorMaxMin3(box, n, box, n, boundBox, vector3);
             }
         }
     }
 
     // CFrame::SetAttr(CFrameAttr &, int, int): it calls CFrame::SetAttr.
-    DC_FUNCTION(0x128b50, "SetAttr__6CFrameFR10CFrameAttrii", void, CFrame_SetAttr, (Pointer<CFrame> self, Pointer<FrameAttributes> frameAttributes, int a2, int a3))
+    DC_FUNCTION(0x128b50, "SetAttr__6CFrameFR10CFrameAttrii", void, CFrame_SetAttr, (Pointer<CFrame> self, Pointer<FrameAttributes> frameAttributes, int children, int mode))
     {
-        if (!a3)
+        if (!mode)
             copyBlock(AddressOf(self, attr), frameAttributes, 96, 32);
         else
         {
-            if (a3 & 1)
+            if (mode & 1)
                 self->attr.drawFlags = uint16_t(frameAttributes->drawFlags);
-            if (a3 & 2)
+            if (mode & 2)
                 self->attr.attrFloat = frameAttributes->attrFloat;
-            if (a3 & 4)
+            if (mode & 4)
                 self->attr.scissor = uint8_t(frameAttributes->scissor);
-            if (a3 & 8)
+            if (mode & 8)
                 self->attr.byte09 = uint8_t(frameAttributes->byte09);
-            if (a3 & 16)
+            if (mode & 16)
                 self->attr.visualDirty = uint8_t(frameAttributes->visualDirty);
-            if (a3 & 32)
+            if (mode & 32)
                 self->attr.renderBit = uint8_t(frameAttributes->renderBit);
-            if (a3 & 64)
+            if (mode & 64)
                 self->attr.renderByte = uint8_t(frameAttributes->renderByte);
-            if (a3 & 128)
+            if (mode & 128)
                 self->attr.byte0D = uint8_t(frameAttributes->byte0D);
-            if (a3 & 256)
+            if (mode & 256)
                 self->attr.word10 = frameAttributes->word10;
-            if (a3 & 512)
+            if (mode & 512)
                 self->attr.ownLight = uint8_t(frameAttributes->ownLight);
-            if (a3 & 1024)
+            if (mode & 1024)
                 *AddressOf(self, attr.ambientR).as<Quad>() = *AddressOf(frameAttributes, ambientR).as<Quad>();
-            if (a3 & 2048)
+            if (mode & 2048)
                 self->attr.alphaRef = uint16_t(frameAttributes->alphaRef);
-            if (a3 & 4096)
+            if (mode & 4096)
                 self->attr.zWrite = uint8_t(frameAttributes->zWrite);
-            if (a3 & 8192)
+            if (mode & 8192)
                 self->attr.renderAttr = uint16_t(frameAttributes->renderAttr);
-            if (a3 & 16384)
+            if (mode & 16384)
                 self->attr.billboard = uint16_t(frameAttributes->billboard);
-            if (a3 & 32768)
+            if (mode & 32768)
                 self->attr.blend = uint16_t(frameAttributes->blend);
-            if (a3 & 0x10000)
+            if (mode & 0x10000)
                 self->attr.zAlways = uint8_t(frameAttributes->zAlways);
         }
-        if (a2)
+        if (children)
         {
             for (Pointer<CFrame> child = self->child; turn(child); child = child->brother)
-                CFrame_SetAttr(child, frameAttributes, 1, a3);
+                CFrame_SetAttr(child, frameAttributes, 1, mode);
         }
     }
 
@@ -792,7 +792,7 @@ namespace dc::game
 
     // CFrameVu1::DrawVu1(unsigned int *, RenderInfo *): it calls CFrame::GetWorldPosition, CFrame::GetLWMatrix,
     // DistVector, sceVu0CopyMatrix, sceVu0SubVector, sceVu0Normalize, sceVu0UnitMatrix, sceVu0ScaleVector and others.
-    DC_FUNCTION(0x129400, "DrawVu1__9CFrameVu1FPUiP10RenderInfo", int, CFrameVu1_DrawVu1, (Pointer<CFrameVu1> self, Pointer<int> a1, Pointer<MgRenderInfo> mgRenderInfo2))
+    DC_FUNCTION(0x129400, "DrawVu1__9CFrameVu1FPUiP10RenderInfo", int, CFrameVu1_DrawVu1, (Pointer<CFrameVu1> self, Pointer<int> out, Pointer<MgRenderInfo> mgRenderInfo2))
     {
         Frame<0x2f0> frame;
         Pointer<FrameDrawVu1Frame> frameDrawVu1Frame(frame + 0x0);
@@ -815,7 +815,7 @@ namespace dc::game
         R5900Context *ctx = g_machine.ctx;
         auto &vf = ctx->vu0_vf;
         auto &acc = ctx->vu0_acc;
-        int address = a1.address;
+        int address = out.address;
         int n = address;
         *local = {0.0f, 0.0f, 0.0f, 1.0f};
         int n2 = 0;
@@ -913,9 +913,9 @@ namespace dc::game
         }
         else
             CFrame_GetLWMatrix(self, worldMatrix);
-        int n4;
+        int result;
         if (!(self->attr.drawFlags & 1) && self->attr.drawFlags & 2)
-            n4 = 0;
+            result = 0;
         else
         {
             if (mgRenderInfo2->drawMode)
@@ -1189,22 +1189,22 @@ namespace dc::game
                         address += callAt<int>(child->vtable->drawVu1, child, address, mgRenderInfo2) << 2;
                 }
             }
-            n4 = (address - n) >> 2;
+            result = (address - n) >> 2;
         }
-        return n4;
+        return result;
     }
 
     // ShadowMatrix(float (*)[4], float (*)[4], float *, float *): it calls sceVu0CopyVector, sceVu0InnerProduct,
     // sceVu0Normalize.
-    DC_FUNCTION(0x128f00, "ShadowMatrix__FPA4_fPA4_fPfPf", void, ShadowMatrix, (Pointer<FMatrix> matrix, Pointer<FMatrix> matrix2, Pointer<Float> a2, Pointer<Float> a3))
+    DC_FUNCTION(0x128f00, "ShadowMatrix__FPA4_fPA4_fPfPf", void, ShadowMatrix, (Pointer<FMatrix> matrix, Pointer<FMatrix> matrix2, Pointer<Float> shadowPoint, Pointer<Float> shadowNormal))
     {
         Frame<0x90> frame;
         Pointer<FVector> direction(frame + 0x60);
         Pointer<FVector> vector(frame + 0x70);
         Pointer<FVector> vector2(frame + 0x80);
         *direction = {matrix2->m00, matrix2->m10, matrix2->m20, 0.0f};
-        sceVu0CopyVector(vector, a2);
-        sceVu0CopyVector(vector2, a3);
+        sceVu0CopyVector(vector, shadowPoint);
+        sceVu0CopyVector(vector2, shadowNormal);
         Float dot = sceVu0InnerProduct(vector2, vector);
         if (0.0f == dot)
         {
@@ -1244,7 +1244,7 @@ namespace dc::game
     }
 
     // CFrame::DrawVu1(unsigned int *, RenderInfo *): a leaf (no calls).
-    DC_FUNCTION(0x12a1a0, "DrawVu1__6CFrameFPUiP10RenderInfo", int, CFrame_DrawVu1, (Pointer<CFrame> self, Pointer<int> a1, int a2))
+    DC_FUNCTION(0x12a1a0, "DrawVu1__6CFrameFPUiP10RenderInfo", int, CFrame_DrawVu1, (Pointer<CFrame> self, Pointer<int> unused, int unused2))
     {
         return 0;
     }
@@ -1264,13 +1264,13 @@ namespace dc::game
     }
 
     // SetTextureInfo(CTexture *, char *, unsigned char *): it calls strcmp, SetTextureInfo.
-    DC_FUNCTION(0x134a90, "SetTextureInfo__FP8CTexturePcPUc", void, SetTextureInfo2, (Pointer<CTexture> texture, Pointer<char> a1, Pointer<int> a2))
+    DC_FUNCTION(0x134a90, "SetTextureInfo__FP8CTexturePcPUc", void, SetTextureInfo2, (Pointer<CTexture> texture, Pointer<char> textureHeader, Pointer<int> tim2Header))
     {
-        Pointer<int> words = a2 + 4;
-        for (int i = 0; turn(uint32_t(i) < uint32_t(a2[1])); i++, words += 12)
+        Pointer<int> words = tim2Header + 4;
+        for (int i = 0; turn(uint32_t(i) < uint32_t(tim2Header[1])); i++, words += 12)
         {
-            if (!a1 || !*a1 || !strcmp(words, a1))
-                SetTextureInfo(texture, words, a2.address + words[8]);
+            if (!textureHeader || !*textureHeader || !strcmp(words, textureHeader))
+                SetTextureInfo(texture, words, tim2Header.address + words[8]);
         }
     }
 
@@ -1294,13 +1294,13 @@ namespace dc::game
     }
 
     // __nw(...): a leaf (no calls).
-    DC_FUNCTION(0x127b80, "__nw__FUiP1", int, operator_new, (int a0, int n1_Alloc))
+    DC_FUNCTION(0x127b80, "__nw__FUiP1", int, operator_new, (int unused, int n1_Alloc))
     {
         return n1_Alloc;
     }
 
     // __nwa(...): a leaf (no calls).
-    DC_FUNCTION(0x127b90, "__nwa__FUiP1", int, operator_new_array, (int a0, int n1_Alloc))
+    DC_FUNCTION(0x127b90, "__nwa__FUiP1", int, operator_new_array, (int unused, int n1_Alloc))
     {
         return n1_Alloc;
     }
@@ -1360,38 +1360,38 @@ namespace dc::game
     }
 
     // SetGsReg3(unsigned int *, unsigned long *, unsigned long *, unsigned long *): a leaf (no calls).
-    DC_FUNCTION(0x129360, "SetGsReg3__FPUiPUlPUlPUl", int, SetGsReg3, (int a0, Pointer<uint64_t> a1, Pointer<uint64_t> a2, Pointer<uint64_t> a3))
+    DC_FUNCTION(0x129360, "SetGsReg3__FPUiPUlPUlPUl", int, SetGsReg3, (int packet, Pointer<uint64_t> alpha, Pointer<uint64_t> testReg, Pointer<uint64_t> zbuf))
     {
-        *Pointer<uint32_t>(a0) = 0x10000005;
-        *Pointer<uint32_t>(a0 + 4) = 0;
-        *Pointer<uint32_t>(a0 + 8) = 0;
-        *Pointer<uint32_t>(a0 + 12) = 0;
-        *Pointer<uint32_t>(a0 + 16) = 0;
-        *Pointer<uint32_t>(a0 + 20) = 0;
-        *Pointer<uint32_t>(a0 + 24) = 0;
-        *Pointer<uint32_t>(a0 + 28) = 0x50000004;
-        *Pointer<uint32_t>(a0 + 32) = 32769;
-        *Pointer<uint32_t>(a0 + 36) = 0x30000000;
-        *Pointer<uint32_t>(a0 + 40) = 3822;
-        *Pointer<uint32_t>(a0 + 44) = 0;
-        *Pointer<uint64_t>(a0 + 48) = *a1;
-        *Pointer<uint32_t>(a0 + 56) = 71;
-        *Pointer<uint32_t>(a0 + 60) = 0;
-        *Pointer<uint64_t>(a0 + 64) = *a2;
-        *Pointer<uint32_t>(a0 + 72) = 78;
-        *Pointer<uint32_t>(a0 + 76) = 0;
-        *Pointer<uint64_t>(a0 + 80) = *a3;
-        *Pointer<uint32_t>(a0 + 88) = 66;
-        *Pointer<uint32_t>(a0 + 92) = 0;
+        *Pointer<uint32_t>(packet) = 0x10000005;
+        *Pointer<uint32_t>(packet + 4) = 0;
+        *Pointer<uint32_t>(packet + 8) = 0;
+        *Pointer<uint32_t>(packet + 12) = 0;
+        *Pointer<uint32_t>(packet + 16) = 0;
+        *Pointer<uint32_t>(packet + 20) = 0;
+        *Pointer<uint32_t>(packet + 24) = 0;
+        *Pointer<uint32_t>(packet + 28) = 0x50000004;
+        *Pointer<uint32_t>(packet + 32) = 32769;
+        *Pointer<uint32_t>(packet + 36) = 0x30000000;
+        *Pointer<uint32_t>(packet + 40) = 3822;
+        *Pointer<uint32_t>(packet + 44) = 0;
+        *Pointer<uint64_t>(packet + 48) = *alpha;
+        *Pointer<uint32_t>(packet + 56) = 71;
+        *Pointer<uint32_t>(packet + 60) = 0;
+        *Pointer<uint64_t>(packet + 64) = *testReg;
+        *Pointer<uint32_t>(packet + 72) = 78;
+        *Pointer<uint32_t>(packet + 76) = 0;
+        *Pointer<uint64_t>(packet + 80) = *zbuf;
+        *Pointer<uint32_t>(packet + 88) = 66;
+        *Pointer<uint32_t>(packet + 92) = 0;
         return 24;
     }
     DC_REPLACED(0x129360);
 
     // CFrameVu1::DrawVu1(sceVif1Packet *, RenderInfo *): it calls sceVif1PkTerminate, sceVif1PkReserve.
-    DC_FUNCTION(0x12a110, "DrawVu1__9CFrameVu1FP13sceVif1PacketP10RenderInfo", int, CFrameVu1_DrawVu12, (Pointer<CFrameVu1> self, Pointer<Vif1Packet> vif1Packet, int a2))
+    DC_FUNCTION(0x12a110, "DrawVu1__9CFrameVu1FP13sceVif1PacketP10RenderInfo", int, CFrameVu1_DrawVu12, (Pointer<CFrameVu1> self, Pointer<Vif1Packet> vif1Packet, int renderInfo))
     {
         sceVif1PkTerminate(vif1Packet.address);
-        int drawVu = self->vtable->drawVu1(self, vif1Packet->current, a2);
+        int drawVu = self->vtable->drawVu1(self, vif1Packet->current, renderInfo);
         sceVif1PkReserve(vif1Packet.address, drawVu);
         return drawVu;
     }
@@ -1399,10 +1399,10 @@ namespace dc::game
 
     // CVisualVu1::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int): it calls
     // sceVif1PkTerminate, CVisualVu1::DrawVu1, sceVif1PkReserve.
-    DC_FUNCTION(0x134bc0, "DrawVu1__10CVisualVu1FP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualVu1_DrawVu1, (Pointer<CVisualVu1> self, Pointer<Vif1Packet> vif1Packet, Pointer<FMatrix> matrix, int mgRenderInfo2, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x134bc0, "DrawVu1__10CVisualVu1FP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualVu1_DrawVu1, (Pointer<CVisualVu1> self, Pointer<Vif1Packet> vif1Packet, Pointer<FMatrix> matrix, int mgRenderInfo2, int program, int colors, int colorCount, int keepLights))
     {
         sceVif1PkTerminate(vif1Packet.address);
-        int packetWords = CVisualVu1_DrawVu12(self, vif1Packet->current, matrix, mgRenderInfo2, a4, a5, a6, a7);
+        int packetWords = CVisualVu1_DrawVu12(self, vif1Packet->current, matrix, mgRenderInfo2, program, colors, colorCount, keepLights);
         sceVif1PkReserve(vif1Packet.address, packetWords);
         return packetWords;
     }
@@ -1411,7 +1411,7 @@ namespace dc::game
     // CVisualVu1::DrawVu1(unsigned int *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int): it calls
     // sceVu0CopyVector, MulMatrix, sceVu0ScaleVector, sceVu0CopyMatrix, sceVu0InversMatrix, sceVu0ApplyMatrix,
     // SetShadowData.
-    DC_FUNCTION(0x135000, "DrawVu1__10CVisualVu1FPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualVu1_DrawVu12, (Pointer<CVisualVu1> self, Pointer<int> current, Pointer<FMatrix> matrix, Pointer<MgRenderInfo> mgRenderInfo2, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x135000, "DrawVu1__10CVisualVu1FPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualVu1_DrawVu12, (Pointer<CVisualVu1> self, Pointer<int> current, Pointer<FMatrix> matrix, Pointer<MgRenderInfo> mgRenderInfo2, int program, int unused, int unused2, int keepLights))
     {
         Frame<0x230> frame;
         Pointer<FVector> shadowPoint(frame + 0xc0);
@@ -1431,7 +1431,7 @@ namespace dc::game
             return 0;
         sceVu0CopyVector(shadowPoint, AddressOf(mgRenderInfo2, shadowPoint));
         sceVu0CopyVector(shadowNormal, AddressOf(mgRenderInfo2, shadowNormal));
-        if (a4 != 6 && a4 != 4 && a4)
+        if (program != 6 && program != 4 && program)
             MulMatrix(product2, AddressOf(mgRenderInfo2, viewMatrix), matrix);
         else
             MulMatrix(product2, AddressOf(mgRenderInfo2, worldToScreen), matrix);
@@ -1454,7 +1454,7 @@ namespace dc::game
         int flag = 0;
         if (!mgRenderInfo2->drawMode && !mgRenderInfo2->skyFlag)
             flag = 1;
-        current[16] = ((a4 == 15) << 8) | ((!mgRenderInfo2->drawMode << 3) | (((mgRenderInfo2->word324 && !mgRenderInfo2->drawMode) << 5) | 64 | ((flag & 255) << 4)));
+        current[16] = ((program == 15) << 8) | ((!mgRenderInfo2->drawMode << 3) | (((mgRenderInfo2->word324 && !mgRenderInfo2->drawMode) << 5) | 64 | ((flag & 255) << 4)));
         current[17] = 0;
         current[18] = 27;
         current[19] = 0;
@@ -1465,7 +1465,7 @@ namespace dc::game
         current[24] = 0;
         current[25] = 0x300003c;
         current[26] = 0x20000aa;
-        current[28] = a4 << 1;
+        current[28] = program << 1;
         current[29] = mgRenderInfo2->frameAttrM;
         current[30] = mgRenderInfo2->drawFlags;
         current[31] = 0;
@@ -1517,7 +1517,7 @@ namespace dc::game
         *(current + 56).as<Quad>() = *scaled3.as<Quad>();
         *(current + 60).as<Quad>() = *value;
         Pointer<int> out = current + 64;
-        if (!a7)
+        if (!keepLights)
         {
             *out.as<Quad>() = *AddressOf(mgRenderInfo2, lightDirs).as<Quad>();
             *(out + 4).as<Quad>() = *AddressOf(mgRenderInfo2, lightDirs.m10).as<Quad>();

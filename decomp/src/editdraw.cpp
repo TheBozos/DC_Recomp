@@ -84,11 +84,11 @@ namespace dc::game
                     f2 = 3.0f;
                     f3 = 3.0f;
                 }
-                int n = fptosi(f2);
-                int n2 = fptosi(f);
-                int n3 = fptosi(f3);
-                int n4 = fptosi(f);
-                CEditGround_Draw(w.editGround, w.editNowTime, 1, n, n2, n3, n4);
+                int drawFlags = fptosi(f2);
+                int lod = fptosi(f);
+                int moreDrawFlags = fptosi(f3);
+                int moreLod = fptosi(f);
+                CEditGround_Draw(w.editGround, w.editNowTime, 1, drawFlags, lod, moreDrawFlags, moreLod);
                 if (w.edDrawSwitches[0])
                 {
                     *at = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -99,9 +99,9 @@ namespace dc::game
                 }
                 CTextureManager_ReloadTexture(TexManager, 0, 2);
                 CTextureAnime_TexAnime(TexAnime, 2);
-                n = fptosi(f2);
-                n2 = fptosi(f);
-                CEditGround_Draw(w.editGround, w.editNowTime, 2, n, n2, 0, 3);
+                int n = fptosi(f2);
+                lod = fptosi(f);
+                CEditGround_Draw(w.editGround, w.editNowTime, 2, n, lod, 0, 3);
                 if (w.edDrawSwitches[0])
                 {
                     *at2 = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -184,15 +184,15 @@ namespace dc::game
             {
                 Pointer<EdEventInfo> edEventInfo(nullptr);
                 int flag = 1;
-                int n = 3;
-                int n2 = values2.address;
+                int drawFlags = 3;
+                int npcDrawFlags = values2.address;
                 if (w.gameMode == 2 || EdSystemMesCheck())
                     flag = 0;
                 if (EdCheckViewMode())
-                    n = 0;
+                    drawFlags = 0;
                 int gameMode = w.gameMode;
                 if (gameMode == 11)
-                    n2 = 0;
+                    npcDrawFlags = 0;
                 else
                 {
                     for (int i = 0; turn(i < 10); i++)
@@ -249,7 +249,7 @@ namespace dc::game
                         }
                     }
                 }
-                EdDrawCharacter(w.edChara, n, 10, EdVillager, n2, flag, edEventInfo);
+                EdDrawCharacter(w.edChara, drawFlags, 10, EdVillager, npcDrawFlags, flag, edEventInfo);
                 break;
             }
             }
@@ -485,7 +485,7 @@ namespace dc::game
 
     // void EdDrawSky(float, CFrameVu1 **, CFrame **, CFrameVu1 *, CCamera *, int *): the town's sky drawn by the time
     // of day (its models' place, scale and turn, the sun and the clouds, their ambient light).
-    DC_FUNCTION(0x187f90, "EdDrawSky__FfPP9CFrameVu1PP6CFrameP9CFrameVu1P7CCameraPi", void, EdDrawSky, (Float editNowTime, Pointer<int> a1, Pointer<CFrame> frame2, Pointer<CFrameVu1> frame3, Pointer<CCamera> camera2, Pointer<int> a5))
+    DC_FUNCTION(0x187f90, "EdDrawSky__FfPP9CFrameVu1PP6CFrameP9CFrameVu1P7CCameraPi", void, EdDrawSky, (Float editNowTime, Pointer<int> skyFrames, Pointer<CFrame> frame2, Pointer<CFrameVu1> frame3, Pointer<CCamera> camera2, Pointer<int> skyFollow))
     {
         Frame<0x160> frame;
         Pointer<EdDrawSkyFrame> edDrawSkyFrame(frame + 0x0);
@@ -507,14 +507,14 @@ namespace dc::game
         }
         if (n2 >= 4)
             n2 = 0;
-        uint32_t frame4 = a1[int(n)];
-        uint32_t frame5 = a1[n2];
+        uint32_t frame4 = skyFrames[int(n)];
+        uint32_t frame5 = skyFrames[n2];
         CCamera_GetPos(camera2, position);
-        if (!*a5)
+        if (!*skyFollow)
             position->x = 0.0f;
-        if (!a5[1])
+        if (!skyFollow[1])
             position->y = 0.0f;
-        if (!a5[2])
+        if (!skyFollow[2])
             position->z = 0.0f;
         sceVu0CopyVector(position2, position);
         position2->y -= 50.0f;
@@ -674,7 +674,7 @@ namespace dc::game
     }
 
     // void EdDrawClock(int, int): the towns' day clock drawn, top right (its face and its hand).
-    DC_FUNCTION(0x17db60, "EdDrawClock__Fii", void, EdDrawClock, (int a0, int a1))
+    DC_FUNCTION(0x17db60, "EdDrawClock__Fii", void, EdDrawClock, (int x, int y))
     {
         Frame<0x90> frame;
         Pointer<IntRect> dest(frame + 0x50);
@@ -689,20 +689,20 @@ namespace dc::game
         CTextureManager_ReloadTexture(TexManager, 0, 20);
         setbilinear(0);
         *source = {0, 0, 88, 80};
-        *dest = {a0 + 520, a1 + 14, 88, 80};
+        *dest = {x + 520, y + 14, 88, 80};
         int vif1Packet = GetVif1Packet();
         set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, "dayclock", -1), dest, source, 128);
         Float editNowTime = 0.5235987f + (3.141592f - 3.141592f * (2.0f * (w.editNowTime / 12.0f)));
         *intRect2 = {88, 0, 22, 40};
-        *intRect = {a0 + 564, a1 + 54, 22, 40};
+        *intRect = {x + 564, y + 54, 22, 40};
         vif1Packet = GetVif1Packet();
         set2DSpriteRot(vif1Packet, CTextureManager_GetTexture2(TexManager, "dayclock", -1), intRect, intRect2, 12, 40, editNowTime, 128);
     }
 
     // EdLimitShadowLight(float (*)[4], float): a leaf (no calls).
-    DC_FUNCTION(0x187f50, "EdLimitShadowLight__FPA4_ff", void, EdLimitShadowLight, (Pointer<FMatrix> matrix, Float a1))
+    DC_FUNCTION(0x187f50, "EdLimitShadowLight__FPA4_ff", void, EdLimitShadowLight, (Pointer<FMatrix> matrix, Float slope))
     {
-        Float m = matrix->m10 * a1;
+        Float m = matrix->m10 * slope;
         matrix->m10 = m;
         if (m >= 1.0f)
             return;
@@ -711,23 +711,23 @@ namespace dc::game
 
     // EdDrawLensFlare(float, CFrame **): it calls fptosi, EdCheckTime, CFrame::SearchFrame, CFrame::GetWorldPosition,
     // fptoui, MGRotTransPers2D, GetVif1Packet, CTextureManager::ReloadTexture and others.
-    DC_FUNCTION(0x188a20, "EdDrawLensFlare__FfPP6CFrame", void, EdDrawLensFlare, (Float now, Pointer<int> a1))
+    DC_FUNCTION(0x188a20, "EdDrawLensFlare__FfPP6CFrame", void, EdDrawLensFlare, (Float now, Pointer<int> frame3))
     {
         Frame<0x90> frame;
         Pointer<FVector> worldPos(frame + 0x60);
         Pointer<IntVector> intVector(frame + 0x70);
         Pointer<FVector> local(frame + 0x80);
         int n = fptosi(now / 3.0f);
-        if (EdCheckTime(now, 10.0f, 4.0f) && a1[n])
+        if (EdCheckTime(now, 10.0f, 4.0f) && frame3[n])
         {
             *local = {0.0f, 0.0f, 0.0f, 1.0f};
             Pointer<CFrame> frame2(nullptr);
             if (!n)
-                frame2 = CFrame_SearchFrame(a1[n], "sun1");
+                frame2 = CFrame_SearchFrame(frame3[n], "sun1");
             if (n == 1)
-                frame2 = CFrame_SearchFrame(a1[n], "sun2");
+                frame2 = CFrame_SearchFrame(frame3[n], "sun2");
             if (n == 3)
-                frame2 = CFrame_SearchFrame(a1[n], "moon");
+                frame2 = CFrame_SearchFrame(frame3[n], "moon");
             if (frame2)
                 CFrame_GetWorldPosition(frame2, worldPos, local);
             if (worldPos->y >= -100.0f)

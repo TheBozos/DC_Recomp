@@ -244,15 +244,15 @@ namespace dc::game
         int partsInfo = CEditPartsInfo_GetPartsInfo(world().edPartsInfo, atla);
         if (!partsInfo)
             return 0;
-        int n = 1;
+        int result = 1;
         int count = 0;
         for (;;)
         {
             if (count >= 6)
-                return n;
+                return result;
             loopTurned();
             if (!(partsInfo + count * 32 + 36))
-                return n;
+                return result;
             if (Pointer<EditPartPiece>(partsInfo + count * 32 + 36)->tipId >= 0 && !Member(EditPartPiece, got, uint32_t(partsInfo + count * 32 + 44)))
                 break;
             count++;

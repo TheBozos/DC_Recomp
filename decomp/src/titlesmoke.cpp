@@ -286,36 +286,36 @@ namespace dc::game
     }
 
     // KageCheck(int): a leaf (no calls).
-    DC_OVERLAY_FUNCTION(title, 0x1dc3480, "KageCheck__Fi", int, KageCheck, (int a0))
+    DC_OVERLAY_FUNCTION(title, 0x1dc3480, "KageCheck__Fi", int, KageCheck, (int actor))
     {
-        if (a0 == 1)
+        if (actor == 1)
             return 0;
-        if (a0 == 3)
+        if (actor == 3)
             return 0;
-        if (a0 == 4)
+        if (actor == 4)
             return 0;
-        if (a0 == 5)
+        if (actor == 5)
             return 0;
-        if (a0 == 14)
+        if (actor == 14)
             return 0;
-        if (a0 == 15)
+        if (actor == 15)
             return 0;
-        if (a0 == 16)
+        if (actor == 16)
             return 0;
-        if (opScript().act < 7 && a0 == 18)
+        if (opScript().act < 7 && actor == 18)
             return 0;
-        if (a0 == 17)
+        if (actor == 17)
             return 0;
-        if (a0 == 19)
+        if (actor == 19)
             return 0;
-        if (a0 == 20)
+        if (actor == 20)
             return 0;
         return 1;
     }
 
     // LightSet(float, float, float, int): it calls sceVu0Normalize, sceVu0CopyMatrix, DistVector, fptosi, rand,
     // MGSetPLight, sceVu0CopyVector, MGSetAmbient.
-    DC_OVERLAY_FUNCTION(title, 0x1dc35b0, "LightSet__Ffffi", void, LightSet, (Float x, Float y, Float z, int a3))
+    DC_OVERLAY_FUNCTION(title, 0x1dc35b0, "LightSet__Ffffi", void, LightSet, (Float x, Float y, Float z, int keepAmbient))
     {
         Frame<0xc0> frame;
         Pointer<FVector> direction(frame + 0x40);
@@ -324,7 +324,7 @@ namespace dc::game
         Pointer<FVector> vector2(frame + 0xa0);
         Pointer<FVector> color2(frame + 0xb0);
         direction->x = -x;
-        if (!a3)
+        if (!keepAmbient)
             direction->y = 50.1f;
         else
             direction->y = 250.1f;

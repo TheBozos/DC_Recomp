@@ -16,7 +16,7 @@ namespace dc::game
 
     // CFrame::PickUpNearPoly(CCPoly *, const CBoxVu0 &): it calls CFrame::GetLWMatrix, CFrame::GetInverseMatrix,
     // ApplyMatrixN, VectorMaxMin, pre_trance_normal, trance_normal, CFrame::PickUpNearPoly.
-    DC_FUNCTION(0x12a390, "PickUpNearPoly__6CFrameFP6CCPolyRC7CBoxVu0", int, CFrame_PickUpNearPoly, (Pointer<CFrame> self, int a1, int boxCorners))
+    DC_FUNCTION(0x12a390, "PickUpNearPoly__6CFrameFP6CCPolyRC7CBoxVu0", int, CFrame_PickUpNearPoly, (Pointer<CFrame> self, int polys, int boxCorners))
     {
         Frame<0x220> frame;
         Pointer<PickUpNearPolyFrame> pickUpNearPolyFrame(frame + 0x0);
@@ -37,12 +37,12 @@ namespace dc::game
         Pointer<FMatrix> lWMatrix(frame + 0x1c0);
         Pointer<FVector> vector12(frame + 0x200);
         Pointer<FVector> vector13(frame + 0x210);
-        int i = a1;
-        int i2 = 0;
+        int polys2 = polys;
+        int i = 0;
         int collisionFlags = self->collisionFlags.address;
-        int n;
+        int result;
         if (collisionFlags == 4)
-            n = 0;
+            result = 0;
         else
         {
             if (self->collision && collisionFlags & 1)
@@ -62,11 +62,11 @@ namespace dc::game
                 VectorMaxMin3(vector8, vector9, matrix2, vector, vector2, vector3);
                 VectorMaxMin3(vector10, vector11, vector4, vector5, vector6, vector7);
                 VectorMaxMin3(vector12, vector13, vector8, vector10, vector9, vector11);
-                i2 = callAt<int>(self->collision->vtable[7], self->collision, a1, vector12, vector10, vector9, vector11);
-                i = a1;
+                i = callAt<int>(self->collision->vtable[7], self->collision, polys, vector12, vector10, vector9, vector11);
+                polys2 = polys;
                 pre_trance_normal(lWMatrix);
-                for (int i3 = 0; turn(i3 < i2); i3++, i += 80)
-                    trance_normal(i, i + 16, i + 32, i + 48);
+                for (int i2 = 0; turn(i2 < i); i2++, polys2 += 80)
+                    trance_normal(polys2, polys2 + 16, polys2 + 32, polys2 + 48);
             }
             if (!(self->collisionFlags.address & 2))
             {
@@ -74,13 +74,13 @@ namespace dc::game
                 {
                     if (!(self->collisionFlags.address & 4))
                     {
-                        i2 += CFrame_PickUpNearPoly(child, i, boxCorners);
-                        i = a1 + i2 * 80;
+                        i += CFrame_PickUpNearPoly(child, polys2, boxCorners);
+                        polys2 = polys + i * 80;
                     }
                 }
             }
-            n = i2;
+            result = i;
         }
-        return n;
+        return result;
     }
 }

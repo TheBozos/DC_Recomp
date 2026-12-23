@@ -17,7 +17,7 @@ namespace dc::game
     using namespace decomp;
 
     // void TitleInit(int): the title screen set up: its model, scenes (CSc), state cleared (title...).
-    DC_OVERLAY_FUNCTION(title, 0x1dd1ab0, "TitleInit__Fi", void, TitleInit, (int a0))
+    DC_OVERLAY_FUNCTION(title, 0x1dd1ab0, "TitleInit__Fi", void, TitleInit, (int returning))
     {
         Frame<0x1a0> frame;
         Pointer<TitleInitFrame> titleInitFrame(frame + 0x0);
@@ -110,7 +110,7 @@ namespace dc::game
         CSprite_Init(g_CSprite);
         CLogo_Init(g_CLogo);
         CCursol_Init(g_CCursol);
-        if (a0 == 1)
+        if (returning == 1)
         {
             titleCursol().selected = 1;
             CCursol_Set(g_CCursol, 316.0f);
@@ -953,9 +953,9 @@ namespace dc::game
         *dest3 = {fptosi(8.0f + (self->trailX[0] - Float(i))), y, 16, 16};
         vif1Packet = GetVif1Packet();
         texture = CTextureManager_GetTexture2(TexManager, "pat02", -1);
-        int n = rand();
-        i = n & 127;
-        if (n < 0 && i)
+        int roll6 = rand();
+        i = roll6 & 127;
+        if (roll6 < 0 && i)
             i -= 128;
         set2DSprite3(vif1Packet, texture, dest3, source3, CScFader_Get(CFade, i) & 255);
         int faderNo8To = titleSpriteFaders().faderNo8To9;
@@ -966,9 +966,9 @@ namespace dc::game
         for (int i2 = 1; turn(i2 < 12); i2++)
         {
             *intRect2 = {0, 0, 32, 32};
-            n = rand();
-            i = n & 15;
-            if (n < 0 && i)
+            roll6 = rand();
+            i = roll6 & 15;
+            if (roll6 < 0 && i)
                 i -= 16;
             y = fptosi(4.0f + (self->trailY[i2] + Float(i)));
             int roll5 = rand();
@@ -1200,10 +1200,10 @@ namespace dc::game
     }
 
     // CScFader::Get(int): a leaf (no calls).
-    DC_OVERLAY_FUNCTION(title, 0x1dd51f0, "Get__8CScFaderFi", int, CScFader_Get, (Pointer<CScFader> self, int a1))
+    DC_OVERLAY_FUNCTION(title, 0x1dd51f0, "Get__8CScFaderFi", int, CScFader_Get, (Pointer<CScFader> self, int max))
     {
-        if (self->level >= a1)
-            return a1;
+        if (self->level >= max)
+            return max;
         if (self->level < 0)
             return 0;
         return self->level;
@@ -1216,15 +1216,15 @@ namespace dc::game
     }
 
     // TiPlayVolSE(int, int, int, float): it calls CSound::GetSeNo, CSound::GetSeInfTbl, fptosi, CSound::SE_Play.
-    DC_OVERLAY_FUNCTION(title, 0x1dd5240, "TiPlayVolSE__Fiiif", void, TiPlayVolSE, (int portNo, int program, int note, Float a3))
+    DC_OVERLAY_FUNCTION(title, 0x1dd5240, "TiPlayVolSE__Fiiif", void, TiPlayVolSE, (int portNo, int program, int note, Float volumeRate))
     {
         int seNo = CSound_GetSeNo(CSnd, program, note);
         Pointer<uint16_t> seInfTbl = CSound_GetSeInfTbl(CSnd);
-        int n = fptosi(Float(int16_t(seInfTbl[seNo * 2 + 1])) * a3);
-        if (n < 0)
-            n = 0;
-        if (n >= 128)
-            n = 127;
-        CSound_SE_Play4(CSnd, portNo, program, note, 64, 127, n, 0);
+        int volume = fptosi(Float(int16_t(seInfTbl[seNo * 2 + 1])) * volumeRate);
+        if (volume < 0)
+            volume = 0;
+        if (volume >= 128)
+            volume = 127;
+        CSound_SE_Play4(CSnd, portNo, program, note, 64, 127, volume, 0);
     }
 }

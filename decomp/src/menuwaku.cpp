@@ -50,13 +50,13 @@ namespace dc::game
     }
 
     // MenuHelpWinDraw2(int, int, float, float, int, int, int, CTexture *): it calls fptosi, DrawMenu2DSprite.
-    DC_FUNCTION(0x217710, "MenuHelpWinDraw2__FiiffiiiP8CTexture", void, MenuHelpWinDraw23, (int x, int y, Float a2, Float a3, int alpha, int x2, int y2, Pointer<CTexture> texture))
+    DC_FUNCTION(0x217710, "MenuHelpWinDraw2__FiiffiiiP8CTexture", void, MenuHelpWinDraw23, (int x, int y, Float width, Float height, int alpha, int x2, int y2, Pointer<CTexture> texture))
     {
         Frame<0x1e0> frame;
         Pointer<IntRect> dest(frame + 0xc0);
         Pointer<IntRect> source(frame + 0xd0);
-        int w = fptosi(a2);
-        int n = fptosi(a3);
+        int w = fptosi(width);
+        int n = fptosi(height);
         uint32_t h = n;
         int y3 = y + 22;
         int y4 = y3 + n;
@@ -87,17 +87,17 @@ namespace dc::game
     }
 
     // DrawMenuNumber(int, int, int, CTexture *, RECT, int, int): it calls DrawMenuNumber.
-    DC_FUNCTION(0x217dc0, "DrawMenuNumber__FiiiP8CTexture4RECTii", int, DrawMenuNumber, (int btGetFloorLevel, int dungeon, int y, Pointer<CTexture> texture, Pointer<ScreenRect> screenRect, int a5, int stepFrames))
+    DC_FUNCTION(0x217dc0, "DrawMenuNumber__FiiiP8CTexture4RECTii", int, DrawMenuNumber, (int btGetFloorLevel, int dungeon, int y, Pointer<CTexture> texture, Pointer<ScreenRect> screenRect, int color, int stepFrames))
     {
         Frame<0x30> frame;
         Pointer<ScreenRect> screenRect2(frame + 0x20);
         *screenRect2 = {screenRect->x, screenRect->y, screenRect->width, screenRect->height};
-        return DrawMenuNumber2(btGetFloorLevel, dungeon, y, screenRect2, texture, a5, 0, 448, stepFrames);
+        return DrawMenuNumber2(btGetFloorLevel, dungeon, y, screenRect2, texture, color, 0, 448, stepFrames);
     }
 
     // DrawMenuNumber(int, int, int, RECT, CTexture *, int, unsigned char, unsigned char, unsigned char, int): it calls
     // GetNumberKeta, MenuTextureClip, DrawMenu2DSprite.
-    DC_FUNCTION(0x217e20, "DrawMenuNumber__Fiii4RECTP8CTextureiUcUcUci", void, DrawMenuNumber3, (int a0, int a1, int y, Pointer<ScreenRect> screenRect, Pointer<CTexture> texture, int a5, int a6, int a7, int a8, int alpha))
+    DC_FUNCTION(0x217e20, "DrawMenuNumber__Fiii4RECTP8CTextureiUcUcUci", void, DrawMenuNumber3, (int number, int x, int y, Pointer<ScreenRect> screenRect, Pointer<CTexture> texture, int right, int shade, int cellValue, int blue, int alpha))
     {
         Frame<0xf0> frame;
         Pointer<DrawMenuNumberFrame> drawMenuNumberFrame(frame + 0x0);
@@ -105,8 +105,7 @@ namespace dc::game
         Pointer<MenuClipY> menuClipY(frame + 0xe4);
         Pointer<MenuClipV> menuClipV(frame + 0xe8);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xec);
-        int n = a0;
-        int x = a1;
+        int n = number;
         uint32_t y2 = screenRect->y;
         uint32_t width = screenRect->width;
         uint32_t height = screenRect->height;
@@ -116,18 +115,18 @@ namespace dc::game
         drawMenuNumberFrame->picture.height = height;
         if (!texture)
             return;
-        for (int numberKeta = GetNumberKeta(a0); turn(numberKeta > 0); numberKeta--)
+        for (int numberKeta = GetNumberKeta(number); turn(numberKeta > 0); numberKeta--)
         {
             menuClipY->y = y;
             int width2 = drawMenuNumberFrame->picture.width;
-            x -= width2 - a5;
+            x -= width2 - right;
             uint32_t x2 = drawMenuNumberFrame->picture.x + width2 * (n % 10);
             menuClipV->v = drawMenuNumberFrame->picture.y;
             menuClipHeight->height = drawMenuNumberFrame->picture.height;
             MenuTextureClip(menuClipY, menuClipV, menuClipHeight, 0, 448);
             int height2 = menuClipHeight->height;
             *source = {x2, menuClipV->v, width2, height2};
-            DrawMenu2DSprite2(texture, Rect(x, menuClipY->y, width2, height2 - 1), source, a6, a7, uint8_t(a8), alpha);
+            DrawMenu2DSprite2(texture, Rect(x, menuClipY->y, width2, height2 - 1), source, shade, cellValue, uint8_t(blue), alpha);
             n /= 10;
         }
     }

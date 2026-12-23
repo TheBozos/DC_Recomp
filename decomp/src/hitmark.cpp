@@ -85,9 +85,9 @@ namespace dc::game
             {
                 if (self->digits[fadeDigit] != -1)
                 {
-                    Float f = self->digitRise[fadeDigit] + 3.141592f / (20.0f + 5.0f * Float(fadeDigit));
-                    self->digitRise[fadeDigit] = f;
-                    if (f >= 3.141592f)
+                    Float digitRise = self->digitRise[fadeDigit] + 3.141592f / (20.0f + 5.0f * Float(fadeDigit));
+                    self->digitRise[fadeDigit] = digitRise;
+                    if (digitRise >= 3.141592f)
                     {
                         self->digitRise[fadeDigit] = 3.141592f;
                         if (fadeDigit == self->fadeDigit)
@@ -191,9 +191,9 @@ namespace dc::game
     }
 
     // CHitMark::Set(float *, float *, int, float, float, float, float, int, float): it calls sceVu0Normalize, rand.
-    DC_FUNCTION(0x1b2e90, "Set__8CHitMarkFPfPfiffffif", void, CHitMark_Set, (Pointer<CHitMark> self, Pointer<Float> a1, Pointer<FVector> direction, int kind, Float spread, Float fadeStep, Float fallAccel, Float speed2, int a8, Float floorY))
+    DC_FUNCTION(0x1b2e90, "Set__8CHitMarkFPfPfiffffif", void, CHitMark_Set, (Pointer<CHitMark> self, Pointer<Float> pos, Pointer<FVector> direction, int kind, Float spread, Float fadeStep, Float fallAccel, Float speed2, int particles, Float floorY))
     {
-        callAt<void>(self->vtable[5], self, a1, direction, kind, a8, Float(spread), Float(fadeStep), Float(fallAccel), Float(speed2), Float(floorY));
+        callAt<void>(self->vtable[5], self, pos, direction, kind, particles, Float(spread), Float(fadeStep), Float(fallAccel), Float(speed2), Float(floorY));
         self->kind = kind;
         self->spread = spread;
         self->fadeStep = fadeStep;
@@ -204,7 +204,7 @@ namespace dc::game
         direction->x *= self->speed;
         direction->y *= self->speed;
         direction->z *= self->speed;
-        for (int i = 0; turn(i < a8); i++)
+        for (int i = 0; turn(i < particles); i++)
         {
             self->sparkPos[i].x = Float(rand()) / 2.1474836e+09f - 0.5f;
             self->sparkPos[i].y = Float(rand()) / 2.1474836e+09f - 0.5f;
@@ -308,7 +308,7 @@ namespace dc::game
 
     // CMotionModel::LoadPack(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *, MOTION_INFO *, int): it calls
     // strcpy, strcat, GetPackFile, printf, exit, LoadMDSFile, CreateAnimeDataEX, AnimeDataInit.
-    DC_FUNCTION(0x1b6a30, "LoadPack__12CMotionModelFPUiPcP14CDataAlloc2<1>P14CDataAlloc2<1>P11MOTION_INFOi", void, CMotionModel_LoadPack, (Pointer<CMotionModel> self, Pointer<int> readBuffer, Pointer<char> a2, int alloc, int a4, Pointer<MotionInfo> motionInfo, int a6))
+    DC_FUNCTION(0x1b6a30, "LoadPack__12CMotionModelFPUiPcP14CDataAlloc2<1>P14CDataAlloc2<1>P11MOTION_INFOi", void, CMotionModel_LoadPack, (Pointer<CMotionModel> self, Pointer<int> readBuffer, Pointer<char> modelName, int alloc, int dataAlloc, Pointer<MotionInfo> motionInfo, int withMotions))
     {
         Frame<0x1e0> frame;
         Pointer<MotionFileInfo> motionFileInfo(frame + 0xa0);
@@ -319,16 +319,16 @@ namespace dc::game
         Pointer<char> motName(frame + 0x150);
         Pointer<char> wgtName(frame + 0x190);
         Pointer<int> packFile4(frame + 0x1dc);
-        strcpy(packFile3, a2);
-        strcpy(bbpName, a2);
-        strcpy(motName, a2);
-        strcpy(wgtName, a2);
+        strcpy(packFile3, modelName);
+        strcpy(bbpName, modelName);
+        strcpy(motName, modelName);
+        strcpy(wgtName, modelName);
         strcat(packFile3, ".mds");
         strcat(bbpName, ".bbp");
         strcat(motName, ".mot");
         strcat(wgtName, ".wgt");
         int attr = 0;
-        if (a6)
+        if (withMotions)
             attr = 6;
         int packFile5 = GetPackFile2(readBuffer, packFile3, packFile4);
         if (!packFile5)
@@ -353,8 +353,8 @@ namespace dc::game
             motionFileInfo->motName = 0;
         if (!*packFile2)
             motionFileInfo->wgtName = nullptr;
-        CreateAnimeDataEX(AddressOf(self, motion), a4, motionFileInfo);
-        if (a6)
+        CreateAnimeDataEX(AddressOf(self, motion), dataAlloc, motionFileInfo);
+        if (withMotions)
             AnimeDataInit(self->frame, AddressOf(self, motion), alloc, AddressOf(self, motion.frameInf));
         self->motion.motionInfo = motionInfo;
         self->motion.state.time = Float(motionInfo->startFrame);
@@ -366,14 +366,14 @@ namespace dc::game
     }
 
     // LoadMDSFilePack(unsigned int *, char *, CDataAlloc2<1> *): it calls GetPackFile, printf, exit, LoadMDSFile.
-    DC_FUNCTION(0x1b6d70, "LoadMDSFilePack__FPUiPcP14CDataAlloc2<1>", int, LoadMDSFilePack, (Pointer<int> readBuffer, Pointer<char> a1, int alloc))
+    DC_FUNCTION(0x1b6d70, "LoadMDSFilePack__FPUiPcP14CDataAlloc2<1>", int, LoadMDSFilePack, (Pointer<int> readBuffer, Pointer<char> fileName, int alloc))
     {
         Frame<0x50> frame;
         Pointer<int> packFile(frame + 0x4c);
-        int packFile2 = GetPackFile2(readBuffer, a1, packFile);
+        int packFile2 = GetPackFile2(readBuffer, fileName, packFile);
         if (!packFile2)
         {
-            printf("Model NotFound!!%s\n", a1);
+            printf("Model NotFound!!%s\n", fileName);
             game_exit2(-1);
         }
         return LoadMDSFile2(packFile2, alloc, 0, 0, 0).address;

@@ -972,23 +972,23 @@ namespace dc::game
                 DrawMenu2DSprite(w.editMenuAnalyzeBar, Rect(x + 54, fptosi(Float(y) + f5), 10, fptosi(Float(284 - y) - f5)), Rect(86, 54, 10, 9), 128);
             }
             int n2 = fptosi(100.0f * asFloat(AnalyzeFill[length]) / 144.0f);
-            int n3 = n2;
+            int number = n2;
             Float percents = analyzeBarDrawFrame->percents[length];
             if (percents < Float(n2))
-                n3 = fptosi(percents);
+                number = fptosi(percents);
             int x2 = x + 27;
-            for (int numberKeta = GetNumberKeta(n3); turn(numberKeta); numberKeta--, x2 -= 13)
+            for (int numberKeta = GetNumberKeta(number); turn(numberKeta); numberKeta--, x2 -= 13)
             {
-                int n4 = n3 % 10;
-                int x3 = n4 * 13;
+                int n3 = number % 10;
+                int x3 = n3 * 13;
                 int y3 = 111;
-                if (n4 >= 9)
+                if (n3 >= 9)
                 {
                     x3 = 0;
                     y3 = 94;
                 }
                 DrawMenu2DSprite(w.editMenuAnalyzeBar, Rect(x2, y - 30, 16, 24), Rect(x3, y3, 13, 17), 140);
-                n3 /= 10;
+                number /= 10;
             }
             DrawMenu2DSprite(w.editMenuAnalyzeBar, Rect(x + 40, y - 30, 15, 19), Rect(13, 94, 13, 17), 128);
             if (0.4f * lengths <= asFloat(AnalyzeFill[length]))
@@ -1131,20 +1131,20 @@ namespace dc::game
         Float goalCount = Float(edPartsInfo->goalCount);
         if (goalCount < 1.0f)
             return Float(100.0f);
-        Float f = 0.0f;
+        Float total = 0.0f;
         for (int request = 0; turn(request < 24); request++)
         {
             if (edPartsInfo->requests[request])
-                f += 1.0f;
+                total += 1.0f;
         }
-        f = 100.0f * f / goalCount;
-        if (f < 100.0f)
-            return f;
+        total = 100.0f * total / goalCount;
+        if (total < 100.0f)
+            return total;
         return Float(100.0f);
     }
 
     // GetEditMenuIconPos(int, int *): it calls GetEditMenuMax.
-    DC_FUNCTION(0x2103f0, "GetEditMenuIconPos__FiPi", void, GetEditMenuIconPos, (int a0, Pointer<IntVector> intVector))
+    DC_FUNCTION(0x2103f0, "GetEditMenuIconPos__FiPi", void, GetEditMenuIconPos, (int place, Pointer<IntVector> intVector))
     {
         Frame<0x50> frame;
         Pointer<GetEditMenuIconPosFrame> getEditMenuIconPosFrame(frame + 0x0);
@@ -1163,8 +1163,8 @@ namespace dc::game
             for (int i = 0; turn(i < editMenuMax); i++)
                 getEditMenuIconPosFrame->iconXs[i] = getEditMenuIconPosFrame->sixXs[i];
         }
-        intVector->x = getEditMenuIconPosFrame->iconXs[a0];
-        intVector->y = a0 * 40 + 74;
+        intVector->x = getEditMenuIconPosFrame->iconXs[place];
+        intVector->y = place * 40 + 74;
     }
 
     // CalMoveToMenuIcon(): it calls GetEditMenuMax, GetEditMenuIconPos, fptosi, abs.

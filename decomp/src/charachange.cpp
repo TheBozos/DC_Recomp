@@ -17,7 +17,7 @@ namespace dc::game
 
     // void StartQuickChange(int *place, int, int): the quick character change opened: its textures and menu data
     // loaded, its place, the dungeon status, its window's rate (60.0f).
-    DC_FUNCTION(0x228680, "StartQuickChange__FP1iPii", void, StartQuickChange, (int ccBuffer, int ccCursor, Pointer<int> a2, int itemFlag))
+    DC_FUNCTION(0x228680, "StartQuickChange__FP1iPii", void, StartQuickChange, (int ccBuffer, int ccCursor, Pointer<int> place, int itemFlag))
     {
         Frame<0x80> frame;
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x60);
@@ -36,8 +36,8 @@ namespace dc::game
         LoadFileBGMenuData("quickchr.pac", w.ccBuffer);
         w.ccStep = 0;
         ReadBG();
-        w.ccPlaceX = *a2;
-        w.ccPlaceY = a2[1];
+        w.ccPlaceX = *place;
+        w.ccPlaceY = place[1];
         w.ccStatus = w.dunStatus;
         if (!w.ccStatus)
             return;
@@ -164,7 +164,7 @@ namespace dc::game
     DC_FUNCTION(0x228e90, "CharaChangeKey__Fv", int, CharaChangeKey, ())
     {
         World &w = world();
-        int result2 = 0;
+        int result = 0;
         ReadBG();
         int step = changeMenu().step;
         if (uint32_t(step) < 8)
@@ -219,7 +219,7 @@ namespace dc::game
                 else if (CGamePad_Down(GamePad, 32))
                 {
                     if (w.ccStatus->hp[w.ccStatus->chara] >= 0 && !changeMenu().itemFlag)
-                        result2 = 1;
+                        result = 1;
                     else
                     {
                         changeMenu().step = 2;
@@ -304,7 +304,7 @@ namespace dc::game
                     int nowItemNum = GetNowItemNum(174, AddressOf(w.ccStatus, packSize));
                     if (changeMenu().cursorRow)
                     {
-                        result2 = 2;
+                        result = 2;
                         ComMenuSePlay(1);
                     }
                     else
@@ -385,11 +385,11 @@ namespace dc::game
             default:
                 changeMenu().stepFrames += 7;
                 if (changeMenu().stepFrames >= 251)
-                    result2 = 2;
+                    result = 2;
                 break;
             }
         }
-        return result2;
+        return result;
     }
 
     // void CharaChangeDraw(): the quick change's window, the characters' faces and status, the cursor.

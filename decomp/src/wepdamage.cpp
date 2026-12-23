@@ -98,7 +98,7 @@ namespace dc::game
         Pointer<IntRect> source(frame + 0xb0);
         Pointer<IntRect> dest(frame + 0xc0);
         Pointer<IntRect> dest2(frame + 0x120);
-        Pointer<int> value(frame + 0x15c);
+        Pointer<int> buildUps(frame + 0x15c);
         World &w = world();
         int n = 0;
         if (w.menuLanguage > 0)
@@ -163,10 +163,10 @@ namespace dc::game
             if (x2 == 2)
             {
                 source->y += 32;
-                *value = 0;
-                WeaponStatusBuildUp(nowSelectWeapon, value);
+                *buildUps = 0;
+                WeaponStatusBuildUp(nowSelectWeapon, buildUps);
                 int nowWeaponAttachNum = GetNowWeaponAttachNum(nowSelectWeapon);
-                if (*value > 0 && !nowWeaponAttachNum)
+                if (*buildUps > 0 && !nowWeaponAttachNum)
                     i += abs(fptosi(40.0f * sinf(Float(w.weaponSelectBuildFrame) / 12.0f)));
             }
         }
@@ -178,12 +178,12 @@ namespace dc::game
 
     // int BattleSubWeaponDmg(float, int): a sub weapon's use in battle: its active item spent, its attachments, the
     // message and sound.
-    DC_FUNCTION(0x1b5d90, "BattleSubWeaponDmg__Ffi", int, BattleSubWeaponDmg, (Float a0, int half))
+    DC_FUNCTION(0x1b5d90, "BattleSubWeaponDmg__Ffi", int, BattleSubWeaponDmg, (Float rate, int bonus))
     {
         Frame<0x90> frame;
         Pointer<BattleSubWeaponDmgFrame> battleSubWeaponDmgFrame(frame + 0x0);
         World &w = world();
-        Float f = a0;
+        Float f = rate;
         uint64_t noDamageItem = subWeaponCharaItems().noDamageItem45;
         copyBytes(AddressOf(battleSubWeaponDmgFrame, charaItems[0]), 0x26b1d0, 16);
         *AddressOf(battleSubWeaponDmgFrame, charaItems[4]).as<uint64_t>() = noDamageItem;
@@ -201,7 +201,7 @@ namespace dc::game
         if (charaItems == w.dunStatus->charaWeapons[chara].weapons[w.dunStatus->weaponSlots[chara]].weaponId)
             return 0;
         Float whp = dunStatus->charaWeapons[chara].weapons[weaponSlots].whp;
-        Float whp2 = whp - ((1.5f - 0.01f * Float(w.nowWeaponHave->endurance)) * f + 0.1f * Float(half));
+        Float whp2 = whp - ((1.5f - 0.01f * Float(w.nowWeaponHave->endurance)) * f + 0.1f * Float(bonus));
         dunStatus->charaWeapons[chara].weapons[weaponSlots].whp = whp2;
         if (whp2 <= 0.0f)
         {
@@ -331,11 +331,11 @@ namespace dc::game
     }
 
     // CDngMessageMan::SetSteevMes(int): a leaf (no calls).
-    DC_FUNCTION(0x1b5d40, "SetSteevMes__14CDngMessageManFi", void, CDngMessageMan_SetSteevMes, (Pointer<CDngMessageMan> self, int a1))
+    DC_FUNCTION(0x1b5d40, "SetSteevMes__14CDngMessageManFi", void, CDngMessageMan_SetSteevMes, (Pointer<CDngMessageMan> self, int mesNo))
     {
         if (self->framesLeft > 0)
             return;
-        self->messageId = a1 + self->steevMesIndex;
+        self->messageId = mesNo + self->steevMesIndex;
         self->framesLeft = 240;
         self->altWindow = 1;
         self->steevMesIndex++;

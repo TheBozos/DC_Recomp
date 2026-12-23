@@ -126,14 +126,14 @@ namespace dc::game
 
     // int CTextureManager::EnterTextureEX(int, char *, unsigned char *, ...): a texture entered at a given record: its
     // name, size, kind, pixels and palette, and its GS place.
-    DC_FUNCTION(0x131b60, "EnterTextureEX__15CTextureManagerFiPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterTextureEX, (Pointer<CTextureManager> self, int block, Pointer<char> name, Pointer<char> pixels, int width, int height, int kind, Pointer<char> clut, int a8, int a9, Pointer<char> pixels1, Pointer<char> pixels2, Pointer<char> a12, uint64_t a13, int preSwizzled))
+    DC_FUNCTION(0x131b60, "EnterTextureEX__15CTextureManagerFiPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterTextureEX, (Pointer<CTextureManager> self, int block, Pointer<char> name, Pointer<char> pixels, int width, int height, int kind, Pointer<char> clut, int unused, int mipCount, Pointer<char> pixels1, Pointer<char> pixels2, Pointer<char> unused2, uint64_t tex1Bits, int preSwizzled))
     {
         uint32_t palette = clut.address;
         if (!*name)
             return;
         Pointer<CTexture> texture = CTextureManager_SearchTexture(self, name);
         if (!pixels || !pixels1)
-            a9 = 0;
+            mipCount = 0;
         int n;
         switch (kind)
         {
@@ -202,7 +202,7 @@ namespace dc::game
             {
                 texture->pixels = pixels;
                 vramEnd += int(uint32_t(tex));
-                if (a9)
+                if (mipCount)
                 {
                     texture->pixels1 = pixels1;
                     int n5 = int(uint32_t(tex)) >> 2;
@@ -261,18 +261,18 @@ namespace dc::game
         texture->kind = kind;
         texture->group = block;
         texture->preSwizzled = preSwizzled;
-        if (kind > 0 && a9)
+        if (kind > 0 && mipCount)
         {
             texture->tex1 = 0xffffff8800000368ull;
-            if (a13)
-                texture->tex1 = (((uint64_t(int(a13 >> 16) & 255) << 59) >> 62) << 19) | 872 | (uint64_t(int(a13 >> 32) & 65535 & 4095) << 32);
+            if (tex1Bits)
+                texture->tex1 = (((uint64_t(int(tex1Bits >> 16) & 255) << 59) >> 62) << 19) | 872 | (uint64_t(int(tex1Bits >> 32) & 65535 & 4095) << 32);
         }
         self->lastRecord = 195;
     }
 
     // int CTextureManager::EnterIMGFile(unsigned char *, int, int, int): the textures of a picture file (IMG) entered,
     // each by its header.
-    DC_FUNCTION(0x132ba0, "EnterIMGFile__15CTextureManagerFPUciii", void, CTextureManager_EnterIMGFile, (Pointer<CTextureManager> self, Pointer<int> name, int block, int arg10, int a4))
+    DC_FUNCTION(0x132ba0, "EnterIMGFile__15CTextureManagerFPUciii", void, CTextureManager_EnterIMGFile, (Pointer<CTextureManager> self, Pointer<int> name, int block, int arg10, int keepClut))
     {
         Frame<0xe0> frame;
         Pointer<StackArgs> stackArgs(frame + 0x0);
@@ -331,7 +331,7 @@ namespace dc::game
                     mipImages += int(*Pointer<uint32_t>(mipImage * 4 + (name.address + n2 + 16) + 64));
                 }
             }
-            if (!a4)
+            if (!keepClut)
             {
                 if (block >= 0)
                 {
@@ -415,9 +415,8 @@ namespace dc::game
     }
 
     // void CTextureManager::DeleteTextureBlock(int): a block's textures cleared.
-    DC_FUNCTION(0x133700, "DeleteTextureBlock__15CTextureManagerFi", int, CTextureManager_DeleteTextureBlock, (Pointer<CTextureManager> self, int a1))
+    DC_FUNCTION(0x133700, "DeleteTextureBlock__15CTextureManagerFi", int, CTextureManager_DeleteTextureBlock, (Pointer<CTextureManager> self, int group))
     {
-        int group = a1;
         if (group >= 72)
             return 0;
         if (group >= 0 && group < 72)
@@ -509,7 +508,7 @@ namespace dc::game
     }
 
     // int CTextureManager::LoadTextureBlockEX(int, LOADTEXTURE_INFO2 *): a block loaded from a list of files.
-    DC_FUNCTION(0x1340c0, "LoadTextureBlockEX__15CTextureManagerFiP17LOADTEXTURE_INFO2", int, CTextureManager_LoadTextureBlockEX, (Pointer<CTextureManager> self, int slot, int a2))
+    DC_FUNCTION(0x1340c0, "LoadTextureBlockEX__15CTextureManagerFiP17LOADTEXTURE_INFO2", int, CTextureManager_LoadTextureBlockEX, (Pointer<CTextureManager> self, int slot, Pointer<TextureFileEntry> textureFileEntry))
     {
         Frame<0xe0> frame;
         Pointer<LoadTextureBlockEXFrame> loadTextureBlockEXFrame(frame + 0x0);
@@ -518,7 +517,6 @@ namespace dc::game
         {
             if (slot < 0 || slot == slot2)
             {
-                Pointer<TextureFileEntry> textureFileEntry(a2);
                 int flag = 0;
                 for (;; loopTurned())
                 {
@@ -549,14 +547,14 @@ namespace dc::game
 
     // int CTextureManager::LoadTextureBlock(int, LOADTEXTURE_INFO *, unsigned int *): a block loaded from a list of
     // files.
-    DC_FUNCTION(0x133d60, "LoadTextureBlock__15CTextureManagerFiP16LOADTEXTURE_INFOPUi", void, CTextureManager_LoadTextureBlock3, (Pointer<CTextureManager> self, int a1, int defaultLoadList, Pointer<int> readBuffer))
+    DC_FUNCTION(0x133d60, "LoadTextureBlock__15CTextureManagerFiP16LOADTEXTURE_INFOPUi", void, CTextureManager_LoadTextureBlock3, (Pointer<CTextureManager> self, int onlySlot, int defaultLoadList, Pointer<int> readBuffer))
     {
         Frame<0xf0> frame;
         Pointer<LoadTextureBlockFrame> loadTextureBlockFrame(frame + 0x0);
         Pointer<char> name(frame + 0xc0);
         for (int slot = 0; turn(slot < 72); slot++)
         {
-            if (a1 < 0 || a1 == slot)
+            if (onlySlot < 0 || onlySlot == slot)
             {
                 Pointer<TextureFileEntry> textureFileEntry(defaultLoadList);
                 int flag = 0;
@@ -587,16 +585,15 @@ namespace dc::game
     }
 
     // int CTextureManager::LoadTextureBlock(int, LOADTEXTURE_INFO2 *): a block loaded from a list of files.
-    DC_FUNCTION(0x133f20, "LoadTextureBlock__15CTextureManagerFiP17LOADTEXTURE_INFO2", int, CTextureManager_LoadTextureBlock2, (Pointer<CTextureManager> self, int a1, int a2))
+    DC_FUNCTION(0x133f20, "LoadTextureBlock__15CTextureManagerFiP17LOADTEXTURE_INFO2", int, CTextureManager_LoadTextureBlock2, (Pointer<CTextureManager> self, int onlySlot, Pointer<TextureFileEntry> textureFileEntry))
     {
         Frame<0xe0> frame;
         Pointer<LoadTextureBlock2Frame> loadTextureBlock2Frame(frame + 0x0);
         Pointer<char> name(frame + 0xb0);
         for (int slot = 0; turn(slot < 72); slot++)
         {
-            if (a1 < 0 || a1 == slot)
+            if (onlySlot < 0 || onlySlot == slot)
             {
-                Pointer<TextureFileEntry> textureFileEntry(a2);
                 int flag = 0;
                 for (;; loopTurned())
                 {
@@ -626,9 +623,9 @@ namespace dc::game
     }
 
     // int CTextureManager::LoadTextureBlock(int, unsigned int *): a block loaded (the default list).
-    DC_FUNCTION(0x133d30, "LoadTextureBlock__15CTextureManagerFiPUi", void, CTextureManager_LoadTextureBlock, (Pointer<CTextureManager> self, int a1, Pointer<int> readBuffer))
+    DC_FUNCTION(0x133d30, "LoadTextureBlock__15CTextureManagerFiPUi", void, CTextureManager_LoadTextureBlock, (Pointer<CTextureManager> self, int onlySlot, Pointer<int> readBuffer))
     {
-        CTextureManager_LoadTextureBlock3(self, a1, self->defaultLoadList, readBuffer);
+        CTextureManager_LoadTextureBlock3(self, onlySlot, self->defaultLoadList, readBuffer);
     }
 
     // void CTextureTexAnime::Copy(CTexture *): an animated texture's record copied from a texture.
@@ -668,29 +665,29 @@ namespace dc::game
     }
 
     // GetStr(char *, char *): a leaf (no calls).
-    DC_FUNCTION(0x133b50, "GetStr__FPcPc", int, GetStr, (Pointer<char> a0, Pointer<char> out))
+    DC_FUNCTION(0x133b50, "GetStr__FPcPc", int, GetStr, (Pointer<char> text, Pointer<char> out))
     {
         int i = 0;
-        if (!*a0)
+        if (!*text)
             return 0;
         for (;;)
         {
-            int n = *a0;
+            int n = *text;
             if (n == 35)
                 break;
             loopTurned();
             out[i] = n;
             i++;
-            if (!*a0)
+            if (!*text)
                 break;
-            a0++;
+            text++;
         }
         out[i] = 0;
         return i + 1;
     }
 
     // GetDummyInfo(char *, char *, int *, int *, int *): it calls GetStr, atoi, strcpy.
-    DC_FUNCTION(0x133bb0, "GetDummyInfo__FPcPcPiPiPi", int, GetDummyInfo, (Pointer<char> name, Pointer<char> a1, Pointer<int> out, Pointer<int> out2, Pointer<int> out3))
+    DC_FUNCTION(0x133bb0, "GetDummyInfo__FPcPcPiPiPi", int, GetDummyInfo, (Pointer<char> name, Pointer<char> dummyName, Pointer<int> out, Pointer<int> out2, Pointer<int> out3))
     {
         Frame<0xd0> frame;
         Pointer<char> out4(frame + 0x90);
@@ -718,7 +715,7 @@ namespace dc::game
             n2 = atoi(out6);
         if (GetStr(address, out7) >= 2)
             n3 = atoi(out7);
-        strcpy(a1, out4);
+        strcpy(dummyName, out4);
         *out = n;
         *out2 = n2;
         *out3 = n3;
@@ -726,7 +723,7 @@ namespace dc::game
     }
 
     // PageConv8to32(int, int, unsigned char *, unsigned char *): it calls memset, memcpy, BlockConv8to32.
-    DC_FUNCTION(0x134270, "PageConv8to32__FiiPUcPUc", void, PageConv8to32, (int a0, int a1, Pointer<char> a2, Pointer<char> a3))
+    DC_FUNCTION(0x134270, "PageConv8to32__FiiPUcPUc", void, PageConv8to32, (int width, int height, Pointer<char> source, Pointer<char> converted))
     {
         Frame<0x3b0> frame;
         Pointer<uint32_t> value(frame + 0xa0);
@@ -745,8 +742,8 @@ namespace dc::game
                 i++;
             }
         }
-        int count = a0 >> 4;
-        *value = a1 >> 4;
+        int count = width >> 4;
+        *value = height >> 4;
         memset(text, 0, 256);
         memset(out, 0, 256);
         for (int i2 = 0; turn(i2 < int(*value)); i2++)
@@ -754,7 +751,7 @@ namespace dc::game
             for (int i3 = 0; turn(i3 < count); i3++)
             {
                 int address = text.address;
-                int address2 = int((a2 + (i2 * 2048 + i3 * 16)).address);
+                int address2 = int((source + (i2 * 2048 + i3 * 16)).address);
                 int n = block_table8[i3 + i2 * count];
                 for (int i4 = 0; turn(i4 < 16); i4++)
                 {
@@ -764,7 +761,7 @@ namespace dc::game
                 }
                 BlockConv8to32(text, out);
                 int address3 = out.address;
-                int address4 = int((a3 + (values2[n] * 2048 + values[n] * 32)).address);
+                int address4 = int((converted + (values2[n] * 2048 + values[n] * 32)).address);
                 for (int i4 = 0; turn(i4 < 8); i4++)
                 {
                     memcpy(address4, address3, 32);
@@ -776,7 +773,7 @@ namespace dc::game
     }
 
     // BlockConv8to32(unsigned char *, unsigned char *): a leaf (no calls).
-    DC_FUNCTION(0x134490, "BlockConv8to32__FPUcPUc", void, BlockConv8to32, (Pointer<char> a0, Pointer<char> out))
+    DC_FUNCTION(0x134490, "BlockConv8to32__FPUcPUc", void, BlockConv8to32, (Pointer<char> source, Pointer<char> out))
     {
         int i = 0;
         for (int i2 = 0; turn(uint32_t(i2) < 4); i2++)
@@ -788,11 +785,11 @@ namespace dc::game
                 {
                     Pointer<int> words = (lut + i3 * 4).as<int>();
                     i3++;
-                    out[i] = uint8_t(a0[*words]);
+                    out[i] = uint8_t(source[*words]);
                     i++;
                 }
             }
-            a0 += 64;
+            source += 64;
         }
     }
 
@@ -871,7 +868,7 @@ namespace dc::game
             return;
         CFrame_GetWorldPosition(editEffectInfo->frame, worldPos, AddressOf(editEffectInfo, position));
         Float scaleX = editEffectInfo->scale.x;
-        Float size2 = scaleX;
+        Float size = scaleX;
         int kind = editEffectInfo->kind;
         if (kind == 4)
         {
@@ -887,7 +884,7 @@ namespace dc::game
             CCandleEffect_SetPosition(Candle, worldPos);
             CCandleEffect_SetScale(Candle, editEffectInfo->scale.x, editEffectInfo->scale.y);
             CCandleEffect_Draw(Candle);
-            size2 *= 0.1f;
+            size *= 0.1f;
             worldPos->y -= 4.0f;
             if (editEffectInfo->params.x > 0.0f)
                 return;
@@ -914,7 +911,7 @@ namespace dc::game
             if (kind == 6)
                 n = 2;
             setbilinear(1);
-            CFireOmni_DrawFire(Fire, 1, 1, camera2, worldPos, size2, n, 15.0f);
+            CFireOmni_DrawFire(Fire, 1, 1, camera2, worldPos, size, n, 15.0f);
             return;
         }
         default:
@@ -927,7 +924,7 @@ namespace dc::game
     {
         int lastRecord = self->lastRecord;
         Pointer<CTexture> texture = AddressOf(self, textures[lastRecord]);
-        int n;
+        int letter;
         for (; turn(lastRecord >= 0); lastRecord--, texture--)
         {
             if (texture->name[0] && (group < 0 || group == texture->group))
@@ -936,19 +933,19 @@ namespace dc::game
                 Pointer<uint8_t> bytes = AddressOf(texture, name).as<uint8_t>();
                 for (;;)
                 {
-                    n = *text;
-                    if (!n)
+                    letter = *text;
+                    if (!letter)
                         break;
-                    int n2 = int8_t(*bytes);
-                    if (!n2)
+                    int letter2 = int8_t(*bytes);
+                    if (!letter2)
                         break;
                     loopTurned();
-                    if (int8_t(n) != int8_t(n2))
+                    if (int8_t(letter) != int8_t(letter2))
                         break;
                     text++;
                     bytes++;
                 }
-                if (!int8_t(n) && !*bytes)
+                if (!int8_t(letter) && !*bytes)
                     return lastRecord;
             }
         }
@@ -957,12 +954,12 @@ namespace dc::game
 
     // MGDrawShadowFast(CFrame *, float *, float *): it calls sceVu0CopyVector, MGSetGsZBUF, MGSetGsTEST, sceVif1PkCall,
     // MGDraw.
-    DC_FUNCTION(0x1303b0, "MGDrawShadowFast__FP6CFramePfPf", void, MGDrawShadowFast, (Pointer<CFrame> frame2, Pointer<Float> a1, Pointer<Float> a2))
+    DC_FUNCTION(0x1303b0, "MGDrawShadowFast__FP6CFramePfPf", void, MGDrawShadowFast, (Pointer<CFrame> frame2, Pointer<Float> point, Pointer<Float> normal))
     {
         if (!frame2)
             return;
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowPoint), a1);
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowNormal), a2);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowPoint), point);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowNormal), normal);
         mgRenderInfo().drawMode = 1;
         MGDraw(frame2);
         mgRenderInfo().drawMode = 0;
@@ -970,12 +967,12 @@ namespace dc::game
 
     // MGDrawShadowFast2(CFrame *, float *, float *): it calls sceVu0CopyVector, MGSetGsZBUF, MGSetGsTEST,
     // sceVif1PkCall, MGDraw.
-    DC_FUNCTION(0x1304d0, "MGDrawShadowFast2__FP6CFramePfPf", void, MGDrawShadowFast2, (Pointer<CFrame> frame2, Pointer<Float> a1, Pointer<Float> a2))
+    DC_FUNCTION(0x1304d0, "MGDrawShadowFast2__FP6CFramePfPf", void, MGDrawShadowFast2, (Pointer<CFrame> frame2, Pointer<Float> point, Pointer<Float> normal))
     {
         if (!frame2)
             return;
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowPoint), a1);
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowNormal), a2);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowPoint), point);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowNormal), normal);
         mgRenderInfo().drawMode = 1;
         MGDraw(frame2);
         mgRenderInfo().drawMode = 0;
@@ -983,15 +980,15 @@ namespace dc::game
 
     // MGDrawShadow(CFrame *, float *, float *): it calls sceVu0CopyVector, MGSetGsZBUF, MGSetGsTEST, sceVif1PkCall,
     // sceVu0CopyMatrix, MGDraw.
-    DC_FUNCTION(0x1305f0, "MGDrawShadow__FP6CFramePfPf", void, MGDrawShadow, (Pointer<CFrame> frame2, Pointer<Float> a1, Pointer<Float> a2))
+    DC_FUNCTION(0x1305f0, "MGDrawShadow__FP6CFramePfPf", void, MGDrawShadow, (Pointer<CFrame> frame2, Pointer<Float> point, Pointer<Float> normal))
     {
         Frame<0xc0> frame;
         Pointer<FMatrix> matrix(frame + 0x30);
         Pointer<FMatrix> matrix2(frame + 0x70);
         if (!frame2)
             return;
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowPoint), a1);
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowNormal), a2);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowPoint), point);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowNormal), normal);
         mgRenderInfo().drawMode = 2;
         sceVu0CopyMatrix(matrix, AddressOf(g_mgRenderInfo, clipMatrix));
         sceVu0CopyMatrix(matrix2, AddressOf(g_mgRenderInfo, screenMatrix));
@@ -1030,7 +1027,7 @@ namespace dc::game
     }
 
     // SetTextureInfo(CTexture *, char *, TM2_head *): it calls strcpy.
-    DC_FUNCTION(0x134760, "SetTextureInfo__FP8CTexturePcP8TM2_head", void, SetTextureInfo, (Pointer<CTexture> texture, Pointer<char> a1, Pointer<Tim2Header> tim2Header))
+    DC_FUNCTION(0x134760, "SetTextureInfo__FP8CTexturePcP8TM2_head", void, SetTextureInfo, (Pointer<CTexture> texture, Pointer<char> textureName, Pointer<Tim2Header> tim2Header))
     {
         Frame<0x90> frame;
         Pointer<SetTextureInfoFrame> setTextureInfoFrame(frame + 0x0);
@@ -1075,7 +1072,7 @@ namespace dc::game
                 mipPixels += int(*Pointer<uint32_t>(mipPixel * 4 + (tim2Header.address + 16) + 64));
             }
         }
-        strcpy(AddressOf(texture, name), a1);
+        strcpy(AddressOf(texture, name), textureName);
         texture->width = imageWidth;
         texture->height = imageHeight;
         texture->kind = kind;
@@ -1119,7 +1116,7 @@ namespace dc::game
     }
 
     // MGMoveFrameBuffImage(sceGsTex0 *, int, int, int): it calls MGGetFBuffTex, MGGetFBuffBackTex, MGMoveImage.
-    DC_FUNCTION(0x12f970, "MGMoveFrameBuffImage__FP9sceGsTex0iii", void, MGMoveFrameBuffImage, (Pointer<GsTex0Reg> gsTex0Reg, int a1, int a2, int a3))
+    DC_FUNCTION(0x12f970, "MGMoveFrameBuffImage__FP9sceGsTex0iii", void, MGMoveFrameBuffImage, (Pointer<GsTex0Reg> gsTex0Reg, int unused, int unused2, int unused3))
     {
         Frame<0x70> frame;
         Pointer<GsTex0Reg> gsTex0Reg2(frame + 0x40);
@@ -1139,7 +1136,7 @@ namespace dc::game
 
     // MGFillBox(const CRect<i> &, unsigned char, unsigned char, unsigned char, unsigned char): it calls sceVif1PkCnt,
     // sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x12fa70, "MGFillBox__FRC8CRect<i>UcUcUcUc", int, MGFillBox, (Pointer<IntRect> intRect, int x, int y, int z, int a4))
+    DC_FUNCTION(0x12fa70, "MGFillBox__FRC8CRect<i>UcUcUcUc", int, MGFillBox, (Pointer<IntRect> intRect, int x, int y, int z, int alpha))
     {
         Frame<0x80> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x68);
@@ -1163,7 +1160,7 @@ namespace dc::game
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkAddGsAD(*g_Vif1Packet, 78, values[0]);
-        sceVif1PkAddGsAD(*g_Vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(a4 & 255) << 24) | ((uint64_t(z & 255) << 16) | (uint64_t(x & 255) | (uint64_t(y & 255) << 8)))));
+        sceVif1PkAddGsAD(*g_Vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(alpha & 255) << 24) | ((uint64_t(z & 255) << 16) | (uint64_t(x & 255) | (uint64_t(y & 255) << 8)))));
         sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(intRect->x + 27648) | (uint64_t(intRect->y + 30976) << 16));
         sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(intRect->x + 27648 + intRect->w) | (uint64_t(intRect->y + 30976 + intRect->h) << 16));
         sceVif1PkAddGsAD(*g_Vif1Packet, 63, 0);
@@ -1176,7 +1173,7 @@ namespace dc::game
 
     // MGClearZBuffer(int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x12fd30, "MGClearZBuffer__Fi", void, MGClearZBuffer, (int a0))
+    DC_FUNCTION(0x12fd30, "MGClearZBuffer__Fi", void, MGClearZBuffer, (int depth))
     {
         Frame<0x40> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x28);
@@ -1204,7 +1201,7 @@ namespace dc::game
         gsAlphaFields->blend = (gsAlphaFields->blend & -193) | 64;
         sceVif1PkAddGsAD(*g_Vif1Packet, 66, *gsAlphaFields.as<uint64_t>());
         sceVif1PkAddGsAD(*g_Vif1Packet, 1, 0x80808080);
-        uint64_t n = uint64_t(a0) << 32;
+        uint64_t n = uint64_t(depth) << 32;
         sceVif1PkAddGsAD(*g_Vif1Packet, 4, n | 0x79006c00);
         sceVif1PkAddGsAD(*g_Vif1Packet, 4, n | 0x79009400);
         sceVif1PkAddGsAD(*g_Vif1Packet, 4, n | 0x87006c00);
@@ -1372,7 +1369,7 @@ namespace dc::game
     // CTextureManager::EnterFixTexture(char *, unsigned char *, int, int, int, unsigned char *, int, int, unsigned char
     // *, unsigned char *, unsigned char *, unsigned long, int): it calls CTextureManager::SearchTexture, sceGifPkInit,
     // sceDmaGetChan, sceGifPkReset, sceGifPkRefLoadImage, sceGifPkCnt, sceGifPkOpenGifTag, sceGifPkAddGsAD and others.
-    DC_FUNCTION(0x1320e0, "EnterFixTexture__15CTextureManagerFPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterFixTexture, (Pointer<CTextureManager> self, Pointer<char> name, Pointer<char> image, int imageWidth, int imageHeight, int kind, Pointer<char> clut, int a7, int a8, Pointer<char> a9, Pointer<char> a10, Pointer<char> a11, uint64_t a12, int a13))
+    DC_FUNCTION(0x1320e0, "EnterFixTexture__15CTextureManagerFPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterFixTexture, (Pointer<CTextureManager> self, Pointer<char> name, Pointer<char> image, int imageWidth, int imageHeight, int kind, Pointer<char> clut, int unused, int mipCount, Pointer<char> mip1, Pointer<char> mip2, Pointer<char> unused2, uint64_t tex1Bits, int raw))
     {
         Frame<0x190> frame;
         Pointer<EnterFixTextureFrame> enterFixTextureFrame(frame + 0x0);
@@ -1382,8 +1379,8 @@ namespace dc::game
         if (!*name)
             return;
         Pointer<CTexture> texture = CTextureManager_SearchTexture(self, name);
-        if (!address || !a9)
-            a8 = 0;
+        if (!address || !mip1)
+            mipCount = 0;
         int n;
         switch (kind)
         {
@@ -1441,7 +1438,7 @@ namespace dc::game
         uint32_t fixVramTop = 0;
         uint32_t n7 = kind * (width * height);
         int i = int(n7) >> 8;
-        if (a8)
+        if (mipCount)
         {
             int n8 = i >> 2;
             i = (n8 >> 2) + (i + n8);
@@ -1471,18 +1468,18 @@ namespace dc::game
             }
             else
             {
-                if (n == 19 && a13)
+                if (n == 19 && raw)
                     sceGifPkRefLoadImage(frame + 0x180, fixVramTop2 & 65535, 0, uint16_t(n3), address, int(n7) >> 4, 0, 0, width2, height2);
                 else
                     sceGifPkRefLoadImage(frame + 0x180, fixVramTop2 & 65535, n & 255, n2 & 65535, address, int(n7) >> 4, 0, 0, width, height);
                 int n8 = fixVramTop2 + i;
-                if (a8)
+                if (mipCount)
                 {
-                    if (a9)
-                        sceGifPkRefLoadImage(frame + 0x180, n8 & 65535, n & 255, uint16_t(n4), a9.address, (int(kind * (width2 * height2))) >> 4, 0, 0, width2, height2);
+                    if (mip1)
+                        sceGifPkRefLoadImage(frame + 0x180, n8 & 65535, n & 255, uint16_t(n4), mip1.address, (int(kind * (width2 * height2))) >> 4, 0, 0, width2, height2);
                     n8 = n8 + (i >> 2);
-                    if (a10)
-                        sceGifPkRefLoadImage(frame + 0x180, n8 & 65535, n & 255, uint16_t(n5), a10.address, (int(kind * (width3 * height3))) >> 4, 0, 0, width3, height3);
+                    if (mip2)
+                        sceGifPkRefLoadImage(frame + 0x180, n8 & 65535, n & 255, uint16_t(n5), mip2.address, (int(kind * (width3 * height3))) >> 4, 0, 0, width3, height3);
                 }
                 if (n == 19)
                 {
@@ -1520,11 +1517,11 @@ namespace dc::game
         texture->height = height;
         texture->kind = kind;
         texture->group = -1;
-        if (kind > 0 && a8)
+        if (kind > 0 && mipCount)
         {
             texture->tex1 = 0xffffff8800000368ull;
-            if (a12)
-                texture->tex1 = (((uint64_t(int(a12 >> 16) & 255) << 59) >> 62) << 19) | 872 | (uint64_t(int(a12 >> 32) & 65535 & 4095) << 32);
+            if (tex1Bits)
+                texture->tex1 = (((uint64_t(int(tex1Bits >> 16) & 255) << 59) >> 62) << 19) | 872 | (uint64_t(int(tex1Bits >> 32) & 65535 & 4095) << 32);
         }
         self->lastRecord = 195;
     }
@@ -1574,7 +1571,7 @@ namespace dc::game
     DC_REPLACED(0x132930);
 
     // LoadImage(unsigned int *, int, int, int, i *, int, int, int, int): a leaf (no calls).
-    DC_FUNCTION(0x132e90, "LoadImage__FPUiiiiP1iiiii", int, LoadImage, (Pointer<int> out, int a1, int a2, int a3, int palette, int a5, int a6, int a7, int width, int height))
+    DC_FUNCTION(0x132e90, "LoadImage__FPUiiiiP1iiiii", int, LoadImage, (Pointer<int> out, int bufferPointer, int pixelFormat, int bufferX, int palette, int wordCount, int w, int h, int width, int height))
     {
         *out = 0x10000005;
         out[1] = 0;
@@ -1584,12 +1581,12 @@ namespace dc::game
         out[5] = 0x10000000;
         out[6] = 14;
         out[7] = 0;
-        uint64_t n = (uint64_t(a2) << 56) | ((uint64_t(a1) << 32) | (uint64_t(a3) << 48));
+        uint64_t n = (uint64_t(pixelFormat) << 56) | ((uint64_t(bufferPointer) << 32) | (uint64_t(bufferX) << 48));
         out[8] = n;
         out[9] = int(n >> 32) & -1;
         out[10] = 80;
         out[11] = 0;
-        uint64_t n2 = (uint64_t(a6) << 32) | (uint64_t(a7) << 48);
+        uint64_t n2 = (uint64_t(w) << 32) | (uint64_t(h) << 48);
         out[12] = n2;
         out[13] = int(n2 >> 32) & -1;
         out[14] = 81;
@@ -1604,11 +1601,11 @@ namespace dc::game
         out[22] = 83;
         out[23] = 0;
         Pointer<int> words = out + 24;
-        for (; turn(a5 > 0); a5 -= 16384)
+        for (; turn(wordCount > 0); wordCount -= 16384)
         {
             int n4 = 16384;
-            if (a5 < 16384)
-                n4 = a5;
+            if (wordCount < 16384)
+                n4 = wordCount;
             *words = 0x10000001;
             words[1] = 0;
             words[2] = 0;

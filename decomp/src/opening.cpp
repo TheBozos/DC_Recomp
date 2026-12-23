@@ -1405,14 +1405,14 @@ namespace dc::game
     {
         Frame<0x40> frame;
         Pointer<FVector> worldPos(frame + 0x10);
-        Pointer<int> value(frame + 0x20);
+        Pointer<int> out(frame + 0x20);
         Pointer<FVector> local(frame + 0x30);
         *local = FVector{0.0f, 0.0f, 0.0f, 1.0f};
         Pointer<CFrame> frame2 = CFrame_SearchFrame(world().opDFlareModel, "sun1");
         if (!frame2)
             return;
         CFrame_GetWorldPosition(frame2, worldPos, local);
-        if (!MGRotTransPers2D(value, worldPos, 0))
+        if (!MGRotTransPers2D(out, worldPos, 0))
             return;
         if (!CTextureManager_GetTexture2(TexManager, "lensfler", -1).address)
             return;
@@ -2230,10 +2230,10 @@ namespace dc::game
             CCamera_GetRef(OP_MainCamera, ref);
             int roll = rand();
             ref->x += Float(roll % w.opAShake) / 10.0f;
-            int n = rand();
-            ref->y += Float(n % w.opAShake) / 10.0f;
-            n = rand();
-            ref->z += Float(n % w.opAShake) / 10.0f;
+            int roll2 = rand();
+            ref->y += Float(roll2 % w.opAShake) / 10.0f;
+            roll2 = rand();
+            ref->z += Float(roll2 % w.opAShake) / 10.0f;
             CCamera_SetRef(OP_MainCamera, ref);
         }
         for (int opObjAnimeCount = 0; turn(opObjAnimeCount < w.opObjAnimeCount); opObjAnimeCount++)
@@ -2673,7 +2673,7 @@ namespace dc::game
         Pointer<IntRect> dest(frame + 0xa0);
         Pointer<IntRect> source(frame + 0xb0);
         Pointer<Float> values(frame + 0xc0);
-        Pointer<Float> value(frame + 0xcc);
+        Pointer<Float> depths(frame + 0xcc);
         CTextureManager_ReloadTexture(TexManager, 0, 10);
         CMap_Draw(OP_GroundMap);
         CTextureManager_ReloadTexture(TexManager, 0, 11);
@@ -2935,8 +2935,8 @@ namespace dc::game
         }
         else
         {
-            value->bits = *Pointer<uint32_t>(0x2a2248);
-            DepthOfField(value, 1, 56, 0);
+            depths->bits = *Pointer<uint32_t>(0x2a2248);
+            DepthOfField(depths, 1, 56, 0);
         }
     }
 
@@ -3042,57 +3042,21 @@ namespace dc::game
             if (teigiBgCol2().tagId == fptosi(values2))
             {
                 int whole = fptoui(g_argValBuff_2[opScriptArgs].values[1]);
-                if (whole >= 0)
-                    red = Float(whole);
-                else
-                {
-                    Float f = Float(int((uint32_t(whole) >> 1) | (whole & 1)));
-                    red = f + f;
-                }
+                red = fromUnsigned(whole);
                 whole = fptoui(g_argValBuff_2[opScriptArgs].values[2]);
-                if (whole >= 0)
-                    green = Float(whole);
-                else
-                {
-                    Float f = Float(int((uint32_t(whole) >> 1) | (whole & 1)));
-                    green = f + f;
-                }
+                green = fromUnsigned(whole);
                 whole = fptoui(g_argValBuff_2[opScriptArgs].values[3]);
-                if (whole >= 0)
-                    blue = Float(whole);
-                else
-                {
-                    Float f = Float(int((uint32_t(whole) >> 1) | (whole & 1)));
-                    blue = f + f;
-                }
+                blue = fromUnsigned(whole);
                 MGSetBGColor2(red, green, blue, 128.0f);
             }
             if (teigiBgCol().tagId == fptosi(g_argValBuff_2[opScriptArgs].values[0]))
             {
                 int whole = fptoui(g_argValBuff_2[opScriptArgs].values[1]);
-                if (whole >= 0)
-                    red2 = Float(whole);
-                else
-                {
-                    Float f = Float(int((uint32_t(whole) >> 1) | (whole & 1)));
-                    red2 = f + f;
-                }
+                red2 = fromUnsigned(whole);
                 whole = fptoui(g_argValBuff_2[opScriptArgs].values[2]);
-                if (whole >= 0)
-                    green2 = Float(whole);
-                else
-                {
-                    Float f = Float(int((uint32_t(whole) >> 1) | (whole & 1)));
-                    green2 = f + f;
-                }
+                green2 = fromUnsigned(whole);
                 whole = fptoui(g_argValBuff_2[opScriptArgs].values[3]);
-                if (whole >= 0)
-                    blue2 = Float(whole);
-                else
-                {
-                    Float f = Float(int((uint32_t(whole) >> 1) | (whole & 1)));
-                    blue2 = f + f;
-                }
+                blue2 = fromUnsigned(whole);
                 MGSetBGColor2(red2, green2, blue2, 128.0f);
             }
             Float value = g_argValBuff_2[opScriptArgs].values[0];
@@ -3442,7 +3406,7 @@ namespace dc::game
         Pointer<FVector> vector12(frame + 0x200);
         Pointer<Float> values(frame + 0x230);
         Pointer<Float> values2(frame + 0x238);
-        Pointer<Float> value(frame + 0x240);
+        Pointer<Float> depths(frame + 0x240);
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0x248);
         World &w = world();
         sceVu0CopyMatrix(matrix, light);
@@ -3611,8 +3575,8 @@ namespace dc::game
             DepthOfField(values2, 2, 64, 0);
             break;
         default:
-            *value.as<uint64_t>() = *Pointer<uint64_t>(0x2a2270);
-            DepthOfField(value, 2, 48, 0);
+            *depths.as<uint64_t>() = *Pointer<uint64_t>(0x2a2270);
+            DepthOfField(depths, 2, 48, 0);
             break;
         }
         if (opScript().act == 5)
@@ -5245,12 +5209,12 @@ namespace dc::game
     }
 
     // int checkArg(char *, int, int *): an opening script entry's arguments read (opScriptArgs).
-    DC_OVERLAY_FUNCTION(title, 0x1db4940, "checkArg__FPciPi", int, checkArg_title, (Pointer<char> a0, int a1, Pointer<TeigiTag> teigiTag))
+    DC_OVERLAY_FUNCTION(title, 0x1db4940, "checkArg__FPciPi", int, checkArg_title, (Pointer<char> script, int scriptPos, Pointer<TeigiTag> teigiTag))
     {
         World &w = world();
-        int checkArg_title2 = a1;
+        int checkArg_title2 = scriptPos;
         if (!teigiTag->argCount)
-            return a1;
+            return scriptPos;
         for (int argCount = 0; turn(argCount < teigiTag->argCount); argCount++)
         {
             int opScriptArgs = w.opScriptArgs;
@@ -5259,13 +5223,13 @@ namespace dc::game
             {
             case 0:
             {
-                if (a0[checkArg_title2] != 34)
+                if (script[checkArg_title2] != 34)
                     return -1;
                 int checkArg_title3 = checkArg_title2 + 1;
                 int i;
                 for (i = 0; turn(i < 64); i++)
                 {
-                    int text = a0[checkArg_title3];
+                    int text = script[checkArg_title3];
                     if (text == 34)
                     {
                         argStrBuff_2[opScriptArgs].text[i] = 0;
@@ -5277,16 +5241,16 @@ namespace dc::game
                 }
                 if (i == 64)
                     return -1;
-                checkArg_title2 = skipSpace_title(a0, checkArg_title3);
+                checkArg_title2 = skipSpace_title(script, checkArg_title3);
                 break;
             }
             case 1:
             {
-                if (a0[checkArg_title2] != 44)
+                if (script[checkArg_title2] != 44)
                     return -1;
-                int next = skipSpace_title(a0, checkArg_title2 + 1);
+                int next = skipSpace_title(script, checkArg_title2 + 1);
                 int checkArg_title3 = next;
-                Pointer<uint8_t> bytes = (a0 + next).as<uint8_t>();
+                Pointer<uint8_t> bytes = (script + next).as<uint8_t>();
                 if (!memcmp(bytes, "ON", 2))
                 {
                     g_argValBuff_2[int(w.opScriptArgs)].values[argCount + 1] = 1.0f;
@@ -5311,18 +5275,18 @@ namespace dc::game
                     for (i = 0; turn(i < 32); i++)
                     {
                         flag = 0;
-                        if (a0[checkArg_title3] == 45)
+                        if (script[checkArg_title3] == 45)
                         {
                             checkArg_title3++;
                             flag = 1;
                         }
-                        n = a0[checkArg_title3];
+                        n = script[checkArg_title3];
                         if (n >= 48 && n < 58)
                         {
                             checkArg_title3++;
                             flag = 1;
                         }
-                        if (a0[checkArg_title3] == 46)
+                        if (script[checkArg_title3] == 46)
                             checkArg_title3++;
                         else if (!flag)
                             break;
@@ -5330,12 +5294,12 @@ namespace dc::game
                     if (i == 32)
                         return -1;
                 }
-                checkArg_title2 = skipSpace_title(a0, checkArg_title3);
+                checkArg_title2 = skipSpace_title(script, checkArg_title3);
                 break;
             }
             case 2:
             {
-                Pointer<uint8_t> bytes = (a0 + checkArg_title2).as<uint8_t>();
+                Pointer<uint8_t> bytes = (script + checkArg_title2).as<uint8_t>();
                 if (!memcmp(bytes, "ON", 2))
                 {
                     g_argValBuff_2[int(w.opScriptArgs)].values[argCount + 1] = 1.0f;
@@ -5360,18 +5324,18 @@ namespace dc::game
                     for (i = 0; turn(i < 32); i++)
                     {
                         flag = 0;
-                        if (a0[checkArg_title2] == 45)
+                        if (script[checkArg_title2] == 45)
                         {
                             checkArg_title2++;
                             flag = 1;
                         }
-                        n = a0[checkArg_title2];
+                        n = script[checkArg_title2];
                         if (n >= 48 && n < 58)
                         {
                             checkArg_title2++;
                             flag = 1;
                         }
-                        if (a0[checkArg_title2] == 46)
+                        if (script[checkArg_title2] == 46)
                             checkArg_title2++;
                         else if (!flag)
                             break;
@@ -5379,7 +5343,7 @@ namespace dc::game
                     if (i == 32)
                         return -1;
                 }
-                checkArg_title2 = skipSpace_title(a0, checkArg_title2);
+                checkArg_title2 = skipSpace_title(script, checkArg_title2);
                 break;
             }
             }
@@ -5664,11 +5628,11 @@ namespace dc::game
 
     // void OpSetVolPanSE(float *, float, float, int, int, int): an opening sound effect's volume and pan set from its
     // position.
-    DC_OVERLAY_FUNCTION(title, 0x1db10a0, "OpSetVolPanSE__FPfffiii", void, OpSetVolPanSE, (Pointer<Float> a0, Float x, Float soundFar, int portNo, int program, int note))
+    DC_OVERLAY_FUNCTION(title, 0x1db10a0, "OpSetVolPanSE__FPfffiii", void, OpSetVolPanSE, (Pointer<Float> soundPos, Float x, Float soundFar, int portNo, int program, int note))
     {
         Frame<0x60> frame;
         Pointer<OpSetVolPanSEFrame> opSetVolPanSEFrame(frame + 0x0);
-        SndGetVolPan(AddressOf(opSetVolPanSEFrame, volume), AddressOf(opSetVolPanSEFrame, pan), a0, x, soundFar);
+        SndGetVolPan(AddressOf(opSetVolPanSEFrame, volume), AddressOf(opSetVolPanSEFrame, pan), soundPos, x, soundFar);
         if (opSetVolPanSEFrame->pan < -1.0f)
             opSetVolPanSEFrame->pan = -1.0f;
         if (opSetVolPanSEFrame->pan > 1.0f)
@@ -5685,16 +5649,16 @@ namespace dc::game
     }
 
     // void OpPlayVolSE(int, int, int, float): an opening sound effect played at a volume.
-    DC_OVERLAY_FUNCTION(title, 0x1db1210, "OpPlayVolSE__Fiiif", void, OpPlayVolSE, (int portNo, int program, int note, Float a3))
+    DC_OVERLAY_FUNCTION(title, 0x1db1210, "OpPlayVolSE__Fiiif", void, OpPlayVolSE, (int portNo, int program, int note, Float volumeRate))
     {
         int seNo = CSound_GetSeNo(CSnd, program, note);
         Pointer<uint16_t> seInfTbl = CSound_GetSeInfTbl(CSnd);
-        int n = fptosi(Float(int16_t(seInfTbl[seNo * 2 + 1])) * a3);
-        if (n < 0)
-            n = 0;
-        if (n >= 128)
-            n = 127;
-        CSound_SE_Play4(CSnd, portNo, program, note, 64, 127, n, 0);
+        int volume = fptosi(Float(int16_t(seInfTbl[seNo * 2 + 1])) * volumeRate);
+        if (volume < 0)
+            volume = 0;
+        if (volume >= 128)
+            volume = 127;
+        CSound_SE_Play4(CSnd, portNo, program, note, 64, 127, volume, 0);
     }
 
     // void ReaderShadow(): the opening's shadow drawn.
@@ -6185,7 +6149,7 @@ namespace dc::game
 
     // void CSeireiKing::Draw(float *, float, int): the spirit king drawn (its sprites and blend: GS packets the
     // original writes in RAM).
-    DC_OVERLAY_FUNCTION(title, 0x1dae590, "Draw__11CSeireiKingFPffi", void, CSeireiKing_Draw, (Pointer<CSeireiKing> self, Pointer<Float> a1, Float alpha, int a3))
+    DC_OVERLAY_FUNCTION(title, 0x1dae590, "Draw__11CSeireiKingFPffi", void, CSeireiKing_Draw, (Pointer<CSeireiKing> self, Pointer<Float> place, Float alpha, int level))
     {
         Frame<0x170> frame;
         Pointer<FVector> pos(frame + 0xa0);
@@ -6212,32 +6176,32 @@ namespace dc::game
         gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         MGSetGsZBUF(gsZbufReg);
-        sceVu0CopyVector(self, a1);
-        int n = rand();
-        int n2 = a3 * 5;
-        n2 *= 40;
-        int n3 = a3 * 5;
-        n3 *= 20;
-        self->trail[0].x += Float(n3 - n % n2) / 100.0f;
-        n = rand();
-        self->trail[0].y += Float(n3 - n % n2) / 100.0f;
-        n = rand();
-        self->trail[0].z += Float(n3 - n % n2) / 100.0f;
-        int level = 0;
+        sceVu0CopyVector(self, place);
+        int roll = rand();
+        int n = level * 5;
+        n *= 40;
+        int n2 = level * 5;
+        n2 *= 20;
+        self->trail[0].x += Float(n2 - roll % n) / 100.0f;
+        roll = rand();
+        self->trail[0].y += Float(n2 - roll % n) / 100.0f;
+        roll = rand();
+        self->trail[0].z += Float(n2 - roll % n) / 100.0f;
+        int level2 = 0;
         for (;;)
         {
-            if (level >= 19)
+            if (level2 >= 19)
             {
                 MGSetGsALPHA(0);
                 MGSetGsZBUF(0);
                 return;
             }
             loopTurned();
-            if (self->ages[level] >= 0)
+            if (self->ages[level2] >= 0)
             {
-                *pos = {self->trail[level].x, self->trail[level].y, self->trail[level].z, 1.0f};
-                Float f = alpha / 2.0f;
-                if (MGRotTransPers3DSprite(intVector, intVector2, pos, alpha, f, 0) == 1)
+                *pos = {self->trail[level2].x, self->trail[level2].y, self->trail[level2].z, 1.0f};
+                Float height = alpha / 2.0f;
+                if (MGRotTransPers3DSprite(intVector, intVector2, pos, alpha, height, 0) == 1)
                 {
                     *intVector3 = {intVector2->x, intVector->y, intVector->z};
                     intVector3.as<IntVector4>()->w = intVector.as<IntVector4>()->w;
@@ -6249,40 +6213,40 @@ namespace dc::game
                     {
                         *source = {0, 0, 64, 64};
                         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "eef01", -1);
-                        set3DSprite2(0, texture, source, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level]));
+                        set3DSprite2(0, texture, source, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level2]));
                         break;
                     }
                     case 1:
                     {
                         *source2 = {0, 0, 64, 64};
                         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "eef02", -1);
-                        set3DSprite2(0, texture, source2, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level]));
+                        set3DSprite2(0, texture, source2, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level2]));
                         break;
                     }
                     case 2:
                     {
                         *source3 = {0, 0, 64, 64};
                         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "eef04", -1);
-                        set3DSprite2(0, texture, source3, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level]));
+                        set3DSprite2(0, texture, source3, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level2]));
                         break;
                     }
                     }
                 }
-                n = rand();
-                pos->x += Float(n3 - n % n2) / 100.0f;
-                int n4 = rand();
-                pos->y += Float(n3 - n4 % n2) / 100.0f;
-                n4 = rand();
-                pos->z += Float(n3 - n4 % n2) / 100.0f;
-                if (MGRotTransPers3DSprite(intVector, intVector2, pos, alpha, f, 0) == 1)
+                roll = rand();
+                pos->x += Float(n2 - roll % n) / 100.0f;
+                int roll2 = rand();
+                pos->y += Float(n2 - roll2 % n) / 100.0f;
+                roll2 = rand();
+                pos->z += Float(n2 - roll2 % n) / 100.0f;
+                if (MGRotTransPers3DSprite(intVector, intVector2, pos, alpha, height, 0) == 1)
                 {
                     *intVector3 = {intVector2->x, intVector->y, intVector->z};
                     intVector3.as<IntVector4>()->w = intVector.as<IntVector4>()->w;
                     *intVector4 = {intVector->x, intVector2->y, intVector2->z};
                     intVector4.as<IntVector4>()->w = intVector2.as<IntVector4>()->w;
-                    n4 = rand();
-                    int i = n4 & 3;
-                    if (n4 < 0 && i)
+                    roll2 = rand();
+                    int i = roll2 & 3;
+                    if (roll2 < 0 && i)
                         i -= 4;
                     switch (i)
                     {
@@ -6290,39 +6254,39 @@ namespace dc::game
                     {
                         *intRect = {0, 0, 32, 32};
                         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "eef05", -1);
-                        set3DSprite2(0, texture, intRect, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level]));
+                        set3DSprite2(0, texture, intRect, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level2]));
                         break;
                     }
                     case 1:
                     {
                         *intRect2 = {32, 0, 32, 32};
                         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "eef05", -1);
-                        set3DSprite2(0, texture, intRect2, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level]));
+                        set3DSprite2(0, texture, intRect2, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level2]));
                         break;
                     }
                     case 2:
                     {
                         *intRect3 = {0, 32, 32, 32};
                         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "eef05", -1);
-                        set3DSprite2(0, texture, intRect3, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level]));
+                        set3DSprite2(0, texture, intRect3, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level2]));
                         break;
                     }
                     case 3:
                     {
                         *intRect4 = {32, 32, 32, 32};
                         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "eef05", -1);
-                        set3DSprite2(0, texture, intRect4, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level]));
+                        set3DSprite2(0, texture, intRect4, intVector, intVector3, intVector4, intVector2, fptoui(self->levels[level2]));
                         break;
                     }
                     }
                 }
             }
-            level++;
+            level2++;
         }
     }
 
     // void CSeireiKing::Draw2(CCamera *, float *, float *): the spirit king's light drawn.
-    DC_OVERLAY_FUNCTION(title, 0x1daedb0, "Draw2__11CSeireiKingFP7CCameraPfPf", void, CSeireiKing_Draw2, (Pointer<CSeireiKing> self, Pointer<CCamera> camera2, Pointer<Float> a2, Pointer<Float> a3))
+    DC_OVERLAY_FUNCTION(title, 0x1daedb0, "Draw2__11CSeireiKingFP7CCameraPfPf", void, CSeireiKing_Draw2, (Pointer<CSeireiKing> self, Pointer<CCamera> camera2, Pointer<Float> lightPos, Pointer<Float> move))
     {
         Frame<0x140> frame;
         Pointer<SeireiKingDraw2Frame> seireiKingDraw2Frame(frame + 0x0);
@@ -6336,9 +6300,9 @@ namespace dc::game
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x130);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x138);
         CCamera_GetPos(camera2, pos);
-        pos->x -= *a3;
-        pos->y -= a3[1];
-        pos->z -= a3[2];
+        pos->x -= *move;
+        pos->y -= move[1];
+        pos->z -= move[2];
         sceVu0Normalize(pos, pos);
         pos->x *= 25.0f;
         pos->y *= 25.0f;
@@ -6355,7 +6319,7 @@ namespace dc::game
         if (self->lightLevel > 0.0f)
         {
             self->lightLevel -= 1.0f;
-            sceVu0CopyVector(AddressOf(self, lightX), a2);
+            sceVu0CopyVector(AddressOf(self, lightX), lightPos);
             *pos2 = {self->lightX, self->lightY, self->lightZ, 1.0f};
             if (MGRotTransPers3DSprite(intVector, intVector2, pos2, 5.0f, 2.5f, 0) == 1)
             {
@@ -6388,7 +6352,7 @@ namespace dc::game
     }
 
     // void CMajinBeem::Draw2(CCamera *, float *, float *): the genie's beam drawn.
-    DC_OVERLAY_FUNCTION(title, 0x1dadfa0, "Draw2__10CMajinBeemFP7CCameraPfPf", void, CMajinBeem_Draw2, (Pointer<CMajinBeem> self, Pointer<CCamera> camera2, Pointer<Float> a2, Pointer<Float> a3))
+    DC_OVERLAY_FUNCTION(title, 0x1dadfa0, "Draw2__10CMajinBeemFP7CCameraPfPf", void, CMajinBeem_Draw2, (Pointer<CMajinBeem> self, Pointer<CCamera> camera2, Pointer<Float> glowPos, Pointer<Float> move))
     {
         Frame<0x140> frame;
         Pointer<SeireiKingDraw2Frame> seireiKingDraw2Frame(frame + 0x0);
@@ -6402,9 +6366,9 @@ namespace dc::game
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x130);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x138);
         CCamera_GetPos(camera2, pos);
-        pos->x -= *a3;
-        pos->y -= a3[1];
-        pos->z -= a3[2];
+        pos->x -= *move;
+        pos->y -= move[1];
+        pos->z -= move[2];
         sceVu0Normalize(pos, pos);
         pos->x *= 15.0f;
         pos->y *= 15.0f;
@@ -6422,7 +6386,7 @@ namespace dc::game
         {
             self->glowAlpha -= 1.0f;
             self->glowSize -= 0.25f;
-            sceVu0CopyVector(AddressOf(self, glowX), a2);
+            sceVu0CopyVector(AddressOf(self, glowX), glowPos);
             *pos2 = {self->glowX, self->glowY, self->glowZ, 1.0f};
             if (MGRotTransPers3DSprite(intVector, intVector2, pos2, self->glowSize, self->glowSize / 2.0f, 0) == 1)
             {
@@ -6538,15 +6502,15 @@ namespace dc::game
     }
 
     // CScript::CheckScript(char *, int, CSCRIPT_COMMAND *, int): it calls CScript::CheckArg, fptosi.
-    DC_OVERLAY_FUNCTION(title, 0x1dac110, "CheckScript__7CScriptFPciP15CSCRIPT_COMMANDi", int, CScript_CheckScript, (Pointer<CScript> self, Pointer<char> a1, int textPos, Pointer<ScriptCommand> scriptCommand, int a4))
+    DC_OVERLAY_FUNCTION(title, 0x1dac110, "CheckScript__7CScriptFPciP15CSCRIPT_COMMANDi", int, CScript_CheckScript, (Pointer<CScript> self, Pointer<char> text, int textPos, Pointer<ScriptCommand> scriptCommand, int command))
     {
         int arg = textPos;
         if (scriptCommand->argCount)
-            arg = CScript_CheckArg(self, a1, textPos, scriptCommand);
-        if (uint32_t(a4) >= 26)
+            arg = CScript_CheckArg(self, text, textPos, scriptCommand);
+        if (uint32_t(command) >= 26)
             return arg;
         jumpTable();
-        switch (a4)
+        switch (command)
         {
         case 0:
         {
@@ -6718,7 +6682,7 @@ namespace dc::game
     }
 
     // CScript::CheckArg(char *, int, CSCRIPT_COMMAND *): it calls CScript::SkipSpace, memcmp, atof, dptofp.
-    DC_OVERLAY_FUNCTION(title, 0x1dacc50, "CheckArg__7CScriptFPciP15CSCRIPT_COMMAND", int, CScript_CheckArg, (Pointer<CScript> self, Pointer<char> a1, int textPos, Pointer<ScriptCommand> scriptCommand))
+    DC_OVERLAY_FUNCTION(title, 0x1dacc50, "CheckArg__7CScriptFPciP15CSCRIPT_COMMAND", int, CScript_CheckArg, (Pointer<CScript> self, Pointer<char> text, int textPos, Pointer<ScriptCommand> scriptCommand))
     {
         int start = textPos;
         for (int arg = 0; turn(arg < scriptCommand->argCount); arg++)
@@ -6728,11 +6692,11 @@ namespace dc::game
             {
                 if (n == 1)
                 {
-                    if (a1[start] != 44)
+                    if (text[start] != 44)
                         return -1;
-                    int from = CScript_SkipSpace(self, a1, start + 1);
+                    int from = CScript_SkipSpace(self, text, start + 1);
                     int at = from;
-                    Pointer<uint8_t> bytes = (a1 + from).as<uint8_t>();
+                    Pointer<uint8_t> bytes = (text + from).as<uint8_t>();
                     if (!memcmp(bytes, 0x1ddbf28 /* "ON" */, 2))
                     {
                         self->args[arg] = 1.0f;
@@ -6756,18 +6720,18 @@ namespace dc::game
                         for (i = 0; turn(i < 32); i++)
                         {
                             flag = 0;
-                            if (a1[at] == 45)
+                            if (text[at] == 45)
                             {
                                 at++;
                                 flag = 1;
                             }
-                            n = a1[at];
+                            n = text[at];
                             if (n >= 48 && n < 58)
                             {
                                 at++;
                                 flag = 1;
                             }
-                            if (a1[at] == 46)
+                            if (text[at] == 46)
                                 at++;
                             else if (!flag)
                                 break;
@@ -6775,12 +6739,12 @@ namespace dc::game
                         if (i == 32)
                             return -1;
                     }
-                    start = CScript_SkipSpace(self, a1, at);
+                    start = CScript_SkipSpace(self, text, at);
                 }
             }
             else
             {
-                Pointer<uint8_t> bytes = (a1 + start).as<uint8_t>();
+                Pointer<uint8_t> bytes = (text + start).as<uint8_t>();
                 if (!memcmp(bytes, 0x1ddbf28 /* "ON" */, 2))
                 {
                     self->args[arg] = 1.0f;
@@ -6804,18 +6768,18 @@ namespace dc::game
                     for (i = 0; turn(i < 32); i++)
                     {
                         flag = 0;
-                        if (a1[start] == 45)
+                        if (text[start] == 45)
                         {
                             start++;
                             flag = 1;
                         }
-                        n = a1[start];
+                        n = text[start];
                         if (n >= 48 && n < 58)
                         {
                             start++;
                             flag = 1;
                         }
-                        if (a1[start] == 46)
+                        if (text[start] == 46)
                             start++;
                         else if (!flag)
                             break;
@@ -6823,14 +6787,14 @@ namespace dc::game
                     if (i == 32)
                         return -1;
                 }
-                start = CScript_SkipSpace(self, a1, start);
+                start = CScript_SkipSpace(self, text, start);
             }
         }
         return start;
     }
 
     // CScript::SkipSpace(char *, int): it calls memcmp.
-    DC_OVERLAY_FUNCTION(title, 0x1dad090, "SkipSpace__7CScriptFPci", int, CScript_SkipSpace, (Pointer<CScript> self, Pointer<char> a1, int skipSpace2))
+    DC_OVERLAY_FUNCTION(title, 0x1dad090, "SkipSpace__7CScriptFPci", int, CScript_SkipSpace, (Pointer<CScript> self, Pointer<char> text, int skipSpace2))
     {
         int i = skipSpace2;
         for (;;)
@@ -6840,12 +6804,12 @@ namespace dc::game
                 return scriptSize;
             loopTurned();
             int flag = 1;
-            if (!memcmp(a1 + i, 0x1ddbf38, 2))
+            if (!memcmp(text + i, 0x1ddbf38, 2))
             {
                 i++;
                 flag = 0;
             }
-            int n = a1[i];
+            int n = text[i];
             if (n == 32)
                 flag = 0;
             if (n == 9)
@@ -6855,16 +6819,16 @@ namespace dc::game
                 i++;
                 flag = 0;
             }
-            if (a1[i] == 13)
+            if (text[i] == 13)
             {
                 i++;
                 flag = 0;
             }
-            if (!memcmp(a1 + i, 0x1ddbf40, 2))
+            if (!memcmp(text + i, 0x1ddbf40, 2))
             {
                 for (;;)
                 {
-                    n = a1[i];
+                    n = text[i];
                     if (n == 10 || n == 13)
                         break;
                     loopTurned();
@@ -6909,7 +6873,7 @@ namespace dc::game
     }
 
     // CDispFade::FadeOut(sceVif1Packet *): it calls fptoui, MGFillBox.
-    DC_OVERLAY_FUNCTION(title, 0x1dad250, "FadeOut__9CDispFadeFP13sceVif1Packet", void, CDispFade_FadeOut, (Pointer<CDispFade> self, int a1))
+    DC_OVERLAY_FUNCTION(title, 0x1dad250, "FadeOut__9CDispFadeFP13sceVif1Packet", void, CDispFade_FadeOut, (Pointer<CDispFade> self, int packet))
     {
         if (self->mode != 1)
             return;
@@ -6944,7 +6908,7 @@ namespace dc::game
     }
 
     // CDispFade::FadeIn(sceVif1Packet *): it calls fptoui, MGFillBox.
-    DC_OVERLAY_FUNCTION(title, 0x1dad430, "FadeIn__9CDispFadeFP13sceVif1Packet", void, CDispFade_FadeIn, (Pointer<CDispFade> self, int a1))
+    DC_OVERLAY_FUNCTION(title, 0x1dad430, "FadeIn__9CDispFadeFP13sceVif1Packet", void, CDispFade_FadeIn, (Pointer<CDispFade> self, int packet))
     {
         if (self->mode != 2)
             return;
@@ -6981,7 +6945,7 @@ namespace dc::game
 
     // CBombEffect::Draw(CCamera *, int): it calls CCamera::GetPos, MGSetGsALPHA, MGSetGsZBUF, sceVu0Normalize,
     // MGRotTransPers3DSprite, CTextureManager::GetTexture, fptoui, set3DSprite.
-    DC_OVERLAY_FUNCTION(title, 0x1dad610, "Draw__11CBombEffectFP7CCamerai", void, CBombEffect_Draw, (Pointer<CBombEffect> self, Pointer<CCamera> camera2, int a2))
+    DC_OVERLAY_FUNCTION(title, 0x1dad610, "Draw__11CBombEffectFP7CCamerai", void, CBombEffect_Draw, (Pointer<CBombEffect> self, Pointer<CCamera> camera2, int drawSmoke))
     {
         Frame<0x140> frame;
         Pointer<FVector> pos(frame + 0xa0);
@@ -7027,7 +6991,7 @@ namespace dc::game
                     intVector4.as<IntVector4>()->w = intVector2.as<IntVector4>()->w;
                     if (i < 5)
                     {
-                        if (!a2)
+                        if (!drawSmoke)
                         {
                             *source = {0, 0, 128, 128};
                             Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "bakuha1", -1);
@@ -7304,11 +7268,11 @@ namespace dc::game
 
     // OpPlayVolPanSE(float *, float, float, int, int, int): it calls SndGetVolPan, fptosi, CSound::GetSeNo,
     // CSound::GetSeInfTbl, CSound::SE_Play.
-    DC_OVERLAY_FUNCTION(title, 0x1db0f40, "OpPlayVolPanSE__FPfffiii", int, OpPlayVolPanSE, (Pointer<Float> a0, Float x, Float soundFar, int portNo, int program, int note))
+    DC_OVERLAY_FUNCTION(title, 0x1db0f40, "OpPlayVolPanSE__FPfffiii", int, OpPlayVolPanSE, (Pointer<Float> soundPos, Float x, Float soundFar, int portNo, int program, int note))
     {
         Frame<0x70> frame;
         Pointer<OpPlayVolPanSEFrame> opPlayVolPanSEFrame(frame + 0x0);
-        SndGetVolPan(AddressOf(opPlayVolPanSEFrame, volume), AddressOf(opPlayVolPanSEFrame, pan), a0, x, soundFar);
+        SndGetVolPan(AddressOf(opPlayVolPanSEFrame, volume), AddressOf(opPlayVolPanSEFrame, pan), soundPos, x, soundFar);
         if (opPlayVolPanSEFrame->pan < -1.0f)
             opPlayVolPanSEFrame->pan = -1.0f;
         if (opPlayVolPanSEFrame->pan > 1.0f)
@@ -7325,48 +7289,48 @@ namespace dc::game
     }
 
     // OpGetVolSQ(int): it calls CSound::GetMidiState.
-    DC_OVERLAY_FUNCTION(title, 0x1db12f0, "OpGetVolSQ__Fi", int, OpGetVolSQ, (int a0))
+    DC_OVERLAY_FUNCTION(title, 0x1db12f0, "OpGetVolSQ__Fi", int, OpGetVolSQ, (int portNo))
     {
-        if (a0 == 1)
+        if (portNo == 1)
         {
             Pointer<MidiState> midiState(CSound_GetMidiState(CSnd));
             return midiState->bankAEe[0][3];
         }
-        if (a0)
+        if (portNo)
             return 0;
         Pointer<MidiState> midiState(CSound_GetMidiState(CSnd));
         return midiState->bankAEe[0][3];
     }
 
     // skipSpace(char *, int): it calls memcmp.
-    DC_OVERLAY_FUNCTION(title, 0x1db4830, "skipSpace__FPci", int, skipSpace_title, (Pointer<char> a0, int checkArg_title2))
+    DC_OVERLAY_FUNCTION(title, 0x1db4830, "skipSpace__FPci", int, skipSpace_title, (Pointer<char> script, int checkArg_title2))
     {
         int i = checkArg_title2;
         for (;;)
         {
-            int n = *teigiFileSize_2;
-            if (i >= n)
-                return n;
+            int result = *teigiFileSize_2;
+            if (i >= result)
+                return result;
             loopTurned();
             int flag = 0;
-            if (!memcmp(a0 + i, 0x1ddd9f0, 2))
+            if (!memcmp(script + i, 0x1ddd9f0, 2))
             {
                 i++;
                 flag = 1;
             }
-            n = a0[i];
-            if (n == 32)
+            result = script[i];
+            if (result == 32)
                 flag = 1;
-            if (n == 9)
+            if (result == 9)
                 flag = 1;
-            if (!n)
+            if (!result)
             {
                 i++;
                 flag = 1;
             }
-            if (!memcmp(a0 + i, 0x1ddd9f8, 2))
+            if (!memcmp(script + i, 0x1ddd9f8, 2))
             {
-                while (turn(a0[i]))
+                while (turn(script[i]))
                     i++;
                 i++;
             }
@@ -7531,21 +7495,21 @@ namespace dc::game
 
     // DrawShadow(int, float, float, float): it calls CTextureManager::ReloadTexture, MGSetAmbient, atan2f,
     // CFrame::SetPosition, CFrame::SetRotation, MGDraw.
-    DC_OVERLAY_FUNCTION(title, 0x1dc2360, "DrawShadow__Fifff", void, DrawShadow_title, (int a0, Float x, Float a2, Float z))
+    DC_OVERLAY_FUNCTION(title, 0x1dc2360, "DrawShadow__Fifff", void, DrawShadow_title, (int shadowNo, Float x, Float matrix, Float z))
     {
         Frame<0x40> frame;
         Pointer<FVector> color(frame + 0x30);
         *color = FVector{0.0f, 0.0f, 0.0f, 54.0f};
         CTextureManager_ReloadTexture(TexManager, 0, 17);
-        Float w = color->w - 10.0f * a2;
+        Float w = color->w - 10.0f * matrix;
         color->w = w;
         if (w > 0.0f)
         {
             MGSetAmbient(color);
             Float angle = atan2f(x, z - 300.0f);
-            CFrame_SetPosition2(Shadow_2[a0], x, 0.05f, z);
-            CFrame_SetRotation(Shadow_2[a0], 1.553343f, angle, 0.0f);
-            MGDraw(Shadow_2[a0]);
+            CFrame_SetPosition2(Shadow_2[shadowNo], x, 0.05f, z);
+            CFrame_SetRotation(Shadow_2[shadowNo], 1.553343f, angle, 0.0f);
+            MGDraw(Shadow_2[shadowNo]);
             MGSetAmbient(ambientlight);
         }
     }

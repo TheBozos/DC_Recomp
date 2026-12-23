@@ -178,7 +178,7 @@ namespace dc::game
         World &w = world();
         Float f = 160.0f;
         sceVu0CopyVector(position, AddressOf(CharaMain, position));
-        int n = 0;
+        int result = 0;
         Float x = 0;
         Float y = 0;
         Float z = 0;
@@ -196,7 +196,7 @@ namespace dc::game
                     Float distance = DistVector2(position, vector);
                     if (distance < f)
                     {
-                        n = int(AddressOf(nowDngMap, parts[part].waterSet).address);
+                        result = int(AddressOf(nowDngMap, parts[part].waterSet).address);
                         f = distance;
                         x = vector->x;
                         y = vector->y;
@@ -208,10 +208,10 @@ namespace dc::game
         if (f < 160.0f)
         {
             Float x2 = position->x;
-            if (x2 >= x + Member(CDungeonParts, waterCorners[0].x, uint32_t(n + 16)) && x2 < x + Member(CDungeonParts, waterCorners[3].x, uint32_t(n + 64)))
+            if (x2 >= x + Member(CDungeonParts, waterCorners[0].x, uint32_t(result + 16)) && x2 < x + Member(CDungeonParts, waterCorners[3].x, uint32_t(result + 64)))
             {
                 Float z2 = position->z;
-                if (z2 >= z + Member(CDungeonParts, waterCorners[0].z, uint32_t(n + 24)) && z2 < z + Member(CDungeonParts, waterCorners[3].z, uint32_t(n + 72)) && position->y < y)
+                if (z2 >= z + Member(CDungeonParts, waterCorners[0].z, uint32_t(result + 24)) && z2 < z + Member(CDungeonParts, waterCorners[3].z, uint32_t(result + 72)) && position->y < y)
                 {
                     position->y = y;
                     sceVu0CopyVector(AddressOf(g_CheckWaterInfo, waterPos), position);
@@ -225,9 +225,9 @@ namespace dc::game
                         SndSePlay(547, -1, 0);
                         w.btWaterSplashed = 1;
                     }
-                    n = 1;
+                    result = 1;
                     checkWaterInfo().inWater = 1;
-                    return n;
+                    return result;
                 }
             }
         }
@@ -237,7 +237,7 @@ namespace dc::game
     }
 
     // float SetBattleStyle(int, int): the battle's music and ambience by the nearest monster's distance.
-    DC_FUNCTION(0x1afe90, "SetBattleStyle__Fii", Float, SetBattleStyle, (int dunNumber, int a1))
+    DC_FUNCTION(0x1afe90, "SetBattleStyle__Fii", Float, SetBattleStyle, (int dunNumber, int style))
     {
         Frame<0x90> frame;
         Pointer<SetBattleStyleFrame> setBattleStyleFrame(frame + 0x0);
@@ -270,7 +270,7 @@ namespace dc::game
         BtBattleMusic_Excg(nearest, AddressOf(setBattleStyleFrame, music), AddressOf(setBattleStyleFrame, ambience));
         if (setBattleStyleFrame->ambience > 0.0f)
             SndAmbientPlay(0);
-        if (!a1)
+        if (!style)
             SndSetBgmVolf(setBattleStyleFrame->music);
         SndAmbientSetVolf(setBattleStyleFrame->ambience);
         return nearest;
@@ -312,42 +312,42 @@ namespace dc::game
     }
 
     // int BtSetStatusErr(int): a status ailment set on the active character, its sound played.
-    DC_FUNCTION(0x1b1bb0, "BtSetStatusErr__Fi", void, BtSetStatusErr, (int a0))
+    DC_FUNCTION(0x1b1bb0, "BtSetStatusErr__Fi", void, BtSetStatusErr, (int statusErr))
     {
         World &w = world();
         Pointer<CDngStatusData> dunStatus = w.dunStatus;
         int chara = dunStatus->chara;
-        switch (a0)
+        switch (statusErr)
         {
         case 8:
             if (dunStatus->statusErrors[chara] & 4)
                 return;
-            dunStatus->statusErrors[chara] |= a0;
+            dunStatus->statusErrors[chara] |= statusErr;
             w.dunStatus->statusTimers[chara] = 1800;
             return;
         case 16:
         {
             if (dunStatus->statusErrors[chara] & 12)
                 return;
-            dunStatus->statusErrors[chara] |= a0;
+            dunStatus->statusErrors[chara] |= statusErr;
             w.dunStatus->statusErrors[chara] &= -65;
             SndSePlay(107, -1, 0);
             return;
         }
         case 32:
-            dunStatus->statusErrors[chara] |= a0;
+            dunStatus->statusErrors[chara] |= statusErr;
             SndSePlay(107, -1, 0);
             return;
         case 64:
             if (dunStatus->statusErrors[chara] & 28)
                 return;
-            dunStatus->statusErrors[chara] |= a0;
+            dunStatus->statusErrors[chara] |= statusErr;
             SndSePlay(107, -1, 0);
             return;
         }
-        if (a0 != 4)
+        if (statusErr != 4)
             return;
-        dunStatus->statusErrors[chara] |= a0;
+        dunStatus->statusErrors[chara] |= statusErr;
         w.dunStatus->statusErrors[chara] &= -89;
         w.dunStatus->statusTimers[chara] = 300;
         SndSePlay(107, -1, 0);
@@ -418,9 +418,9 @@ namespace dc::game
             int n5 = fptosi(0.74f * hp);
             set2DSpriteC4(0, Rect(52, y + 5, n5 - 2, 6), btGetStatusPal, btGetStatusPal2, btGetStatusPal, btGetStatusPal2);
         }
-        int n5 = n4 + 56;
-        int valuePrint = ValuePrint(n5, y + 7, fptosi(hp), 0, btAlarmAlpha & 255);
-        int x = n5 + valuePrint * 10;
+        int x4 = n4 + 56;
+        int valuePrint = ValuePrint(x4, y + 7, fptosi(hp), 0, btAlarmAlpha & 255);
+        int x = x4 + valuePrint * 10;
         set2DSprite3(0, texture2, Rect(x, y + 7, 12, 12), Rect(120, 176, 12, 12), btAlarmAlpha & 255);
         ValuePrint(x + 10, y + 7, fptosi(hpMax), 0, btAlarmAlpha & 255);
         set2DSprite3(0, texture, Rect(32, y, 16, 16), Rect(64, 160, 16, 16), btAlarmAlpha & 255);
@@ -471,12 +471,12 @@ namespace dc::game
             int n10 = fptosi(Float(held) * (Float(n9) / Float(int(weaponMaxExp))));
             MGFillBox(Rect(832, y2, (n10 - 1) << 4, 16), 0, 162, 255, btAlarmAlpha2 & 255);
         }
-        int n10 = n8 + 56;
-        int i = fptosi(whp);
-        if (whp - Float(i) > 0.0f)
-            i++;
-        int valuePrint2 = ValuePrint(n10, y + 24, i, 0, btAlarmAlpha2 & 255);
-        int x2 = n10 + valuePrint2 * 10;
+        int x5 = n8 + 56;
+        int number = fptosi(whp);
+        if (whp - Float(number) > 0.0f)
+            number++;
+        int valuePrint2 = ValuePrint(x5, y + 24, number, 0, btAlarmAlpha2 & 255);
+        int x2 = x5 + valuePrint2 * 10;
         set2DSprite3(0, texture2, Rect(x2, y + 24, 12, 12), Rect(120, 176, 12, 12), btAlarmAlpha2 & 255);
         ValuePrint(x2 + 10, y + 24, fptosi(hpMax2), 0, btAlarmAlpha2 & 255);
         set2DSprite3(0, texture, Rect(32, y + 16, 16, 16), Rect(64, 176, 16, 16), btAlarmAlpha2 & 255);
@@ -489,18 +489,18 @@ namespace dc::game
             btAlarmAlpha3 = w.btAlarmAlpha;
         set2DSprite3(0, texture, Rect(32, y + 34, 18, 20), Rect(100, 132, 18, 20), btAlarmAlpha3 & 255);
         int count = fptosi(waterMax) / 10;
-        for (int i2 = 0; turn(i2 < count); i2++)
+        for (int i = 0; turn(i < count); i++)
         {
-            set2DSprite3(0, texture, Rect(i2 * 18 + 50, y + 34, 18, 20), Rect(100, 152, 18, 20), btAlarmAlpha3 & 255);
+            set2DSprite3(0, texture, Rect(i * 18 + 50, y + 34, 18, 20), Rect(100, 152, 18, 20), btAlarmAlpha3 & 255);
         }
         if (fptosi(waterMax) % 10)
         {
             set2DSprite3(0, texture, Rect(count * 18 + 50, y + 34, 18, 20), Rect(100, 172, 24, 20), btAlarmAlpha3 & 255);
         }
         int count2 = fptosi(water) / 10;
-        for (int i2 = 0; turn(i2 < count2); i2++)
+        for (int i = 0; turn(i < count2); i++)
         {
-            set2DSprite3(0, texture, Rect(i2 * 18 + 51, y + 34, 16, 20), Rect(0, 72, 16, 20), 80);
+            set2DSprite3(0, texture, Rect(i * 18 + 51, y + 34, 16, 20), Rect(0, 72, 16, 20), 80);
         }
         int n13 = fptosi(water) % 10;
         if (n13)
@@ -647,12 +647,11 @@ namespace dc::game
     }
 
     // void ValuePrint(int, int, int, int, unsigned char): a number drawn with the status font, digit by digit.
-    DC_FUNCTION(0x1b0060, "ValuePrint__FiiiiUc", int, ValuePrint, (int a0, int y, int a2, int a3, int alpha))
+    DC_FUNCTION(0x1b0060, "ValuePrint__FiiiiUc", int, ValuePrint, (int x, int y, int number, int line, int alpha))
     {
-        int x = a0;
-        int i = a2;
+        int i = number;
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "stayframe", -1);
-        int y2 = a3 * 12 + 176;
+        int y2 = line * 12 + 176;
         int flag = 0;
         int n = i / 100;
         if (n > 0)
@@ -779,7 +778,7 @@ namespace dc::game
     }
 
     // BtGetStatusPal(int, float, float): a leaf (no calls).
-    DC_FUNCTION(0x1b03f0, "BtGetStatusPal__Fiff", int, BtGetStatusPal, (int a0, Float hpMax, Float hp))
+    DC_FUNCTION(0x1b03f0, "BtGetStatusPal__Fiff", int, BtGetStatusPal, (int normal, Float hpMax, Float hp))
     {
         if (hp <= 0.2f * hpMax)
         {
@@ -787,13 +786,13 @@ namespace dc::game
                 return statusRGBColor_30.address;
             return statusRGBColor_15.address;
         }
-        if (!a0)
+        if (!normal)
             return statusRGBColor_life.address;
         return statusRGBColor_weapon.address;
     }
 
     // BtGetStatusPal2(int, float, float): a leaf (no calls).
-    DC_FUNCTION(0x1b0470, "BtGetStatusPal2__Fiff", int, BtGetStatusPal2, (int a0, Float hpMax, Float hp))
+    DC_FUNCTION(0x1b0470, "BtGetStatusPal2__Fiff", int, BtGetStatusPal2, (int normal, Float hpMax, Float hp))
     {
         if (hp <= 0.2f * hpMax)
         {
@@ -801,7 +800,7 @@ namespace dc::game
                 return statusRGBColor_30_2.address;
             return statusRGBColor_15_2.address;
         }
-        if (!a0)
+        if (!normal)
             return statusRGBColor_life_2.address;
         return statusRGBColor_weapon_2.address;
     }

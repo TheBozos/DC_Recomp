@@ -1077,10 +1077,10 @@ namespace dc::game
                                         w.dunMoveCount = CDungeonMap_CreateCollision(w.nowDngMap, n1_Alloc, boxCorners, w.dunMoveCount);
                                         w.dunMoveCount = CDranMapField_AddCollision(w.nowDranMapField, n1_Alloc, w.dunMoveCount, boxCorners);
                                         CMonstorUnit_MoveCheck(w.nowMonstorUnit, dataSlotPos, g_velo_2, w.dunTarget);
-                                        int n = 1;
+                                        int skipAttr = 1;
                                         if (w.dunStatus->chara == 5)
-                                            n = 8;
-                                        MoveCheck.from(0x1db39f4)(dataSlotPos, g_velo_2, vector8, moveCheckInfo, n1_Alloc, w.dunMoveCount, n);
+                                            skipAttr = 8;
+                                        MoveCheck.from(0x1db39f4)(dataSlotPos, g_velo_2, vector8, moveCheckInfo, n1_Alloc, w.dunMoveCount, skipAttr);
                                         int dunMoveCount = w.dunMoveCount;
                                         if (dunMoveCount >= 400)
                                             printf("er -> %d\n", dunMoveCount);
@@ -1165,10 +1165,10 @@ namespace dc::game
                                         }
                                         w.dunMoveCount = CDungeonMap_CreateCollision(w.nowDngMap, n1_Alloc, boxCorners2, w.dunMoveCount);
                                         CMonstorUnit_MoveCheck(w.nowMonstorUnit, dataSlotPos, g_velo_2, w.dunTarget);
-                                        int n = 1;
+                                        int skipAttr = 1;
                                         if (w.dunStatus->chara == 5)
-                                            n = 8;
-                                        MoveCheck.from(0x1db3ea0)(dataSlotPos, g_velo_2, vector9, moveCheckInfo2, n1_Alloc, w.dunMoveCount, n);
+                                            skipAttr = 8;
+                                        MoveCheck.from(0x1db3ea0)(dataSlotPos, g_velo_2, vector9, moveCheckInfo2, n1_Alloc, w.dunMoveCount, skipAttr);
                                         int dunMoveCount = w.dunMoveCount;
                                         if (dunMoveCount >= 400)
                                             printf("er -> %d\n", dunMoveCount);
@@ -1415,10 +1415,10 @@ namespace dc::game
                         part++;
                     }
                     w.dunMoveCount = CDranMapField_AddCollision(w.nowDranMapField, n1_Alloc, w.dunMoveCount, boxCorners3);
-                    int n = 1;
+                    int skipAttr = 1;
                     if (w.dunStatus->chara == 5)
-                        n = 8;
-                    MoveCheck.from(0x1db5c10)(dataSlotPos, g_velo_2, vector13, moveCheckInfo3, n1_Alloc, w.dunMoveCount, n);
+                        skipAttr = 8;
+                    MoveCheck.from(0x1db5c10)(dataSlotPos, g_velo_2, vector13, moveCheckInfo3, n1_Alloc, w.dunMoveCount, skipAttr);
                     int dunMoveCount = w.dunMoveCount;
                     if (dunMoveCount >= 400)
                         printf("er -> %d\n", dunMoveCount);

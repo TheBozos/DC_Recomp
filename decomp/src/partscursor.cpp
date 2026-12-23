@@ -223,7 +223,7 @@ namespace dc::game
     // CEditGround::GetPeoplePos(int, float *): it calls CEditGround::GetPartsObject, sceVu0CopyVector,
     // CMapParts::GetPosition, CFrame::SetPosition, CFrame::SetRotation, CFrame::GetWorldPosition, CFrame::GetRotation,
     // AngleLimit.
-    DC_FUNCTION(0x1a2d10, "GetPeoplePos__11CEditGroundFiPf", Pointer<EdEventPoint>, CEditGround_GetPeoplePos, (Pointer<CEditGround> self, int value20, Pointer<Float> local))
+    DC_FUNCTION(0x1a2d10, "GetPeoplePos__11CEditGroundFiPf", Pointer<EdEventPoint>, CEditGround_GetPeoplePos, (Pointer<CEditGround> self, int number, Pointer<Float> local))
     {
         Frame<0x70> frame;
         Pointer<FVector> position(frame + 0x50);
@@ -236,7 +236,7 @@ namespace dc::game
                 return nullptr;
             loopTurned();
             peoplePoints = self->peoplePoints[peoplePoint];
-            if (peoplePoints->kind == 1 && peoplePoints->param1 == value20)
+            if (peoplePoints->kind == 1 && peoplePoints->param1 == number)
                 break;
             peoplePoint++;
         }
@@ -273,7 +273,7 @@ namespace dc::game
 
     // CEditGround::Draw(float, int, int, int, int, int): it calls CMapParts::DrawParts, CMapParts::GetPosition,
     // DistVector, CMapParts::ChangeDigData, MGGetAmbient, MGSetAmbient.
-    DC_FUNCTION(0x1a2f10, "Draw__11CEditGroundFfiiiii", void, CEditGround_Draw, (Pointer<CEditGround> self, Float now, int category, int a3, int a4, int a5, int a6))
+    DC_FUNCTION(0x1a2f10, "Draw__11CEditGroundFfiiiii", void, CEditGround_Draw, (Pointer<CEditGround> self, Float now, int category, int drawFlags, int lod, int moreDrawFlags, int moreLod))
     {
         Frame<0xd0> frame;
         Pointer<FVector> vector(frame + 0x90);
@@ -284,7 +284,7 @@ namespace dc::game
         for (int morePart = 0; turn(morePart < 64); morePart++)
         {
             if (self->moreParts[morePart].category == category)
-                CMapParts_DrawParts(AddressOf(self, moreParts[morePart]), now, vector, a5, a6, 0);
+                CMapParts_DrawParts(AddressOf(self, moreParts[morePart]), now, vector, moreDrawFlags, moreLod, 0);
         }
         Pointer<CMapParts> mapParts = AddressOf(self, parts[0]);
         for (int focusPart = 0; turn(focusPart < 128); focusPart++, mapParts++)
@@ -304,7 +304,7 @@ namespace dc::game
                     MGGetAmbient(color);
                     if (self->focusPart == focusPart)
                         MGSetAmbient(color2);
-                    CMapParts_DrawParts(mapParts, now, vector, a3, a4, 0);
+                    CMapParts_DrawParts(mapParts, now, vector, drawFlags, lod, 0);
                     MGSetAmbient(color);
                 }
             }
@@ -323,14 +323,14 @@ namespace dc::game
                 {
                     if (0.0f == groundWater->shakes[shake].height && 0.0f == groundWater->shakes[shake].spread)
                         break;
-                    int n = fptosi(groundWater->shakes[shake].row);
-                    int n2 = fptosi(groundWater->shakes[shake].column);
-                    if (n < 0)
-                        n = fptosi(Float(groundWater->water.rows) * Float(rand()) / 2.1474836e+09f);
-                    if (n2 < 0)
-                        n2 = fptosi(Float(groundWater->water.rows) * Float(rand()) / 2.1474836e+09f);
-                    Float f = Float(rand());
-                    CWater_Shake(AddressOf(groundWater, water), n, n2, groundWater->shakes[shake].height + groundWater->shakes[shake].spread * f / 2.1474836e+09f);
+                    int row = fptosi(groundWater->shakes[shake].row);
+                    int column = fptosi(groundWater->shakes[shake].column);
+                    if (row < 0)
+                        row = fptosi(Float(groundWater->water.rows) * Float(rand()) / 2.1474836e+09f);
+                    if (column < 0)
+                        column = fptosi(Float(groundWater->water.rows) * Float(rand()) / 2.1474836e+09f);
+                    Float roll = Float(rand());
+                    CWater_Shake(AddressOf(groundWater, water), row, column, groundWater->shakes[shake].height + groundWater->shakes[shake].spread * roll / 2.1474836e+09f);
                 }
                 CWater_Hamon(AddressOf(groundWater, water));
             }
@@ -506,7 +506,7 @@ namespace dc::game
 
     // CEditGround::DrawShadow(int, float, float): it calls CMapParts::GetPosition, DistVector,
     // CMapParts::ChangeDigData, sceVu0ApplyMatrix, CMapObject::DrawShade, CMapObject::DrawShadow, sceVu0CopyVector.
-    DC_FUNCTION(0x1a3be0, "DrawShadow__11CEditGroundFiff", void, CEditGround_DrawShadow, (Pointer<CEditGround> self, int a1, Float shadowDepths, Float shadowDepths2))
+    DC_FUNCTION(0x1a3be0, "DrawShadow__11CEditGroundFiff", void, CEditGround_DrawShadow, (Pointer<CEditGround> self, int calc, Float shadowDepths, Float shadowDepths2))
     {
         Frame<0xa0> frame;
         Pointer<FVector> position(frame + 0x70);
@@ -532,7 +532,7 @@ namespace dc::game
                     CMapParts_GetPosition(mapParts, position);
                     position->w = 1.0f;
                     sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, viewMatrix), position);
-                    if (mapParts->word120 > 0.0f && !a1)
+                    if (mapParts->word120 > 0.0f && !calc)
                     {
                         Float distance = DistVector(transformed);
                         if (mapParts->word120 < distance)
@@ -543,10 +543,10 @@ namespace dc::game
                         CMapObject_DrawShade(mapParts);
                         if (mapParts->extraModelA)
                         {
-                            int n = a1 != 0;
+                            int calc2 = calc != 0;
                             if (transformed->z > 300.0f)
-                                n = 1;
-                            CMapObject_DrawShadow(mapParts, n);
+                                calc2 = 1;
+                            CMapObject_DrawShadow(mapParts, calc2);
                         }
                     }
                 }
@@ -564,10 +564,10 @@ namespace dc::game
                     CMapObject_DrawShade(AddressOf(self, moreParts[i]));
                     if (AddressOf(self, moreParts[i]).as<CMapObject>()->shadowFrame)
                     {
-                        int n = a1 != 0;
+                        int calc2 = calc != 0;
                         if (transformed->z > 300.0f)
-                            n = 1;
-                        CMapObject_DrawShadow(AddressOf(self, moreParts[i]), n);
+                            calc2 = 1;
+                        CMapObject_DrawShadow(AddressOf(self, moreParts[i]), calc2);
                     }
                 }
             }
@@ -604,7 +604,7 @@ namespace dc::game
     }
 
     // CEditGround::Save(char *): it calls CMapParts::GetPosition, WriteFile.
-    DC_FUNCTION(0x1a4780, "Save__11CEditGroundFPc", void, CEditGround_Save, (Pointer<CEditGround> self, Pointer<char> a1))
+    DC_FUNCTION(0x1a4780, "Save__11CEditGroundFPc", void, CEditGround_Save, (Pointer<CEditGround> self, Pointer<char> unused))
     {
         Frame<0x1020> frame;
         Pointer<TownPartsFile> townPartsFile(frame + 0x70);
@@ -798,25 +798,25 @@ namespace dc::game
 
     // CEditGround::PickUpPoly(CCPoly *, CBoxVu0, int): it calls CMapObject::GetCollisionFrame, CMapParts::CheckBox,
     // CFrame::PickUpNearPoly, CMapParts::CheckBox2, CEditArea::PickUpPoly.
-    DC_FUNCTION(0x1a4f50, "PickUpPoly__11CEditGroundFP6CCPoly7CBoxVu0i", int, CEditGround_PickUpPoly, (Pointer<CEditGround> self, int n1_Alloc, int a2, int a3))
+    DC_FUNCTION(0x1a4f50, "PickUpPoly__11CEditGroundFP6CCPoly7CBoxVu0i", int, CEditGround_PickUpPoly, (Pointer<CEditGround> self, int n1_Alloc, int box, int partsKindsOnly))
     {
         Frame<0xa0> frame;
         Pointer<Quad> boxCorners(frame + 0x80);
-        Quad quad = *Pointer<Quad>(a2 + 16);
-        boxCorners[0] = *Pointer<Quad>(a2);
+        Quad quad = *Pointer<Quad>(box + 16);
+        boxCorners[0] = *Pointer<Quad>(box);
         boxCorners[1] = quad;
         int i = 0;
-        int i2 = n1_Alloc;
+        int polys = n1_Alloc;
         Pointer<CMapParts> mapParts = AddressOf(self, parts[0]);
-        for (int i3 = 0; turn(i3 < 128); i3++, mapParts++)
+        for (int i2 = 0; turn(i2 < 128); i2++, mapParts++)
         {
-            if (mapParts->index >= 0 && (!a3 || mapParts->partsKind))
+            if (mapParts->index >= 0 && (!partsKindsOnly || mapParts->partsKind))
             {
                 Pointer<CFrame> collisionFrame = CMapObject_GetCollisionFrame(mapParts);
                 if (collisionFrame && CMapParts_CheckBox(mapParts, boxCorners))
                 {
-                    int polyCount = CFrame_PickUpNearPoly(collisionFrame, i2, boxCorners);
-                    i2 += polyCount * 80;
+                    int polyCount = CFrame_PickUpNearPoly(collisionFrame, polys, boxCorners);
+                    polys += polyCount * 80;
                     i += polyCount;
                 }
             }
@@ -829,8 +829,8 @@ namespace dc::game
                 Pointer<CFrame> collisionFrame = CMapObject_GetCollisionFrame(mapParts);
                 if (collisionFrame && CMapParts_CheckBox2(mapParts, boxCorners))
                 {
-                    int polyCount = CFrame_PickUpNearPoly(collisionFrame, i2, boxCorners);
-                    i2 += polyCount * 80;
+                    int polyCount = CFrame_PickUpNearPoly(collisionFrame, polys, boxCorners);
+                    polys += polyCount * 80;
                     i += polyCount;
                 }
             }
@@ -839,8 +839,8 @@ namespace dc::game
         {
             if (self->areas[area])
             {
-                int polyCount = CEditArea_PickUpPoly2(self->areas[area], i2, boxCorners);
-                i2 += polyCount * 80;
+                int polyCount = CEditArea_PickUpPoly2(self->areas[area], polys, boxCorners);
+                polys += polyCount * 80;
                 i += polyCount;
             }
         }
@@ -862,14 +862,14 @@ namespace dc::game
 
     // CEditGround::PickUpCameraPoly(CCPoly *, CBoxVu0 &, int): it calls CFrame::SetPosition, CFrame::SetRotation,
     // CMapParts::CheckBox, CFrame::PickUpNearPoly, sceVu0AddVector, sceVu0ScaleVector, CEditArea::PickUpPoly.
-    DC_FUNCTION(0x1a5210, "PickUpCameraPoly__11CEditGroundFP6CCPolyR7CBoxVu0i", int, CEditGround_PickUpCameraPoly, (Pointer<CEditGround> self, int n1_Alloc, int boxCorners, int a3))
+    DC_FUNCTION(0x1a5210, "PickUpCameraPoly__11CEditGroundFP6CCPolyR7CBoxVu0i", int, CEditGround_PickUpCameraPoly, (Pointer<CEditGround> self, int n1_Alloc, int boxCorners, int which))
     {
         Frame<0xa0> frame;
         Pointer<FVector> vector(frame + 0x90);
         int i = 0;
         int n1_Alloc2 = n1_Alloc;
         Pointer<CMapParts> mapParts = AddressOf(self, parts[0]);
-        for (int i2 = 0; turn(i2 < 128 && a3 & 2); i2++, mapParts++)
+        for (int i2 = 0; turn(i2 < 128 && which & 2); i2++, mapParts++)
         {
             if (mapParts->index >= 0)
             {
@@ -887,7 +887,7 @@ namespace dc::game
                 }
             }
         }
-        for (int morePart = 0; turn(morePart < 64 && a3 & 1); morePart++)
+        for (int morePart = 0; turn(morePart < 64 && which & 1); morePart++)
         {
             if (self->moreParts[morePart].index >= 0)
             {

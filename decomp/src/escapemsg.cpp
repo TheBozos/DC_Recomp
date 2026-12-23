@@ -33,7 +33,7 @@ namespace dc::game
         Pointer<char> name2(frame + 0xe8);
         Pointer<uint8_t> bytes(frame + 0xf0);
         Pointer<uint32_t> values(frame + 0xf8);
-        Pointer<int> value(frame + 0x10c);
+        Pointer<int> size(frame + 0x10c);
         World &w = world();
         if (!name)
             return;
@@ -45,7 +45,7 @@ namespace dc::game
         strcpy(file, GetMenuTextureDir());
         strcat(file, "d0%do.img");
         sprintf(file, file, dungeon);
-        LoadFile(file, w.readBuffer, value);
+        LoadFile(file, w.readBuffer, size);
         int readBuffer = w.readBuffer;
         copyBlock(textureFileEntry, 0x293c20, 36, 16);
         textureFileEntry->slot = 23;

@@ -567,9 +567,9 @@ namespace dc::game
     }
 
     // Fader::Get(int): it calls fptosi.
-    DC_FUNCTION(0x245270, "Get__5FaderFi", int, Fader_Get, (Pointer<Fader> self, int a1))
+    DC_FUNCTION(0x245270, "Get__5FaderFi", int, Fader_Get, (Pointer<Fader> self, int max))
     {
-        return fptosi(Float(self->level) / 128.0f * Float(a1));
+        return fptosi(Float(self->level) / 128.0f * Float(max));
     }
 
     // MapJump(int, int): a leaf (no calls).

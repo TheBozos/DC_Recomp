@@ -95,7 +95,7 @@ namespace dc::game
 
     // DrawMenuNumber(int, int, int, RECT, CTexture *, int, int, int, int): it calls GetNumberKeta, MenuTextureClip,
     // DrawMenu2DSprite.
-    DC_FUNCTION(0x217fd0, "DrawMenuNumber__Fiii4RECTP8CTextureiiii", int, DrawMenuNumber2, (int btGetFloorLevel, int dungeon, int y, Pointer<ScreenRect> screenRect, Pointer<CTexture> texture, int a5, int top, int bottom, int alpha))
+    DC_FUNCTION(0x217fd0, "DrawMenuNumber__Fiii4RECTP8CTextureiiii", int, DrawMenuNumber2, (int btGetFloorLevel, int dungeon, int y, Pointer<ScreenRect> screenRect, Pointer<CTexture> texture, int right, int top, int bottom, int alpha))
     {
         Frame<0xf0> frame;
         Pointer<uint32_t> values(frame + 0xb0);
@@ -118,7 +118,7 @@ namespace dc::game
         {
             menuClipY->y = y;
             int w = values[2];
-            x -= w - a5;
+            x -= w - right;
             uint32_t x2 = values[0] + w * (n % 10);
             menuClipV->v = values[1];
             menuClipHeight->height = values[3];

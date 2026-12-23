@@ -41,8 +41,8 @@ namespace dc::game
         Pointer<char> name2(frame + 0x90);
         Pointer<char> file2(frame + 0xd0);
         Pointer<FrameAttributes> frameAttributes(frame + 0x110);
-        Pointer<int> value(frame + 0x178);
-        Pointer<int> value2(frame + 0x17c);
+        Pointer<int> size(frame + 0x178);
+        Pointer<int> size2(frame + 0x17c);
         World &w = world();
         Pointer<CDngStatusData> dunStatus = w.dunStatus;
         int mapJumpMessages = dunStatus->dungeon;
@@ -66,10 +66,10 @@ namespace dc::game
                 sprintf(file2, "dun/message/ww_mes/steve07_%d_%d.mes", mapJumpMessages - 5, w.languageCode);
             else
                 sprintf(file2, "dun/message/ww_mes/steve0%d_%d.mes", mapJumpMessages + 1, w.languageCode);
-            LoadFile(file2, readBuffer, value);
+            LoadFile(file2, readBuffer, size);
             wait_now_loading_vsync();
             ClsMes_SetBuff(DngMesStb, readBuffer);
-            CDataAlloc2_1_Alloc(BtSteebMesBuffer, (((*value >> 6) + 1) << 6) >> 4);
+            CDataAlloc2_1_Alloc(BtSteebMesBuffer, (((*size >> 6) + 1) << 6) >> 4);
             CDataAlloc2_1_Align64(BtSteebMesBuffer);
             w.mapJumpMessages = mapJumpMessages;
         }
@@ -116,12 +116,12 @@ namespace dc::game
         strcat(name2, name);
         strcat(name2, ".cfg");
         TEIGIAnalyz(name2);
-        *value2 = 0;
-        LoadFile(file, w.readBuffer, value2);
+        *size2 = 0;
+        LoadFile(file, w.readBuffer, size2);
         wait_now_loading_vsync();
-        if (*value2 >= 6400000)
+        if (*size2 >= 6400000)
         {
-            printf("MAPDATA BUFFER OVER!! %d\n", *value2);
+            printf("MAPDATA BUFFER OVER!! %d\n", *size2);
             game_exit2(1);
         }
         TEIGIImgLoad(w.readBuffer, MapModelBuffer);
@@ -163,7 +163,7 @@ namespace dc::game
     DC_WAITS(0x1b20e0);
 
     // void EdMapJump(int, char *): a jump to another town map (its files read).
-    DC_FUNCTION(0x184eb0, "EdMapJump__FiPc", void, EdMapJump, (int a0, Pointer<char> names))
+    DC_FUNCTION(0x184eb0, "EdMapJump__FiPc", void, EdMapJump, (int unused, Pointer<char> names))
     {
         Frame<0xa0> frame;
         Pointer<Float> values(frame + 0x30);
@@ -257,7 +257,7 @@ namespace dc::game
     }
 
     // EdPartsObjectOnOff(CMapParts *, EDITPARTS_INFO *, int): it calls GetElementObjName.
-    DC_FUNCTION(0x1850a0, "EdPartsObjectOnOff__FP9CMapPartsP14EDITPARTS_INFOi", void, EdPartsObjectOnOff, (Pointer<CMapParts> mapParts, Pointer<EditPartsInfo> editPartsInfo2, int a2))
+    DC_FUNCTION(0x1850a0, "EdPartsObjectOnOff__FP9CMapPartsP14EDITPARTS_INFOi", void, EdPartsObjectOnOff, (Pointer<CMapParts> mapParts, Pointer<EditPartsInfo> editPartsInfo2, int on))
     {
         Frame<0x510> frame;
         Pointer<EdPartsObjectOnOffFrame> edPartsObjectOnOffFrame(frame + 0x0);
@@ -273,7 +273,7 @@ namespace dc::game
                     edPartsObjectOnOffFrame->names[name] = AddressOf(edPartsObjectOnOffFrame, nameBuffers[name * 32]);
                     *edPartsObjectOnOffFrame->names[name] = 0;
                 }
-                GetElementObjName(editPartsInfo2, AddressOf(edPartsObjectOnOffFrame, names[0]), i, a2);
+                GetElementObjName(editPartsInfo2, AddressOf(edPartsObjectOnOffFrame, names[0]), i, on);
                 int name = 0;
                 for (;;)
                 {
@@ -355,55 +355,55 @@ namespace dc::game
     }
 
     // EdVillagerAppearOut(int, int): a leaf (no calls).
-    DC_FUNCTION(0x185560, "EdVillagerAppearOut__Fii", void, EdVillagerAppearOut, (int a0, int priority))
+    DC_FUNCTION(0x185560, "EdVillagerAppearOut__Fii", void, EdVillagerAppearOut, (int villagerNo, int priority))
     {
-        if (a0 < 0)
+        if (villagerNo < 0)
             return;
-        if (a0 >= 16)
+        if (villagerNo >= 16)
             return;
-        if (priority < appear[a0].priority)
+        if (priority < appear[villagerNo].priority)
             return;
-        appear[a0].state = 2;
-        appear[a0].priority = priority;
+        appear[villagerNo].state = 2;
+        appear[villagerNo].priority = priority;
     }
 
     // EdVillagerAppearIn(int, int): a leaf (no calls).
-    DC_FUNCTION(0x1855d0, "EdVillagerAppearIn__Fii", void, EdVillagerAppearIn, (int a0, int priority))
+    DC_FUNCTION(0x1855d0, "EdVillagerAppearIn__Fii", void, EdVillagerAppearIn, (int villagerNo, int priority))
     {
-        if (a0 < 0)
+        if (villagerNo < 0)
             return;
-        if (a0 >= 16)
+        if (villagerNo >= 16)
             return;
-        if (priority < appear[a0].priority)
+        if (priority < appear[villagerNo].priority)
             return;
-        appear[a0].state = 1;
-        appear[a0].priority = priority;
+        appear[villagerNo].state = 1;
+        appear[villagerNo].priority = priority;
     }
 
     // EdVillagerAppearOff(int, int): a leaf (no calls).
-    DC_FUNCTION(0x185640, "EdVillagerAppearOff__Fii", void, EdVillagerAppearOff, (int a0, int priority))
+    DC_FUNCTION(0x185640, "EdVillagerAppearOff__Fii", void, EdVillagerAppearOff, (int villagerNo, int priority))
     {
-        if (a0 < 0)
+        if (villagerNo < 0)
             return;
-        if (a0 >= 16)
+        if (villagerNo >= 16)
             return;
-        if (priority < appear[a0].priority)
+        if (priority < appear[villagerNo].priority)
             return;
-        appear[a0].state = 3;
-        appear[a0].priority = priority;
+        appear[villagerNo].state = 3;
+        appear[villagerNo].priority = priority;
     }
 
     // EdVillagerAppearOn(int, int): a leaf (no calls).
-    DC_FUNCTION(0x1856b0, "EdVillagerAppearOn__Fii", void, EdVillagerAppearOn, (int a0, int priority))
+    DC_FUNCTION(0x1856b0, "EdVillagerAppearOn__Fii", void, EdVillagerAppearOn, (int villagerNo, int priority))
     {
-        if (a0 < 0)
+        if (villagerNo < 0)
             return;
-        if (a0 >= 16)
+        if (villagerNo >= 16)
             return;
-        if (priority < appear[a0].priority)
+        if (priority < appear[villagerNo].priority)
             return;
-        appear[a0].state = 4;
-        appear[a0].priority = priority;
+        appear[villagerNo].state = 4;
+        appear[villagerNo].priority = priority;
     }
 
     // BtSet3DCellModel(float *, CTexture *, float, int, int, int, int, int): it calls MGRotTransPers3DSprite,
@@ -424,9 +424,9 @@ namespace dc::game
     }
 
     // CHealEffect::Set(float *): it calls sceVu0CopyVector, rand.
-    DC_FUNCTION(0x1b2900, "Set__11CHealEffectFPf", void, CHealEffect_Set, (Pointer<CHealEffect> self, Pointer<Float> a1))
+    DC_FUNCTION(0x1b2900, "Set__11CHealEffectFPf", void, CHealEffect_Set, (Pointer<CHealEffect> self, Pointer<Float> position))
     {
-        sceVu0CopyVector(self, a1);
+        sceVu0CopyVector(self, position);
         self->active = 1;
         for (int phase = 0; turn(phase < 32); phase++)
         {

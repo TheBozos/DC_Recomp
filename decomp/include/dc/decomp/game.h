@@ -119,6 +119,14 @@ namespace dc::decomp
     };
 
     inline Float asFloat(uint32_t bits) { return Float::raw(bits); }
+    // An unsigned number as a float: the PS2 only converts signed ones, so one with its top bit set goes at half its size.
+    inline Float fromUnsigned(uint32_t n)
+    {
+        if (int(n) >= 0)
+            return Float(int(n));
+        Float half = Float(int((n >> 1) | (n & 1)));
+        return half + half;
+    }
     inline Float magnitude(Float f) { return Float::raw(f.bits & 0x7fffffffu); }
     // The high word of a signed product.
     constexpr int highProduct(int a, int b) { return static_cast<int>((static_cast<int64_t>(a) * b) >> 32); }

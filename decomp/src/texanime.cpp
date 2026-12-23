@@ -204,13 +204,13 @@ namespace dc::game
 
     // void CTextureAnime::Enable(int): a slot (0..23) on (its flag at + slot x 4). (The port's probe hook
     // (DC_PROBE_COPIES) wraps it and runs it as its original.)
-    DC_FUNCTION(0x167b40, "Enable__13CTextureAnimeFi", void, CTextureAnime_Enable, (Pointer<CTextureAnime> self, int a1))
+    DC_FUNCTION(0x167b40, "Enable__13CTextureAnimeFi", void, CTextureAnime_Enable, (Pointer<CTextureAnime> self, int animeNo))
     {
-        if (a1 < 0)
+        if (animeNo < 0)
             return;
-        if (a1 >= 24)
+        if (animeNo >= 24)
             return;
-        self->enabled[a1] = 1;
+        self->enabled[animeNo] = 1;
     }
 
     // void CTextureAnime::Disable(int): a slot (0..23) off: its flag cleared, its current key back to its first (+
@@ -440,8 +440,8 @@ namespace dc::game
     }
 
     // CTextureAnime::CTextureAnime(CTexAnimeData *, int): it calls CTextureAnime::Initialize.
-    DC_FUNCTION(0x167870, "__ct__13CTextureAnimeFP13CTexAnimeDatai", void, CTextureAnime_construct2, (Pointer<CTextureAnime> self, Pointer<CTexAnimeData> texAnimeData, int a2))
+    DC_FUNCTION(0x167870, "__ct__13CTextureAnimeFP13CTexAnimeDatai", void, CTextureAnime_construct2, (Pointer<CTextureAnime> self, Pointer<CTexAnimeData> texAnimeData, int animeDataCount))
     {
-        CTextureAnime_Initialize(self, texAnimeData, a2);
+        CTextureAnime_Initialize(self, texAnimeData, animeDataCount);
     }
 }

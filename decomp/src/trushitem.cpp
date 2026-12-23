@@ -145,7 +145,7 @@ namespace dc::game
 
     // getCharacterVector(float *, float): it calls CFrame::GetRotation, sceVu0UnitMatrix, sceVu0RotMatrixY,
     // sceVu0RotMatrixX, sceVu0MulMatrix, sceVu0ApplyMatrix.
-    DC_FUNCTION(0x1d41a0, "getCharacterVector__FPff", void, getCharacterVector, (Pointer<Float> a0, Float a1))
+    DC_FUNCTION(0x1d41a0, "getCharacterVector__FPff", void, getCharacterVector, (Pointer<Float> out, Float angle))
     {
         Frame<0x110> frame;
         Pointer<FVector> vector(frame + 0x30);
@@ -158,9 +158,9 @@ namespace dc::game
         sceVu0UnitMatrix(rotation2);
         sceVu0RotMatrixY(rotation2, rotation2, rotation->y);
         sceVu0UnitMatrix(rotation3);
-        sceVu0RotMatrixX(rotation3, rotation3, a1);
+        sceVu0RotMatrixX(rotation3, rotation3, angle);
         sceVu0MulMatrix(product, rotation2, rotation3);
-        sceVu0ApplyMatrix(a0, product, vector);
+        sceVu0ApplyMatrix(out, product, vector);
     }
 
     // CMainItemModel::GetFreeCashNo(): a leaf (no calls).

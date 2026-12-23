@@ -279,63 +279,23 @@ namespace dc::game
         Float fogNear = editFog->nearZ * f + editFog2->nearZ * f2;
         Float fogFar = editFog->farZ * f + editFog2->farZ * f2;
         int rgb = editFog->rgb[0];
-        Float f3;
-        if (rgb >= 0)
-            f3 = Float(rgb);
-        else
-        {
-            Float f4 = Float(int((uint32_t(rgb) >> 1) | (rgb & 1)));
-            f3 = f4 + f4;
-        }
+        Float f3 = fromUnsigned(rgb);
         f3 *= f;
         rgb = editFog2->rgb[0];
-        Float f4;
-        if (rgb >= 0)
-            f4 = Float(rgb);
-        else
-        {
-            Float f5 = Float(int((uint32_t(rgb) >> 1) | (rgb & 1)));
-            f4 = f5 + f5;
-        }
+        Float f4 = fromUnsigned(rgb);
         f3 = f3 + f4 * f2;
         rgb = editFog->rgb[1];
-        if (rgb >= 0)
-            f4 = Float(rgb);
-        else
-        {
-            Float f5 = Float(int((uint32_t(rgb) >> 1) | (rgb & 1)));
-            f4 = f5 + f5;
-        }
+        f4 = fromUnsigned(rgb);
         f4 *= f;
         rgb = editFog2->rgb[1];
-        Float f5;
-        if (rgb >= 0)
-            f5 = Float(rgb);
-        else
-        {
-            Float f6 = Float(int((uint32_t(rgb) >> 1) | (rgb & 1)));
-            f5 = f6 + f6;
-        }
+        Float f5 = fromUnsigned(rgb);
         f4 = f4 + f5 * f2;
         rgb = editFog->rgb[2];
-        if (rgb >= 0)
-            f5 = Float(rgb);
-        else
-        {
-            Float f6 = Float(int((uint32_t(rgb) >> 1) | (rgb & 1)));
-            f5 = f6 + f6;
-        }
+        f5 = fromUnsigned(rgb);
         f5 *= f;
         rgb = editFog2->rgb[2];
-        Float f6;
-        if (rgb >= 0)
-            f6 = Float(rgb);
-        else
-        {
-            Float f7 = Float(int((uint32_t(rgb) >> 1) | (rgb & 1)));
-            f6 = f7 + f7;
-        }
-        f5 = f5 + f6 * f2;
+        Float rgb2 = fromUnsigned(rgb);
+        f5 = f5 + rgb2 * f2;
         fptoui(f3);
         fptoui(f4);
         fptoui(f5);
@@ -504,7 +464,7 @@ namespace dc::game
 
     // LimitEditCursorPos(float *, float *): it calls sceVu0CopyVector, sceVu0AddVector, GetMaxHeightCursor, VectorMin,
     // VectorMax, sceVu0SubVector, DistVector.
-    DC_FUNCTION(0x189b80, "LimitEditCursorPos__FPfPf", void, LimitEditCursorPos, (Pointer<FVector> vector, Pointer<Float> a1))
+    DC_FUNCTION(0x189b80, "LimitEditCursorPos__FPfPf", void, LimitEditCursorPos, (Pointer<FVector> vector, Pointer<Float> move))
     {
         Frame<0xa0> frame;
         Pointer<FVector> vector2(frame + 0x70);
@@ -512,7 +472,7 @@ namespace dc::game
         Pointer<FVector> delta(frame + 0x90);
         World &w = world();
         sceVu0CopyVector(vector2, vector);
-        sceVu0AddVector(vector, vector, a1);
+        sceVu0AddVector(vector, vector, move);
         int areaRect;
         for (areaRect = 0; turn(areaRect < 8); areaRect++)
         {
@@ -628,7 +588,7 @@ namespace dc::game
     }
 
     // EdItemGetMes(int, int, int, int): it calls ItemGetMes.
-    DC_FUNCTION(0x173a70, "EdItemGetMes__Fiiii", void, EdItemGetMes, (int item, int a1, int btItemCount, int frames))
+    DC_FUNCTION(0x173a70, "EdItemGetMes__Fiiii", void, EdItemGetMes, (int item, int param, int btItemCount, int frames))
     {
         ItemGetMes(item, btItemCount, frames, 1);
     }

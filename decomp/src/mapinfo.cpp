@@ -460,7 +460,7 @@ namespace dc::game
     }
 
     // CommandPEOPLE(void **): a leaf (no calls).
-    DC_FUNCTION(0x19fec0, "CommandPEOPLE__FPPv", void, CommandPEOPLE2, (Pointer<Pointer<int>> a0))
+    DC_FUNCTION(0x19fec0, "CommandPEOPLE__FPPv", void, CommandPEOPLE2, (Pointer<Pointer<int>> unused))
     {
     }
 
@@ -473,12 +473,12 @@ namespace dc::game
     }
 
     // CommandOBJ_ANIME(void **): a leaf (no calls).
-    DC_FUNCTION(0x19ff30, "CommandOBJ_ANIME__FPPv", void, CommandOBJ_ANIME2, (Pointer<Pointer<int>> a0))
+    DC_FUNCTION(0x19ff30, "CommandOBJ_ANIME__FPPv", void, CommandOBJ_ANIME2, (Pointer<Pointer<int>> unused))
     {
     }
 
     // SetEffect(EFFECT_TYPE, char *, float *, float *, float *): a leaf (no calls).
-    DC_FUNCTION(0x19ff40, "SetEffect__F11EFFECT_TYPEPcPfPfPf", void, SetEffect, (int a0, Pointer<char> a1, Pointer<Float> a2, Pointer<Float> a3, Pointer<Float> a4))
+    DC_FUNCTION(0x19ff40, "SetEffect__F11EFFECT_TYPEPcPfPfPf", void, SetEffect, (int unused, Pointer<char> unused2, Pointer<Float> unused3, Pointer<Float> unused4, Pointer<Float> unused5))
     {
     }
 
@@ -547,29 +547,29 @@ namespace dc::game
         Pointer<FVector> position(frame + 0xe0);
         int partsNo2 = partsNo;
         int rotY = turns;
-        int n;
+        int result;
         if (CEditGround_CheckEffect(self))
-            n = -1;
+            result = -1;
         else if (partsNo2 >= 0 && partsNo2 < 24)
         {
             Pointer<CMapParts> partsTable = self->partsTable;
             if (!partsTable)
-                n = -1;
+                result = -1;
             else
             {
                 Pointer<CMapParts> mapParts(partsTable + partsNo2);
                 if (mapParts->index < 0)
-                    n = -1;
+                    result = -1;
                 else
                 {
                     uint32_t areaCode = CEditGround_GetAreaCode(self, x, y, z);
                     if (int(areaCode) < 0)
-                        n = -1;
+                        result = -1;
                     else
                     {
                         Pointer<CEditArea> areas = self->areas[int(areaCode)];
                         if (!mapParts->partsInfo)
-                            n = -1;
+                            result = -1;
                         else
                         {
                             int parts = CEditArea_CheckParts(areas, mapParts, x, y, z, rotY);
@@ -681,21 +681,21 @@ namespace dc::game
                                 CEditGround_SetRoadParts(self, x, y, z, -1, 0);
                                 CEditGround_SetRoadParts(self, x, y, z, 0, -1);
                             }
-                            n = part;
+                            result = part;
                         }
                     }
                 }
             }
         }
         else
-            n = -1;
-        return n;
+            result = -1;
+        return result;
     }
 
     // CEditGround::SetRiverParts(float, float, float, int, int): it calls CEditGround::GetAreaCode, CEditArea::GetPos,
     // CEditArea::GetPartsID, CEditGround::DeleteMapParts, CEditArea::SetRiverParts, CObjectFrame::SetFrame,
     // CMapObject::GetCollisionFrame, CFrame::SetPosition and others.
-    DC_FUNCTION(0x1a0c10, "SetRiverParts__11CEditGroundFfffii", void, CEditGround_SetRiverParts, (Pointer<CEditGround> self, Float x, Float y, Float z, int a4, int a5))
+    DC_FUNCTION(0x1a0c10, "SetRiverParts__11CEditGroundFfffii", void, CEditGround_SetRiverParts, (Pointer<CEditGround> self, Float x, Float y, Float z, int dx, int dz))
     {
         Frame<0xa0> frame;
         Pointer<IntVector> cell(frame + 0x70);
@@ -707,8 +707,8 @@ namespace dc::game
         {
             Pointer<CEditArea> areas = self->areas[areaCode];
             CEditArea_GetPos(areas, cell, x, y, z);
-            cell->x += a4;
-            cell->z += a5;
+            cell->x += dx;
+            cell->z += dz;
             int partsID = CEditArea_GetPartsID(areas, cell->x, cell->z);
             if (partsID >= 0)
             {

@@ -25,11 +25,11 @@ namespace dc::game
     }
 
     // void CObject::SetPosition(CVector3<float>): x, y, z only.
-    DC_FUNCTION(0x156c90, "SetPosition__7CObjectF11CVector3<f>", void, CObject_SetPosition, (Pointer<CObject> self, Pointer<FVector> value))
+    DC_FUNCTION(0x156c90, "SetPosition__7CObjectF11CVector3<f>", void, CObject_SetPosition, (Pointer<CObject> self, Pointer<FVector> vector))
     {
-        self->position.x = value->x;
-        self->position.y = value->y;
-        self->position.z = value->z;
+        self->position.x = vector->x;
+        self->position.y = vector->y;
+        self->position.z = vector->z;
     }
 
     // void CObject::SetPosition(float x, float y, float z).
@@ -41,33 +41,33 @@ namespace dc::game
     }
 
     // The CVector3<float> setters copy the whole 16 bytes, w included.
-    DC_FUNCTION(0x156cf0, "SetVelocity__7CObjectF11CVector3<f>", void, CObject_SetVelocity, (Pointer<CObject> self, Pointer<FVector> value))
+    DC_FUNCTION(0x156cf0, "SetVelocity__7CObjectF11CVector3<f>", void, CObject_SetVelocity, (Pointer<CObject> self, Pointer<FVector> vector))
     {
-        self->velocity = *value;
+        self->velocity = *vector;
     }
-    DC_FUNCTION(0x156d20, "SetAcceleration__7CObjectF11CVector3<f>", void, CObject_SetAcceleration, (Pointer<CObject> self, Pointer<FVector> value))
+    DC_FUNCTION(0x156d20, "SetAcceleration__7CObjectF11CVector3<f>", void, CObject_SetAcceleration, (Pointer<CObject> self, Pointer<FVector> vector))
     {
-        self->acceleration = *value;
+        self->acceleration = *vector;
     }
-    DC_FUNCTION(0x156d50, "SetGravity__7CObjectF11CVector3<f>", void, CObject_SetGravity, (Pointer<CObject> self, Pointer<FVector> value))
+    DC_FUNCTION(0x156d50, "SetGravity__7CObjectF11CVector3<f>", void, CObject_SetGravity, (Pointer<CObject> self, Pointer<FVector> vector))
     {
-        self->gravity = *value;
+        self->gravity = *vector;
     }
-    DC_FUNCTION(0x156d80, "SetMoment__7CObjectF11CVector3<f>", void, CObject_SetMoment, (Pointer<CObject> self, Pointer<FVector> value))
+    DC_FUNCTION(0x156d80, "SetMoment__7CObjectF11CVector3<f>", void, CObject_SetMoment, (Pointer<CObject> self, Pointer<FVector> vector))
     {
-        self->moment = *value;
+        self->moment = *vector;
     }
-    DC_FUNCTION(0x156db0, "SetRotation__7CObjectF11CVector3<f>", void, CObject_SetRotation, (Pointer<CObject> self, Pointer<FVector> value))
+    DC_FUNCTION(0x156db0, "SetRotation__7CObjectF11CVector3<f>", void, CObject_SetRotation, (Pointer<CObject> self, Pointer<FVector> vector))
     {
-        self->rotation = *value;
+        self->rotation = *vector;
     }
-    DC_FUNCTION(0x156e20, "SetRotVelocity__7CObjectF11CVector3<f>", void, CObject_SetRotVelocity, (Pointer<CObject> self, Pointer<FVector> value))
+    DC_FUNCTION(0x156e20, "SetRotVelocity__7CObjectF11CVector3<f>", void, CObject_SetRotVelocity, (Pointer<CObject> self, Pointer<FVector> vector))
     {
-        self->rotVelocity = *value;
+        self->rotVelocity = *vector;
     }
-    DC_FUNCTION(0x156e50, "SetRotAcceleration__7CObjectF11CVector3<f>", void, CObject_SetRotAcceleration, (Pointer<CObject> self, Pointer<FVector> value))
+    DC_FUNCTION(0x156e50, "SetRotAcceleration__7CObjectF11CVector3<f>", void, CObject_SetRotAcceleration, (Pointer<CObject> self, Pointer<FVector> vector))
     {
-        self->rotAcceleration = *value;
+        self->rotAcceleration = *vector;
     }
 
     // void CObject::SetRotation(float x, float y, float z).
@@ -254,16 +254,16 @@ namespace dc::game
     }
 
     // CObjectFrame::FrameObjectOnOff(char *, int): it calls CFrame::SearchFrame.
-    DC_FUNCTION(0x1570f0, "FrameObjectOnOff__12CObjectFrameFPci", void, CObjectFrame_FrameObjectOnOff, (Pointer<CObjectFrame> self, Pointer<char> a1, int drawFlags))
+    DC_FUNCTION(0x1570f0, "FrameObjectOnOff__12CObjectFrameFPci", void, CObjectFrame_FrameObjectOnOff, (Pointer<CObjectFrame> self, Pointer<char> frameName, int drawFlags))
     {
-        if (!a1)
+        if (!frameName)
             return;
         for (int frame = 0; turn(frame < 4); frame++)
         {
             Pointer<CFrame> frames = self->frames[frame];
             if (frames)
             {
-                Pointer<CFrame> frame2 = CFrame_SearchFrame(frames, a1);
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(frames, frameName);
                 if (frame2)
                     frame2->attr.drawFlags = drawFlags;
             }
@@ -285,13 +285,13 @@ namespace dc::game
 
     // CObjectFrame::DrawLOD(float *, int, int, int *): it calls CFrame::SetPosition, CFrame::SetRotation,
     // CFrame::GetLWMatrix, MulMatrix, CFrame::SetScale, MGDraw.
-    DC_FUNCTION(0x157220, "DrawLOD__12CObjectFrameFPfiiPi", void, CObjectFrame_DrawLOD, (Pointer<CObjectFrame> self, Pointer<Float> a1, int a2, int a3, Pointer<int> out))
+    DC_FUNCTION(0x157220, "DrawLOD__12CObjectFrameFPfiiPi", void, CObjectFrame_DrawLOD, (Pointer<CObjectFrame> self, Pointer<Float> lodDistances, int drawFlags, int lod, Pointer<int> out))
     {
         Frame<0xf0> frame;
         Pointer<FMatrix> lWMatrix(frame + 0x70);
         Pointer<FMatrix> product(frame + 0xb0);
-        int n = a2;
-        int n2 = a3;
+        int n = drawFlags;
+        int n2 = lod;
         if (!self->visible)
             return;
         if (!self->frames[0])
@@ -324,7 +324,7 @@ namespace dc::game
             int n3 = 0;
             for (int i = 0; turn(i < 4); i++)
             {
-                Float f2 = a1[i];
+                Float f2 = lodDistances[i];
                 if (f < f2 * f2)
                     break;
                 n3 = i;

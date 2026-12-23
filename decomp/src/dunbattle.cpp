@@ -583,9 +583,9 @@ namespace dc::game
         if (w.btWaterSplashed)
         {
             CCharacter_Step(Water_Splash);
-            Float f = Float(waterSplash().motion.motionInfo[0].endFrame);
+            Float endFrame = Float(waterSplash().motion.motionInfo[0].endFrame);
             Float motionFrame = waterSplash().motion.state.time;
-            if (motionFrame >= f - 0.5f && motionFrame < f)
+            if (motionFrame >= endFrame - 0.5f && motionFrame < endFrame)
                 w.btWaterSplashed = 0;
         }
         StepWaterLing();
@@ -848,8 +848,8 @@ namespace dc::game
             if (!CGamePad_On(GamePad, w.dunActionButton))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 11;
-            Float f = Float(c->motion.motionInfo[11].endFrame);
-            if (motionFrame >= f - 2.0f && motionFrame <= f)
+            Float endFrame = Float(c->motion.motionInfo[11].endFrame);
+            if (motionFrame >= endFrame - 2.0f && motionFrame <= endFrame)
             {
                 if (!btActStatus().buttonReleased)
                     btActStatus().attackKind = 12;
@@ -939,8 +939,8 @@ namespace dc::game
                 }
                 SwordDmgCheck1(1.0f, 0);
             }
-            Float f = Float(c->motion.motionInfo[13].endFrame);
-            if (motionFrame >= f - 2.0f && motionFrame <= f)
+            Float endFrame = Float(c->motion.motionInfo[13].endFrame);
+            if (motionFrame >= endFrame - 2.0f && motionFrame <= endFrame)
             {
                 btActStatus().effectState = 0;
                 btActStatus().motion = 0;
@@ -982,10 +982,10 @@ namespace dc::game
             setUnitAmbientAnime(64.0f, 1.0f, 0.0f, 122.0f, 208.0f);
             SndSePlay(19, -1, 0);
         }
-        Float f = Float(charaMain().motion.motionInfo[28].endFrame);
-        if (charaMain().motion.state.time < f - 1.0f)
+        Float endFrame = Float(charaMain().motion.motionInfo[28].endFrame);
+        if (charaMain().motion.state.time < endFrame - 1.0f)
             return;
-        if (charaMain().motion.state.time > f)
+        if (charaMain().motion.state.time > endFrame)
             return;
         usedActiveItem(w.dunStatus, g_activeItem->itemIds[int(activeItem().selectedSlot)]);
         Pointer<CDngStatusData> dunStatus = w.dunStatus;
@@ -1016,16 +1016,16 @@ namespace dc::game
 
     // void BattleActionShotRuby(CCharacter *, int, float, int): Ruby's magic shot toward the target, from the eye
     // camera's turn and tilt when it is on.
-    DC_OVERLAY_FUNCTION(dun, 0x1dbcf80, "BattleActionShotRuby__FP10CCharacterifi", void, BattleActionShotRuby, (Pointer<CCharacter> character2, int a1, Float a2, int a3))
+    DC_OVERLAY_FUNCTION(dun, 0x1dbcf80, "BattleActionShotRuby__FP10CCharacterifi", void, BattleActionShotRuby, (Pointer<CCharacter> character2, int charged, Float rate, int homing))
     {
         Frame<0x70> frame;
         Pointer<FVector> local(frame + 0x60);
         World &w = world();
         int element = w.nowWeaponHave->element;
-        int damages = fptosi(Float((w.nowWeaponHave->attack >> 1) + (w.nowWeaponHave->magic >> 1)) * a2);
+        int damages = fptosi(Float((w.nowWeaponHave->attack >> 1) + (w.nowWeaponHave->magic >> 1)) * rate);
         if (StatusErrCheck(8))
             damages = damages << 1;
-        if (a3)
+        if (homing)
         {
             if (CSHOT_EFFECT_Set(w.dunShotEffect, ruby_effect_pos, ruby_effect_vec, 3, element, 0, 0, 1) == -1)
                 return;
@@ -1036,7 +1036,7 @@ namespace dc::game
             CSHOT_EFFECT_SetNoSound(w.dunShotEffect);
             return;
         }
-        if (a1)
+        if (charged)
         {
             *local = FVector{0.0f, 0.0f, 0.0f, 1.0f};
             CFrame_GetWorldPosition(CFrame_SearchFrame(character2->rootFrame, "weapon"), ruby_effect_pos, local);
@@ -1175,9 +1175,9 @@ namespace dc::game
             if (bombInfo().throwStep == 2)
             {
                 btActStatus().motion = 27;
-                Float f = Float(charaMain().motion.motionInfo[27].endFrame);
+                Float endFrame = Float(charaMain().motion.motionInfo[27].endFrame);
                 Float motionFrame = charaMain().motion.state.time;
-                if (motionFrame >= f - 2.0f && motionFrame <= f)
+                if (motionFrame >= endFrame - 2.0f && motionFrame <= endFrame)
                 {
                     btActStatus().attackRunning = 0;
                     btActStatus().padOn = 1;
@@ -1193,7 +1193,7 @@ namespace dc::game
     }
 
     // void BattleActionPlay_Ruby(CCharacter *, int): Ruby's attack: her magic charged and shot (dunRubyShot).
-    DC_OVERLAY_FUNCTION(dun, 0x1dbd350, "BattleActionPlay_Ruby__FP10CCharacteri", void, BattleActionPlay_Ruby, (Pointer<CCharacter> character2, int a1))
+    DC_OVERLAY_FUNCTION(dun, 0x1dbd350, "BattleActionPlay_Ruby__FP10CCharacteri", void, BattleActionPlay_Ruby, (Pointer<CCharacter> character2, int stopped))
     {
         Frame<0x90> frame;
         Pointer<FVector> out(frame + 0x50);
@@ -1209,7 +1209,7 @@ namespace dc::game
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 11;
             w.dunRubyShot = -1;
-            if (!a1)
+            if (!stopped)
             {
                 if (motionFrame >= 126.0f && motionFrame < 126.3f && !btActStatus().buttonReleased)
                 {
@@ -1222,7 +1222,7 @@ namespace dc::game
                 }
                 if (motionFrame >= 128.0f && motionFrame < 128.3f)
                 {
-                    BattleActionShotRuby(character2, a1, 1.0f, 0);
+                    BattleActionShotRuby(character2, stopped, 1.0f, 0);
                     btActStatus().sinceAttack = 0;
                     SwordDmgCheck1(0.8f, 0);
                     SndSePlay(400, -1, 0);
@@ -1242,20 +1242,20 @@ namespace dc::game
                 }
                 if (motionFrame >= 128.0f && motionFrame < 128.3f)
                 {
-                    BattleActionShotRuby(character2, a1, 1.0f, 0);
+                    BattleActionShotRuby(character2, stopped, 1.0f, 0);
                     btActStatus().sinceAttack = 0;
                     SwordDmgCheck1(0.8f, 0);
                     SndSePlay(400, -1, 0);
                     SndSePlay(420, -1, 0);
                 }
             }
-            Float f = Float(character2->motion.motionInfo[11].endFrame);
-            if (motionFrame >= f - 1.0f && motionFrame <= f)
+            Float endFrame = Float(character2->motion.motionInfo[11].endFrame);
+            if (motionFrame >= endFrame - 1.0f && motionFrame <= endFrame)
             {
                 btActStatus().effectState = 0;
                 btActStatus().motion = 0;
                 btActStatus().attackRunning = 0;
-                if (w.dunTarget && !a1)
+                if (w.dunTarget && !stopped)
                     btActStatus().motion = 18;
             }
         }
@@ -1293,7 +1293,7 @@ namespace dc::game
             }
             if (motionFrame >= 216.5f && motionFrame < 216.9f)
             {
-                BattleActionShotRuby(character2, a1, 1.5f, 0);
+                BattleActionShotRuby(character2, stopped, 1.5f, 0);
                 btActStatus().sinceAttack = 0;
                 SwordDmgCheck1(1.2f, 0);
                 SndSePlay(400, -1, 0);
@@ -1310,12 +1310,12 @@ namespace dc::game
                     w.dunRubyShot = -1;
                 }
             }
-            if (!a1)
+            if (!stopped)
             {
                 if (motionFrame >= 216.0f && motionFrame < 216.4f)
                 {
-                    BattleActionShotRuby(character2, a1, 2.2f, 0);
-                    BattleActionShotRuby(character2, a1, 2.2f, 1);
+                    BattleActionShotRuby(character2, stopped, 2.2f, 0);
+                    BattleActionShotRuby(character2, stopped, 2.2f, 1);
                     btActStatus().sinceAttack = 0;
                     SwordDmgCheck1(1.8f, 0);
                     SndSePlay(400, -1, 0);
@@ -1324,31 +1324,31 @@ namespace dc::game
             }
             else if (motionFrame >= 216.0f && motionFrame < 216.3f)
             {
-                BattleActionShotRuby(character2, a1, 2.2f, 0);
-                BattleActionShotRuby(character2, a1, 2.2f, 1);
+                BattleActionShotRuby(character2, stopped, 2.2f, 0);
+                BattleActionShotRuby(character2, stopped, 2.2f, 1);
                 btActStatus().sinceAttack = 0;
                 SwordDmgCheck1(1.8f, 0);
                 SndSePlay(400, -1, 0);
                 SndSePlay(422, -1, 0);
             }
         }
-        Float f = Float(character2->motion.motionInfo[16].endFrame);
-        if (motionFrame < f - 1.0f)
+        Float endFrame = Float(character2->motion.motionInfo[16].endFrame);
+        if (motionFrame < endFrame - 1.0f)
             return;
-        if (motionFrame > f)
+        if (motionFrame > endFrame)
             return;
         btActStatus().effectState = 0;
         btActStatus().motion = 0;
         btActStatus().attackRunning = 0;
         if (!w.dunTarget)
             return;
-        if (a1)
+        if (stopped)
             return;
         btActStatus().motion = 18;
     }
 
     // void LoadWeapon2(uint *, uint *, uint *, int, int): the dungeon's weapon model loaded.
-    DC_OVERLAY_FUNCTION(dun, 0x1db9840, "LoadWeapon2__FPUiPUiPUiii", void, LoadWeapon2, (Pointer<int> pack, Pointer<int> pack2, Pointer<int> pack3, int pathPrefixe, int a4))
+    DC_OVERLAY_FUNCTION(dun, 0x1db9840, "LoadWeapon2__FPUiPUiPUiii", void, LoadWeapon2, (Pointer<int> pack, Pointer<int> pack2, Pointer<int> pack3, int pathPrefixe, int reload))
     {
         Frame<0x120> frame;
         Pointer<LoadWeapon2Frame> loadWeapon2Frame(frame + 0x0);
@@ -1361,7 +1361,7 @@ namespace dc::game
         uint64_t chara4And = dunCharaFirstWeapon().chara4And5;
         copyBytes(frame + 0x80, 0x1dc27d0 /* 257, 299, 314, 331 */, 16);
         *AddressOf(loadWeapon2Frame, firstWeapons[4]).as<uint64_t>() = chara4And;
-        if (a4)
+        if (reload)
         {
             CTextureManager_DeleteTextureBlock(TexManager, 29);
             CTextureManager_DeleteTextureBlock(TexManager, 16);
@@ -1391,7 +1391,7 @@ namespace dc::game
     }
 
     // void SwordDmgCheck1(float, int): the sword's damage checked against the monsters.
-    DC_OVERLAY_FUNCTION(dun, 0x1db9b30, "SwordDmgCheck1__Ffi", void, SwordDmgCheck1, (Float a0, int half))
+    DC_OVERLAY_FUNCTION(dun, 0x1db9b30, "SwordDmgCheck1__Ffi", void, SwordDmgCheck1, (Float rate, int bonus))
     {
         Frame<0x80> frame;
         Pointer<FVector> direction(frame + 0x40);
@@ -1404,7 +1404,7 @@ namespace dc::game
         int weaponSlots = dunStatus->weaponSlots[chara];
         Float whp = dunStatus->charaWeapons[chara].weapons[weaponSlots].whp;
         Float lowWhp = Float(0.2 * Double(dunStatus->charaWeapons[chara].weapons[weaponSlots].maxWhp));
-        int battleSubWeaponDmg = BattleSubWeaponDmg.from(0x1db9bc4)(a0, half);
+        int battleSubWeaponDmg = BattleSubWeaponDmg.from(0x1db9bc4)(rate, bonus);
         if (dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId == 272 && dunStatus->charaWeapons[chara].weapons[weaponSlots].whp <= lowWhp && whp >= lowWhp)
         {
             SetWeaponAttachStatus(w.nowWeaponHave);
@@ -1522,7 +1522,7 @@ namespace dc::game
     }
 
     // void BtLoadMonstor(int): the floor's monsters loaded (dunMonsterData).
-    DC_OVERLAY_FUNCTION(dun, 0x1db9330, "BtLoadMonstor__Fi", void, BtLoadMonstor, (int a0))
+    DC_OVERLAY_FUNCTION(dun, 0x1db9330, "BtLoadMonstor__Fi", void, BtLoadMonstor, (int reload))
     {
         World &w = world();
         monstorModelBuffer().used = 0;
@@ -1550,7 +1550,7 @@ namespace dc::game
             CSHOT_EFFECT_Initialize(AddressOf(dunMonsterData, effects[i]));
         int baseModel = 0;
         Pointer<int> tables;
-        if (!a0)
+        if (!reload)
             tables = Element(DunMonsterTables, tables, (BtEnemyLayoutList + w.dunNumber).address);
         else
             tables = Element(DunMonsterTables, tables2, (BtUraEnemyLayoutList + w.dunNumber).address);
@@ -1592,10 +1592,10 @@ namespace dc::game
     }
 
     // EquipReAttach(CCharacter *, int): it calls CFrame::SearchFrame, CFrame::SetReference.
-    DC_OVERLAY_FUNCTION(dun, 0x1db9590, "EquipReAttach__FP10CCharacteri", void, EquipReAttach, (Pointer<CCharacter> character2, int a1))
+    DC_OVERLAY_FUNCTION(dun, 0x1db9590, "EquipReAttach__FP10CCharacteri", void, EquipReAttach, (Pointer<CCharacter> character2, int redraw))
     {
         Pointer<CFrame> frame;
-        if (a1)
+        if (redraw)
             frame = CFrame_SearchFrame(charaHand().rootFrame, "pati1");
         else
             frame = CFrame_SearchFrame(charaMain().rootFrame, "weapon");

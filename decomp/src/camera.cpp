@@ -13,7 +13,7 @@ namespace dc::game
 
     // void CCamera::SetPos(CFrame *, float x, float y, float z): the eye, now and as Step's target (the frame is not
     // used), w 1.
-    DC_FUNCTION(0x124260, "SetPos__7CCameraFP6CFramefff", void, CCamera_SetPos2, (Pointer<CCamera> self, Address, Float x, Float y, Float z))
+    DC_FUNCTION(0x124260, "SetPos__7CCameraFP6CFramefff", void, CCamera_SetPos2, (Pointer<CCamera> self, Address unused, Float x, Float y, Float z))
     {
         const FVector position{x, y, z, 1.0f};
         *AddressOf(self, positionX).as<FVector>() = position;
@@ -27,9 +27,9 @@ namespace dc::game
     }
 
     // void CCamera::GetPos(float *), GetRef(float *): the eye, the point looked at (16 bytes, sceVu0CopyVector).
-    DC_FUNCTION(0x124670, "GetPos__7CCameraFPf", void, CCamera_GetPos, (Pointer<CCamera> self, Pointer<Float> a1))
+    DC_FUNCTION(0x124670, "GetPos__7CCameraFPf", void, CCamera_GetPos, (Pointer<CCamera> self, Pointer<Float> pos))
     {
-        sceVu0CopyVector(a1, AddressOf(self, positionX));
+        sceVu0CopyVector(pos, AddressOf(self, positionX));
     }
     DC_FUNCTION(0x1246a0, "GetRef__7CCameraFPf", void, CCamera_GetRef, (Pointer<CCamera> self, Pointer<Float> out))
     {
@@ -37,7 +37,7 @@ namespace dc::game
     }
 
     // void CCamera::SetNextPos(CFrame *, float x, float y, float z): Step's target for the eye.
-    DC_FUNCTION(0x1242d0, "SetNextPos__7CCameraFP6CFramefff", void, CCamera_SetNextPos, (Pointer<CCamera> self, Pointer<CFrame> a1, Float x, Float y, Float z))
+    DC_FUNCTION(0x1242d0, "SetNextPos__7CCameraFP6CFramefff", void, CCamera_SetNextPos, (Pointer<CCamera> self, Pointer<CFrame> frame, Float x, Float y, Float z))
     {
         self->nextPosX = x;
         self->nextPosY = y;
@@ -45,7 +45,7 @@ namespace dc::game
     }
 
     // void CCamera::SetNextRef(CFrame *, float x, float y, float z): Step's target for the point looked at.
-    DC_FUNCTION(0x124380, "SetNextRef__7CCameraFP6CFramefff", void, CCamera_SetNextRef, (Pointer<CCamera> self, Pointer<CFrame> a1, Float x, Float y, Float z))
+    DC_FUNCTION(0x124380, "SetNextRef__7CCameraFP6CFramefff", void, CCamera_SetNextRef, (Pointer<CCamera> self, Pointer<CFrame> frame, Float x, Float y, Float z))
     {
         self->nextRefX = x;
         self->nextRefY = y;
@@ -103,7 +103,7 @@ namespace dc::game
     }
 
     // CCamera::SetRef(CFrame *, float, float, float): a leaf (no calls).
-    DC_FUNCTION(0x1242f0, "SetRef__7CCameraFP6CFramefff", void, CCamera_SetRef3, (Pointer<CCamera> self, Pointer<CFrame> a1, Float nextRefX, Float nextRefY, Float nextRefZ))
+    DC_FUNCTION(0x1242f0, "SetRef__7CCameraFP6CFramefff", void, CCamera_SetRef3, (Pointer<CCamera> self, Pointer<CFrame> frame, Float nextRefX, Float nextRefY, Float nextRefZ))
     {
         self->refX = nextRefX;
         self->nextRefX = nextRefX;
@@ -237,35 +237,35 @@ namespace dc::game
     }
 
     // vu_maxmin3(float *, float *, float *, float *, float *): a leaf (no calls).
-    DC_FUNCTION(0x124cf0, "vu_maxmin3__FPfPfPfPfPf", void, vu_maxmin3, (Pointer<Float> a0, Pointer<Float> a1, Pointer<Float> a2, Pointer<Float> a3, Pointer<Float> a4))
+    DC_FUNCTION(0x124cf0, "vu_maxmin3__FPfPfPfPfPf", void, vu_maxmin3, (Pointer<Float> maxCorner, Pointer<Float> minCorner, Pointer<Float> vertexA, Pointer<Float> vertexB, Pointer<Float> vertexC))
     {
         R5900Context *ctx = g_machine.ctx;
         auto &vf = ctx->vu0_vf;
-        loadVector(vf[15], a2.address);
-        loadVector(vf[16], a3.address);
-        loadVector(vf[17], a4.address);
+        loadVector(vf[15], vertexA.address);
+        loadVector(vf[16], vertexB.address);
+        loadVector(vf[17], vertexC.address);
         vu0::max(vf[18], vf[15], vf[16], 15);
         vu0::mini(vf[20], vf[15], vf[16], 15);
         vu0::max(vf[19], vf[18], vf[17], 15);
         vu0::mini(vf[21], vf[20], vf[17], 15);
-        storeVector(vf[19], a0.address);
-        storeVector(vf[21], a1.address);
+        storeVector(vf[19], maxCorner.address);
+        storeVector(vf[21], minCorner.address);
     }
 
     // vu_normal(float *, float *, float *, float *): a leaf (no calls).
-    DC_FUNCTION(0x124d20, "vu_normal__FPfPfPfPf", void, vu_normal, (Pointer<Float> a0, Pointer<Float> a1, Pointer<Float> a2, Pointer<Float> a3))
+    DC_FUNCTION(0x124d20, "vu_normal__FPfPfPfPf", void, vu_normal, (Pointer<Float> normal, Pointer<Float> vertices, Pointer<Float> vertexB, Pointer<Float> vertexC))
     {
         R5900Context *ctx = g_machine.ctx;
         auto &vf = ctx->vu0_vf;
         auto &acc = ctx->vu0_acc;
-        loadVector(vf[15], a1.address);
-        loadVector(vf[16], a2.address);
-        loadVector(vf[17], a3.address);
+        loadVector(vf[15], vertices.address);
+        loadVector(vf[16], vertexB.address);
+        loadVector(vf[17], vertexC.address);
         vu0::sub(ctx, vf[10], vf[16], vf[15], 15);
         vu0::sub(ctx, vf[11], vf[17], vf[15], 15);
         vu0::opmula(ctx, acc, vf[10], vf[11]);
         vu0::opmsub(ctx, vf[12], acc, vf[11], vf[10]);
-        storeVector(vf[12], a0.address);
+        storeVector(vf[12], normal.address);
     }
 
     // CCollision::CreateBBox(): the bounding box (min/max x, y, z) of the points its virtual + 0x10 gives (their
@@ -313,17 +313,17 @@ namespace dc::game
     }
 
     // CCollision::GetVertexAddress(int *): a leaf (no calls).
-    DC_FUNCTION(0x124eb0, "GetVertexAddress__10CCollisionFPi", int, CCollision_GetVertexAddress, (Pointer<CCollision> self, Pointer<int> a1))
+    DC_FUNCTION(0x124eb0, "GetVertexAddress__10CCollisionFPi", int, CCollision_GetVertexAddress, (Pointer<CCollision> self, Pointer<int> unused))
     {
         return 0;
     }
 
     // CCollisionMDT::GetPolygon(int, float (*)[4], float (*)[4], float (*)[4]): a leaf (no calls).
-    DC_FUNCTION(0x124ec0, "GetPolygon__13CCollisionMDTFiPA4_fPA4_fPA4_f", int, CCollisionMDT_GetPolygon, (Pointer<CCollisionMDT> self, int a1, Pointer<FMatrix> a2, Pointer<FMatrix> a3, Pointer<FMatrix> a4))
+    DC_FUNCTION(0x124ec0, "GetPolygon__13CCollisionMDTFiPA4_fPA4_fPA4_f", int, CCollisionMDT_GetPolygon, (Pointer<CCollisionMDT> self, int polygonNo, Pointer<FMatrix> unused, Pointer<FMatrix> unused2, Pointer<FMatrix> unused3))
     {
         if (!self->mdtData)
             return 0;
-        if (uint32_t(a1) >= Pointer<MdtTriangles>(self->mdtData.address + self->mdtData->polygonOffset)->count)
+        if (uint32_t(polygonNo) >= Pointer<MdtTriangles>(self->mdtData.address + self->mdtData->polygonOffset)->count)
             return 0;
         return 1;
     }
@@ -384,11 +384,11 @@ namespace dc::game
 
     // CCameraFollow::Step(int): it calls sinf, cosf, CCamera::SetNextPos, CCamera::SetNextRef, CCamera::Step, fptodp,
     // _dpfgt, AngleInterpolate.
-    DC_FUNCTION(0x1247d0, "Step__13CCameraFollowFi", void, CCameraFollow_Step, (Pointer<CCameraFollow> self, int a1))
+    DC_FUNCTION(0x1247d0, "Step__13CCameraFollowFi", void, CCameraFollow_Step, (Pointer<CCameraFollow> self, int steps))
     {
         if (*StopCamera__7CCamera)
             return;
-        if (a1 < 0)
+        if (steps < 0)
         {
             if (self->following)
             {
@@ -399,14 +399,14 @@ namespace dc::game
                 CCamera_SetNextPos(self, 0, x, self->follow.y + self->height, self->follow.z + self->distance * cosine);
                 CCamera_SetNextRef(self, 0, self->follow.x, self->follow.y, self->follow.z);
             }
-            CCamera_Step(self, a1);
+            CCamera_Step(self, steps);
             return;
         }
         if (Double(self->angleTarget) > 6.283185307179586)
             self->angleTarget -= 6.2831855f;
         if (self->angleTarget < 0.0f)
             self->angleTarget += 6.2831855f;
-        for (int i = 0; turn(i < a1); i++)
+        for (int i = 0; turn(i < steps); i++)
         {
             if (self->following)
             {
@@ -453,12 +453,12 @@ namespace dc::game
     }
 
     // CCamera::~CCamera(): it calls __dl.
-    DC_FUNCTION(0x124770, "__dt__7CCameraFv", Pointer<CCamera>, CCamera_destroy, (Pointer<CCamera> self, int a1))
+    DC_FUNCTION(0x124770, "__dt__7CCameraFv", Pointer<CCamera>, CCamera_destroy, (Pointer<CCamera> self, int deleting))
     {
         if (!self)
             return self;
         self->vtable = CCameraVtable;
-        if (int16_t(a1) <= 0)
+        if (int16_t(deleting) <= 0)
             return self;
         operator_delete(self);
         return self;
@@ -492,13 +492,13 @@ namespace dc::game
     }
 
     // CCameraFollow::~CCameraFollow(): it calls CCamera::__dt, __dl.
-    DC_FUNCTION(0x124c80, "__dt__13CCameraFollowFv", Pointer<CCameraFollow>, CCameraFollow_destroy, (Pointer<CCameraFollow> self, int a1))
+    DC_FUNCTION(0x124c80, "__dt__13CCameraFollowFv", Pointer<CCameraFollow>, CCameraFollow_destroy, (Pointer<CCameraFollow> self, int deleting))
     {
         if (!self)
             return self;
         self->vtable = CCameraFollowVtable.address;
         CCamera_destroy(self, 0);
-        if (int16_t(a1) <= 0)
+        if (int16_t(deleting) <= 0)
             return self;
         operator_delete(self);
         return self;

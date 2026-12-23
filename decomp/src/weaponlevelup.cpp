@@ -415,10 +415,10 @@ namespace dc::game
         {
             if (self->weaponHave->attach[attachByte].itemId >= 81)
             {
-                Float f = 1.0f;
+                Float rate = 1.0f;
                 if (self->weaponHave->attachBytes[attachByte] == 3)
-                    f = 2.0f;
-                AttachMentValuePlus(attachList, AddressOf(weaponHave, attach[attachByte]), f);
+                    rate = 2.0f;
+                AttachMentValuePlus(attachList, AddressOf(weaponHave, attach[attachByte]), rate);
                 if (self->weaponHave->attach[attachByte].itemId == 90)
                 {
                     int statusFlags2 = self->weaponHave->attach[attachByte].statusFlags;
@@ -537,10 +537,10 @@ namespace dc::game
         {
             if (weaponData->slots[attachByte] > 0 && self->weapon.attach[attachByte].itemId >= 81)
             {
-                Float f = 1.0f;
+                Float rate = 1.0f;
                 if (self->weapon.attachBytes[attachByte] == 3)
-                    f = 2.0f;
-                AttachMentValuePlus(AddressOf(setLevelUpValueFrame, summed), AddressOf(self, weapon.attach[attachByte]), f);
+                    rate = 2.0f;
+                AttachMentValuePlus(AddressOf(setLevelUpValueFrame, summed), AddressOf(self, weapon.attach[attachByte]), rate);
                 if (self->weapon.attach[attachByte].itemId == 90)
                 {
                     self->brokenAttachCount++;
@@ -689,7 +689,7 @@ namespace dc::game
     }
 
     // CWeaponLevelUp::CureEffect(int, int, i *, int): it calls CWeaponLevelUp::CMenuEffectDataLoad.
-    DC_FUNCTION(0x236d90, "CureEffect__14CWeaponLevelUpFiiP1ii", void, CWeaponLevelUp_CureEffect, (Pointer<CWeaponLevelUp> self, int a1, int a2, int loadBuffer, int textureGroup, int kind))
+    DC_FUNCTION(0x236d90, "CureEffect__14CWeaponLevelUpFiiP1ii", void, CWeaponLevelUp_CureEffect, (Pointer<CWeaponLevelUp> self, int x, int y, int loadBuffer, int textureGroup, int kind))
     {
         CWeaponLevelUp_CMenuEffectDataLoad(self, loadBuffer, kind);
         self->textureGroup = textureGroup;
@@ -705,8 +705,8 @@ namespace dc::game
             if (self->kind >= 10)
                 self->motionNo--;
         }
-        self->cureX = Float(a1);
-        self->cureY = Float(a2);
+        self->cureX = Float(x);
+        self->cureY = Float(y);
     }
 
     // CWeaponLevelUp::InitSnd(): a leaf (no calls).

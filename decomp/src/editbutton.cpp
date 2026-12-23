@@ -617,7 +617,7 @@ namespace dc::game
     }
 
     // CommandTEX_ANIME_END(void **): a leaf (no calls).
-    DC_FUNCTION(0x1680f0, "CommandTEX_ANIME_END__FPPv", void, CommandTEX_ANIME_END, (Pointer<Pointer<int>> a0))
+    DC_FUNCTION(0x1680f0, "CommandTEX_ANIME_END__FPPv", void, CommandTEX_ANIME_END, (Pointer<Pointer<int>> unused))
     {
     }
 

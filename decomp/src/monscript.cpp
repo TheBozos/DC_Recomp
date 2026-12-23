@@ -125,16 +125,16 @@ namespace dc::game
         direction->w = 1.0f;
         sceVu0Normalize(direction, direction);
         Float dot = sceVu0InnerProduct(direction2, direction);
-        int n = dot.bits;
+        int result = dot.bits;
         if (dot >= stackInt)
         {
             Float distance = DistVector2(position, position2);
-            n = distance.bits;
+            result = distance.bits;
             if (distance < stackFloat)
                 argCount2 = 1;
         }
         SetStack5(arg, argCount2);
-        return n;
+        return result;
     }
 
     // int _DEL_LOOP_SND(RS_STACKDATA *, int): the monster script's DEL_LOOP_SND.
@@ -309,7 +309,7 @@ namespace dc::game
         Float f = 240.0f;
         int nearest = -1;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
-        int n = 1; // what the original leaves here is never 0 (0 has the interpreter say the call was illegal)
+        int result = 1; // what the original leaves here is never 0 (0 has the interpreter say the call was illegal)
         for (int slot = 0; turn(slot < 16); slot++)
         {
             if (slot != currentUnit)
@@ -319,7 +319,7 @@ namespace dc::game
                 {
                     nowMonstorUnit->units[slot].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[slot]), position2);
                     Float distance = DistVector2(position, position2);
-                    n = distance.bits;
+                    result = distance.bits;
                     if (distance < f)
                     {
                         sceVu0CopyVector(vector, position2);
@@ -333,7 +333,7 @@ namespace dc::game
         SetStack6(args + 1, vector->y);
         SetStack6(args + 2, vector->z);
         SetStack5(args + 3, nearest);
-        return n;
+        return result;
     }
 
     // int _GET_OBJ_POS(RS_STACKDATA *, int): the monster script's GET_OBJ_POS.

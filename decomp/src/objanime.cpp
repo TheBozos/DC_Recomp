@@ -257,7 +257,7 @@ namespace dc::game
     }
 
     // InitObjAnime(CFrame **, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_FUNCTION(0x165dd0, "InitObjAnime__FPP6CFrameP13OBJ_ANIME_SEQ", void, InitObjAnime2, (Pointer<int> a0, Pointer<ObjAnimeSeq> objAnimeSeq))
+    DC_FUNCTION(0x165dd0, "InitObjAnime__FPP6CFrameP13OBJ_ANIME_SEQ", void, InitObjAnime2, (Pointer<int> frame2, Pointer<ObjAnimeSeq> objAnimeSeq))
     {
         if (objAnimeSeq->type < 0)
             return;
@@ -266,7 +266,7 @@ namespace dc::game
         for (int frame = 0; turn(frame < 4); frame++)
         {
             objAnimeSeq->frames[frame] = nullptr;
-            Pointer<CFrame> frames(a0[frame]);
+            Pointer<CFrame> frames(frame2[frame]);
             if (frames)
             {
                 if (objAnimeSeq->frameName[0])
@@ -279,9 +279,9 @@ namespace dc::game
     }
 
     // InitObjAnime(CFrame **, int, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_FUNCTION(0x165ed0, "InitObjAnime__FPP6CFrameiP13OBJ_ANIME_SEQ", void, InitObjAnime3, (Pointer<int> a0, int a1, Pointer<ObjAnimeSeq> objAnimeSeq))
+    DC_FUNCTION(0x165ed0, "InitObjAnime__FPP6CFrameiP13OBJ_ANIME_SEQ", void, InitObjAnime3, (Pointer<int> frame3, int frameCount, Pointer<ObjAnimeSeq> objAnimeSeq))
     {
-        int n = a1;
+        int n = frameCount;
         int frame = 0;
         if (objAnimeSeq->type < 0)
             return;
@@ -291,7 +291,7 @@ namespace dc::game
             objAnimeSeq->frames[frame2] = nullptr;
         for (int i = 0; turn(i < n); i++)
         {
-            Pointer<CFrame> frames(a0[i]);
+            Pointer<CFrame> frames(frame3[i]);
             if (frames)
             {
                 if (objAnimeSeq->frameName[0])
@@ -307,7 +307,7 @@ namespace dc::game
 
     // InitObjAnime(CFrame **, int, EPARTS_FUNC_DATA *, OBJ_ANIME_SEQ *): it calls fptosi, strcpy, sceVu0CopyVector,
     // sceVu0SubVector, sceVu0ScaleVector, InitObjAnime.
-    DC_FUNCTION(0x166010, "InitObjAnime__FPP6CFrameiP16EPARTS_FUNC_DATAP13OBJ_ANIME_SEQ", int, InitObjAnime4, (int a0, int a1, Pointer<EditPartFunction> editPartFunction, Pointer<ObjAnimeSeq> objAnimeSeq))
+    DC_FUNCTION(0x166010, "InitObjAnime__FPP6CFrameiP16EPARTS_FUNC_DATAP13OBJ_ANIME_SEQ", int, InitObjAnime4, (int frames, int frameCount, Pointer<EditPartFunction> editPartFunction, Pointer<ObjAnimeSeq> objAnimeSeq))
     {
         Frame<0x70> frame;
         Pointer<FVector> delta(frame + 0x60);
@@ -326,7 +326,7 @@ namespace dc::game
         else
             sceVu0CopyVector(AddressOf(objAnimeSeq, speed[0]), AddressOf(editPartFunction, low));
         sceVu0CopyVector(AddressOf(objAnimeSeq, end[0]), AddressOf(editPartFunction, params));
-        InitObjAnime3(a0, a1, objAnimeSeq);
+        InitObjAnime3(frames, frameCount, objAnimeSeq);
         if (z > 0)
             sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(editPartFunction, low));
         objAnimeSeq->word88 = editPartFunction->mapFlag;
@@ -334,15 +334,15 @@ namespace dc::game
     }
 
     // end_check(float, float, float): a leaf (no calls).
-    DC_FUNCTION(0x166170, "end_check__Ffff", int, end_check, (Float a0, Float end, Float speed2))
+    DC_FUNCTION(0x166170, "end_check__Ffff", int, end_check, (Float now, Float end, Float speed2))
     {
         if (speed2 <= 0.0f)
         {
-            if (a0 < end)
+            if (now < end)
                 return 1;
             return 0;
         }
-        if (a0 <= end)
+        if (now <= end)
             return 0;
         return 1;
     }

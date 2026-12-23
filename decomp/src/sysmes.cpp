@@ -143,14 +143,14 @@ namespace dc::game
     {
         Frame<0x70> frame;
         Pointer<char> text(frame + 0x20);
-        Pointer<int> size2(frame + 0x6c);
+        Pointer<int> size(frame + 0x6c);
         World &w = world();
         copyBlock(text, "meswin/system_a", 64, 16);
         if (w.languageCode > 0)
             sprintf(text, "meswin/system_a_%d", w.languageCode);
         strcat(text, 0x29a078 /* ".mes" */);
-        if (!LoadFile2(text, mes_data, size2, 0))
-            LoadFile("meswin/system_ae.bin", mes_data, size2);
+        if (!LoadFile2(text, mes_data, size, 0))
+            LoadFile("meswin/system_ae.bin", mes_data, size);
         ClsMes_Preset(SystemMessage, 1);
         systemMessage().balloon = 0;
         systemMessage().fitToText = 1;
@@ -221,12 +221,12 @@ namespace dc::game
     }
 
     // TecGetMes(int, int): it calls SetSystemMes.
-    DC_FUNCTION(0x160440, "TecGetMes__Fii", void, TecGetMes, (int a0, int frames))
+    DC_FUNCTION(0x160440, "TecGetMes__Fii", void, TecGetMes, (int mesNo, int frames))
     {
         Frame<0x20> frame;
         Pointer<int> a(frame + 0x10);
         setAll(a, {-1, -1, -1, -1});
-        a[0] = a0 + 500;
+        a[0] = mesNo + 500;
         SetSystemMes(50, frames, 8, 1, a, 0);
     }
 
@@ -280,7 +280,7 @@ namespace dc::game
     }
 
     // pretest(float (*)[4], float *): a leaf (no calls).
-    DC_FUNCTION(0x160750, "pretest__FPA4_fPf", void, pretest, (Pointer<FMatrix> matrix, Pointer<Float> a1))
+    DC_FUNCTION(0x160750, "pretest__FPA4_fPf", void, pretest, (Pointer<FMatrix> matrix, Pointer<Float> in))
     {
         R5900Context *ctx = g_machine.ctx;
         auto &vf = ctx->vu0_vf;
@@ -288,23 +288,23 @@ namespace dc::game
         loadVector(vf[11], int(AddressOf(matrix, m10).address));
         loadVector(vf[12], int(AddressOf(matrix, m20).address));
         loadVector(vf[13], int(AddressOf(matrix, m30).address));
-        loadVector(vf[14], a1.address);
+        loadVector(vf[14], in.address);
     }
 
     // Trans_AddCell(float *, float *): a leaf (no calls).
-    DC_FUNCTION(0x160770, "Trans_AddCell__FPfPf", void, Trans_AddCell, (Pointer<Float> a0, Pointer<Float> a1))
+    DC_FUNCTION(0x160770, "Trans_AddCell__FPfPf", void, Trans_AddCell, (Pointer<Float> outA, Pointer<Float> outB))
     {
         R5900Context *ctx = g_machine.ctx;
         auto &vf = ctx->vu0_vf;
         auto &acc = ctx->vu0_acc;
-        loadVector(vf[16], a1.address);
+        loadVector(vf[16], outB.address);
         vu0::mul(ctx, acc, vf[10], vu0::bc(vf[16], 0), 15);
         vu0::madd(ctx, acc, acc, vf[11], vu0::bc(vf[16], 1), 15);
         vu0::madd(ctx, acc, acc, vf[12], vu0::bc(vf[16], 2), 15);
         vu0::madd(ctx, vf[17], acc, vf[13], vu0::bc(vf[16], 3), 15);
         vu0::add(ctx, vf[16], vf[16], vf[14], 10);
-        storeVector(vf[17], a0.address);
-        storeVector(vf[16], a1.address);
+        storeVector(vf[17], outA.address);
+        storeVector(vf[16], outB.address);
     }
 
     // CWater::SetParam(float, float, float, float): a leaf (no calls).
@@ -327,7 +327,7 @@ namespace dc::game
 
     // CWater::CreateVUData(unsigned int *, RenderInfo *): it calls CFrame::GetLWMatrix, sceVu0MulMatrix, pretest,
     // Trans_AddCell, CTextureManager::GetTextureHandle, CTextureManager::GetTexture, SetTEX0.
-    DC_FUNCTION(0x1607e0, "CreateVUData__6CWaterFPUiP10RenderInfo", int, CWater_CreateVUData, (Pointer<CWater> self, Pointer<int> visualVuData, int a2))
+    DC_FUNCTION(0x1607e0, "CreateVUData__6CWaterFPUiP10RenderInfo", int, CWater_CreateVUData, (Pointer<CWater> self, Pointer<int> visualVuData, int mgRenderInfo))
     {
         Frame<0x20180> frame;
         Pointer<Float> values(frame + 0x0);
@@ -337,43 +337,18 @@ namespace dc::game
         Pointer<FMatrix> lWMatrix(frame + 0xf0);
         Pointer<FMatrix> product(frame + 0x130);
         Pointer<FVector> vector2(frame + 0x20170);
-        Float f;
-        if (self->red >= 0)
-            f = Float(self->red);
-        else
-        {
-            Float f2 = Float(int((uint32_t(self->red) >> 1) | (self->red & 1)));
-            f = f2 + f2;
-        }
+        Float f = fromUnsigned(self->red);
         values[28] = f;
-        if (self->green >= 0)
-            f = Float(self->green);
-        else
-        {
-            Float f2 = Float(int((uint32_t(self->green) >> 1) | (self->green & 1)));
-            f = f2 + f2;
-        }
+        f = fromUnsigned(self->green);
         values[29] = f;
-        if (self->blue >= 0)
-            f = Float(self->blue);
-        else
-        {
-            Float f2 = Float(int((uint32_t(self->blue) >> 1) | (self->blue & 1)));
-            f = f2 + f2;
-        }
+        f = fromUnsigned(self->blue);
         values[30] = f;
-        if (self->alpha >= 0)
-            f = Float(self->alpha);
-        else
-        {
-            Float f2 = Float(int((uint32_t(self->alpha) >> 1) | (self->alpha & 1)));
-            f = f2 + f2;
-        }
+        f = fromUnsigned(self->alpha);
         values[31] = f;
         copyBytes(values2, 0x2668c0, 80);
         self->visual.vuData = visualVuData;
         CFrame_GetLWMatrix(AddressOf(self, frame), lWMatrix);
-        sceVu0MulMatrix(product, a2 + 208, lWMatrix);
+        sceVu0MulMatrix(product, mgRenderInfo + 208, lWMatrix);
         for (int i = 0; turn(i < 3); i++)
         {
             f = AddressOf(self, corners[0]).as<Float>()[i];

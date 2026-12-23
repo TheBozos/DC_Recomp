@@ -138,10 +138,10 @@ namespace dc::game
         Pointer<uint8_t> bytes = args->as<uint8_t>();
         for (int i = 0; turn(i < 16); i++)
         {
-            int n = int8_t(*bytes);
-            if (!n)
+            int letter = int8_t(*bytes);
+            if (!letter)
                 return;
-            world().clothCloth->rowFlipped[i] = (n ^ 48) != 0;
+            world().clothCloth->rowFlipped[i] = (letter ^ 48) != 0;
             bytes++;
         }
     }
@@ -198,7 +198,7 @@ namespace dc::game
     }
 
     // GetPackFileExt(unsigned int *, char *, unsigned int **, int, int *, char **): it calls GetPackFile, strcasecmp.
-    DC_FUNCTION(0x13f870, "GetPackFileExt__FPUiPcPPUiiPiPPc", int, GetPackFileExt, (Pointer<int> a0, Pointer<char> a1, Pointer<int> out, int a3, Pointer<int> out2, Pointer<int> out3))
+    DC_FUNCTION(0x13f870, "GetPackFileExt__FPUiPcPPUiiPiPPc", int, GetPackFileExt, (Pointer<int> pack, Pointer<char> extension, Pointer<int> out, int maxFiles, Pointer<int> out2, Pointer<int> out3))
     {
         Frame<0xb0> frame;
         Pointer<GetPackFileExtFrame> getPackFileExtFrame(frame + 0x0);
@@ -206,7 +206,7 @@ namespace dc::game
         int count = 0;
         for (;; loopTurned())
         {
-            int packFile = GetPackFile3(a0, count, AddressOf(getPackFileExtFrame, name), AddressOf(getPackFileExtFrame, size));
+            int packFile = GetPackFile3(pack, count, AddressOf(getPackFileExtFrame, name), AddressOf(getPackFileExtFrame, size));
             if (!packFile)
                 return i;
             Pointer<uint8_t> name = getPackFileExtFrame->name;
@@ -223,7 +223,7 @@ namespace dc::game
                 }
                 name++;
             }
-            if (!strcasecmp(a1, name))
+            if (!strcasecmp(extension, name))
             {
                 out[i] = packFile;
                 if (out3)
@@ -231,7 +231,7 @@ namespace dc::game
                 if (out2)
                     out2[i] = getPackFileExtFrame->size;
                 i++;
-                if (i >= a3)
+                if (i >= maxFiles)
                     return i;
             }
             count++;
@@ -239,7 +239,7 @@ namespace dc::game
     }
 
     // GetArg(input_str &, int *, void **): it calls SkipSpace, CheckChar, strcpy, atoi, atof, dptofp.
-    DC_FUNCTION(0x140000, "GetArg__FR9input_strPiPPv", int, GetArg2, (Pointer<InputText> inputText, Pointer<int> a1, Pointer<Pointer<int>> args))
+    DC_FUNCTION(0x140000, "GetArg__FR9input_strPiPPv", int, GetArg2, (Pointer<InputText> inputText, Pointer<int> argKinds, Pointer<Pointer<int>> args))
     {
         Frame<0x180> frame;
         Pointer<ClothGetArgFrame> clothGetArgFrame(frame + 0x0);
@@ -247,12 +247,12 @@ namespace dc::game
         if (!SkipSpace2(inputText))
             return 0;
         int count = 0;
-        int n;
+        int argKind;
         do
         {
-            n = count;
+            argKind = count;
             count++;
-        } while (turn(a1[n] >= 0));
+        } while (turn(argKinds[argKind] >= 0));
         for (int i = 0; turn(i < count - 1); i++)
         {
             int i2 = 0;
@@ -270,12 +270,12 @@ namespace dc::game
                 i2++;
             }
             clothGetArgFrame->token[i2] = 0;
-            if (a1[i] != 2)
+            if (argKinds[i] != 2)
             {
                 i2 = 1;
-                if (a1[i] != 1)
+                if (argKinds[i] != 1)
                 {
-                    if (a1[i])
+                    if (argKinds[i])
                         return -1;
                     if (clothGetArgFrame->token[0] != 34)
                         return -1;
@@ -300,13 +300,13 @@ namespace dc::game
                         if (!token)
                             break;
                         loopTurned();
-                        int n2 = int8_t(token);
-                        if (n2 < 48 || n2 >= 58)
+                        int letter = int8_t(token);
+                        if (letter < 48 || letter >= 58)
                             return -1;
                         i2++;
                     }
-                    int n2 = atoi(AddressOf(clothGetArgFrame, token[0]));
-                    *args[i] = n2;
+                    int n = atoi(AddressOf(clothGetArgFrame, token[0]));
+                    *args[i] = n;
                 }
             }
             else
@@ -318,8 +318,8 @@ namespace dc::game
                     if (!token)
                         break;
                     loopTurned();
-                    int n2 = int8_t(token);
-                    if ((n2 < 48 || n2 >= 58) && n2 != 46 && n2 != 45)
+                    int letter = int8_t(token);
+                    if ((letter < 48 || letter >= 58) && letter != 46 && letter != 45)
                         return -1;
                     i2++;
                 }

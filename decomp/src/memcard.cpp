@@ -624,9 +624,9 @@ namespace dc::game
     }
 
     // CMemoryCardAccess::SetVersion(char *): it calls strcpy.
-    DC_FUNCTION(0x213db0, "SetVersion__17CMemoryCardAccessFPc", void, CMemoryCardAccess_SetVersion, (Pointer<CMemoryCardAccess> self, Pointer<char> a1))
+    DC_FUNCTION(0x213db0, "SetVersion__17CMemoryCardAccessFPc", void, CMemoryCardAccess_SetVersion, (Pointer<CMemoryCardAccess> self, Pointer<char> versionText))
     {
-        strcpy(AddressOf(self, version), a1);
+        strcpy(AddressOf(self, version), versionText);
     }
 
     // CMemoryCardAccess::GetVersion(): a leaf (no calls).
@@ -879,7 +879,7 @@ namespace dc::game
     }
 
     // CMemoryCardAccess::GetMsgNo(int): it calls CMemoryCardAccess::GetFuncNo.
-    DC_FUNCTION(0x216980, "GetMsgNo__17CMemoryCardAccessFi", int, CMemoryCardAccess_GetMsgNo, (Pointer<CMemoryCardAccess> self, int a1))
+    DC_FUNCTION(0x216980, "GetMsgNo__17CMemoryCardAccessFi", int, CMemoryCardAccess_GetMsgNo, (Pointer<CMemoryCardAccess> self, int result))
     {
         int funcNo = CMemoryCardAccess_GetFuncNo(self);
         if (uint32_t(funcNo) >= 15)
@@ -892,24 +892,24 @@ namespace dc::game
         case 12:
             return 0;
         case 2:
-            return a1 + 5;
+            return result + 5;
         case 3:
-            return a1 + 11;
+            return result + 11;
         case 4:
-            return a1 + 5;
+            return result + 5;
         case 6:
         case 13:
-            return a1 + 21;
+            return result + 21;
         case 7:
-            return a1 + 41;
+            return result + 41;
         case 8:
-            return a1 + 43;
+            return result + 43;
         case 9:
-            return a1 + 35;
+            return result + 35;
         case 10:
-            return a1 + 39;
+            return result + 39;
         default:
-            return a1 + 11;
+            return result + 11;
         }
     }
 
@@ -1000,40 +1000,40 @@ namespace dc::game
     }
 
     // DrawObjectVibe(int, int, CTexture *, RECT, unsigned char, int): it calls DrawObjectVibe.
-    DC_FUNCTION(0x216ed0, "DrawObjectVibe__FiiP8CTexture4RECTUci", void, DrawObjectVibe2, (int x, int y, Pointer<CTexture> texture, Pointer<ScreenRect> screenRect, int a4, int alpha))
+    DC_FUNCTION(0x216ed0, "DrawObjectVibe__FiiP8CTexture4RECTUci", void, DrawObjectVibe2, (int x, int y, Pointer<CTexture> texture, Pointer<ScreenRect> screenRect, int color, int alpha))
     {
         Frame<0x30> frame;
         Pointer<uint32_t> values(frame + 0x10);
         copyBytes(values, screenRect, 16);
         int h = values[3];
         int w = values[2];
-        DrawObjectVibe(x, y, texture, Rect(values[0], values[1], w, h), a4, alpha);
+        DrawObjectVibe(x, y, texture, Rect(values[0], values[1], w, h), color, alpha);
     }
 
     // DrawMenuObjectVibe(int, int, int, int): it calls CTextureManager::GetTexture, DrawObjectVibe.
-    DC_FUNCTION(0x216f40, "DrawMenuObjectVibe__Fiiii", void, DrawMenuObjectVibe, (int x, int y, int a2, int x2))
+    DC_FUNCTION(0x216f40, "DrawMenuObjectVibe__Fiiii", void, DrawMenuObjectVibe, (int x, int y, int vibrate, int x2))
     {
         Frame<0x70> frame;
         Pointer<IntRect> intRect(frame + 0x60);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "stayframe", -1);
         *intRect = {x2, 40, 32, 32};
-        if (a2)
+        if (vibrate)
             DrawObjectVibe(x + 5, y + 3, texture, intRect, 0, 100);
         DrawObjectVibe(x, y, texture, intRect, 128, 128);
     }
 
     // DrawMenuHelpWindow(CTexture *, int, int, int, float, float, int): it calls fptosi, DrawMenu2DSprite.
-    DC_FUNCTION(0x217010, "DrawMenuHelpWindow__FP8CTextureiiiffi", void, DrawMenuHelpWindow, (Pointer<CTexture> texture, int a1, int x, int y, Float a4, Float a5, int alpha))
+    DC_FUNCTION(0x217010, "DrawMenuHelpWindow__FP8CTextureiiiffi", void, DrawMenuHelpWindow, (Pointer<CTexture> texture, int windowKind, int x, int y, Float columns, Float rows, int alpha))
     {
         int x2;
-        if (!a1)
+        if (!windowKind)
             x2 = 24;
-        else if (a1 == 1)
+        else if (windowKind == 1)
             x2 = 0;
         else
             x2 = 48;
-        Float w = 24.0f * a4;
-        Float h = 24.0f * a5;
+        Float w = 24.0f * columns;
+        Float h = 24.0f * rows;
         int y2 = y + 24;
         int y3 = fptosi(Float(y2) + h);
         if (!texture)
@@ -1082,7 +1082,7 @@ namespace dc::game
 
     // DrawObjectVibe(int, int, CTexture *, CRect<i>, unsigned char, int): it calls cosf, sinf, fptosi,
     // DrawMenu2DSprite.
-    DC_FUNCTION(0x216d90, "DrawObjectVibe__FiiP8CTexture8CRect<i>Uci", void, DrawObjectVibe, (int x, int y, Pointer<CTexture> texture, Pointer<IntRect> intRect, int a4, int alpha))
+    DC_FUNCTION(0x216d90, "DrawObjectVibe__FiiP8CTexture8CRect<i>Uci", void, DrawObjectVibe, (int x, int y, Pointer<CTexture> texture, Pointer<IntRect> intRect, int shade, int alpha))
     {
         Frame<0x90> frame;
         Pointer<IntRect> source(frame + 0x70);
@@ -1091,6 +1091,6 @@ namespace dc::game
         Float y2 = Float(y) + 5.0f * sinf(0.116355285f * Float(world().cursorVibeCnt));
         int h = source->h;
         int w = source->w;
-        DrawMenu2DSprite2(texture, Rect(fptosi(x2), fptosi(y2), w, h), source, a4, a4, a4, alpha);
+        DrawMenu2DSprite2(texture, Rect(fptosi(x2), fptosi(y2), w, h), source, shade, shade, shade, alpha);
     }
 }

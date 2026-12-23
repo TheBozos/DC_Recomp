@@ -41,9 +41,9 @@ namespace dc::game
     }
 
     // void SetAlreadyGetMardanWeapon(int): the Mardan sword's game flag set.
-    DC_FUNCTION(0x1f1290, "SetAlreadyGetMardanWeapon__Fi", void, SetAlreadyGetMardanWeapon, (int a0))
+    DC_FUNCTION(0x1f1290, "SetAlreadyGetMardanWeapon__Fi", void, SetAlreadyGetMardanWeapon, (int got))
     {
-        CSaveData_SetGameFlag(world().saveDataPtr, 202, a0);
+        CSaveData_SetGameFlag(world().saveDataPtr, 202, got);
     }
 
     // int GetFishMardanGarayanNum(): the Mardan Garayan fish count (an int flag).
@@ -53,9 +53,9 @@ namespace dc::game
     }
 
     // void SetFishMardanGarayanNum(int): the Mardan Garayan fish count set (an int flag; printed).
-    DC_FUNCTION(0x1f12c0, "SetFishMardanGarayanNum__Fi", void, SetFishMardanGarayanNum, (int a0))
+    DC_FUNCTION(0x1f12c0, "SetFishMardanGarayanNum__Fi", void, SetFishMardanGarayanNum, (int points))
     {
-        int fishMardanGarayanNum = a0 + GetFishMardanGarayanNum();
+        int fishMardanGarayanNum = points + GetFishMardanGarayanNum();
         if (fishMardanGarayanNum < 0)
             fishMardanGarayanNum = 0;
         if (fishMardanGarayanNum >= 10001)
@@ -147,22 +147,22 @@ namespace dc::game
     }
 
     // int GetAtraMsgNo(int, int): an Atla's message number (its edit data, an int flag).
-    DC_FUNCTION(0x218cc0, "GetAtraMsgNo__Fii", int, GetAtraMsgNo, (int mapNo, int a1))
+    DC_FUNCTION(0x218cc0, "GetAtraMsgNo__Fii", int, GetAtraMsgNo, (int mapNo, int atraNo))
     {
-        if (a1 < 0 || a1 >= 100)
+        if (atraNo < 0 || atraNo >= 100)
             return 999;
-        Pointer<int> editAtraData = GetEditAtraData(mapNo, a1);
+        Pointer<int> editAtraData = GetEditAtraData(mapNo, atraNo);
         int n = mapNo * 5;
         int i = editAtraData[1] + (n * 40 + 1000);
-        if (mapNo == 2 && a1 == 1)
+        if (mapNo == 2 && atraNo == 1)
         {
             int gameIntFlag = CSaveData_GetGameIntFlag(world().saveDataPtr, 1);
             if (gameIntFlag > 0)
                 i += gameIntFlag + 28;
         }
-        if (a1 >= 40)
+        if (atraNo >= 40)
             i += 40;
-        if (a1 >= 80)
+        if (atraNo >= 80)
             return i + 40;
         return i;
     }
@@ -171,19 +171,19 @@ namespace dc::game
     DC_FUNCTION(0x22bc40, "GetAtoraMaxVillage__Fv", int, GetAtoraMaxVillage, ())
     {
         World &w = world();
-        int n = 3;
+        int result = 3;
         for (int i = 4; turn(i >= 0); i--)
         {
             if (CSaveData_VisitMap(w.saveDataPtr, i, 0) || CSaveData_QuestDungeon(w.saveDataPtr, i, 0))
             {
-                n = i + 3;
+                result = i + 3;
                 break;
             }
         }
         if (CSaveData_QuestDungeon(w.saveDataPtr, 5, 0))
-            n = 8;
-        if (n >= 3 && n < 9)
-            return n;
+            result = 8;
+        if (result >= 3 && result < 9)
+            return result;
         return 8;
     }
 
@@ -201,14 +201,14 @@ namespace dc::game
     }
 
     // int ClsMes::GetNameLen(int): a character's name length for the messages (GetCharaName).
-    DC_FUNCTION(0x14cbd0, "GetNameLen__6ClsMesFi", int, ClsMes_GetNameLen, (Pointer<ClsMes> self, int a1))
+    DC_FUNCTION(0x14cbd0, "GetNameLen__6ClsMesFi", int, ClsMes_GetNameLen, (Pointer<ClsMes> self, int charaNo))
     {
         World &w = world();
-        if (a1 < 0)
+        if (charaNo < 0)
             return -1;
-        if (a1 >= 6)
+        if (charaNo >= 6)
             return -1;
-        Pointer<uint16_t> charaName(CSaveData_GetCharaName(w.saveDataPtr, a1));
+        Pointer<uint16_t> charaName(CSaveData_GetCharaName(w.saveDataPtr, charaNo));
         for (int i = 0; turn(i < 11); i++)
         {
             if (!charaName[i])
@@ -224,10 +224,10 @@ namespace dc::game
     }
 
     // int EdCheckItem(int): an item's index in the dungeon status (SearchItemIndexNo), -1 if none.
-    DC_FUNCTION(0x173270, "EdCheckItem__Fi", int, EdCheckItem, (int a0))
+    DC_FUNCTION(0x173270, "EdCheckItem__Fi", int, EdCheckItem, (int side))
     {
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
-        int converted = ConvertItemNo(a0);
+        int converted = ConvertItemNo(side);
         if (converted >= 0)
             return CDngStatusData_SearchItemIndexNo(dngStatus, converted);
         return -1;
@@ -244,9 +244,9 @@ namespace dc::game
     }
 
     // void EdGetItem(int, int, int): an item got (CDngStatusData::GetItem).
-    DC_FUNCTION(0x1730a0, "EdGetItem__Fiii", void, EdGetItem, (int side, int a1, int a2))
+    DC_FUNCTION(0x1730a0, "EdGetItem__Fiii", void, EdGetItem, (int side, int itemNo, int btItemCount))
     {
-        int n = a1;
+        int n = itemNo;
         if (n < 0)
             n = 1;
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
@@ -255,19 +255,19 @@ namespace dc::game
             return;
         for (int i = 0; turn(i < n); i++)
         {
-            if (a2 > 0)
-                CDngStatusData_GetItem(dngStatus, converted, a2);
+            if (btItemCount > 0)
+                CDngStatusData_GetItem(dngStatus, converted, btItemCount);
             else
                 CDngStatusData_GetItem(dngStatus, converted, 0);
         }
     }
 
     // void EdAddMaxItem(int): the dungeon status's item capacity raised.
-    DC_FUNCTION(0x173180, "EdAddMaxItem__Fi", int, EdAddMaxItem, (int a0))
+    DC_FUNCTION(0x173180, "EdAddMaxItem__Fi", int, EdAddMaxItem, (int added))
     {
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
         int item = dngStatus->packSize;
-        int packSize = item + a0;
+        int packSize = item + added;
         if (packSize < 0)
             packSize = 0;
         if (packSize >= 101)
@@ -279,15 +279,15 @@ namespace dc::game
     }
 
     // int PlayerAllItemCheck(int): an item's count over the bag and the stock (SearchItemIndexNo, SearchItem).
-    DC_FUNCTION(0x225530, "PlayerAllItemCheck__Fi", int, PlayerAllItemCheck, (int a0))
+    DC_FUNCTION(0x225530, "PlayerAllItemCheck__Fi", int, PlayerAllItemCheck, (int itemId))
     {
         World &w = world();
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
         Pointer<CStockItem> stockItem = CSaveData_GetStockItem(w.saveDataPtr);
         int flag = 0;
-        if (CDngStatusData_SearchItemIndexNo(dngStatus, a0) >= 0)
+        if (CDngStatusData_SearchItemIndexNo(dngStatus, itemId) >= 0)
             flag = 1;
-        if (CStockItem_SearchItem(stockItem, a0))
+        if (CStockItem_SearchItem(stockItem, itemId))
             return 1;
         return flag;
     }
@@ -359,12 +359,12 @@ namespace dc::game
     }
 
     // void EdSetMapFlag(int, int): a map flag set (SetMapFlag, with the map number).
-    DC_FUNCTION(0x178090, "EdSetMapFlag__Fii", void, EdSetMapFlag, (int mapFlag, int a1))
+    DC_FUNCTION(0x178090, "EdSetMapFlag__Fii", void, EdSetMapFlag, (int mapFlag, int on))
     {
         World &w = world();
         if (mapFlag <= 0)
             return;
-        CSaveData_SetMapFlag(w.saveDataPtr, w.mapNo, mapFlag, a1);
+        CSaveData_SetMapFlag(w.saveDataPtr, w.mapNo, mapFlag, on);
     }
 
     // void EditLoad(): the town editor's ground and parts loaded from the save data, the time from it.
@@ -504,36 +504,36 @@ namespace dc::game
     }
 
     // int SetAndGetNameRegistTbl(int): a character's name in the name entry's table (NameRegistCodeJtoE).
-    DC_FUNCTION(0x14e580, "SetAndGetNameRegistTbl__Fi", Pointer<uint16_t>, SetAndGetNameRegistTbl, (int a0))
+    DC_FUNCTION(0x14e580, "SetAndGetNameRegistTbl__Fi", Pointer<uint16_t>, SetAndGetNameRegistTbl, (int charaNo))
     {
         World &w = world();
-        if (a0 < 0)
+        if (charaNo < 0)
             return nullptr;
-        if (a0 >= 6)
+        if (charaNo >= 6)
             return nullptr;
         for (int i = 0; turn(i < 11); i++)
-            NameRegistTbl[i + a0 * 11] = 65280;
-        Pointer<SaveCharaName> charaName(CSaveData_GetCharaName(w.saveDataPtr, a0));
+            NameRegistTbl[i + charaNo * 11] = 65280;
+        Pointer<SaveCharaName> charaName(CSaveData_GetCharaName(w.saveDataPtr, charaNo));
         for (int i = 0; turn(i < 11); i++)
         {
             int text = uint16_t(charaName->text[i]);
             if (!text)
-                NameRegistTbl[i + a0 * 11] = 65280;
+                NameRegistTbl[i + charaNo * 11] = 65280;
             else
-                NameRegistTbl[i + a0 * 11] = NameRegistCodeJtoE(text - 1);
+                NameRegistTbl[i + charaNo * 11] = NameRegistCodeJtoE(text - 1);
         }
-        return NameRegistTbl + a0 * 11;
+        return NameRegistTbl + charaNo * 11;
     }
 
     // int ClsMes::GetNameWidth(int): a character's name's width for the messages.
-    DC_FUNCTION(0x14cc60, "GetNameWidth__6ClsMesFi", int, ClsMes_GetNameWidth, (Pointer<ClsMes> self, int a1))
+    DC_FUNCTION(0x14cc60, "GetNameWidth__6ClsMesFi", int, ClsMes_GetNameWidth, (Pointer<ClsMes> self, int charaNo))
     {
         World &w = world();
-        if (a1 < 0)
+        if (charaNo < 0)
             return -1;
-        if (a1 >= 6)
+        if (charaNo >= 6)
             return -1;
-        Pointer<SaveCharaName> charaName(CSaveData_GetCharaName(w.saveDataPtr, a1));
+        Pointer<SaveCharaName> charaName(CSaveData_GetCharaName(w.saveDataPtr, charaNo));
         int i = 0;
         for (int i2 = 0; turn(i2 < 11); i2++)
         {
@@ -686,25 +686,25 @@ namespace dc::game
     }
 
     // int SetAttachMentValue(int, int, short, ATTACH_LIST *): an attachment's values from its data.
-    DC_FUNCTION(0x225f50, "SetAttachMentValue__FiisP11ATTACH_LIST", void, SetAttachMentValue, (int item, int a1, int btItemCount, Pointer<AttachList> a3))
+    DC_FUNCTION(0x225f50, "SetAttachMentValue__FiisP11ATTACH_LIST", void, SetAttachMentValue, (int item, int stockNo, int btItemCount, Pointer<AttachList> unused))
     {
         int n = btItemCount;
         if (item < 81 || item >= 132)
             return;
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
         int attachData = GetAttachData(item);
-        int itemId = dngStatus->attachStock[a1].itemId;
+        int itemId = dngStatus->attachStock[stockNo].itemId;
         if (itemId < 81 || itemId >= 132)
             return;
-        memset(AddressOf(dngStatus, attachStock[a1]), 0, 32);
-        dngStatus->attachStock[a1].itemId = itemId;
-        memcpy(AddressOf(dngStatus, attachStock[a1]), attachData, 32);
+        memset(AddressOf(dngStatus, attachStock[stockNo]), 0, 32);
+        dngStatus->attachStock[stockNo].itemId = itemId;
+        memcpy(AddressOf(dngStatus, attachStock[stockNo]), attachData, 32);
         if (int16_t(n) <= 0)
             n = 1;
         if (int16_t(n) >= 4)
             n = 3;
         if (itemId >= 91 && itemId < 95)
-            Element(AttachList, values, itemId * 2 + (a1 * 32 + dngStatus.address + 34044) - 174) += n;
+            Element(AttachList, values, itemId * 2 + (stockNo * 32 + dngStatus.address + 34044) - 174) += n;
     }
 
     // int GetAtraTipNowHave(int, int): the Atla tips had (the element data, the edit parts info).
@@ -1066,14 +1066,14 @@ namespace dc::game
     }
 
     // void InitFishingExchange(...): the fishing exchange set up: its points, textures, background.
-    DC_FUNCTION(0x1f1410, "InitFishingExchange__FP1Pii", void, InitFishingExchange, (int a0, Pointer<uint16_t> a1, int half10))
+    DC_FUNCTION(0x1f1410, "InitFishingExchange__FP1Pii", void, InitFishingExchange, (int unused, Pointer<uint16_t> params, int exchangeNo))
     {
         World &w = world();
         w.fishMenu.buffer = edMenuBuffer().base + (edMenuBuffer().used << 4);
         w.fishMenu.buffer = MenuCalcBufAlignment(w.fishMenu.buffer);
-        w.fishMenu.textureBlock = *a1;
-        w.fishMenu.half02 = a1[2];
-        w.fishMenu.half10 = half10;
+        w.fishMenu.textureBlock = *params;
+        w.fishMenu.half02 = params[2];
+        w.fishMenu.half10 = exchangeNo;
         StartReadBG();
         int n = (LoadFileBGMenuData("fishmenu.pac", w.fishMenu.buffer) >> 4) << 4;
         w.fishMenu.buffer = w.fishMenu.buffer + n + 16;
@@ -1699,9 +1699,9 @@ namespace dc::game
     }
 
     // GetExchangeItemList(int): a leaf (no calls).
-    DC_FUNCTION(0x1f1250, "GetExchangeItemList__Fi", Pointer<FishExchangeItem>, GetExchangeItemList, (int half))
+    DC_FUNCTION(0x1f1250, "GetExchangeItemList__Fi", Pointer<FishExchangeItem>, GetExchangeItemList, (int listNo))
     {
-        return (exitemlst + half * 4).as<FishExchangeItem>();
+        return (exitemlst + listNo * 4).as<FishExchangeItem>();
     }
 
     // FishingExchangeDraw(): it calls setbilinear, FrameImageDraw, FishImageIconDraw, FishExchangeItemDraw.
@@ -1762,15 +1762,15 @@ namespace dc::game
 
     // InitFishRecordView(P *, int, int): it calls MenuCalcBufAlignment, StartReadBG, LoadFileBGMenuData,
     // CTextureManager::GetTexture, CGamePad::SetAutoRepeat, CGamePad::MenuModeOn.
-    DC_FUNCTION(0x1f2e80, "InitFishRecordView__FP1Pii", void, InitFishRecordView, (int a0, Pointer<int> a1, int argument))
+    DC_FUNCTION(0x1f2e80, "InitFishRecordView__FP1Pii", void, InitFishRecordView, (int buffer, Pointer<int> params, int argument))
     {
         World &w = world();
-        int n = a0;
-        if (!a0)
-            n = edMenuBuffer().base + (edMenuBuffer().used << 4);
-        int aligned = MenuCalcBufAlignment(n);
-        w.fishRecord.textureBlock = *a1;
-        w.fishRecord.word20 = a1[1];
+        int address = buffer;
+        if (!buffer)
+            address = edMenuBuffer().base + (edMenuBuffer().used << 4);
+        int aligned = MenuCalcBufAlignment(address);
+        w.fishRecord.textureBlock = *params;
+        w.fishRecord.word20 = params[1];
         w.fishRecord.argument = argument;
         StartReadBG();
         LoadFileBGMenuData("fishrec.pak", aligned);
@@ -1785,18 +1785,18 @@ namespace dc::game
     }
 
     // DrawMenuNothing(int, int, int, int, char *, int, int): it calls CTextureManager::GetTexture, DrawMenu2DSprite.
-    DC_FUNCTION(0x20c070, "DrawMenuNothing__FiiiiPcii", void, DrawMenuNothing, (int x, int y, int a2, int a3, Pointer<char> name, int a5, int alpha))
+    DC_FUNCTION(0x20c070, "DrawMenuNothing__FiiiiPcii", void, DrawMenuNothing, (int x, int y, int width, int height, Pointer<char> name, int still, int alpha))
     {
         Frame<0x1e0> frame;
         Pointer<IntRect> source(frame + 0x110);
         Pointer<IntRect> dest(frame + 0x160);
         Pointer<IntRect> source2(frame + 0x170);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, name, -1);
-        int w = a2 - 36;
-        int h = a3 - 36;
+        int w = width - 36;
+        int h = height - 36;
         int x2 = 0;
         int y2 = 0;
-        if (!a5)
+        if (!still)
         {
             x2 = 212;
             y2 = 345;
@@ -1838,11 +1838,11 @@ namespace dc::game
     }
 
     // GetOpenAttribute(char *): it calls strcmp, printf.
-    DC_FUNCTION(0x213540, "GetOpenAttribute__FPc", int, GetOpenAttribute, (Pointer<char> a0))
+    DC_FUNCTION(0x213540, "GetOpenAttribute__FPc", int, GetOpenAttribute, (Pointer<char> openAttribute))
     {
         for (int i = 0; turn(i < 99); i++)
         {
-            if (!strcmp(a0, SaveFileInfo + (i * 64 + 32)))
+            if (!strcmp(openAttribute, SaveFileInfo + (i * 64 + 32)))
             {
                 printf("same file existed!!!!!!\n");
                 return 1;
@@ -1876,11 +1876,11 @@ namespace dc::game
     }
 
     // CMemoryCardAccess::SetIconData(MC_ICON_DATA *): it calls memcpy.
-    DC_FUNCTION(0x213990, "SetIconData__17CMemoryCardAccessFP12MC_ICON_DATA", int, CMemoryCardAccess_SetIconData, (Pointer<CMemoryCardAccess> self, int a1))
+    DC_FUNCTION(0x213990, "SetIconData__17CMemoryCardAccessFP12MC_ICON_DATA", int, CMemoryCardAccess_SetIconData, (Pointer<CMemoryCardAccess> self, int iconFiles))
     {
-        memcpy(AddressOf(self, files[0]), a1, 12);
-        memcpy(AddressOf(self, files[1]), a1 + 12, 12);
-        return memcpy(AddressOf(self, files[2]), a1 + 24, 12);
+        memcpy(AddressOf(self, files[0]), iconFiles, 12);
+        memcpy(AddressOf(self, files[1]), iconFiles + 12, 12);
+        return memcpy(AddressOf(self, files[2]), iconFiles + 24, 12);
     }
 
     // CMemoryCardAccess::SaveSysConfig(): it calls sceMcOpen, sceMcSync, printf, sceMcWrite, sceMcFlush, sceMcClose.
@@ -2265,14 +2265,14 @@ namespace dc::game
     }
 
     // AtoraBoardGoToPos(int *, int, int): a leaf (no calls).
-    DC_FUNCTION(0x218c70, "AtoraBoardGoToPos__FPiii", int, AtoraBoardGoToPos, (Pointer<int> a0, int a1, int a2))
+    DC_FUNCTION(0x218c70, "AtoraBoardGoToPos__FPiii", int, AtoraBoardGoToPos, (Pointer<int> movable, int fromPos, int firstPos))
     {
-        for (; turn(a2 < a1); a1--)
+        for (; turn(firstPos < fromPos); fromPos--)
         {
-            if (a0[a1])
-                return a1;
+            if (movable[fromPos])
+                return fromPos;
         }
-        return a1;
+        return fromPos;
     }
 
     // AtoraTipOnlyMsgNoGet(int, int): it calls GetEditAtraChipData.
@@ -2281,10 +2281,10 @@ namespace dc::game
         Pointer<int> editAtraChipData = GetEditAtraChipData(village, chip);
         if (!editAtraChipData)
             return -1;
-        int n = editAtraChipData[1] + 40;
+        int result = editAtraChipData[1] + 40;
         if (chip >= 40)
-            return n + 40;
-        return n;
+            return result + 40;
+        return result;
     }
 
     // MenuSaveKey(): it calls SaveMenuTextureEnter, CMemoryCardAccess::GetFuncNo, CMemoryCardAccess::Step,
@@ -2806,7 +2806,7 @@ namespace dc::game
     }
 
     // DrawEventItemBoard(int, int, int, int, int, CTexture *): it calls MenuTextureClip, DrawMenu2DSprite.
-    DC_FUNCTION(0x225420, "DrawEventItemBoard__FiiiiiP8CTexture", void, DrawEventItemBoard, (int a0, int y, int top, int bottom, int alpha, Pointer<CTexture> texture))
+    DC_FUNCTION(0x225420, "DrawEventItemBoard__FiiiiiP8CTexture", void, DrawEventItemBoard, (int x, int y, int top, int bottom, int alpha, Pointer<CTexture> texture))
     {
         Frame<0x80> frame;
         Pointer<IntRect> source(frame + 0x60);
@@ -2817,7 +2817,6 @@ namespace dc::game
             return;
         if (y >= bottom)
             return;
-        int x = a0;
         menuClipY->y = y;
         menuClipV->v = 0;
         menuClipHeight->height = 40;
@@ -2864,7 +2863,7 @@ namespace dc::game
     }
 
     // GetWeaponAttachStatusUp(WEAPON_HAVE *, int): it calls GetWeaponData.
-    DC_FUNCTION(0x225970, "GetWeaponAttachStatusUp__FP11WEAPON_HAVEi", int, GetWeaponAttachStatusUp, (Pointer<WeaponHave> weaponHave, int a1))
+    DC_FUNCTION(0x225970, "GetWeaponAttachStatusUp__FP11WEAPON_HAVEi", int, GetWeaponAttachStatusUp, (Pointer<WeaponHave> weaponHave, int attachNo))
     {
         if (!GetWeaponData(weaponHave->weaponId).address || weaponHave->weaponId < 257)
             return 0;
@@ -2877,26 +2876,26 @@ namespace dc::game
                 int n = 1;
                 if (weaponHave->attachBytes[attachByte] == 3)
                     n = 2;
-                if (a1 < 5)
-                    i += attachment->values[a1 - 1] * n;
-                else if (a1 >= 8 && a1 < 13)
-                    i += attachment->elements[a1 - 8] * n;
+                if (attachNo < 5)
+                    i += attachment->values[attachNo - 1] * n;
+                else if (attachNo >= 8 && attachNo < 13)
+                    i += attachment->elements[attachNo - 8] * n;
                 else
-                    i += attachment->vsValues[a1 - 14] * n;
+                    i += attachment->vsValues[attachNo - 14] * n;
             }
         }
         return i;
     }
 
     // MenuCalcBufAlignment(...): a leaf (no calls).
-    DC_FUNCTION(0x22bc00, "MenuCalcBufAlignment__FP1", int, MenuCalcBufAlignment, (int a0))
+    DC_FUNCTION(0x22bc00, "MenuCalcBufAlignment__FP1", int, MenuCalcBufAlignment, (int address))
     {
-        int i = a0 & 63;
-        if (a0 < 0 && i)
+        int i = address & 63;
+        if (address < 0 && i)
             i -= 64;
         if (i)
-            return ((a0 >> 6) + 1) << 6;
-        return a0;
+            return ((address >> 6) + 1) << 6;
+        return address;
     }
 
     // GetNowMapTransAtraMap(int): it calls GetAtoraMaxVillage.
@@ -2905,17 +2904,17 @@ namespace dc::game
         Frame<0x70> frame;
         Pointer<uint16_t> values(frame + 0xa);
         Pointer<uint32_t> values2(frame + 0x20);
-        int n = 0;
+        int result = 0;
         copyBlock(values2, 0x294490, 70, 16);
         if (mapNo < 5)
-            n = mapNo;
+            result = mapNo;
         else if (mapNo >= 11 && mapNo < 41)
-            n = int16_t(values[mapNo]);
+            result = int16_t(values[mapNo]);
         else if (mapNo >= 200)
-            n = mapNo - 200;
-        if (GetAtoraMaxVillage() - 3 < n)
+            result = mapNo - 200;
+        if (GetAtoraMaxVillage() - 3 < result)
             return GetAtoraMaxVillage() - 3;
-        return n;
+        return result;
     }
 
     // MenuWorldTrans(CCamera *): it calls MGSetProjection, CCamera::GetCameraMatrix, CCamera::GetPos, sceVu0UnitMatrix,
@@ -2938,7 +2937,7 @@ namespace dc::game
 
     // MenuPolygonDraw(int, void (*)() *): it calls CCamera::SetRef, CCamera::SetPos, MGGetPLight, MGGetAmbient,
     // sceVu0Normalize, MGSetPLight, MGSetAmbient.
-    DC_FUNCTION(0x22be90, "MenuPolygonDraw__FiPFv_v", void, MenuPolygonDraw, (int alpha, int a1))
+    DC_FUNCTION(0x22be90, "MenuPolygonDraw__FiPFv_v", void, MenuPolygonDraw, (int alpha, int drawFunction))
     {
         Frame<0x190> frame;
         Pointer<FVector> ref(frame + 0x30);
@@ -2969,7 +2968,7 @@ namespace dc::game
         light->m20 = direction->z;
         MGSetPLight(light, color);
         MGSetAmbient(color3);
-        callAt<void>(uint32_t(a1));
+        callAt<void>(uint32_t(drawFunction));
         MGSetPLight(light2, color4);
         MGSetAmbient(color2);
     }
@@ -2982,14 +2981,14 @@ namespace dc::game
     }
 
     // ClsMes::AutoSet(int *): it calls CheckPosInOutForRect, GetDisPosToRect, fptosi.
-    DC_FUNCTION(0x14d030, "AutoSet__6ClsMesFPi", void, ClsMes_AutoSet, (Pointer<ClsMes> self, Pointer<int> a1))
+    DC_FUNCTION(0x14d030, "AutoSet__6ClsMesFPi", void, ClsMes_AutoSet, (Pointer<ClsMes> self, Pointer<int> point2))
     {
         Frame<0x1c0> frame;
         Pointer<ClsMesAutoSetFrame> clsMesAutoSetFrame(frame + 0x0);
-        int point2X = *a1;
-        int point2Y = a1[1];
-        clsMesAutoSetFrame->point2X = a1[2];
-        clsMesAutoSetFrame->point2Y = a1[3];
+        int point2X = *point2;
+        int point2Y = point2[1];
+        clsMesAutoSetFrame->point2X = point2[2];
+        clsMesAutoSetFrame->point2Y = point2[3];
         int w = 202;
         int h = 138;
         if (self->frameWidth >= 203)
@@ -3123,9 +3122,9 @@ namespace dc::game
     }
 
     // EdGetItemFile(int, char *, char *): it calls BtGetItemNamePath.
-    DC_FUNCTION(0x173350, "EdGetItemFile__FiPcPc", void, EdGetItemFile, (int item, Pointer<char> a1, Pointer<char> a2))
+    DC_FUNCTION(0x173350, "EdGetItemFile__FiPcPc", void, EdGetItemFile, (int item, Pointer<char> path, Pointer<char> imgPath))
     {
-        BtGetItemNamePath(a1, a2, item);
+        BtGetItemNamePath(path, imgPath, item);
     }
 
     // EditExit(): it calls EditSave, MGSetBGColor, StopAllSound, ReadBGSync, SndAmbientStop, SndBgmFadeOutStop,
@@ -3159,20 +3158,20 @@ namespace dc::game
     DC_WAITS(0x177d40);
 
     // HitValueEntry(CHitValue *, float *, int, int, CFrame *): it calls CHitValue::EntryValue.
-    DC_FUNCTION(0x1b6300, "HitValueEntry__FP9CHitValuePfiiP6CFrame", void, HitValueEntry, (Pointer<CHitValue> hitValue, Pointer<Float> a1, int hitDmgVol, int kind, Pointer<CFrame> frame2))
+    DC_FUNCTION(0x1b6300, "HitValueEntry__FP9CHitValuePfiiP6CFrame", void, HitValueEntry, (Pointer<CHitValue> hitValue, Pointer<Float> pos, int hitDmgVol, int kind, Pointer<CFrame> frame2))
     {
         for (int i = 0; turn(i < 32); i++)
         {
             if (!hitValue[i].active)
             {
-                CHitValue_EntryValue(hitValue + i, a1, hitDmgVol, kind, frame2);
+                CHitValue_EntryValue(hitValue + i, pos, hitDmgVol, kind, frame2);
                 return;
             }
         }
     }
 
     // CHitValue::EntryValue(float *, int, int, CFrame *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x1b6370, "EntryValue__9CHitValueFPfiiP6CFrame", void, CHitValue_EntryValue, (Pointer<CHitValue> self, Pointer<Float> a1, int hitDmgVol, int kind, Pointer<CFrame> frame2))
+    DC_FUNCTION(0x1b6370, "EntryValue__9CHitValueFPfiiP6CFrame", void, CHitValue_EntryValue, (Pointer<CHitValue> self, Pointer<Float> pos, int hitDmgVol, int kind, Pointer<CFrame> frame2))
     {
         int i = hitDmgVol;
         int n = 10000;
@@ -3186,7 +3185,7 @@ namespace dc::game
         self->alphaStep = 3.0f;
         self->active = 1;
         self->frame = frame2;
-        sceVu0CopyVector(self, a1);
+        sceVu0CopyVector(self, pos);
         self->posW = 1.0f;
         if (kind == -1)
         {
@@ -3197,13 +3196,13 @@ namespace dc::game
         int flag = 0;
         for (int fadeDigit = 4; turn(fadeDigit >= 0); fadeDigit--)
         {
-            int n2 = i / n;
-            if (n2 > 0)
+            int digits = i / n;
+            if (digits > 0)
                 flag = 1;
             if (!fadeDigit || flag)
             {
-                self->digits[fadeDigit] = n2;
-                i -= n2 * n;
+                self->digits[fadeDigit] = digits;
+                i -= digits * n;
                 if (n < 9)
                     self->fadeDigit = fadeDigit;
             }
@@ -3582,7 +3581,7 @@ namespace dc::game
     }
 
     // AttachMentValuePlus(ATTACH_LIST *, ATTACH_LIST *, float): it calls GetWeaponData, fptosi.
-    DC_FUNCTION(0x235a10, "AttachMentValuePlus__FP11ATTACH_LISTP11ATTACH_LISTf", void, AttachMentValuePlus, (Pointer<AttachList> attachList, Pointer<AttachList> attachList2, Float a2))
+    DC_FUNCTION(0x235a10, "AttachMentValuePlus__FP11ATTACH_LISTP11ATTACH_LISTf", void, AttachMentValuePlus, (Pointer<AttachList> attachList, Pointer<AttachList> attachList2, Float rate))
     {
         Frame<0x80> frame;
         Pointer<AttachMentValuePlusFrame> attachMentValuePlusFrame(frame + 0x0);
@@ -3595,7 +3594,7 @@ namespace dc::game
         }
         for (int cap = 0; turn(cap < 4); cap++)
         {
-            int n = int16_t(fptosi(Float(attachList2->values[cap]) * a2));
+            int n = int16_t(fptosi(Float(attachList2->values[cap]) * rate));
             int caps = attachList->values[cap] + n;
             if (caps >= attachMentValuePlusFrame->caps[cap])
                 attachList->values[cap] = *AddressOf(attachMentValuePlusFrame, caps[cap]).as<uint16_t>();
@@ -3604,7 +3603,7 @@ namespace dc::game
         }
         for (int element = 0; turn(element < 5); element++)
         {
-            int elements = attachList->elements[element] + fptosi(Float(attachList2->elements[element]) * a2);
+            int elements = attachList->elements[element] + fptosi(Float(attachList2->elements[element]) * rate);
             if (elements >= 99)
                 attachList->elements[element] = 99;
             else
@@ -3612,7 +3611,7 @@ namespace dc::game
         }
         for (int vsValue = 0; turn(vsValue < 10); vsValue++)
         {
-            int vsValues = attachList->vsValues[vsValue] + fptosi(Float(attachList2->vsValues[vsValue]) * a2);
+            int vsValues = attachList->vsValues[vsValue] + fptosi(Float(attachList2->vsValues[vsValue]) * rate);
             if (vsValues >= 99)
                 attachList->vsValues[vsValue] = 99;
             else
@@ -3622,7 +3621,7 @@ namespace dc::game
 
     // WeaponLevelUpValueCalc(WEAPON_HAVE *, WEAPON_HAVE *, int, int): it calls memset, GetWeaponData,
     // AttachMentValuePlus, memcpy, rand.
-    DC_FUNCTION(0x235c00, "WeaponLevelUpValueCalc__FP11WEAPON_HAVEP11WEAPON_HAVEii", void, WeaponLevelUpValueCalc, (Pointer<WeaponHave> weaponHave, Pointer<WeaponHave> weaponHave2, int a2, int a3))
+    DC_FUNCTION(0x235c00, "WeaponLevelUpValueCalc__FP11WEAPON_HAVEP11WEAPON_HAVEii", void, WeaponLevelUpValueCalc, (Pointer<WeaponHave> weaponHave, Pointer<WeaponHave> weaponHave2, int cap, int unused))
     {
         Frame<0xc0> frame;
         Pointer<WeaponLevelUpValueCalcFrame> weaponLevelUpValueCalcFrame(frame + 0x0);
@@ -3636,7 +3635,7 @@ namespace dc::game
         int n = 0;
         for (;;)
         {
-            if (n >= a2)
+            if (n >= cap)
             {
                 weaponHave2->statusFlags |= statusFlags;
                 weaponHave2->starTotal += count;
@@ -3647,10 +3646,10 @@ namespace dc::game
             {
                 if (weaponData->slots[attachByte] > 0 && weaponHave->attach[attachByte].itemId >= 81)
                 {
-                    Float f = 1.0f;
+                    Float rate = 1.0f;
                     if (weaponHave->attachBytes[attachByte] == 3)
-                        f = 2.0f;
-                    AttachMentValuePlus(AddressOf(weaponLevelUpValueCalcFrame, total), AddressOf(weaponHave, attach[attachByte]), f);
+                        rate = 2.0f;
+                    AttachMentValuePlus(AddressOf(weaponLevelUpValueCalcFrame, total), AddressOf(weaponHave, attach[attachByte]), rate);
                     if (weaponHave->attach[attachByte].itemId == 90)
                     {
                         count++;
@@ -3764,32 +3763,32 @@ namespace dc::game
     }
 
     // GetFontLRTumeW(int, int, int): a leaf (no calls).
-    DC_FUNCTION(0x23c880, "GetFontLRTumeW__Fiii", int, GetFontLRTumeW, (int a0, int a1, int a2))
+    DC_FUNCTION(0x23c880, "GetFontLRTumeW__Fiii", int, GetFontLRTumeW, (int column, int unused, int code))
     {
-        int n = 0;
-        if (a2 >= 162 && a2 < 256)
-            n = int8_t(*Pointer<uint8_t>(a2 * 2 + 0x295dac));
-        if (a0 - 1 < 0)
-            return n;
-        if (a2 < 162)
-            return n;
-        if (a2 < 256)
-            return n + int8_t(*Pointer<uint8_t>(a2 * 2 + 0x295dad));
-        return n;
+        int result = 0;
+        if (code >= 162 && code < 256)
+            result = int8_t(*Pointer<uint8_t>(code * 2 + 0x295dac));
+        if (column - 1 < 0)
+            return result;
+        if (code < 162)
+            return result;
+        if (code < 256)
+            return result + int8_t(*Pointer<uint8_t>(code * 2 + 0x295dad));
+        return result;
     }
 
     // CharaSelectNameDraw2(int, int, short *, CTexture **, int): it calls GetFontLRTumeW, GetNameTextureInfo,
     // DrawMenu2DSprite.
-    DC_FUNCTION(0x23c900, "CharaSelectNameDraw2__FiiPsPP8CTexturei", void, CharaSelectNameDraw2, (int a0, int y, Pointer<int16_t> a2, int a3, int alpha))
+    DC_FUNCTION(0x23c900, "CharaSelectNameDraw2__FiiPsPP8CTexturei", void, CharaSelectNameDraw2, (int x, int y, Pointer<int16_t> codes, int values, int alpha))
     {
         Frame<0xf0> frame;
         Pointer<IntRect> source(frame + 0xb0);
         Pointer<int> out(frame + 0xe8);
         Pointer<int> out2(frame + 0xec);
-        if (!a2)
+        if (!codes)
             return;
         int i;
-        for (i = 9; turn(!a2[i] && i > 0); i--)
+        for (i = 9; turn(!codes[i] && i > 0); i--)
         {
         }
         int flag = 0;
@@ -3798,26 +3797,26 @@ namespace dc::game
             flag = 1;
         int i3 = 0;
         for (int i4 = i; turn(i4 >= 0); i4--)
-            i3 += GetFontLRTumeW(i4, a2[i4 - 1], a2[i4]);
+            i3 += GetFontLRTumeW(i4, codes[i4 - 1], codes[i4]);
         if (flag)
             i2 -= i3;
-        int x = a0 + 68 + (i2 >> 1) - ((i2 / (i + 1)) >> 1);
+        int x2 = x + 68 + (i2 >> 1) - ((i2 / (i + 1)) >> 1);
         for (; turn(i >= 0); i--)
         {
-            Pointer<CTexture> nameTextureInfo = GetNameTextureInfo(a3, a2[i], out, out2);
+            Pointer<CTexture> nameTextureInfo = GetNameTextureInfo(values, codes[i], out, out2);
             *source = {*out, *out2, 22, 23};
-            DrawMenu2DSprite2(nameTextureInfo, Rect(x + 2, y + 2, 22, 21), source, 10, 10, 10, alpha);
-            DrawMenu2DSprite(nameTextureInfo, Rect(x, y, 22, 21), source, alpha);
+            DrawMenu2DSprite2(nameTextureInfo, Rect(x2 + 2, y + 2, 22, 21), source, 10, 10, 10, alpha);
+            DrawMenu2DSprite(nameTextureInfo, Rect(x2, y, 22, 21), source, alpha);
             int fontLRTumeW = 0;
             if (i >= 0 && flag == 1)
-                fontLRTumeW = GetFontLRTumeW(i, a2[i - 1], a2[i]);
-            x -= 20 - fontLRTumeW;
+                fontLRTumeW = GetFontLRTumeW(i, codes[i - 1], codes[i]);
+            x2 -= 20 - fontLRTumeW;
         }
     }
 
     // DrawSaveBoardCharaName2(int, int, short *, CTexture **, spRGBA, spRGBA): it calls GetFontLRTumeW,
     // GetNameTextureInfo, DrawMenu2DSprite.
-    DC_FUNCTION(0x23cb50, "DrawSaveBoardCharaName2__FiiPsPP8CTexture6spRGBA6spRGBA", void, DrawSaveBoardCharaName2, (int a0, int y, Pointer<int16_t> a2, int a3, Pointer<SpriteRgba> spriteRgba, Pointer<SpriteRgba> spriteRgba2))
+    DC_FUNCTION(0x23cb50, "DrawSaveBoardCharaName2__FiiPsPP8CTexture6spRGBA6spRGBA", void, DrawSaveBoardCharaName2, (int x, int y, Pointer<int16_t> codes, int textures, Pointer<SpriteRgba> spriteRgba, Pointer<SpriteRgba> spriteRgba2))
     {
         Frame<0xf0> frame;
         Pointer<DrawSaveBoardCharaName2Frame> drawSaveBoardCharaName2Frame(frame + 0x0);
@@ -3833,7 +3832,7 @@ namespace dc::game
         *spriteRgba6 = {10, 10, 10, 0};
         drawSaveBoardCharaName2Frame->shadow2.alpha = drawSaveBoardCharaName2Frame->colour2.alpha;
         int i;
-        for (i = 9; turn(!a2[i] && i > 0); i--)
+        for (i = 9; turn(!codes[i] && i > 0); i--)
         {
         }
         int flag = 0;
@@ -3842,20 +3841,20 @@ namespace dc::game
             flag = 1;
         int i3 = 0;
         for (int i4 = i; turn(i4 >= 0); i4--)
-            i3 += GetFontLRTumeW(i4, a2[i4 - 1], a2[i4]);
+            i3 += GetFontLRTumeW(i4, codes[i4 - 1], codes[i4]);
         if (flag == 1)
             i2 -= i3;
-        int x = a0 + 54 + (i2 >> 1) - ((i2 / (i + 1)) >> 1);
+        int x2 = x + 54 + (i2 >> 1) - ((i2 / (i + 1)) >> 1);
         for (; turn(i >= 0); i--)
         {
-            Pointer<CTexture> nameTextureInfo = GetNameTextureInfo(a3, a2[i], AddressOf(drawSaveBoardCharaName2Frame, texX), AddressOf(drawSaveBoardCharaName2Frame, texY));
+            Pointer<CTexture> nameTextureInfo = GetNameTextureInfo(textures, codes[i], AddressOf(drawSaveBoardCharaName2Frame, texX), AddressOf(drawSaveBoardCharaName2Frame, texY));
             *source = {drawSaveBoardCharaName2Frame->texX, drawSaveBoardCharaName2Frame->texY, 22, 23};
-            DrawMenu2DSprite3(nameTextureInfo, Rect(x + 2, y + 2, 22, 21), source, spriteRgba5, spriteRgba5, spriteRgba6, spriteRgba6);
-            DrawMenu2DSprite3(nameTextureInfo, Rect(x, y, 22, 21), source, spriteRgba3, spriteRgba3, spriteRgba4, spriteRgba4);
+            DrawMenu2DSprite3(nameTextureInfo, Rect(x2 + 2, y + 2, 22, 21), source, spriteRgba5, spriteRgba5, spriteRgba6, spriteRgba6);
+            DrawMenu2DSprite3(nameTextureInfo, Rect(x2, y, 22, 21), source, spriteRgba3, spriteRgba3, spriteRgba4, spriteRgba4);
             int fontLRTumeW = 0;
             if (i >= 0 && flag == 1)
-                fontLRTumeW = GetFontLRTumeW(i, a2[i - 1], a2[i]);
-            x -= 20 - fontLRTumeW;
+                fontLRTumeW = GetFontLRTumeW(i, codes[i - 1], codes[i]);
+            x2 -= 20 - fontLRTumeW;
         }
     }
 }

@@ -15,7 +15,7 @@ namespace dc::game
     using namespace decomp;
 
     // void CWater::DrawVu1(RenderInfo *, sceVif1Packet *, ...): the water's packet built.
-    DC_FUNCTION(0x160f20, "DrawVu1__6CWaterFP10RenderInfoP13sceVif1PacketP1", void, CWater_DrawVu1, (Pointer<CWater> self, Pointer<int> out, int a2, int a3))
+    DC_FUNCTION(0x160f20, "DrawVu1__6CWaterFP10RenderInfoP13sceVif1PacketP1", void, CWater_DrawVu1, (Pointer<CWater> self, Pointer<int> out, int packet, int unused))
     {
         Frame<0x90> frame;
         Pointer<FMatrix> lWMatrix(frame + 0x40);
@@ -24,7 +24,7 @@ namespace dc::game
         CFrame_GetLWMatrix(AddressOf(self, frame), lWMatrix);
         CWater_CreateVUData(self, AddressOf(self, vuDataA)[!*DBuffID], g_mgRenderInfo);
         out[201] = 0;
-        self->visual.vtable->drawVu1Packet(AddressOf(self, visual), a2, lWMatrix, out, 15, 0, 0, 0);
+        self->visual.vtable->drawVu1Packet(AddressOf(self, visual), packet, lWMatrix, out, 15, 0, 0, 0);
     }
 
     // CWater::CheckClip(): it calls CFrame::GetWorldPosition, VectorMaxMin, MGClipBox.
@@ -80,19 +80,19 @@ namespace dc::game
     }
 
     // CWater::SetVertex(float *, float *, float *, float *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x1612e0, "SetVertex__6CWaterFPfPfPfPf", void, CWater_SetVertex, (Pointer<CWater> self, Pointer<Float> a1, Pointer<Float> a2, Pointer<Float> a3, Pointer<Float> a4))
+    DC_FUNCTION(0x1612e0, "SetVertex__6CWaterFPfPfPfPf", void, CWater_SetVertex, (Pointer<CWater> self, Pointer<Float> cornerA, Pointer<Float> cornerB, Pointer<Float> cornerC, Pointer<Float> cornerD))
     {
-        sceVu0CopyVector(AddressOf(self, corners), a1);
-        sceVu0CopyVector(AddressOf(self, corners[1]), a2);
-        sceVu0CopyVector(AddressOf(self, corners[2]), a3);
-        sceVu0CopyVector(AddressOf(self, corners[3]), a4);
+        sceVu0CopyVector(AddressOf(self, corners), cornerA);
+        sceVu0CopyVector(AddressOf(self, corners[1]), cornerB);
+        sceVu0CopyVector(AddressOf(self, corners[2]), cornerC);
+        sceVu0CopyVector(AddressOf(self, corners[3]), cornerD);
     }
 
     // CWater::Shake(int, int, float): a leaf (no calls).
-    DC_FUNCTION(0x161370, "Shake__6CWaterFiif", void, CWater_Shake, (Pointer<CWater> self, int a1, int a2, Float a3))
+    DC_FUNCTION(0x161370, "Shake__6CWaterFiif", void, CWater_Shake, (Pointer<CWater> self, int row, int column, Float force))
     {
-        int n = a1 % self->rows;
-        int n2 = a2 % self->columns;
+        int n = row % self->rows;
+        int n2 = column % self->columns;
         if (n <= 0)
             n = 1;
         if (n2 <= 0)
@@ -103,21 +103,20 @@ namespace dc::game
         n3 = self->columns - 2;
         if (n3 < n2)
             n2 = n3;
-        self->heights[n2 + (n * self->columns)] += a3;
+        self->heights[n2 + (n * self->columns)] += force;
     }
 
     // CWater::SetSize(int, int, CDataAlloc2<1> *): it calls CDataAlloc2_1_::Alloc, CDataAlloc2_1_::Align64,
     // CWater::CreateVUData, CDataAlloc2_1_::Alloc64.
-    DC_FUNCTION(0x161410, "SetSize__6CWaterFiiP14CDataAlloc2<1>", void, CWater_SetSize, (Pointer<CWater> self, int rows, int columns, int a3))
+    DC_FUNCTION(0x161410, "SetSize__6CWaterFiiP14CDataAlloc2<1>", void, CWater_SetSize, (Pointer<CWater> self, int rows, int columns, Pointer<CDataAlloc2> dataAlloc))
     {
         Frame<0x3b0> frame;
         Pointer<MgRenderInfo> mgRenderInfo(frame + 0x60);
-        Pointer<CDataAlloc2> dataAlloc(a3);
         if (!dataAlloc)
             dataAlloc = WaterData;
-        int n = ((rows * columns) >> 2) + 1;
-        self->heightsA = CDataAlloc2_1_Alloc(dataAlloc, n);
-        self->heightsB = CDataAlloc2_1_Alloc(dataAlloc, n);
+        int size = ((rows * columns) >> 2) + 1;
+        self->heightsA = CDataAlloc2_1_Alloc(dataAlloc, size);
+        self->heightsB = CDataAlloc2_1_Alloc(dataAlloc, size);
         self->rows = rows;
         self->columns = columns;
         for (int i = 0; turn(i < self->rows * self->columns); i++)

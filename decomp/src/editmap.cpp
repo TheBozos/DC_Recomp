@@ -75,11 +75,11 @@ namespace dc::game
         Pointer<char> text = file;
         for (;;)
         {
-            int n = *text;
-            if (!n)
+            int letter = *text;
+            if (!letter)
                 break;
             loopTurned();
-            if (int8_t(n) == 46)
+            if (int8_t(letter) == 46)
             {
                 text++;
                 break;
@@ -1320,23 +1320,23 @@ namespace dc::game
     DC_FUNCTION(0x1774b0, "CommandCHARA_AMBIENT__FPPv", void, CommandCHARA_AMBIENT, (Pointer<Pointer<int>> args))
     {
         World &w = world();
-        int n = **args - 1;
-        if (n < 0)
+        int number = **args - 1;
+        if (number < 0)
             return;
-        Pointer<int> words(n < 4);
+        Pointer<int> words(number < 4);
         if (!words)
             return;
-        uint32_t n2 = 0;
+        uint32_t n = 0;
         for (;;)
         {
-            if (n2 >= 3)
+            if (n >= 3)
             {
                 words[619] = 0;
                 return;
             }
-            words = Pointer<int>((n << 4) + w.editMapInfo.address);
-            words[int(n2) + 616] = *args[int(n2) + 1];
-            n2++;
+            words = Pointer<int>((number << 4) + w.editMapInfo.address);
+            words[int(n) + 616] = *args[int(n) + 1];
+            n++;
         }
     }
 
@@ -1372,12 +1372,12 @@ namespace dc::game
     }
 
     // CommandFIRE(void **): a leaf (no calls).
-    DC_FUNCTION(0x176970, "CommandFIRE__FPPv", void, CommandFIRE, (Pointer<Pointer<int>> a0))
+    DC_FUNCTION(0x176970, "CommandFIRE__FPPv", void, CommandFIRE, (Pointer<Pointer<int>> unused))
     {
     }
 
     // CommandFLAME(void **): a leaf (no calls).
-    DC_FUNCTION(0x176980, "CommandFLAME__FPPv", void, CommandFLAME, (Pointer<Pointer<int>> a0))
+    DC_FUNCTION(0x176980, "CommandFLAME__FPPv", void, CommandFLAME, (Pointer<Pointer<int>> unused))
     {
     }
 
@@ -1393,10 +1393,10 @@ namespace dc::game
     // InvertTime(float): a leaf (no calls).
     DC_FUNCTION(0x174150, "InvertTime__Ff", Float, InvertTime, (Float editNowTime))
     {
-        Float f = editNowTime * 2.0f + 10.0f;
-        if (f <= 24.0f)
-            return f;
-        return f - 24.0f;
+        Float result = editNowTime * 2.0f + 10.0f;
+        if (result <= 24.0f)
+            return result;
+        return result - 24.0f;
     }
 
     // test(void **): a leaf (no calls).
@@ -1420,12 +1420,12 @@ namespace dc::game
     // CommandSKY_IMG(void **): it calls CommandIMGSub.
     DC_FUNCTION(0x175160, "CommandSKY_IMG__FPPv", void, CommandSKY_IMG, (Pointer<Pointer<int>> args))
     {
-        int n = **args - 1;
-        if (n < 0)
+        int number = **args - 1;
+        if (number < 0)
             return;
-        if (n >= 4)
+        if (number >= 4)
             return;
-        CommandIMGSub(n + 3, *args[2], args[1]);
+        CommandIMGSub(number + 3, *args[2], args[1]);
     }
 
     // CommandSUN_IMG(void **): it calls CommandIMGSub.
@@ -1460,40 +1460,40 @@ namespace dc::game
     }
 
     // GenMdsName(MAP_PARTS_INFO *, char *): it calls strlen, sprintf.
-    DC_FUNCTION(0x175b00, "GenMdsName__FP14MAP_PARTS_INFOPc", int, GenMdsName, (Pointer<MapPartsInfo> mapPartsInfo, Pointer<char> a1))
+    DC_FUNCTION(0x175b00, "GenMdsName__FP14MAP_PARTS_INFOPc", int, GenMdsName, (Pointer<MapPartsInfo> mapPartsInfo, Pointer<char> source))
     {
-        int length = strlen(a1);
-        if (a1[length - 3] != 112 || a1[length - 2] != 116 || a1[length - 1] != 115)
+        int length = strlen(source);
+        if (source[length - 3] != 112 || source[length - 2] != 116 || source[length - 1] != 115)
         {
-            sprintf(mapPartsInfo, "%s0.mds", a1);
-            sprintf(AddressOf(mapPartsInfo, names[1]), "%s1.mds", a1);
-            sprintf(AddressOf(mapPartsInfo, names[2]), "%s2.mds", a1);
-            sprintf(AddressOf(mapPartsInfo, names[3]), "%sm.mds", a1);
-            sprintf(AddressOf(mapPartsInfo, names[4]), "%ss.mds", a1);
-            sprintf(AddressOf(mapPartsInfo, names[5]), "%sa.mds", a1);
-            sprintf(AddressOf(mapPartsInfo, names[6]), "%sk.mds", a1);
+            sprintf(mapPartsInfo, "%s0.mds", source);
+            sprintf(AddressOf(mapPartsInfo, names[1]), "%s1.mds", source);
+            sprintf(AddressOf(mapPartsInfo, names[2]), "%s2.mds", source);
+            sprintf(AddressOf(mapPartsInfo, names[3]), "%sm.mds", source);
+            sprintf(AddressOf(mapPartsInfo, names[4]), "%ss.mds", source);
+            sprintf(AddressOf(mapPartsInfo, names[5]), "%sa.mds", source);
+            sprintf(AddressOf(mapPartsInfo, names[6]), "%sk.mds", source);
             return sprintf(AddressOf(mapPartsInfo, names[7]), 0x29a390);
         }
-        Pointer<char> text = a1;
+        Pointer<char> text = source;
         for (;;)
         {
-            int n = *text;
-            if (!n)
-                return sprintf(mapPartsInfo, "%s", a1);
+            int letter = *text;
+            if (!letter)
+                return sprintf(mapPartsInfo, "%s", source);
             loopTurned();
-            if (int8_t(n) == 46)
+            if (int8_t(letter) == 46)
                 *text = 0;
             text++;
         }
     }
 
     // CommandBRIGHT(void **): a leaf (no calls).
-    DC_FUNCTION(0x176990, "CommandBRIGHT__FPPv", void, CommandBRIGHT, (Pointer<Pointer<int>> a0))
+    DC_FUNCTION(0x176990, "CommandBRIGHT__FPPv", void, CommandBRIGHT, (Pointer<Pointer<int>> unused))
     {
     }
 
     // CommandOBJECT_TIMER(void **): a leaf (no calls).
-    DC_FUNCTION(0x1769a0, "CommandOBJECT_TIMER__FPPv", void, CommandOBJECT_TIMER, (Pointer<Pointer<int>> a0))
+    DC_FUNCTION(0x1769a0, "CommandOBJECT_TIMER__FPPv", void, CommandOBJECT_TIMER, (Pointer<Pointer<int>> unused))
     {
     }
 }

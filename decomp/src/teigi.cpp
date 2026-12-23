@@ -239,29 +239,11 @@ namespace dc::game
                 w.dunBgColour[0] = fptoui(g_argValBuff[teigiEntry].values[1]);
                 w.dunBgColour[1] = fptoui(g_argValBuff[teigiEntry].values[2]);
                 w.dunBgColour[2] = fptoui(g_argValBuff[teigiEntry].values[3]);
-                if (w.dunBgColour[0] >= 0)
-                    red = Float(w.dunBgColour[0]);
-                else
-                {
-                    Float f = Float(int((uint32_t(w.dunBgColour[0]) >> 1) | (w.dunBgColour[0] & 1)));
-                    red = f + f;
-                }
+                red = fromUnsigned(w.dunBgColour[0]);
                 int dunBgColour = w.dunBgColour[1];
-                if (dunBgColour >= 0)
-                    green = Float(dunBgColour);
-                else
-                {
-                    Float f = Float(int((uint32_t(dunBgColour) >> 1) | (dunBgColour & 1)));
-                    green = f + f;
-                }
+                green = fromUnsigned(dunBgColour);
                 dunBgColour = w.dunBgColour[2];
-                if (dunBgColour >= 0)
-                    blue = Float(dunBgColour);
-                else
-                {
-                    Float f = Float(int((uint32_t(dunBgColour) >> 1) | (dunBgColour & 1)));
-                    blue = f + f;
-                }
+                blue = fromUnsigned(dunBgColour);
                 MGSetBGColor2(red, green, blue, 128.0f);
             }
             values = g_argValBuff[teigiEntry].values[0];
@@ -763,11 +745,11 @@ namespace dc::game
                     if (f < -3.141592f)
                         *Pointer<uint32_t>(i * 4 + value.address + 880) = (f + 6.283184f).bits;
                 }
-                int n = fptosi(g_argValBuff[teigiEntry].values[9]);
+                int on = fptosi(g_argValBuff[teigiEntry].values[9]);
                 int motionNo = fptosi(g_argValBuff[teigiEntry].values[10]);
                 int packFile4 = GetPackFile2(pack, packFile, packFile3);
                 teigiMdsLoadFrame.as<StackArgs>()->arg9 = 0x1f06650;
-                CDungeonMap_SetNPC(w.nowDngMap, npc, packFile4, w.teigiPartsCount, vector4, vector5, n, motionNo, int(*value));
+                CDungeonMap_SetNPC(w.nowDngMap, npc, packFile4, w.teigiPartsCount, vector4, vector5, on, motionNo, int(*value));
             }
             if (dunTeigiPtFire().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
@@ -795,7 +777,7 @@ namespace dc::game
 
     // int checkArg(char *, int, int *): a definition line's arguments read into the current entry (teigiEntry):
     // numbers, floats and names by the keyword's kinds; the characters read.
-    DC_FUNCTION(0x1cda20, "checkArg__FPciPi", int, checkArg, (Pointer<char> a0, int skipSpace2, Pointer<TeigiTag> teigiTag))
+    DC_FUNCTION(0x1cda20, "checkArg__FPciPi", int, checkArg, (Pointer<char> script, int skipSpace2, Pointer<TeigiTag> teigiTag))
     {
         World &w = world();
         int skipSpace3 = skipSpace2;
@@ -809,33 +791,33 @@ namespace dc::game
             {
             case 0:
             {
-                if (a0[skipSpace3] != 34)
+                if (script[skipSpace3] != 34)
                     return -1;
                 int next = skipSpace3 + 1;
                 int i;
                 for (i = 0; turn(i < 32); i++)
                 {
-                    if (a0[next] == 34)
+                    if (script[next] == 34)
                     {
                         argStrBuff[i + teigiEntry * 36] = 0;
                         next++;
                         break;
                     }
-                    argStrBuff[i + teigiEntry * 36] = a0[next];
+                    argStrBuff[i + teigiEntry * 36] = script[next];
                     next++;
                 }
                 if (i == 32)
                     return -1;
-                skipSpace3 = skipSpace(a0, next);
+                skipSpace3 = skipSpace(script, next);
                 break;
             }
             case 1:
             {
-                if (a0[skipSpace3] != 44)
+                if (script[skipSpace3] != 44)
                     return -1;
-                int next = skipSpace(a0, skipSpace3 + 1);
+                int next = skipSpace(script, skipSpace3 + 1);
                 int skipSpace4 = next;
-                Pointer<uint8_t> bytes = (a0 + next).as<uint8_t>();
+                Pointer<uint8_t> bytes = (script + next).as<uint8_t>();
                 if (!memcmp(bytes, "ON", 2))
                 {
                     g_argValBuff[w.teigiEntry].values[argCount + 1] = 1.0f;
@@ -866,18 +848,18 @@ namespace dc::game
                     for (i = 0; turn(i < 32); i++)
                     {
                         flag = 0;
-                        if (a0[skipSpace4] == 45)
+                        if (script[skipSpace4] == 45)
                         {
                             skipSpace4++;
                             flag = 1;
                         }
-                        n = a0[skipSpace4];
+                        n = script[skipSpace4];
                         if (n >= 48 && n < 58)
                         {
                             skipSpace4++;
                             flag = 1;
                         }
-                        if (a0[skipSpace4] == 46)
+                        if (script[skipSpace4] == 46)
                             skipSpace4++;
                         else if (!flag)
                             break;
@@ -885,12 +867,12 @@ namespace dc::game
                     if (i == 32)
                         return -1;
                 }
-                skipSpace3 = skipSpace(a0, skipSpace4);
+                skipSpace3 = skipSpace(script, skipSpace4);
                 break;
             }
             case 2:
             {
-                Pointer<uint8_t> bytes = (a0 + skipSpace3).as<uint8_t>();
+                Pointer<uint8_t> bytes = (script + skipSpace3).as<uint8_t>();
                 if (!memcmp(bytes, "ON", 2))
                 {
                     g_argValBuff[w.teigiEntry].values[argCount + 1] = 1.0f;
@@ -921,18 +903,18 @@ namespace dc::game
                     for (i = 0; turn(i < 32); i++)
                     {
                         flag = 0;
-                        if (a0[skipSpace3] == 45)
+                        if (script[skipSpace3] == 45)
                         {
                             skipSpace3++;
                             flag = 1;
                         }
-                        n = a0[skipSpace3];
+                        n = script[skipSpace3];
                         if (n >= 48 && n < 58)
                         {
                             skipSpace3++;
                             flag = 1;
                         }
-                        if (a0[skipSpace3] == 46)
+                        if (script[skipSpace3] == 46)
                             skipSpace3++;
                         else if (!flag)
                             break;
@@ -940,7 +922,7 @@ namespace dc::game
                     if (i == 32)
                         return -1;
                 }
-                skipSpace3 = skipSpace(a0, skipSpace3);
+                skipSpace3 = skipSpace(script, skipSpace3);
                 break;
             }
             }
@@ -1027,13 +1009,13 @@ namespace dc::game
     }
 
     // CDranMapField::AddCollision(CCPoly *, int, CBoxVu0): it calls CFrame::PickUpNearPoly.
-    DC_FUNCTION(0x1cd510, "AddCollision__13CDranMapFieldFP6CCPolyi7CBoxVu0", int, CDranMapField_AddCollision, (Pointer<DranMapField> self, int n1_Alloc, int dunMoveCount, int a3))
+    DC_FUNCTION(0x1cd510, "AddCollision__13CDranMapFieldFP6CCPolyi7CBoxVu0", int, CDranMapField_AddCollision, (Pointer<DranMapField> self, int n1_Alloc, int dunMoveCount, int box))
     {
         Frame<0x70> frame;
         Pointer<Quad> boxCorners(frame + 0x50);
         int i = dunMoveCount;
-        Quad quad = *Pointer<Quad>(a3 + 16);
-        boxCorners[0] = *Pointer<Quad>(a3);
+        Quad quad = *Pointer<Quad>(box + 16);
+        boxCorners[0] = *Pointer<Quad>(box);
         boxCorners[1] = quad;
         if (!self->colCount)
             return i;
@@ -1085,34 +1067,34 @@ namespace dc::game
     }
 
     // skipSpace(char *, int): it calls memcmp.
-    DC_FUNCTION(0x1cd910, "skipSpace__FPci", int, skipSpace, (Pointer<char> a0, int skipSpace2))
+    DC_FUNCTION(0x1cd910, "skipSpace__FPci", int, skipSpace, (Pointer<char> script, int skipSpace2))
     {
         int i = skipSpace2;
         for (;;)
         {
-            int n = *teigiFileSize;
-            if (i >= n)
-                return n;
+            int result = *teigiFileSize;
+            if (i >= result)
+                return result;
             loopTurned();
             int flag = 0;
-            if (!memcmp(a0 + i, 0x29c1e0, 2))
+            if (!memcmp(script + i, 0x29c1e0, 2))
             {
                 i++;
                 flag = 1;
             }
-            n = a0[i];
-            if (n == 32)
+            result = script[i];
+            if (result == 32)
                 flag = 1;
-            if (n == 9)
+            if (result == 9)
                 flag = 1;
-            if (!n)
+            if (!result)
             {
                 i++;
                 flag = 1;
             }
-            if (!memcmp(a0 + i, 0x29c1e8, 2))
+            if (!memcmp(script + i, 0x29c1e8, 2))
             {
-                while (turn(a0[i]))
+                while (turn(script[i]))
                     i++;
                 i++;
             }
@@ -1123,17 +1105,17 @@ namespace dc::game
     }
 
     // CDranMapField::LoadModel(unsigned int *, CDataAlloc2<1> *): it calls printf.
-    DC_FUNCTION(0x1cd3c0, "LoadModel__13CDranMapFieldFPUiP14CDataAlloc2<1>", void, CDranMapField_LoadModel, (Pointer<DranMapField> self, Pointer<int> packFile, int a2))
+    DC_FUNCTION(0x1cd3c0, "LoadModel__13CDranMapFieldFPUiP14CDataAlloc2<1>", void, CDranMapField_LoadModel, (Pointer<DranMapField> self, Pointer<int> packFile, int alloc))
     {
         int modelCount = self->modelCount;
         if (modelCount >= 12)
         {
-            printf(" ************* over!!\n", packFile, a2);
+            printf(" ************* over!!\n", packFile, alloc);
             return;
         }
         self->models[modelCount].vtable->initialize(AddressOf(self, models[modelCount]));
         modelCount = self->modelCount;
-        self->models[modelCount].vtable->loadPackData(AddressOf(self, models[modelCount]), packFile, "info.cfg", a2, a2);
+        self->models[modelCount].vtable->loadPackData(AddressOf(self, models[modelCount]), packFile, "info.cfg", alloc, alloc);
         modelCount = self->modelCount;
         self->models[modelCount].vtable->setPositionXyz(AddressOf(self, models[modelCount]), 0.0f, 0.0f, 0.0f);
         modelCount = self->modelCount;

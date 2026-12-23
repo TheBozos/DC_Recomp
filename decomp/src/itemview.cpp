@@ -147,7 +147,7 @@ namespace dc::game
     DC_FUNCTION(0x22b240, "DebugItemGetKey__Fv", int, DebugItemGetKey, ())
     {
         World &w = world();
-        int result2 = 0;
+        int result = 0;
         int select = debugItemGet().select;
         int page = debugItemGet().page;
         if (CGamePad_Down(GamePad, 4096))
@@ -187,12 +187,12 @@ namespace dc::game
         }
         if (CGamePad_Down(GamePad, 32))
         {
-            result2 = -1;
+            result = -1;
             commonMenuMes2().mesId = -1;
             ComMenuSePlay(2);
         }
         if (!CGamePad_Down2(GamePad, 64))
-            return result2;
+            return result;
         for (int item = 257; turn(item < 377); item++)
         {
             Pointer<WeaponData> weaponData = GetWeaponData(item);
@@ -204,7 +204,7 @@ namespace dc::game
             }
         }
         ComMenuSePlay(1);
-        return result2;
+        return result;
     }
 
     // void DrawItemDataView(int item): the debug item view. The menu's texture block reloaded (0x1F or 0xC by the
@@ -299,22 +299,22 @@ namespace dc::game
     // GetDispVolumeForFloat(float): it calls fptosi, fptodp, _dpfgt.
     DC_FUNCTION(0x22abc0, "GetDispVolumeForFloat__Ff", int, GetDispVolumeForFloat, (Float whp))
     {
-        int n = fptosi(whp);
-        if (Double(whp - Float(n)) > 0.0)
-            return n + 1;
-        return n;
+        int result = fptosi(whp);
+        if (Double(whp - Float(result)) > 0.0)
+            return result + 1;
+        return result;
     }
 
     // ConvDebugSelectToExcelListNo(int): a leaf (no calls).
     DC_FUNCTION(0x22b1f0, "ConvDebugSelectToExcelListNo__Fi", int, ConvDebugSelectToExcelListNo, (int select2))
     {
-        int n = select2 + 129;
-        if (n >= 353 && n < 312)
+        int result = select2 + 129;
+        if (result >= 353 && result < 312)
             return -1;
         if (select2 < 248)
-            return n;
+            return result;
         if (select2 < 288)
             return select2 - 167;
-        return n;
+        return result;
     }
 }

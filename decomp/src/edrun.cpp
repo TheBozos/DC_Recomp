@@ -443,14 +443,14 @@ namespace dc::game
     DC_FUNCTION(0x18c1c0, "_GOTO_CHANGE_ESA__FP12RS_STACKDATAi", int, _GOTO_CHANGE_ESA, (Pointer<ScriptStackData> args, int count2))
     {
         Frame<0x90> frame;
-        Pointer<int> value(frame + 0x10);
+        Pointer<int> itemNos(frame + 0x10);
         World &w = world();
         if (args->type != 3)
             return 0;
         w.edUseItemRecord = Pointer<ScriptStackData>(args->value);
-        copyBlock(value, 0x269ae0, 128, 32);
+        copyBlock(itemNos, 0x269ae0, 128, 32);
         EdUseItemInit();
-        EdSetUseItem(value);
+        EdSetUseItem(itemNos);
         w.edScriptMenu = 9;
         return 1;
     }
@@ -785,11 +785,11 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (!nPC)
             return 0;
         Pointer<int> villagerInfo = GetVillagerInfo(GetStackInt(args + 1));
-        int n = GetStackString(args + 2);
-        if (!n)
+        int charaName = GetStackString(args + 2);
+        if (!charaName)
             return 0;
         nPC->textureGroup = villagerCount + 54;
-        EdLoadVillager(n, nPC, EdVillagerBuffer);
+        EdLoadVillager(charaName, nPC, EdVillagerBuffer);
         if (!villagerInfo)
         {
             nPC->partsNo = -1;
@@ -835,11 +835,11 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (!nPC)
             return 0;
         Pointer<int> villagerInfo = GetVillagerInfo(GetStackInt(args + 1));
-        int n = GetStackString(args + 2);
-        if (!n)
+        int charaName = GetStackString(args + 2);
+        if (!charaName)
             return 0;
         nPC->textureGroup = villagerCount + 54;
-        EdLoadVillager(n, nPC, EdVillagerBuffer);
+        EdLoadVillager(charaName, nPC, EdVillagerBuffer);
         nPC->partsNo = -1;
         nPC->talkInfo = -1;
         if (villagerInfo)
@@ -915,8 +915,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _APPEAR_VILLAGER_MOVE(RS_STACKDATA *, int): it calls GetStackInt, EdVillagerAppearMove.
     DC_FUNCTION(0x18d310, "_APPEAR_VILLAGER_MOVE__FP12RS_STACKDATAi", int, _APPEAR_VILLAGER_MOVE, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        EdVillagerAppearMove(n, GetStackInt(args + 1), 1);
+        int villagerNo = GetStackInt(args);
+        EdVillagerAppearMove(villagerNo, GetStackInt(args + 1), 1);
         return 1;
     }
 
@@ -1272,8 +1272,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Frame<0x30> frame;
         Pointer<FVector> in(frame + 0x20);
         GetPosition(args, in);
-        Float f = GetStackFloat(args + 3);
-        turn_chara(edEventInfo().player, in, f);
+        Float rate = GetStackFloat(args + 3);
+        turn_chara(edEventInfo().player, in, rate);
         return 1;
     }
 
@@ -1616,8 +1616,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _CHECK_VILLAGER(RS_STACKDATA *, int): it calls GetStackInt, EdCheckVillager, SetStack.
     DC_FUNCTION(0x190800, "_CHECK_VILLAGER__FP12RS_STACKDATAi", int, _CHECK_VILLAGER, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        SetStack(args + 1, EdCheckVillager(n, edEventInfo().villagerInfo + n * 36, edEventInfo().ground));
+        int villagerNo = GetStackInt(args);
+        SetStack(args + 1, EdCheckVillager(villagerNo, edEventInfo().villagerInfo + villagerNo * 36, edEventInfo().ground));
         return 1;
     }
 
@@ -1635,12 +1635,12 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             return 1;
         if (edEventInfo().fixPartsCount <= 0)
             return 1;
-        int n = GetStackInt(args);
+        int handleNo = GetStackInt(args);
         int fixPartsCount = GetStackInt(args + 1);
         if (fixPartsCount < 0 || fixPartsCount >= edEventInfo().fixPartsCount)
             return 0;
-        int n2 = GetStackString(args + 2);
-        int handle = SetObjHandle2(n, edEventInfo().fixParts + fixPartsCount, n2);
+        int frameName = GetStackString(args + 2);
+        int handle = SetObjHandle2(handleNo, edEventInfo().fixParts + fixPartsCount, frameName);
         int flag = 1;
         if (!handle)
             flag = 0;
@@ -1654,12 +1654,12 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             return 1;
         if (edEventInfo().editPartsCount <= 0)
             return 1;
-        int n = GetStackInt(args);
+        int handleNo = GetStackInt(args);
         int editPartsCount = GetStackInt(args + 1);
         if (editPartsCount < 0 || editPartsCount >= edEventInfo().editPartsCount)
             return 0;
-        int n2 = GetStackString(args + 2);
-        int handle = SetObjHandle2(n, edEventInfo().editParts + editPartsCount, n2);
+        int frameName = GetStackString(args + 2);
+        int handle = SetObjHandle2(handleNo, edEventInfo().editParts + editPartsCount, frameName);
         int flag = 1;
         if (!handle)
             flag = 0;
@@ -1673,12 +1673,12 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             return 1;
         if (edEventInfo().interiorPartsCount <= 0)
             return 1;
-        int n = GetStackInt(args);
+        int handleNo = GetStackInt(args);
         int interiorPartsCount = GetStackInt(args + 1);
         if (interiorPartsCount < 0 || interiorPartsCount >= edEventInfo().interiorPartsCount)
             return 0;
-        int n2 = GetStackString(args + 2);
-        int handle = SetObjHandle2(n, edEventInfo().interiorParts + interiorPartsCount, n2);
+        int frameName = GetStackString(args + 2);
+        int handle = SetObjHandle2(handleNo, edEventInfo().interiorParts + interiorPartsCount, frameName);
         int flag = 1;
         if (!handle)
             flag = 0;
@@ -1688,11 +1688,11 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _HOBJ_CHARA(RS_STACKDATA *, int): it calls GetStackInt, GetChara, GetStackString, SetObjHandle.
     DC_FUNCTION(0x190ba0, "_HOBJ_CHARA__FP12RS_STACKDATAi", int, _HOBJ_CHARA, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
+        int handleNo = GetStackInt(args);
         Pointer<CCharacter> chara = GetChara(GetStackInt(args + 1));
         if (!chara)
             return 0;
-        int handle = SetObjHandle3(n, chara, GetStackString(args + 2));
+        int handle = SetObjHandle3(handleNo, chara, GetStackString(args + 2));
         int flag = 1;
         if (!handle)
             flag = 0;
@@ -1730,11 +1730,11 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _HOBJ_ITEM(RS_STACKDATA *, int): it calls GetStackInt, GetItemFrame, SetObjHandle.
     DC_FUNCTION(0x190d70, "_HOBJ_ITEM__FP12RS_STACKDATAi", int, _HOBJ_ITEM, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
+        int handleNo = GetStackInt(args);
         Pointer<CFrame> itemFrame = GetItemFrame(GetStackInt(args + 1));
         if (!itemFrame)
             return 0;
-        int handle = SetObjHandle(n, itemFrame);
+        int handle = SetObjHandle(handleNo, itemFrame);
         int flag = 1;
         if (!handle)
             flag = 0;
@@ -2713,10 +2713,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _ASQ_INIT(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, CActionSeq::ClearSeq.
     DC_FUNCTION(0x194050, "_ASQ_INIT__FP12RS_STACKDATAi", int, _ASQ_INIT, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        if (n >= 0)
+        int seqNo = GetStackInt(args);
+        if (seqNo >= 0)
         {
-            Pointer<CActionSeq> actSeq = GetActSeq(n);
+            Pointer<CActionSeq> actSeq = GetActSeq(seqNo);
             if (!actSeq)
                 return 0;
             CActionSeq_ClearSeq(actSeq);
@@ -2724,7 +2724,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         }
         for (int i = 0; turn(i < 10); i++)
         {
-            Pointer<CActionSeq> actSeq = GetActSeq(n);
+            Pointer<CActionSeq> actSeq = GetActSeq(seqNo);
             if (actSeq)
                 CActionSeq_ClearSeq(actSeq);
         }
@@ -2734,9 +2734,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _ASQ_SYNC_CHARA(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, GetNPC, CActionSeq::SyncChara.
     DC_FUNCTION(0x194110, "_ASQ_SYNC_CHARA__FP12RS_STACKDATAi", int, _ASQ_SYNC_CHARA, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
+        int seqNo = GetStackInt(args);
         int villagerCount = GetStackInt(args + 1);
-        Pointer<CActionSeq> actSeq = GetActSeq(n);
+        Pointer<CActionSeq> actSeq = GetActSeq(seqNo);
         if (!actSeq)
             return 0;
         Pointer<CCharacter> nPC(GetNPC(villagerCount));
@@ -2916,11 +2916,11 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _PLAY_SPECIAL_SE(RS_STACKDATA *, int): it calls GetStackInt, SndSPSePlay.
     DC_FUNCTION(0x196280, "_PLAY_SPECIAL_SE__FP12RS_STACKDATAi", int, _PLAY_SPECIAL_SE, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        int n2 = -1;
+        int spSeNo = GetStackInt(args);
+        int volume = -1;
         if (argCount >= 2)
-            n2 = GetStackInt(args + 1);
-        SndSPSePlay(n, n2);
+            volume = GetStackInt(args + 1);
+        SndSPSePlay(spSeNo, volume);
         return 1;
     }
 
@@ -2938,7 +2938,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Frame<0x60> frame;
         Pointer<SetSpecialSeVolScriptFrame> setSpecialSeVolScriptFrame(frame + 0x0);
         Pointer<FVector> in(frame + 0x40);
-        int n = GetStackInt(args);
+        int spSeNo = GetStackInt(args);
         GetPosition(args + 1, in);
         Pointer<ScriptStackData> arg = args + 4;
         Float x = 10.0f;
@@ -2948,8 +2948,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (argCount >= 6)
             soundFar = GetStackFloat(arg);
         SndGetVolPan(AddressOf(setSpecialSeVolScriptFrame, volume), AddressOf(setSpecialSeVolScriptFrame, pan), in, x, soundFar);
-        SndSetSPSeVolf(n, setSpecialSeVolScriptFrame->volume);
-        SndSetSPSePanf(n, setSpecialSeVolScriptFrame->pan);
+        SndSetSPSeVolf(spSeNo, setSpecialSeVolScriptFrame->volume);
+        SndSetSPSePanf(spSeNo, setSpecialSeVolScriptFrame->pan);
         return 1;
     }
 
@@ -3080,10 +3080,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int file = GetStackString(args);
         int name2 = GetStackString(args + 1);
         int n = GetStackInt(args + 2);
-        int n2 = 0;
+        int alloc = 0;
         if (n == 1)
-            n2 = EdVillagerBuffer.address;
-        EdLoadMainChara(file, name2, n2);
+            alloc = EdVillagerBuffer.address;
+        EdLoadMainChara(file, name2, alloc);
         return 1;
     }
 

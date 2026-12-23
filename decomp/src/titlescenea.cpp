@@ -496,7 +496,7 @@ namespace dc::game
     }
 
     // void SetObjAnime(char *, CFrameVu1 *, float *, float *): an object's animation set (opObjAnimeCount).
-    DC_OVERLAY_FUNCTION(title, 0x1dcaec0, "SetObjAnime__FPcP9CFrameVu1PfPf", void, SetObjAnime, (Pointer<char> a0, Pointer<CFrameVu1> frames, Pointer<FVector> vector, Pointer<FVector> vector2))
+    DC_OVERLAY_FUNCTION(title, 0x1dcaec0, "SetObjAnime__FPcP9CFrameVu1PfPf", void, SetObjAnime, (Pointer<char> animeSeq, Pointer<CFrameVu1> frames, Pointer<FVector> vector, Pointer<FVector> vector2))
     {
         World &w = world();
         OBJ_ANIME_SEQ_Initialize(OP_AnimeSeq + w.opObjAnimeCount);
@@ -509,7 +509,7 @@ namespace dc::game
         OP_AnimeSeq[opObjAnimeCount].speed[0] = vector2->x;
         OP_AnimeSeq[opObjAnimeCount].speed[1] = vector2->y;
         OP_AnimeSeq[opObjAnimeCount].speed[2] = vector2->z;
-        strcpy(OP_AnimeSeq + opObjAnimeCount, a0);
+        strcpy(OP_AnimeSeq + opObjAnimeCount, animeSeq);
         InitObjAnime(frames, OP_AnimeSeq + w.opObjAnimeCount);
         w.opObjAnimeCount++;
     }

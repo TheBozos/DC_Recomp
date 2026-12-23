@@ -276,10 +276,10 @@ namespace dc::game
     }
 
     // GetCharaChangeReadCharaFilePath(char *, int): it calls strcpy, strcat.
-    DC_FUNCTION(0x20e530, "GetCharaChangeReadCharaFilePath__FPci", void, GetCharaChangeReadCharaFilePath, (Pointer<char> a0, int a1))
+    DC_FUNCTION(0x20e530, "GetCharaChangeReadCharaFilePath__FPci", void, GetCharaChangeReadCharaFilePath, (Pointer<char> path, int charaNo))
     {
-        strcpy(a0, readFilePath);
-        strcat(a0, charaFile[a1]);
-        strcat(a0, ".chr");
+        strcpy(path, readFilePath);
+        strcat(path, charaFile[charaNo]);
+        strcat(path, ".chr");
     }
 }

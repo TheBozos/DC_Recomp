@@ -92,9 +92,9 @@ namespace dc::game
             if (!CGamePad_On(GamePad, w.dunActionButton))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 37;
-            Float f = Float(charaMain().motion.motionInfo[37].endFrame);
+            Float endFrame = Float(charaMain().motion.motionInfo[37].endFrame);
             btActStatus().comboWindow = 1;
-            if (motionFrame >= f - 1.0f && motionFrame <= f)
+            if (motionFrame >= endFrame - 1.0f && motionFrame <= endFrame)
             {
                 if (btActStatus().comboQueued == 1)
                 {
@@ -140,9 +140,9 @@ namespace dc::game
             if (!CGamePad_On(GamePad, w.dunActionButton))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 38;
-            Float f = Float(charaMain().motion.motionInfo[38].endFrame);
+            Float endFrame = Float(charaMain().motion.motionInfo[38].endFrame);
             btActStatus().comboWindow = 1;
-            if (motionFrame >= f - 0.5f && motionFrame <= f)
+            if (motionFrame >= endFrame - 0.5f && motionFrame <= endFrame)
             {
                 if (btActStatus().comboQueued == 1)
                 {
@@ -179,9 +179,9 @@ namespace dc::game
             if (!CGamePad_On(GamePad, w.dunActionButton))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 39;
-            Float f = Float(charaMain().motion.motionInfo[39].endFrame);
+            Float endFrame = Float(charaMain().motion.motionInfo[39].endFrame);
             btActStatus().comboWindow = 1;
-            if (motionFrame >= f - 1.0f && motionFrame <= f)
+            if (motionFrame >= endFrame - 1.0f && motionFrame <= endFrame)
             {
                 if (w.dunTarget)
                     btActStatus().motion = 18;
@@ -205,8 +205,8 @@ namespace dc::game
                 if (w.dunTarget)
                     btActStatus().motion = 18;
             }
-            Float f = Float(charaMain().motion.motionInfo[13].endFrame);
-            if (motionFrame >= f - 2.0f && motionFrame <= f)
+            Float endFrame = Float(charaMain().motion.motionInfo[13].endFrame);
+            if (motionFrame >= endFrame - 2.0f && motionFrame <= endFrame)
             {
                 btActStatus().motion = 14;
                 btActStatus().attackKind = 14;
@@ -252,10 +252,10 @@ namespace dc::game
         if (btActStatus().attackKind != 15)
             return;
         btActStatus().motion = 15;
-        Float f = Float(charaMain().motion.motionInfo[15].endFrame);
-        if (motionFrame < f - 2.0f)
+        Float endFrame = Float(charaMain().motion.motionInfo[15].endFrame);
+        if (motionFrame < endFrame - 2.0f)
             return;
-        if (motionFrame > f)
+        if (motionFrame > endFrame)
             return;
         btActStatus().effectState = 0;
         btActStatus().motion = 0;
@@ -414,11 +414,11 @@ namespace dc::game
             btActStatus().motion = 36;
             if (!CGamePad_On(GamePad, w.dunActionButton))
                 btActStatus().buttonReleased = 1;
-            Float f = Float(charaMain().motion.motionInfo[36].endFrame);
+            Float endFrame = Float(charaMain().motion.motionInfo[36].endFrame);
             if (motionFrame >= 824.0f && motionFrame <= Float(825))
                 CWeaponEffect_Set(g_CWeaponFx, 8, 32.0f, 64.0f);
             btActStatus().comboWindow = 1;
-            if (motionFrame >= f - 1.0f && motionFrame <= f)
+            if (motionFrame >= endFrame - 1.0f && motionFrame <= endFrame)
             {
                 if (!btActStatus().buttonReleased)
                 {
@@ -463,11 +463,11 @@ namespace dc::game
                 CFrame_SetRotation(charaMain().rootFrame, 0.0f, facing, 0.0f);
             }
             btActStatus().motion = 37;
-            Float f = Float(charaMain().motion.motionInfo[37].endFrame);
+            Float endFrame = Float(charaMain().motion.motionInfo[37].endFrame);
             if (motionFrame >= 832.0f && motionFrame <= Float(833))
                 CWeaponEffect_Set(g_CWeaponFx, 10, 32.0f, 32.0f);
             btActStatus().comboWindow = 1;
-            if (motionFrame >= f - 1.0f && motionFrame <= f)
+            if (motionFrame >= endFrame - 1.0f && motionFrame <= endFrame)
             {
                 if (btActStatus().comboQueued == 1)
                 {
@@ -504,11 +504,11 @@ namespace dc::game
                 CFrame_SetRotation(charaMain().rootFrame, 0.0f, facing, 0.0f);
             }
             btActStatus().motion = 38;
-            Float f = Float(charaMain().motion.motionInfo[38].endFrame);
+            Float endFrame = Float(charaMain().motion.motionInfo[38].endFrame);
             if (motionFrame >= Float(841) && motionFrame <= 841.5f)
                 CWeaponEffect_Set(g_CWeaponFx, 8, 32.0f, 64.0f);
             btActStatus().comboWindow = 1;
-            if (motionFrame >= f - 1.0f && motionFrame <= f)
+            if (motionFrame >= endFrame - 1.0f && motionFrame <= endFrame)
             {
                 if (btActStatus().comboQueued == 1)
                 {
@@ -545,11 +545,11 @@ namespace dc::game
                 CFrame_SetRotation(charaMain().rootFrame, 0.0f, facing, 0.0f);
             }
             btActStatus().motion = 39;
-            Float f = Float(charaMain().motion.motionInfo[39].endFrame);
+            Float endFrame = Float(charaMain().motion.motionInfo[39].endFrame);
             if (motionFrame >= Float(849) && motionFrame <= 849.5f)
                 CWeaponEffect_Set(g_CWeaponFx, 10, 32.0f, 32.0f);
             btActStatus().comboWindow = 1;
-            if (motionFrame >= f - 1.0f && motionFrame <= f)
+            if (motionFrame >= endFrame - 1.0f && motionFrame <= endFrame)
             {
                 if (btActStatus().comboQueued == 1)
                 {
@@ -587,8 +587,8 @@ namespace dc::game
             btActStatus().motion = 40;
             if (motionFrame >= Float(861) && motionFrame <= 861.5f)
                 CWeaponEffect_Set(g_CWeaponFx, 14, 24.0f, 32.0f);
-            Float f = Float(charaMain().motion.motionInfo[40].endFrame);
-            if (motionFrame >= f - 1.0f && motionFrame <= f)
+            Float endFrame = Float(charaMain().motion.motionInfo[40].endFrame);
+            if (motionFrame >= endFrame - 1.0f && motionFrame <= endFrame)
             {
                 if (w.dunTarget)
                     btActStatus().motion = 18;
@@ -672,8 +672,8 @@ namespace dc::game
             btActStatus().attackProtect = 1;
             btActStatus().padOn = 0;
             btActStatus().motion = 24;
-            Float f = Float(charaMain().motion.motionInfo[24].endFrame);
-            if (motionFrame >= f - 1.0f && motionFrame <= f)
+            Float endFrame = Float(charaMain().motion.motionInfo[24].endFrame);
+            if (motionFrame >= endFrame - 1.0f && motionFrame <= endFrame)
             {
                 if (w.dunTarget)
                     btActStatus().motion = 18;
@@ -752,10 +752,10 @@ namespace dc::game
         if (btActStatus().attackKind != 17)
             return;
         btActStatus().motion = 17;
-        Float f = Float(charaMain().motion.motionInfo[17].endFrame);
-        if (motionFrame < f - 1.0f)
+        Float endFrame = Float(charaMain().motion.motionInfo[17].endFrame);
+        if (motionFrame < endFrame - 1.0f)
             return;
-        if (motionFrame > f)
+        if (motionFrame > endFrame)
             return;
         if (w.dunTarget)
             btActStatus().motion = 18;
@@ -916,7 +916,7 @@ namespace dc::game
             btActStatus().motion = 36;
             if (!CGamePad_On(GamePad, w.dunActionButton))
                 btActStatus().buttonReleased = 1;
-            Float f = Float(charaMain().motion.motionInfo[36].endFrame);
+            Float endFrame = Float(charaMain().motion.motionInfo[36].endFrame);
             btActStatus().comboWindow = 1;
             if (motionFrame >= 95.0f && motionFrame <= 95.5f && !btActStatus().buttonReleased)
             {
@@ -927,7 +927,7 @@ namespace dc::game
                 btActStatus().lungeDecay = 0.0f;
                 return;
             }
-            if (motionFrame >= f - 1.0f && motionFrame <= f)
+            if (motionFrame >= endFrame - 1.0f && motionFrame <= endFrame)
             {
                 if (w.dunTarget)
                     btActStatus().motion = 18;
@@ -983,10 +983,10 @@ namespace dc::game
         if (btActStatus().attackKind != 14)
             return;
         btActStatus().motion = 14;
-        Float f = Float(charaMain().motion.motionInfo[14].endFrame);
-        if (motionFrame < f - 1.0f)
+        Float endFrame = Float(charaMain().motion.motionInfo[14].endFrame);
+        if (motionFrame < endFrame - 1.0f)
             return;
-        if (motionFrame > f)
+        if (motionFrame > endFrame)
             return;
         btActStatus().effectState = 0;
         btActStatus().motion = 0;
@@ -1015,19 +1015,19 @@ namespace dc::game
     }
 
     // GetFishFileName(int): a leaf (no calls).
-    DC_FUNCTION(0x2412e0, "GetFishFileName__Fi", int, GetFishFileName, (int a0))
+    DC_FUNCTION(0x2412e0, "GetFishFileName__Fi", int, GetFishFileName, (int fishNo))
     {
-        if (a0 >= 0 && a0 < 18)
-            return name[a0];
+        if (fishNo >= 0 && fishNo < 18)
+            return name[fishNo];
         return 0;
     }
 
     // sound_play(float, float, float, int): it calls SndSePlay.
-    DC_FUNCTION(0x241320, "sound_play__Ffffi", void, sound_play, (Float a0, Float a1, Float motionFrame, int se))
+    DC_FUNCTION(0x241320, "sound_play__Ffffi", void, sound_play, (Float fromFrame, Float toFrame, Float motionFrame, int se))
     {
-        if (motionFrame < a0)
+        if (motionFrame < fromFrame)
             return;
-        if (motionFrame > a1)
+        if (motionFrame > toFrame)
             return;
         SndSePlay(se, -1, 0);
     }

@@ -143,11 +143,11 @@ namespace dc::game
             Pointer<uint8_t> bytes(address);
             for (;;)
             {
-                int n2 = int8_t(*bytes);
-                if (!n2)
+                int letter = int8_t(*bytes);
+                if (!letter)
                     break;
                 loopTurned();
-                if (int8_t(uint8_t(n2)) == 92)
+                if (int8_t(uint8_t(letter)) == 92)
                     *bytes = 47;
                 bytes++;
             }
@@ -282,7 +282,7 @@ namespace dc::game
     }
 
     // int LoadFile2(char *, void *, int *, int): a file read into a buffer (its size returned).
-    DC_FUNCTION(0x13f3d0, "LoadFile2__FPcPvPii", int, LoadFile2, (Pointer<char> file, int dest, Pointer<int> size, int a3))
+    DC_FUNCTION(0x13f3d0, "LoadFile2__FPcPvPii", int, LoadFile2, (Pointer<char> file, int dest, Pointer<int> size, int unused))
     {
         Frame<0x260> frame;
         Pointer<uint8_t> bytes(frame + 0x40);
@@ -293,20 +293,20 @@ namespace dc::game
         copyBytes(values, "sim:", 32);
         Pointer<char> text = file;
         Pointer<uint8_t> bytes2 = bytes.as<uint8_t>();
-        int n;
+        int letter;
         for (;;)
         {
-            n = *text;
-            if (!n)
+            letter = *text;
+            if (!letter)
                 break;
             loopTurned();
-            if (int8_t(n) == 58)
+            if (int8_t(letter) == 58)
                 break;
-            *bytes2 = n;
+            *bytes2 = letter;
             bytes2++;
             text++;
         }
-        if (n)
+        if (letter)
             file = text + 1;
         if (memcmp(bytes, "host", 4))
             memcmp(g_CurrentDir, "host:", 4);
@@ -377,13 +377,13 @@ namespace dc::game
     }
 
     // SearchPTS(unsigned int *, int): a leaf (no calls).
-    DC_FUNCTION(0x13e5c0, "SearchPTS__FPUii", int, SearchPTS2, (Pointer<int> a0, int index))
+    DC_FUNCTION(0x13e5c0, "SearchPTS__FPUii", int, SearchPTS2, (Pointer<int> pts, int index))
     {
-        if (!a0)
+        if (!pts)
             return 0;
-        if (index >= a0[1])
+        if (index >= pts[1])
             return 0;
-        return a0.address + a0[index * 12 + 8];
+        return pts.address + pts[index * 12 + 8];
     }
 
     // CDispCtrl::FadeOutStart(float): a leaf (no calls).
@@ -416,7 +416,7 @@ namespace dc::game
     }
 
     // CDispCtrl::FadeOut(sceVif1Packet *): it calls fptoui, MGFillBox.
-    DC_FUNCTION(0x13e680, "FadeOut__9CDispCtrlFP13sceVif1Packet", void, CDispCtrl_FadeOut, (Pointer<CDispCtrl> self, int a1))
+    DC_FUNCTION(0x13e680, "FadeOut__9CDispCtrlFP13sceVif1Packet", void, CDispCtrl_FadeOut, (Pointer<CDispCtrl> self, int packet))
     {
         if (self->mode != 1)
             return;
@@ -441,7 +441,7 @@ namespace dc::game
     }
 
     // CDispCtrl::FadeIn(sceVif1Packet *): it calls fptoui, MGFillBox.
-    DC_FUNCTION(0x13e7f0, "FadeIn__9CDispCtrlFP13sceVif1Packet", void, CDispCtrl_FadeIn, (Pointer<CDispCtrl> self, int a1))
+    DC_FUNCTION(0x13e7f0, "FadeIn__9CDispCtrlFP13sceVif1Packet", void, CDispCtrl_FadeIn, (Pointer<CDispCtrl> self, int packet))
     {
         if (self->mode != 2)
             return;
@@ -471,9 +471,9 @@ namespace dc::game
     }
 
     // LoadFile(char *, void *, int *): it calls LoadFile2, printf, __assert.
-    DC_FUNCTION(0x13f360, "LoadFile__FPcPvPi", int, LoadFile, (Pointer<char> file, int readBuffer, Pointer<int> a2))
+    DC_FUNCTION(0x13f360, "LoadFile__FPcPvPi", int, LoadFile, (Pointer<char> file, int readBuffer, Pointer<int> size))
     {
-        if (LoadFile2(file, readBuffer, a2, 0))
+        if (LoadFile2(file, readBuffer, size, 0))
             return 1;
         printf("File open error \"%s\"\n \n \n", file);
         game_assert("etc.cpp", 740);
@@ -481,30 +481,30 @@ namespace dc::game
     }
 
     // WriteFile(char *, void *, int): it calls sceOpen, sceWrite, sceClose.
-    DC_FUNCTION(0x13f620, "WriteFile__FPcPvi", void, WriteFile, (Pointer<char> a0, int a1, int size))
+    DC_FUNCTION(0x13f620, "WriteFile__FPcPvi", void, WriteFile, (Pointer<char> fileName, int data, int size))
     {
-        int handle = sceOpen(a0, 1538, size);
+        int handle = sceOpen(fileName, 1538, size);
         if (handle < 0)
             return;
-        sceWrite(handle, a1, size);
+        sceWrite(handle, data, size);
         sceClose(handle);
     }
 
     // GetPackFile(unsigned int *, char *, int *): it calls strcasecmp.
-    DC_FUNCTION(0x13f720, "GetPackFile__FPUiPcPi", int, GetPackFile2, (Pointer<int> readBuffer, Pointer<char> a1, Pointer<int> size))
+    DC_FUNCTION(0x13f720, "GetPackFile__FPUiPcPi", int, GetPackFile2, (Pointer<int> readBuffer, Pointer<char> fileName, Pointer<int> size))
     {
         if (!readBuffer)
             return 0;
-        int address = a1.address;
+        int address = fileName.address;
         for (;;)
         {
-            int n = *a1;
+            int n = *fileName;
             if (!n)
                 break;
             loopTurned();
             if (int8_t(n) == 47)
-                address = int((a1 + 1).address);
-            a1++;
+                address = int((fileName + 1).address);
+            fileName++;
         }
         int address2 = readBuffer.address;
         for (;;)
@@ -516,33 +516,33 @@ namespace dc::game
                 break;
             address2 += int(*Pointer<uint32_t>(address2 + 72));
         }
-        int n = address2 + *Pointer<uint32_t>(address2 + 64);
+        int result = address2 + *Pointer<uint32_t>(address2 + 64);
         if (!size)
-            return n;
+            return result;
         *size = *Pointer<uint32_t>(address2 + 68);
-        return n;
+        return result;
     }
 
     // GetPackFile(unsigned int *, int, char **, int *): a leaf (no calls).
-    DC_FUNCTION(0x13f800, "GetPackFile__FPUiiPPcPi", int, GetPackFile3, (int a0, int a1, Pointer<int> out, Pointer<int> out2))
+    DC_FUNCTION(0x13f800, "GetPackFile__FPUiiPPcPi", int, GetPackFile3, (int pack, int fileNo, Pointer<int> out, Pointer<int> out2))
     {
-        if (!a0)
+        if (!pack)
             return 0;
         int count = 0;
         for (;;)
         {
-            if (!*Pointer<uint8_t>(a0))
+            if (!*Pointer<uint8_t>(pack))
                 return 0;
             loopTurned();
-            if (a1 == count)
+            if (fileNo == count)
                 break;
-            a0 += int(*Pointer<uint32_t>(a0 + 72));
+            pack += int(*Pointer<uint32_t>(pack + 72));
             count++;
         }
-        int n = a0 + *Pointer<uint32_t>(a0 + 64);
+        int result = pack + *Pointer<uint32_t>(pack + 64);
         if (out2)
-            *out2 = *Pointer<uint32_t>(a0 + 68);
-        *out = a0;
-        return n;
+            *out2 = *Pointer<uint32_t>(pack + 68);
+        *out = pack;
+        return result;
     }
 }

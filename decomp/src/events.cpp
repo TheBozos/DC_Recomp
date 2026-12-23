@@ -135,8 +135,8 @@ namespace dc::game
                     if (mapNo >= 5)
                         return 1;
                     Pointer<CDngStatusData> dngStatusData(mapNo + CSaveData_GetDngStatus(w.saveDataPtr).address);
-                    int value = point2->param2;
-                    if (value <= 0 || dngStatusData->deepestFloors[0] + 1 >= value)
+                    int param = point2->param2;
+                    if (param <= 0 || dngStatusData->deepestFloors[0] + 1 >= param)
                         return 1;
                 }
             }
@@ -270,7 +270,7 @@ namespace dc::game
     }
 
     // LoadMapObject(CMapParts *, char **): a leaf (no calls).
-    DC_FUNCTION(0x1831c0, "LoadMapObject__FP9CMapPartsPPc", void, LoadMapObject, (Pointer<CMapParts> mapParts, int a1))
+    DC_FUNCTION(0x1831c0, "LoadMapObject__FP9CMapPartsPPc", void, LoadMapObject, (Pointer<CMapParts> mapParts, int names))
     {
     }
 
@@ -302,9 +302,9 @@ namespace dc::game
     }
 
     // GetNewEventPoint(ED_EVENT_POINT *, int): a leaf (no calls).
-    DC_FUNCTION(0x183a10, "GetNewEventPoint__FP14ED_EVENT_POINTi", Pointer<EdEventPoint>, GetNewEventPoint, (Pointer<EdEventPoint> edEventPoint, int a1))
+    DC_FUNCTION(0x183a10, "GetNewEventPoint__FP14ED_EVENT_POINTi", Pointer<EdEventPoint>, GetNewEventPoint, (Pointer<EdEventPoint> edEventPoint, int pointCount))
     {
-        for (int i = 1; turn(i < a1); i++)
+        for (int i = 1; turn(i < pointCount); i++)
         {
             if (!edEventPoint[i].kind)
                 return edEventPoint + i;
@@ -314,12 +314,12 @@ namespace dc::game
 
     // GetNewEventPoint(CMapParts *, EPARTS_FUNC_DATA *, ED_EVENT_POINT *, int): it calls GetNewEventPoint, printf,
     // sceVu0CopyVector, ConvertTime, CFrame::SearchFrame.
-    DC_FUNCTION(0x183c40, "GetNewEventPoint__FP9CMapPartsP16EPARTS_FUNC_DATAP14ED_EVENT_POINTi", Pointer<EdEventPoint>, GetNewEventPoint2, (Pointer<CMapParts> object, Pointer<EditPartFunction> editPartFunction, Pointer<EdEventPoint> edEventPoint, int a3))
+    DC_FUNCTION(0x183c40, "GetNewEventPoint__FP9CMapPartsP16EPARTS_FUNC_DATAP14ED_EVENT_POINTi", Pointer<EdEventPoint>, GetNewEventPoint2, (Pointer<CMapParts> object, Pointer<EditPartFunction> editPartFunction, Pointer<EdEventPoint> edEventPoint, int pointCount))
     {
-        Pointer<EdEventPoint> newEventPoint = GetNewEventPoint(edEventPoint, a3);
+        Pointer<EdEventPoint> newEventPoint = GetNewEventPoint(edEventPoint, pointCount);
         if (!newEventPoint)
         {
-            printf("event over!!\n", a3);
+            printf("event over!!\n", pointCount);
             return nullptr;
         }
         newEventPoint->used = 1;
@@ -348,14 +348,14 @@ namespace dc::game
     // EdInitEventPoint(CMapParts *, short *, EPARTS_FUNC_DATA *, int, ED_EVENT_POINT *, int): it calls
     // sceVu0CopyVector, fptosi, ConvertTime, sceVu0UnitMatrix, sceVu0RotMatrixY, sceVu0ApplyMatrix, sceVu0AddVector,
     // GetNewEventPoint.
-    DC_FUNCTION(0x183d50, "EdInitEventPoint__FP9CMapPartsPsP16EPARTS_FUNC_DATAiP14ED_EVENT_POINTi", int, EdInitEventPoint, (Pointer<CMapParts> object, Pointer<int16_t> a1, Pointer<EditPartFunction> editPartFunction, int functionCount, Pointer<EdEventPoint> edEventPoint, int a5))
+    DC_FUNCTION(0x183d50, "EdInitEventPoint__FP9CMapPartsPsP16EPARTS_FUNC_DATAiP14ED_EVENT_POINTi", int, EdInitEventPoint, (Pointer<CMapParts> object, Pointer<int16_t> kinds, Pointer<EditPartFunction> editPartFunction, int functionCount, Pointer<EdEventPoint> edEventPoint, int pointCount))
     {
         Frame<0x130> frame;
         Pointer<FVector> transformed(frame + 0xe0);
         Pointer<FMatrix> rotation(frame + 0xf0);
-        for (int i = 0; turn(i < 8 && a1); i++)
+        for (int i = 0; turn(i < 8 && kinds); i++)
         {
-            int n = a1[i];
+            int n = kinds[i];
             if (n > 0 && edEventPoint[n].kind == 1)
             {
                 edEventPoint[n].used = 1;
@@ -420,7 +420,7 @@ namespace dc::game
             switch (int(editPartFunction2->kind))
             {
             case 17:
-                newEventPoint = GetNewEventPoint2(object, editPartFunction2, edEventPoint, a5);
+                newEventPoint = GetNewEventPoint2(object, editPartFunction2, edEventPoint, pointCount);
                 if (newEventPoint)
                 {
                     newEventPoint->kind = 2;
@@ -436,7 +436,7 @@ namespace dc::game
             case 18:
                 if (fptosi(editPartFunction2->params.x) > 0)
                 {
-                    newEventPoint = GetNewEventPoint2(object, editPartFunction2, edEventPoint, a5);
+                    newEventPoint = GetNewEventPoint2(object, editPartFunction2, edEventPoint, pointCount);
                     if (newEventPoint)
                     {
                         newEventPoint->kind = 3;
@@ -447,7 +447,7 @@ namespace dc::game
                 }
                 break;
             case 19:
-                newEventPoint = GetNewEventPoint2(object, editPartFunction2, edEventPoint, a5);
+                newEventPoint = GetNewEventPoint2(object, editPartFunction2, edEventPoint, pointCount);
                 if (newEventPoint)
                 {
                     newEventPoint->kind = 4;
@@ -468,7 +468,7 @@ namespace dc::game
                 }
                 break;
             case 20:
-                newEventPoint = GetNewEventPoint2(object, editPartFunction2, edEventPoint, a5);
+                newEventPoint = GetNewEventPoint2(object, editPartFunction2, edEventPoint, pointCount);
                 if (newEventPoint)
                 {
                     newEventPoint->kind = 5;
@@ -643,20 +643,20 @@ namespace dc::game
     // EdGetTime(float): it calls fptosi, EdCheckTime.
     DC_FUNCTION(0x187e60, "EdGetTime__Ff", int, EdGetTime, (Float now))
     {
-        int n = fptosi(now / 3.0f);
+        int result = fptosi(now / 3.0f);
         if (EdCheckTime(now, 11.5f, 2.5f))
-            n = 0;
+            result = 0;
         if (EdCheckTime(now, 2.5f, 5.5f))
-            n = 1;
+            result = 1;
         if (EdCheckTime(now, 5.5f, 8.5f))
-            n = 2;
+            result = 2;
         if (EdCheckTime(now, 8.5f, 11.5f))
             return 3;
-        return n;
+        return result;
     }
 
     // CDungeonMap::initSubmap(CDataAlloc2<1> *): it calls CWater::SetSize, CDungeonParts::initalize.
-    DC_FUNCTION(0x1cc0f0, "initSubmap__11CDungeonMapFP14CDataAlloc2<1>", void, CDungeonMap_initSubmap, (Pointer<DngMap> self, int a1))
+    DC_FUNCTION(0x1cc0f0, "initSubmap__11CDungeonMapFP14CDataAlloc2<1>", void, CDungeonMap_initSubmap, (Pointer<DngMap> self, int dataAlloc))
     {
         for (int bgModel = 0; turn(bgModel < 6); bgModel++)
             self->bgModels[bgModel] = 0;
@@ -676,7 +676,7 @@ namespace dc::game
         self->bgModelCount = 0;
         self->dummyModelCount = 0;
         self->dummyCount = 0;
-        CWater_SetSize(AddressOf(self, water), 32, 32, a1);
+        CWater_SetSize(AddressOf(self, water), 32, 32, dataAlloc);
         for (int i = 0; turn(i < 72); i++)
             CDungeonParts_initalize(AddressOf(self, parts[i]));
         for (int cell = 0; turn(cell < 400); cell++)
@@ -822,8 +822,8 @@ namespace dc::game
         sceVu0Normalize(direction2, direction2);
         mgRenderInfo().cameraYaw = atan2f(direction2->x, direction2->z);
         Float x = direction->x;
-        Float f = sqrtf(x * x + direction->z * direction->z);
-        mgRenderInfo().cameraPitch = -atan2f(direction->y, f);
+        Float length = sqrtf(x * x + direction->z * direction->z);
+        mgRenderInfo().cameraPitch = -atan2f(direction->y, length);
         direction->w = 0.0f;
         sceVu0Normalize(direction, direction);
     }
@@ -896,9 +896,9 @@ namespace dc::game
     }
 
     // MGGetBGColor(float *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x12e240, "MGGetBGColor__FPf", void, MGGetBGColor, (Pointer<Float> a0))
+    DC_FUNCTION(0x12e240, "MGGetBGColor__FPf", void, MGGetBGColor, (Pointer<Float> color))
     {
-        sceVu0CopyVector(a0, g_mgBackColor);
+        sceVu0CopyVector(color, g_mgBackColor);
     }
 
     // MGScisioringForce(int): a leaf (no calls).
@@ -908,12 +908,12 @@ namespace dc::game
     }
 
     // MGRotTransPers(int *, float *, int): it calls sceVu0ApplyMatrix, fptosi.
-    DC_FUNCTION(0x12e290, "MGRotTransPers__FPiPfi", int, MGRotTransPers, (Pointer<int> out, Pointer<Float> a1, int a2))
+    DC_FUNCTION(0x12e290, "MGRotTransPers__FPiPfi", int, MGRotTransPers, (Pointer<int> out, Pointer<Float> point, int clipped))
     {
         Frame<0x80> frame;
         Pointer<FVector> transformed(frame + 0x70);
         int flag = 1;
-        sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, viewMatrix), a1);
+        sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, viewMatrix), point);
         if (transformed->z < 1.0f)
         {
             flag = 0;
@@ -931,7 +931,7 @@ namespace dc::game
         *out = fptosi(16.0f * transformed->x);
         out[1] = fptosi(16.0f * transformed->y);
         out[2] = fptosi(transformed->z);
-        if (a2)
+        if (clipped)
         {
             Float f = mgRenderInfo().fogOffset + mgRenderInfo().fogScale * z;
             Float fogMin = mgRenderInfo().fogMin;
@@ -951,12 +951,12 @@ namespace dc::game
     }
 
     // MGRotTransPers2D(int *, float *, int): it calls sceVu0ApplyMatrix, fptosi.
-    DC_FUNCTION(0x12e4e0, "MGRotTransPers2D__FPiPfi", int, MGRotTransPers2D, (Pointer<int> a0, Pointer<Float> a1, int a2))
+    DC_FUNCTION(0x12e4e0, "MGRotTransPers2D__FPiPfi", int, MGRotTransPers2D, (Pointer<int> out, Pointer<Float> point, int clipped))
     {
         Frame<0x80> frame;
         Pointer<FVector> transformed(frame + 0x70);
         int flag = 1;
-        sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, viewMatrix), a1);
+        sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, viewMatrix), point);
         if (transformed->z < 1.0f)
         {
             flag = 0;
@@ -971,10 +971,10 @@ namespace dc::game
         transformed->x += mgRenderInfo().screenCenterX;
         transformed->y += mgRenderInfo().screenCenterY;
         transformed->z += mgRenderInfo().depthOffset;
-        *a0 = fptosi(transformed->x);
-        a0[1] = fptosi(transformed->y);
-        a0[2] = fptosi(transformed->z);
-        if (a2)
+        *out = fptosi(transformed->x);
+        out[1] = fptosi(transformed->y);
+        out[2] = fptosi(transformed->z);
+        if (clipped)
         {
             Float f = mgRenderInfo().fogOffset + mgRenderInfo().fogScale * z;
             Float fogMin = mgRenderInfo().fogMin;
@@ -983,7 +983,7 @@ namespace dc::game
             Float fogMax = mgRenderInfo().fogMax;
             if (fogMax < f)
                 f = fogMax;
-            a0[3] = fptosi(f);
+            out[3] = fptosi(f);
         }
         if (transformed->x >= 0.0f)
         {
@@ -992,13 +992,13 @@ namespace dc::game
         }
         else
             flag = 0;
-        *a0 -= 1728;
-        a0[1] -= 1824;
+        *out -= 1728;
+        out[1] -= 1824;
         return flag;
     }
 
     // MGRotTransPers3DSprite(int *, int *, float *, float, float, int): a leaf (no calls).
-    DC_FUNCTION(0x12e740, "MGRotTransPers3DSprite__FPiPiPfffi", int, MGRotTransPers3DSprite, (Pointer<int> a0, Pointer<int> a1, Pointer<Float> pos, Float a3, Float a4, int a5))
+    DC_FUNCTION(0x12e740, "MGRotTransPers3DSprite__FPiPiPfffi", int, MGRotTransPers3DSprite, (Pointer<int> outMin, Pointer<int> outMax, Pointer<Float> pos, Float w, Float h, int unclipped))
     {
         Frame<0x20> frame;
         Pointer<uint32_t> values(frame + 0x0);
@@ -1006,10 +1006,10 @@ namespace dc::game
         R5900Context *ctx = g_machine.ctx;
         auto &vf = ctx->vu0_vf;
         auto &acc = ctx->vu0_acc;
-        values[0] = (0.5f * a3 * mgRenderInfo().projScaleX).bits;
-        values[1] = (0.5f * a4 * mgRenderInfo().projScaleY).bits;
-        int n;
-        if (!a5)
+        values[0] = (0.5f * w * mgRenderInfo().projScaleX).bits;
+        values[1] = (0.5f * h * mgRenderInfo().projScaleY).bits;
+        int result;
+        if (!unclipped)
         {
             loadVector(vf[1], AddressOf(g_mgRenderInfo, worldToScreen).address);
             loadVector(vf[2], AddressOf(g_mgRenderInfo, worldToScreen.m10).address);
@@ -1036,14 +1036,14 @@ namespace dc::game
             vu0::sub(ctx, vf[25], vf[21], vf[11], 12);
             vu0::sub(ctx, vf[25], vf[12], vf[20], 13);
             vu0::sub(ctx, vf[25], vf[21], vf[12], 12);
-            int n2 = vu0::readControl(ctx, g_machine.rt, 16) & 192;
+            int n = vu0::readControl(ctx, g_machine.rt, 16) & 192;
             vu0::ftoi(vf[11], vf[11], 12, 4);
             vu0::ftoi(vf[11], vf[11], 2, 0);
             vu0::ftoi(vf[12], vf[12], 12, 4);
             vu0::ftoi(vf[12], vf[12], 2, 0);
-            storeVector(vf[11], a0.address);
-            storeVector(vf[12], a1.address);
-            n = !n2;
+            storeVector(vf[11], outMin.address);
+            storeVector(vf[12], outMax.address);
+            result = !n;
         }
         else
         {
@@ -1082,31 +1082,31 @@ namespace dc::game
             vu0::sub(ctx, vf[25], vf[21], vf[11], 12);
             vu0::sub(ctx, vf[25], vf[12], vf[20], 13);
             vu0::sub(ctx, vf[25], vf[21], vf[12], 12);
-            int n2 = vu0::readControl(ctx, g_machine.rt, 16) & 192;
+            int n = vu0::readControl(ctx, g_machine.rt, 16) & 192;
             vu0::ftoi(vf[11], vf[11], 12, 4);
             vu0::ftoi(vf[11], vf[11], 2, 0);
             vu0::ftoi(vf[11], vf[31], 1, 0);
             vu0::ftoi(vf[12], vf[12], 12, 4);
             vu0::ftoi(vf[12], vf[12], 2, 0);
             vu0::ftoi(vf[12], vf[31], 1, 0);
-            storeVector(vf[11], a0.address);
-            storeVector(vf[12], a1.address);
-            n = !n2;
+            storeVector(vf[11], outMin.address);
+            storeVector(vf[12], outMax.address);
+            result = !n;
         }
-        if (!n)
+        if (!result)
             return 0;
-        return n;
+        return result;
     }
 
     // MGCalcColor(float *, float *): a leaf (no calls).
-    DC_FUNCTION(0x12e990, "MGCalcColor__FPfPf", void, MGCalcColor, (Pointer<Float> out, Pointer<Float> a1))
+    DC_FUNCTION(0x12e990, "MGCalcColor__FPfPf", void, MGCalcColor, (Pointer<Float> out, Pointer<Float> normal))
     {
         R5900Context *ctx = g_machine.ctx;
         auto &vf = ctx->vu0_vf;
         auto &acc = ctx->vu0_acc;
         *out = 255.0f;
         loadVector(vf[20], out.address);
-        loadVector(vf[10], a1.address);
+        loadVector(vf[10], normal.address);
         loadVector(vf[1], AddressOf(g_mgRenderInfo, lightDirs).address);
         loadVector(vf[2], AddressOf(g_mgRenderInfo, lightDirs.m10).address);
         loadVector(vf[3], AddressOf(g_mgRenderInfo, lightDirs.m20).address);
@@ -1188,7 +1188,7 @@ namespace dc::game
     }
 
     // WaitVSync(int): it calls MGGetVSyncCount.
-    DC_FUNCTION(0x12d070, "WaitVSync__Fi", void, WaitVSync, (int a0))
+    DC_FUNCTION(0x12d070, "WaitVSync__Fi", void, WaitVSync, (int count))
     {
         for (;; loopTurned())
         {
@@ -1196,7 +1196,7 @@ namespace dc::game
             for (int n = 0; turn(n < 10); n = 0 - (0 - n) + 1)
             {
             }
-            if (a0 != vsyncs)
+            if (count != vsyncs)
                 return;
             for (int n = 0; turn(n < 10); n = 0 - (0 - n) + 1)
             {
@@ -1347,12 +1347,12 @@ namespace dc::game
     DC_REPLACED(0x12e280);
 
     // MGClipVertex(float *): it calls sceVu0ApplyMatrix.
-    DC_FUNCTION(0x12ea40, "MGClipVertex__FPf", int, MGClipVertex, (Pointer<Float> a0))
+    DC_FUNCTION(0x12ea40, "MGClipVertex__FPf", int, MGClipVertex, (Pointer<Float> point))
     {
         Frame<0x30> frame;
         Pointer<FVector> transformed(frame + 0x20);
         int n = 0;
-        sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, worldToScreen), a0);
+        sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, worldToScreen), point);
         if (0.0f == transformed->w)
             transformed->w = 1.0f;
         Float w = 1.0f / transformed->w;
@@ -1496,7 +1496,7 @@ namespace dc::game
 
     // MGMoveImage(sceGsTex0 *, const CRect<i> &, sceGsTex0 *, int, int, int): it calls sceVif1PkCnt,
     // sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x12f210, "MGMoveImage__FP9sceGsTex0RC8CRect<i>P9sceGsTex0iii", void, MGMoveImage, (Pointer<GsTex0Reg> gsTex0Reg, Pointer<IntRect> intRect, Pointer<GsTex0Reg> gsTex0Reg2, int dstX, int dstY, int a5))
+    DC_FUNCTION(0x12f210, "MGMoveImage__FP9sceGsTex0RC8CRect<i>P9sceGsTex0iii", void, MGMoveImage, (Pointer<GsTex0Reg> gsTex0Reg, Pointer<IntRect> intRect, Pointer<GsTex0Reg> gsTex0Reg2, int dstX, int dstY, int pixelOrder))
     {
         int vif1Packet = *g_Vif1Packet;
         sceVif1PkCnt(vif1Packet, 0);
@@ -1504,7 +1504,7 @@ namespace dc::game
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
         uint64_t n = (uint64_t(uint16_t(gsTex0Reg2->value) & 16383) << 32) | ((((uint64_t(*Pointer<uint16_t>(gsTex0Reg.address + 2)) << 54) >> 58) << 24) | (uint64_t(uint16_t(gsTex0Reg->value) & 16383) | (((gsTex0Reg->value << 44) >> 58) << 16)));
         sceVif1PkAddGsAD(vif1Packet, 80, (((uint64_t(*Pointer<uint16_t>(gsTex0Reg2.address + 2)) << 54) >> 58) << 56) | ((((gsTex0Reg2->value << 44) >> 58) << 48) | n));
-        sceVif1PkAddGsAD(vif1Packet, 81, (uint64_t(a5) << 59) | ((uint64_t(dstY) << 48) | ((uint64_t(dstX) << 32) | (uint64_t(intRect->x) | (uint64_t(intRect->y) << 16)))));
+        sceVif1PkAddGsAD(vif1Packet, 81, (uint64_t(pixelOrder) << 59) | ((uint64_t(dstY) << 48) | ((uint64_t(dstX) << 32) | (uint64_t(intRect->x) | (uint64_t(intRect->y) << 16)))));
         sceVif1PkAddGsAD(vif1Packet, 82, uint64_t(intRect->w) | (uint64_t(intRect->h) << 32));
         sceVif1PkAddGsAD(vif1Packet, 83, 2);
         sceVif1PkCloseGifTag(vif1Packet);

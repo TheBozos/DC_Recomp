@@ -96,10 +96,10 @@ namespace dc::game
     }
 
     // void CSaveData::AddNowTime(float): the time of day moved on; past its day, the day turns (AddDay).
-    DC_FUNCTION(0x157be0, "AddNowTime__9CSaveDataFf", void, CSaveData_AddNowTime, (Pointer<CSaveData> self, Float a1))
+    DC_FUNCTION(0x157be0, "AddNowTime__9CSaveDataFf", void, CSaveData_AddNowTime, (Pointer<CSaveData> self, Float hours))
     {
         Float nowTime = self->nowTime;
-        self->nowTime = nowTime + a1;
+        self->nowTime = nowTime + hours;
         if (nowTime < 8.5f && Double(self->nowTime) >= 8.5)
             CSaveData_AddDay(self, 1);
         nowTime = self->nowTime;
@@ -135,9 +135,9 @@ namespace dc::game
     }
 
     // int CSaveData::AddDay(int): days added (SetDay).
-    DC_FUNCTION(0x157d10, "AddDay__9CSaveDataFi", void, CSaveData_AddDay, (Pointer<CSaveData> self, int a1))
+    DC_FUNCTION(0x157d10, "AddDay__9CSaveDataFi", void, CSaveData_AddDay, (Pointer<CSaveData> self, int days))
     {
-        self->day += a1;
+        self->day += days;
         CSaveData_SetDay(self, self->day);
     }
 
@@ -174,34 +174,34 @@ namespace dc::game
     }
 
     // int CSaveData::GetGameFlag(int): a game flag (a bit from +0x10268).
-    DC_FUNCTION(0x158200, "GetGameFlag__9CSaveDataFi", int, CSaveData_GetGameFlag, (Pointer<CSaveData> self, int a1))
+    DC_FUNCTION(0x158200, "GetGameFlag__9CSaveDataFi", int, CSaveData_GetGameFlag, (Pointer<CSaveData> self, int gameFlag))
     {
-        if (a1 < 0)
+        if (gameFlag < 0)
             return 0;
-        int gameFlag = a1 >> 5;
-        if (gameFlag >= 256)
+        int gameFlag2 = gameFlag >> 5;
+        if (gameFlag2 >= 256)
             return 0;
-        int i = a1 & 31;
-        if (a1 < 0 && i)
+        int i = gameFlag & 31;
+        if (gameFlag < 0 && i)
             i -= 32;
-        return (self->gameFlags[gameFlag] & (1 << (i & 31))) != 0;
+        return (self->gameFlags[gameFlag2] & (1 << (i & 31))) != 0;
     }
 
     // int CSaveData::SetGameFlag(int, int): a game flag set or cleared.
-    DC_FUNCTION(0x158280, "SetGameFlag__9CSaveDataFii", void, CSaveData_SetGameFlag, (Pointer<CSaveData> self, int a1, int a2))
+    DC_FUNCTION(0x158280, "SetGameFlag__9CSaveDataFii", void, CSaveData_SetGameFlag, (Pointer<CSaveData> self, int gameFlag, int on))
     {
-        if (a1 < 0)
+        if (gameFlag < 0)
             return;
-        int gameFlag = a1 >> 5;
-        if (gameFlag >= 256)
+        int gameFlag2 = gameFlag >> 5;
+        if (gameFlag2 >= 256)
             return;
-        int i = a1 & 31;
-        if (a1 < 0 && i)
+        int i = gameFlag & 31;
+        if (gameFlag < 0 && i)
             i -= 32;
         int n = 1 << (i & 31);
-        self->gameFlags[gameFlag] &= ~n;
-        if (a2)
-            self->gameFlags[gameFlag] |= n;
+        self->gameFlags[gameFlag2] &= ~n;
+        if (on)
+            self->gameFlags[gameFlag2] |= n;
     }
 
     // int CSaveData::GetGameIntFlag(int): an int flag (+0x10668).
@@ -221,10 +221,10 @@ namespace dc::game
     }
 
     // void *CSaveData::GetGrdData(int): the ground data (+0x67C).
-    DC_FUNCTION(0x157fb0, "GetGrdData__9CSaveDataFi", Pointer<SaveGround>, CSaveData_GetGrdData, (Pointer<CSaveData> self, int a1))
+    DC_FUNCTION(0x157fb0, "GetGrdData__9CSaveDataFi", Pointer<SaveGround>, CSaveData_GetGrdData, (Pointer<CSaveData> self, int groundNo))
     {
-        if (a1 >= 0 && a1 < 6)
-            return AddressOf(self, grounds[a1]);
+        if (groundNo >= 0 && groundNo < 6)
+            return AddressOf(self, grounds[groundNo]);
         return nullptr;
     }
 
@@ -239,23 +239,23 @@ namespace dc::game
     }
 
     // int CSaveData::GetMapFlag(int, int): a map flag (bits from +0x106E8, 16 words a map).
-    DC_FUNCTION(0x1583a0, "GetMapFlag__9CSaveDataFii", int, CSaveData_GetMapFlag, (Pointer<CSaveData> self, int mapNo, int a2))
+    DC_FUNCTION(0x1583a0, "GetMapFlag__9CSaveDataFii", int, CSaveData_GetMapFlag, (Pointer<CSaveData> self, int mapNo, int mapFlag))
     {
         if (mapNo < 0 || mapNo >= 80)
             return 0;
-        if (a2 < 0)
+        if (mapFlag < 0)
             return 0;
-        int n = a2 >> 5;
+        int n = mapFlag >> 5;
         if (n >= 16)
             return 0;
-        int i = a2 & 31;
-        if (a2 < 0 && i)
+        int i = mapFlag & 31;
+        if (mapFlag < 0 && i)
             i -= 32;
         return (self->mapFlags[n + mapNo * 16] & (1 << (i & 31))) != 0;
     }
 
     // int CSaveData::SetMapFlag(int, int, int): a map flag set or cleared.
-    DC_FUNCTION(0x158440, "SetMapFlag__9CSaveDataFiii", void, CSaveData_SetMapFlag, (Pointer<CSaveData> self, int mapNo, int mapFlag, int a3))
+    DC_FUNCTION(0x158440, "SetMapFlag__9CSaveDataFiii", void, CSaveData_SetMapFlag, (Pointer<CSaveData> self, int mapNo, int mapFlag, int on))
     {
         if (mapNo < 0 || mapNo >= 80)
             return;
@@ -269,7 +269,7 @@ namespace dc::game
             i -= 32;
         int n2 = 1 << (i & 31);
         self->mapFlags[n + mapNo * 16] &= ~n2;
-        if (a3)
+        if (on)
             self->mapFlags[n + mapNo * 16] |= n2;
     }
 
@@ -290,7 +290,7 @@ namespace dc::game
     }
 
     // int CSaveData::SetMapInitFlag(int, int, int): a map-init flag set or cleared.
-    DC_FUNCTION(0x1585a0, "SetMapInitFlag__9CSaveDataFiii", void, CSaveData_SetMapInitFlag, (Pointer<CSaveData> self, int mapNo, int mapFlag, int a3))
+    DC_FUNCTION(0x1585a0, "SetMapInitFlag__9CSaveDataFiii", void, CSaveData_SetMapInitFlag, (Pointer<CSaveData> self, int mapNo, int mapFlag, int on))
     {
         if (mapNo < 0 || mapNo >= 80)
             return;
@@ -304,7 +304,7 @@ namespace dc::game
             i -= 32;
         int n2 = 1 << (i & 31);
         Field(CSaveData, mapInitFlags[n + mapNo * 16], self.address) &= ~n2;
-        if (a3)
+        if (on)
             Field(CSaveData, mapInitFlags[n + mapNo * 16], self.address) |= n2;
     }
 
@@ -324,14 +324,14 @@ namespace dc::game
     }
 
     // void *CSaveData::GetGrdNPCData(int, int): an NPC's data (from +0x1144).
-    DC_FUNCTION(0x1580d0, "GetGrdNPCData__9CSaveDataFii", Pointer<SaveGrdNpc>, CSaveData_GetGrdNPCData, (Pointer<CSaveData> self, int a1, int edNowTalkCharaInfoID))
+    DC_FUNCTION(0x1580d0, "GetGrdNPCData__9CSaveDataFii", Pointer<SaveGrdNpc>, CSaveData_GetGrdNPCData, (Pointer<CSaveData> self, int npcNo, int edNowTalkCharaInfoID))
     {
-        if (a1 < 11)
+        if (npcNo < 11)
         {
-            if (a1 < 0 || a1 >= 6)
+            if (npcNo < 0 || npcNo >= 6)
                 return nullptr;
             if (edNowTalkCharaInfoID >= 0 && edNowTalkCharaInfoID < 20)
-                return AddressOf(self, grounds[a1].npcs[edNowTalkCharaInfoID]);
+                return AddressOf(self, grounds[npcNo].npcs[edNowTalkCharaInfoID]);
             return nullptr;
         }
         int mapNpc = 0;
@@ -340,18 +340,18 @@ namespace dc::game
             int n = sub_map[mapNpc];
             if (n < 0)
                 return nullptr;
-            if (a1 == n)
+            if (npcNo == n)
                 return AddressOf(self, mapNpcs[mapNpc]);
             mapNpc++;
         }
     }
 
     // int CSaveData::VisitMap(int, int): whether a map was visited, or marks it.
-    DC_FUNCTION(0x158800, "VisitMap__9CSaveDataFii", int, CSaveData_VisitMap, (Pointer<CSaveData> self, int mapVisit, int a2))
+    DC_FUNCTION(0x158800, "VisitMap__9CSaveDataFii", int, CSaveData_VisitMap, (Pointer<CSaveData> self, int mapVisit, int visits))
     {
         if (mapVisit < 0 || mapVisit >= 80)
             return 0;
-        Field(CSaveData, mapVisits[mapVisit], self.address) += a2;
+        Field(CSaveData, mapVisits[mapVisit], self.address) += visits;
         if (Field(CSaveData, mapVisits[mapVisit], self.address) >= 10000)
             Field(CSaveData, mapVisits[mapVisit], self.address) = 9999;
         return Field(CSaveData, mapVisits[mapVisit], self.address);
@@ -376,10 +376,10 @@ namespace dc::game
     }
 
     // void *CSaveData::GetElemData(int): an element's data (256 bytes each from +0x4CCC).
-    DC_FUNCTION(0x1581a0, "GetElemData__9CSaveDataFi", int, CSaveData_GetElemData, (Pointer<CSaveData> self, int a1))
+    DC_FUNCTION(0x1581a0, "GetElemData__9CSaveDataFi", int, CSaveData_GetElemData, (Pointer<CSaveData> self, int groundNo))
     {
-        if (a1 >= 0 && a1 < 6)
-            return int(AddressOf(self, elems[a1]).address);
+        if (groundNo >= 0 && groundNo < 6)
+            return int(AddressOf(self, elems[groundNo]).address);
         return 0;
     }
 
@@ -548,19 +548,19 @@ namespace dc::game
     }
 
     // CObject::SetPosition(float *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x157b00, "SetPosition__7CObjectFPf", void, CObject_SetPosition2, (Pointer<CObject> self, Pointer<Float> a1))
+    DC_FUNCTION(0x157b00, "SetPosition__7CObjectFPf", void, CObject_SetPosition2, (Pointer<CObject> self, Pointer<Float> pos))
     {
-        sceVu0CopyVector(AddressOf(self, position), a1);
+        sceVu0CopyVector(AddressOf(self, position), pos);
     }
 
     // GetEditAtraData(int, int): a leaf (no calls).
-    DC_FUNCTION(0x158d80, "GetEditAtraData__Fii", Pointer<int>, GetEditAtraData, (int mapNo, int a1))
+    DC_FUNCTION(0x158d80, "GetEditAtraData__Fii", Pointer<int>, GetEditAtraData, (int mapNo, int atraNo))
     {
         if (mapNo < 0 || mapNo >= 6)
             return nullptr;
-        if (a1 < 0 || a1 >= 100)
+        if (atraNo < 0 || atraNo >= 100)
             return nullptr;
-        return (EditElementData + (a1 * 12 + (mapNo * 15) * 80)).as<int>();
+        return (EditElementData + (atraNo * 12 + (mapNo * 15) * 80)).as<int>();
     }
 
     // GetEditAtraPartsData(int, int): a leaf (no calls).
@@ -574,14 +574,14 @@ namespace dc::game
     }
 
     // GetEditAtraChipData(int, int): it calls GetEditAtraData.
-    DC_FUNCTION(0x158e80, "GetEditAtraChipData__Fii", Pointer<int>, GetEditAtraChipData, (int village, int a1))
+    DC_FUNCTION(0x158e80, "GetEditAtraChipData__Fii", Pointer<int>, GetEditAtraChipData, (int village, int chip))
     {
-        return GetEditAtraData(village, a1 + 40);
+        return GetEditAtraData(village, chip + 40);
     }
 
     // LensFlare(CTexture *, float *, unsigned char, unsigned char, unsigned char): it calls MGRotTransPers2D, fptosi,
     // setbilinear, set2DSprite, MGFillBox.
-    DC_FUNCTION(0x158eb0, "LensFlare__FP8CTexturePfUcUcUc", void, LensFlare, (Pointer<CTexture> texture, Pointer<Float> a1, int red, int green, int blue))
+    DC_FUNCTION(0x158eb0, "LensFlare__FP8CTexturePfUcUcUc", void, LensFlare, (Pointer<CTexture> texture, Pointer<Float> lightPos, int red, int green, int blue))
     {
         Frame<0x140> frame;
         Pointer<LensFlareFrame> lensFlareFrame(frame + 0x0);
@@ -591,7 +591,7 @@ namespace dc::game
         lensFlareFrame->blue = blue;
         if (!texture)
             return;
-        int mGRotTransPers2D = MGRotTransPers2D(AddressOf(lensFlareFrame, screen), a1, 0);
+        int mGRotTransPers2D = MGRotTransPers2D(AddressOf(lensFlareFrame, screen), lightPos, 0);
         int x = lensFlareFrame->screen.x;
         int y = lensFlareFrame->screen.y;
         copyBytes(AddressOf(lensFlareFrame, ghostPlaces[0]), 0x25df70, 64);
@@ -632,16 +632,16 @@ namespace dc::game
         Float f = Float((n + n2) >> 1) / 2.7f;
         fptosi(f);
         *box = {0, 0, 10240, 3584};
-        n = fptosi(f) & 255;
-        MGFillBox(box, lensFlareFrame->red, lensFlareFrame->green, lensFlareFrame->blue, n);
+        int alpha = fptosi(f) & 255;
+        MGFillBox(box, lensFlareFrame->red, lensFlareFrame->green, lensFlareFrame->blue, alpha);
     }
 
     // CObjectFrame::SetRotAcceleration(CVector3<f>): a leaf (no calls).
-    DC_FUNCTION(0x157ac0, "SetRotAcceleration__12CObjectFrameF11CVector3<f>", void, CObjectFrame_SetRotAcceleration, (Pointer<CObjectFrame> self, int a1))
+    DC_FUNCTION(0x157ac0, "SetRotAcceleration__12CObjectFrameF11CVector3<f>", void, CObjectFrame_SetRotAcceleration, (Pointer<CObjectFrame> self, int vector))
     {
         Frame<0x20> frame;
         Pointer<Quad> values(frame + 0x0);
-        values[1] = *Pointer<Quad>(a1);
+        values[1] = *Pointer<Quad>(vector);
         values[0] = values[1];
         *AddressOf(self, rotAcceleration).as<Quad>() = values[1];
         self->changed = 1;

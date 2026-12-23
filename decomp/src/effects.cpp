@@ -52,35 +52,35 @@ namespace dc::game
         effectParam->texU = 0;
         CEffectParam_Initialize(effectParam);
         sceVu0CopyVector(vector, pos);
-        int n = rand();
-        int i = n & 1;
-        if (n < 0 && i)
+        int roll = rand();
+        int i = roll & 1;
+        if (roll < 0 && i)
             i -= 2;
         if (i)
         {
             effectParam->swayFlags = 1;
             effectParam->waveAmpX = 0.3f * Float(rand()) / 2.1474836e+09f;
-            n = rand();
-            effectParam->waveFreqX = 3.1415927f / (30.0f + Float(n * 20) / 2.1474836e+09f);
+            roll = rand();
+            effectParam->waveFreqX = 3.1415927f / (30.0f + Float(roll * 20) / 2.1474836e+09f);
             effectParam->waveAmpZ = 0.3f * Float(rand()) / 2.1474836e+09f;
-            n = rand();
-            effectParam->waveFreqZ = 3.1415927f / (30.0f + Float(n * 20) / 2.1474836e+09f);
+            roll = rand();
+            effectParam->waveFreqZ = 3.1415927f / (30.0f + Float(roll * 20) / 2.1474836e+09f);
         }
         effectParam->fadeMode = 2;
         effectParam->blend = 1;
         effectParam->alpha = 0.1f;
         sceVu0ScaleVector(scaled, scaled, 0.4f);
-        Float f = Float(rand());
-        scaled->y += 0.2f + 0.2f * f / 2.1474836e+09f;
+        Float roll2 = Float(rand());
+        scaled->y += 0.2f + 0.2f * roll2 / 2.1474836e+09f;
         effectParam->scaleVelX = 0.02f;
         effectParam->scaleVelY = 0.02f;
         effectParam->sizeX = size;
         effectParam->sizeY = size;
         effectParam->life = 120;
         effectParam->texture = w.effectSmokeTex;
-        n = rand();
-        i = n & 3;
-        if (n < 0 && i)
+        roll = rand();
+        i = roll & 3;
+        if (roll < 0 && i)
             i -= 4;
         switch (i)
         {
@@ -207,7 +207,7 @@ namespace dc::game
     }
 
     // CEffect::Step(int): it calls sceVu0AddVector, Sinf.
-    DC_FUNCTION(0x1640c0, "Step__7CEffectFi", void, CEffect_Step, (Pointer<CEffect> self, int a1))
+    DC_FUNCTION(0x1640c0, "Step__7CEffectFi", void, CEffect_Step, (Pointer<CEffect> self, int unused))
     {
         if (!self->active)
             return;
@@ -352,7 +352,7 @@ namespace dc::game
     }
 
     // CEffectGroup::Step(int): it calls CEffect::Step.
-    DC_FUNCTION(0x1649f0, "Step__12CEffectGroupFi", void, CEffectGroup_Step, (Pointer<CEffectGroup> self, int a1))
+    DC_FUNCTION(0x1649f0, "Step__12CEffectGroupFi", void, CEffectGroup_Step, (Pointer<CEffectGroup> self, int unused))
     {
         for (int count = 0; turn(count < self->count); count++)
             CEffect_Step(self->effects.address + (count << 8), 1);
@@ -395,15 +395,15 @@ namespace dc::game
         if (!self->texture)
             return;
         self->position.w = 1.0f;
-        Float f = self->scaleX * self->width;
-        Float f2 = self->scaleY * self->height;
+        Float width = self->scaleX * self->width;
+        Float height = self->scaleY * self->height;
         if (self->flat)
         {
             for (int i = 0; turn(i < 4); i++)
                 sceVu0CopyVector(AddressOf(effectDrawFrame, worldCorners[i]), AddressOf(self, position));
-            Float f3 = f / 2.0f;
+            Float f3 = width / 2.0f;
             effectDrawFrame->worldCorners[0].x -= f3;
-            Float f4 = f2 / 2.0f;
+            Float f4 = height / 2.0f;
             effectDrawFrame->worldCorners[0].z -= f4;
             effectDrawFrame->worldCorners[1].x += f3;
             effectDrawFrame->worldCorners[1].z -= f4;
@@ -418,7 +418,7 @@ namespace dc::game
                     return;
             }
         }
-        else if (!MGRotTransPers3DSprite(AddressOf(effectDrawFrame, spriteMin), AddressOf(effectDrawFrame, spriteMax), AddressOf(self, position), f, f2, 0))
+        else if (!MGRotTransPers3DSprite(AddressOf(effectDrawFrame, spriteMin), AddressOf(effectDrawFrame, spriteMax), AddressOf(self, position), width, height, 0))
             return;
         if (self->blendFlags)
         {
@@ -476,7 +476,7 @@ namespace dc::game
 
     // DepthOfField(float *, int, int, int): it calls MGGetFBuffTex, CTextureManager::GetTexture, MGStretchMoveImage,
     // sceVu0ApplyMatrix, fptosi, sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag and others.
-    DC_FUNCTION(0x1652c0, "DepthOfField__FPfiii", int, DepthOfField, (Pointer<Float> a0, int r5, int focusPoint, int a3))
+    DC_FUNCTION(0x1652c0, "DepthOfField__FPfiii", int, DepthOfField, (Pointer<Float> depths, int r5, int focusPoint, int level))
     {
         Frame<0x1c0> frame;
         Pointer<DepthOfFieldFrame> depthOfFieldFrame(frame + 0x0);
@@ -496,10 +496,10 @@ namespace dc::game
         MGStretchMoveImage(gsTex0Reg, Rect(0, 0, 10240, 3584), gsTex0Reg2, Rect(0, 0, 5120, 3584));
         MGStretchMoveImage(gsTex0Reg2, Rect(0, 0, 5120, 3584), gsTex0Reg2, Rect(5120, 0, 2560, 3584));
         copyBlock(AddressOf(argSpills, r6), 0x266930, 64, 16);
-        depthOfFieldFrame->points[0].z = *a0;
-        depthOfFieldFrame->points[1].z = 30.0f + *a0;
-        depthOfFieldFrame->points[2].z = a0[1];
-        depthOfFieldFrame->points[3].z = 20.0f + a0[1];
+        depthOfFieldFrame->points[0].z = *depths;
+        depthOfFieldFrame->points[1].z = 30.0f + *depths;
+        depthOfFieldFrame->points[2].z = depths[1];
+        depthOfFieldFrame->points[3].z = 20.0f + depths[1];
         for (int point = 0; turn(point < 4); point++)
         {
             int address = point * 16 + values.address + 224;
@@ -561,20 +561,20 @@ namespace dc::game
         sceVif1PkOpenGifTag(*g_Vif1Packet, *g_GiftagAD.as<Quad>());
         if (int(argSpills->r5.address) >= 2)
         {
-            if (a3 > 0)
+            if (level > 0)
             {
                 for (int i = 0; turn(i < 21); i++)
                 {
                     for (int i2 = 0; turn(i2 < 15); i2++)
                     {
-                        if (a3 > 0)
+                        if (level > 0)
                         {
-                            Float f = Float(a3) * (Float(rand()) / 2.1474836e+09f - 0.5f);
+                            Float f = Float(level) * (Float(rand()) / 2.1474836e+09f - 0.5f);
                             Float f2 = rd[i2 + i * 15] + 0.2f * f;
                             rd[i2 + i * 15] = f2;
                             if (f2 < 0.0f)
                                 rd[i2 + i * 15] = 0.0f;
-                            Float f3 = Float(a3);
+                            Float f3 = Float(level);
                             if (rd[i2 + i * 15] > f3)
                                 rd[i2 + i * 15] = f3;
                         }
@@ -583,7 +583,7 @@ namespace dc::game
                     }
                 }
             }
-            if (a3 > 0)
+            if (level > 0)
                 depthOfFieldFrame->focusPoint = 128;
             for (int i = 0; turn(i < 14); i++)
             {
@@ -597,7 +597,7 @@ namespace dc::game
                     values[44] = n3 + 256;
                     int n4 = (i2 << 7) + 5120;
                     int n5 = n2 + 256;
-                    if (a3 > 0)
+                    if (level > 0)
                     {
                         sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(n4) | (uint64_t(n2) << 16));
                         uint64_t n6 = (uint64_t(n3) << 16) | uint64_t(n - fptosi(rd[i + i2 * 15]));

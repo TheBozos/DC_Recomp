@@ -18,7 +18,7 @@ namespace dc::game
     using namespace decomp;
 
     // void EdDDebug(int): the debug print off.
-    DC_FUNCTION(0x170250, "EdDDebug__Fi", void, EdDDebug, (int a0))
+    DC_FUNCTION(0x170250, "EdDDebug__Fi", void, EdDDebug, (int unused))
     {
         world().edDebugOn = 0;
     }
@@ -509,7 +509,7 @@ namespace dc::game
     // DrawLine(int *, int *, unsigned char, unsigned char, unsigned char, unsigned char): it calls GetVif1Packet,
     // sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag,
     // sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x171210, "DrawLine__FPiPiUcUcUcUc", void, DrawLine, (Pointer<IntVector> intVector, Pointer<IntVector> intVector2, int a2, int a3, int a4, int a5))
+    DC_FUNCTION(0x171210, "DrawLine__FPiPiUcUcUcUc", void, DrawLine, (Pointer<IntVector> intVector, Pointer<IntVector> intVector2, int red, int green, int blue, int alpha))
     {
         Frame<0xa0> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x88);
@@ -529,7 +529,7 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         sceVif1PkAddGsAD(vif1Packet, 78, *values.as<uint64_t>());
         sceVif1PkAddGsAD(vif1Packet, 0, 321);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(values[3].bits) << 32) | ((uint64_t(a5 & 255) << 24) | ((uint64_t(a4 & 255) << 16) | (uint64_t(a2 & 255) | (uint64_t(a3 & 255) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(values[3].bits) << 32) | ((uint64_t(alpha & 255) << 24) | ((uint64_t(blue & 255) << 16) | (uint64_t(red & 255) | (uint64_t(green & 255) << 8)))));
         sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(intVector->z) << 32) | (uint64_t(intVector->x) | (uint64_t(intVector->y) << 16)));
         sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(intVector2->z) << 32) | (uint64_t(intVector2->x) | (uint64_t(intVector2->y) << 16)));
         sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);

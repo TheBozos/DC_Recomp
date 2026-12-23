@@ -279,11 +279,11 @@ namespace dc::game
 
     // int AnimeDataInit(CFrame *, tagMOTION_TYPE *, CDataAlloc2<1> *, tagFRAME_INF **): the same, for a list of frame
     // infos.
-    DC_FUNCTION(0x149300, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>PP12tagFRAME_INF", int, AnimeDataInit, (Pointer<CFrame> frame2, int motionTypes, Pointer<CDataAlloc2> dataAlloc2, Pointer<int> a3))
+    DC_FUNCTION(0x149300, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>PP12tagFRAME_INF", int, AnimeDataInit, (Pointer<CFrame> frame2, int motionTypes, Pointer<CDataAlloc2> dataAlloc2, Pointer<int> animeData))
     {
         int frameNum = CFrame_GetFrameNum(frame2) + 10;
-        *a3 = CDataAlloc2_1_Alloc64(dataAlloc2, (uint32_t(frameNum * 208) >> 4) + 1).address;
-        return AnimeDataInit2(frame2, motionTypes, dataAlloc2, *a3);
+        *animeData = CDataAlloc2_1_Alloc64(dataAlloc2, (uint32_t(frameNum * 208) >> 4) + 1).address;
+        return AnimeDataInit2(frame2, motionTypes, dataAlloc2, *animeData);
     }
 
     // SetMotionEX(CFrame *, tagMOTION_TYPE *, MOTION_INFO *, MOTION_STATE *, tagFRAME_INF *): it calls fptoui,
@@ -302,14 +302,7 @@ namespace dc::game
             if (motionState->blend >= 1.0f)
             {
                 int nextKey = motionState->nextKey;
-                Float time;
-                if (nextKey >= 0)
-                    time = Float(nextKey);
-                else
-                {
-                    Float f = Float(int((uint32_t(nextKey) >> 1) | (nextKey & 1)));
-                    time = f + f;
-                }
+                Float time = fromUnsigned(nextKey);
                 motionState->time = time;
                 motionState->key = motionState->nextKey;
                 motionState->blend = 0.0f;
@@ -334,15 +327,8 @@ namespace dc::game
         motionState->key = fptoui(motionState->time);
         motionState->nextKey = motionState->key + 1;
         int key = motionState->key;
-        Float f;
-        if (key >= 0)
-            f = Float(key);
-        else
-        {
-            Float f2 = Float(int((uint32_t(key) >> 1) | (key & 1)));
-            f = f2 + f2;
-        }
-        motionState->blend = motionState->time - f;
+        Float key2 = fromUnsigned(key);
+        motionState->blend = motionState->time - key2;
         Pointer<MotionKeyList> motKeys = type->motKeys;
         while (turn(motKeys))
             motKeys = Pointer<MotionKeyList>(MotionProc(frame2, motionState, motKeys));
@@ -365,14 +351,8 @@ namespace dc::game
         motionState->key = motionInfo[int(motionState->motion)].startFrame;
         motionState->nextKey = motionState->key + 1;
         key = motionState->key;
-        if (key >= 0)
-            f = Float(key);
-        else
-        {
-            Float f2 = Float(int((uint32_t(key) >> 1) | (key & 1)));
-            f = f2 + f2;
-        }
-        motionState->blend = motionState->time - f;
+        key2 = fromUnsigned(key);
+        motionState->blend = motionState->time - key2;
     }
 
     // NextMotionTime_GET_EX(MOTION_INFO *, MOTION_STATE *): it calls fptosi.
@@ -382,16 +362,16 @@ namespace dc::game
         int startFrame = motionInfo[motionPlaying].startFrame;
         int startFrame2 = motionInfo[motionState->motion].startFrame;
         int endFrame = motionInfo[motionState->motion].endFrame;
-        int n = fptosi(Float(startFrame2) + (motionState->time - Float(startFrame)) / Float(motionInfo[motionPlaying].endFrame - startFrame) * Float(endFrame - startFrame2));
-        if (endFrame < n)
-            n = endFrame;
-        if (n < startFrame2)
+        int result = fptosi(Float(startFrame2) + (motionState->time - Float(startFrame)) / Float(motionInfo[motionPlaying].endFrame - startFrame) * Float(endFrame - startFrame2));
+        if (endFrame < result)
+            result = endFrame;
+        if (result < startFrame2)
             return startFrame2;
-        return n;
+        return result;
     }
 
     // SetRotationMatrixFromDir(float (*)[4], float *, float): it calls cosf, sinf, sceVu0UnitMatrix, sceVu0Normalize.
-    DC_FUNCTION(0x149790, "SetRotationMatrixFromDir__FPA4_fPff", void, SetRotationMatrixFromDir, (Pointer<FMatrix> matrix, Pointer<Float> a1, Float acosf2))
+    DC_FUNCTION(0x149790, "SetRotationMatrixFromDir__FPA4_fPff", void, SetRotationMatrixFromDir, (Pointer<FMatrix> matrix, Pointer<Float> dir, Float acosf2))
     {
         Frame<0x50> frame;
         Pointer<FVector> direction(frame + 0x40);
@@ -399,7 +379,7 @@ namespace dc::game
         Float sine = sinf(acosf2);
         Float f = 1.0f - cosine;
         sceVu0UnitMatrix(matrix);
-        sceVu0Normalize(direction, a1);
+        sceVu0Normalize(direction, dir);
         matrix->m00 = cosine + f * (direction->x * direction->x);
         matrix->m01 = f * (direction->x * direction->y) - direction->z * sine;
         matrix->m02 = f * (direction->x * direction->z) + direction->y * sine;
@@ -413,7 +393,7 @@ namespace dc::game
 
     // LookAt(CFrameVu1 *, float *, _FRAMECONSTRAINT): it calls sceVu0UnitMatrix, CFrame::GetLWMatrix, sceVu0CopyMatrix,
     // sceVu0Normalize, sceVu0SubVector, sceVu0InnerProduct, DistVector, sceVu0OuterProduct and others.
-    DC_FUNCTION(0x149910, "LookAt__FP9CFrameVu1Pf16_FRAMECONSTRAINT", void, LookAt, (Pointer<CFrameVu1> frameVu1, Pointer<Float> a1, int lookConstraint))
+    DC_FUNCTION(0x149910, "LookAt__FP9CFrameVu1Pf16_FRAMECONSTRAINT", void, LookAt, (Pointer<CFrameVu1> frameVu1, Pointer<Float> lookPoint, int lookConstraint))
     {
         Frame<0x190> frame;
         Pointer<FVector> direction(frame + 0x50);
@@ -444,7 +424,7 @@ namespace dc::game
             sceVu0Normalize(direction, vector6);
         direction->w = 1.0f;
         delta->w = 1.0f;
-        sceVu0SubVector(delta, a1, vector4);
+        sceVu0SubVector(delta, lookPoint, vector4);
         vector->x = sceVu0InnerProduct(delta, lWMatrix);
         vector->y = sceVu0InnerProduct(delta, vector2);
         vector->z = sceVu0InnerProduct(delta, vector3);
@@ -487,7 +467,7 @@ namespace dc::game
     }
 
     // PickUpNearPoly(CCPoly *, CBoxVu0, CCPoly *, int): it calls VectorMaxMin, memcpy.
-    DC_FUNCTION(0x149c30, "PickUpNearPoly__FP6CCPoly7CBoxVu0P6CCPolyi", int, PickUpNearPoly, (int a0, int a1, int cpoly2, int cpolyCount))
+    DC_FUNCTION(0x149c30, "PickUpNearPoly__FP6CCPoly7CBoxVu0P6CCPolyi", int, PickUpNearPoly, (int collisionPoly, int boxCorners, int cpoly2, int cpolyCount))
     {
         Frame<0xa0> frame;
         Pointer<Quad> value(frame + 0x60);
@@ -495,14 +475,14 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x80);
         Pointer<FVector> vector2(frame + 0x90);
         R5900Context *ctx = g_machine.ctx;
-        Quad quad = *Pointer<Quad>(a1 + 16);
-        *value = *Pointer<Quad>(a1);
+        Quad quad = *Pointer<Quad>(boxCorners + 16);
+        *value = *Pointer<Quad>(boxCorners);
         *value2 = quad;
         int count = 0;
         loadVector(ctx->vu0_vf[10], value.address);
         loadVector(ctx->vu0_vf[11], value2.address);
         int i = cpoly2;
-        int i2 = a0;
+        int i2 = collisionPoly;
         for (int i3 = 0; turn(i3 < cpolyCount); i3++, i += 80)
         {
             VectorMaxMin2(vector, vector2, i, i + 16, i + 32);

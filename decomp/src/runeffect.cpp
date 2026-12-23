@@ -77,10 +77,10 @@ namespace dc::game
     }
 
     // initBlendCnt(int, float): it calls sinf.
-    DC_FUNCTION(0x162cc0, "initBlendCnt__Fif", void, initBlendCnt, (int a0, Float a1))
+    DC_FUNCTION(0x162cc0, "initBlendCnt__Fif", void, initBlendCnt, (int stepCount, Float amplitude))
     {
-        for (int i = 0; turn(i < a0); i++)
-            waveAnimeCnt[i] = (sinf(3.1415927f * (360.0f / Float(a0) * Float(i)) / 180.0f) * a1).bits;
+        for (int i = 0; turn(i < stepCount); i++)
+            waveAnimeCnt[i] = (sinf(3.1415927f * (360.0f / Float(stepCount) * Float(i)) / 180.0f) * amplitude).bits;
     }
 
     // CRunEffect::Lighting(int): a leaf (no calls).
@@ -146,9 +146,9 @@ namespace dc::game
     }
 
     // CCandleEffect::SetPosition(float *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x163ab0, "SetPosition__13CCandleEffectFPf", void, CCandleEffect_SetPosition, (Pointer<CCandleEffect> self, Pointer<Float> a1))
+    DC_FUNCTION(0x163ab0, "SetPosition__13CCandleEffectFPf", void, CCandleEffect_SetPosition, (Pointer<CCandleEffect> self, Pointer<Float> pos))
     {
-        sceVu0CopyVector(AddressOf(self, posX), a1);
+        sceVu0CopyVector(AddressOf(self, posX), pos);
     }
 
     // CCandleEffect::Step(): a leaf (no calls).
@@ -325,7 +325,7 @@ namespace dc::game
     // blendTextuerTest(sceVif1Packet *, int, int, int, const CRect<i> &, CTexture *, const CRect<i> &, const CRect<i>
     // &, float, float): it calls MGGetFBuffTex, sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag,
     // sceVif1PkAddGsAD, fptosi, rand, sceVif1PkCloseGifTag and others.
-    DC_FUNCTION(0x162d80, "blendTextuerTest__FP13sceVif1PacketiiiRC8CRect<i>P8CTextureRC8CRect<i>RC8CRect<i>ff", void, blendTextuerTest, (int vif1Packet, int a1, int a2, int a3, Pointer<IntRect> intRect, Pointer<CTexture> texture, Pointer<IntRect> intRect2, Pointer<IntRect> intRect3, Float a8, Float rasterPhase))
+    DC_FUNCTION(0x162d80, "blendTextuerTest__FP13sceVif1PacketiiiRC8CRect<i>P8CTextureRC8CRect<i>RC8CRect<i>ff", void, blendTextuerTest, (int vif1Packet, int bufferAddress, int bufferWidth, int format, Pointer<IntRect> intRect, Pointer<CTexture> texture, Pointer<IntRect> intRect2, Pointer<IntRect> intRect3, Float zoom, Float rasterPhase))
     {
         Frame<0xe0> frame;
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0xb8);
@@ -336,14 +336,14 @@ namespace dc::game
         Pointer<Float> value(frame + 0xdc);
         *value = 1.0f;
         MGGetFBuffTex(gsTex0Reg);
-        Float f = a8 / Float(10000);
+        Float f = zoom / Float(10000);
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
         sceVif1PkAddGsAD(vif1Packet, 63, 0);
         sceVif1PkAddGsAD(vif1Packet, 6, gsTex0Reg->value);
         sceVif1PkAddGsAD(vif1Packet, 20, 97);
-        sceVif1PkAddGsAD(vif1Packet, 76, (uint64_t(a3) << 24) | (uint64_t(a1 >> 5) | (uint64_t(a2) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 76, (uint64_t(format) << 24) | (uint64_t(bufferAddress >> 5) | (uint64_t(bufferWidth) << 16)));
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;

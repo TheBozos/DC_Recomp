@@ -308,32 +308,11 @@ namespace dc::game
             if (frame2 ^ (frame3 + 1))
             {
                 Float time = motionState->time;
-                Float f;
-                if (frame3 >= 0)
-                    f = Float(frame3);
-                else
-                {
-                    Float f2 = Float(int((uint32_t(frame3) >> 1) | (frame3 & 1)));
-                    f = f2 + f2;
-                }
+                Float f = fromUnsigned(frame3);
                 f = time - f;
-                Float f2;
-                if (frame2 >= 0)
-                    f2 = Float(frame2);
-                else
-                {
-                    Float f3 = Float(int((uint32_t(frame2) >> 1) | (frame2 & 1)));
-                    f2 = f3 + f3;
-                }
-                Float f3;
-                if (frame3 >= 0)
-                    f3 = Float(frame3);
-                else
-                {
-                    Float f4 = Float(int((uint32_t(frame3) >> 1) | (frame3 & 1)));
-                    f3 = f4 + f4;
-                }
-                t = f / (f2 - f3);
+                Float frame4 = fromUnsigned(frame2);
+                Float frame5 = fromUnsigned(frame3);
+                t = f / (frame4 - frame5);
             }
             else
                 t = motionState->blend;
@@ -556,21 +535,21 @@ namespace dc::game
     }
 
     // ezMidi(int, int): a leaf (no calls).
-    DC_FUNCTION(0x147a00, "ezMidi__Fii", int, ezMidi, (int a0, int bankAIop))
+    DC_FUNCTION(0x147a00, "ezMidi__Fii", int, ezMidi, (int command, int bankAIop))
     {
         int n = 0;
         for (int i = 0; turn(i < 2000); i++)
         {
         }
-        if (a0 & 32768)
+        if (command & 32768)
             n = 64;
-        if (a0 & 4096)
+        if (command & 4096)
         {
-            portSite(0x147a70, {{4, gCd_2}, {5, a0}, {6, 0}, {7, bankAIop}, {8, 64}, {9, sbuff_2}, {10, n}}, 2);
+            portSite(0x147a70, {{4, gCd_2}, {5, command}, {6, 0}, {7, bankAIop}, {8, 64}, {9, sbuff_2}, {10, n}}, 2);
             return ezMidiBuffer().value;
         }
         ezMidiBuffer().value = bankAIop;
-        portSite(0x147ab4, {{4, gCd_2}, {5, a0}, {6, 0}, {7, sbuff_2}, {8, 16}, {9, sbuff_2}, {10, n}}, 2);
+        portSite(0x147ab4, {{4, gCd_2}, {5, command}, {6, 0}, {7, sbuff_2}, {8, 16}, {9, sbuff_2}, {10, n}}, 2);
         return ezMidiBuffer().value;
     }
 

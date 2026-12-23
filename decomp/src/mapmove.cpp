@@ -26,7 +26,7 @@ namespace dc::game
         World &w = world();
         Pointer<CSaveData> configData;
         int argument = arg;
-        int n = buffer2;
+        int address = buffer2;
         w.menuSaveData = w.saveDataPtr;
         w.menuMove.mode = mode;
         if (mode != 10)
@@ -93,7 +93,7 @@ namespace dc::game
             printf("Now Load MapNo = %d\n", w.menuMove.loadedMap);
             w.worldMapEntry = TownOrDngPos + w.menuMove.map;
             w.menuMove.argument = argument;
-            int aligned = MenuCalcBufAlignment(n);
+            int aligned = MenuCalcBufAlignment(address);
             w.menuMove.speed = 15;
             StartLoadWorldMap(w.menuMove.loadedMap, aligned);
             if (mode == 5)
@@ -154,15 +154,15 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<uint32_t> values(frame + 0x30);
         World &w = world();
-        int n = -1;
+        int result = -1;
         copyBlock(values, 0x2938a0, 80, 16);
         for (int i = 0; turn(i < 80); i++)
         {
             if (CSaveData_VisitMap(w.menuSaveData, i, 0))
             {
                 int townMaps = Pointer<IsLoadMapNoFrame>(i + bytes.address)->townMaps[0];
-                if (n < townMaps)
-                    n = townMaps;
+                if (result < townMaps)
+                    result = townMaps;
             }
         }
         copyBytes(values + 22, 0x2a20c8 /* 0, 1, 2, 3, 4, 5 */, 6);
@@ -171,11 +171,11 @@ namespace dc::game
             if (CSaveData_QuestDungeon(w.menuSaveData, i, 0))
             {
                 int dungeonMaps = Element(IsLoadMapNoFrame, dungeonMaps, i + bytes.address + 135);
-                if (n < dungeonMaps)
-                    n = dungeonMaps;
+                if (result < dungeonMaps)
+                    result = dungeonMaps;
             }
         }
-        return n;
+        return result;
     }
 
     // int MenuMoveKey(): the world map's keys: the place chosen (worldMapEntry), the marker moved; the choice or 0.
@@ -799,18 +799,18 @@ namespace dc::game
         Pointer<IntPoint> nearWorldPos(frame + 0x28);
         World &w = world();
         *nearWorldPos = {fptosi(w.sysCur.x), fptosi(w.sysCur.y)};
-        int n = 0;
+        int directions = 0;
         if (CGamePad_Down(GamePad, 4096))
-            n = 1;
+            directions = 1;
         if (CGamePad_Down(GamePad, 16384))
-            n |= 2;
+            directions |= 2;
         if (CGamePad_Down(GamePad, 8192))
-            n |= 8;
+            directions |= 8;
         if (CGamePad_Down(GamePad, 32768))
-            n |= 4;
-        if (n <= 0)
+            directions |= 4;
+        if (directions <= 0)
             return;
-        int nearWorldPos2 = GetNearWorldPos(n, nearWorldPos);
+        int nearWorldPos2 = GetNearWorldPos(directions, nearWorldPos);
         if (nearWorldPos2 >= 16)
             return;
         if (nearWorldPos2 < 0)
@@ -821,7 +821,7 @@ namespace dc::game
     }
 
     // void DrawMapCheck(int): the world map's places' marks drawn (16).
-    DC_FUNCTION(0x20a9b0, "DrawMapCheck__Fi", void, DrawMapCheck, (int a0))
+    DC_FUNCTION(0x20a9b0, "DrawMapCheck__Fi", void, DrawMapCheck, (int unused))
     {
         Frame<0xa0> frame;
         Pointer<DrawMapCheckFrame> drawMapCheckFrame(frame + 0x0);
@@ -933,26 +933,26 @@ namespace dc::game
     }
 
     // GetNearWorldPos(int, int *): a leaf (no calls).
-    DC_FUNCTION(0x20a4a0, "GetNearWorldPos__FiPi", int, GetNearWorldPos, (int a0, Pointer<int> a1))
+    DC_FUNCTION(0x20a4a0, "GetNearWorldPos__FiPi", int, GetNearWorldPos, (int directions, Pointer<int> nearWorldPos))
     {
         Frame<0x1d0> frame;
         Pointer<MapJumpCompare> mapJumpCompare(frame + 0x90);
         World &w = world();
-        if (!a0)
+        if (!directions)
             return -1;
         int map = w.menuMove.map;
         Float f = 0.0f;
         Float f2 = 0.0f;
-        int n = a0 & 1;
+        int n = directions & 1;
         if (n)
             f2 = -1.0f;
-        int n2 = a0 & 2;
+        int n2 = directions & 2;
         if (n2)
             f2 += 1.0f;
-        int n3 = a0 & 8;
+        int n3 = directions & 8;
         if (n3)
             f = 1.0f;
-        int n4 = a0 & 4;
+        int n4 = directions & 4;
         if (n4)
             f -= 1.0f;
         Float length = Float(sqrt(f * f + f2 * f2));

@@ -162,12 +162,12 @@ namespace dc::game
     }
 
     // EnterPartsEffect(CMapParts *, EPARTS_FUNC_DATA *, EDIT_EFFECT_INFO *, int): it calls InitEditEffect.
-    DC_FUNCTION(0x172ac0, "EnterPartsEffect__FP9CMapPartsP16EPARTS_FUNC_DATAP16EDIT_EFFECT_INFOi", void, EnterPartsEffect, (Pointer<CMapParts> mapParts, int editPartFunction, Pointer<EditEffectInfo> editEffectInfo, int a3))
+    DC_FUNCTION(0x172ac0, "EnterPartsEffect__FP9CMapPartsP16EPARTS_FUNC_DATAP16EDIT_EFFECT_INFOi", void, EnterPartsEffect, (Pointer<CMapParts> mapParts, int editPartFunction, Pointer<EditEffectInfo> editEffectInfo, int effectCount))
     {
         Pointer<EditEffectInfo> effects = editEffectInfo;
-        for (int i = 1; turn(a3 >= i); i++, effects++)
+        for (int i = 1; turn(effectCount >= i); i++, effects++)
         {
-            if (i == a3)
+            if (i == effectCount)
                 return;
             if (effects->kind <= 0)
                 break;
@@ -206,11 +206,11 @@ namespace dc::game
     }
 
     // EdSetUseItem(int *): it calls ConvertItemNo.
-    DC_FUNCTION(0x172c00, "EdSetUseItem__FPi", void, EdSetUseItem, (Pointer<int> a0))
+    DC_FUNCTION(0x172c00, "EdSetUseItem__FPi", void, EdSetUseItem, (Pointer<int> itemNos))
     {
         for (int item = 0; turn(item < 32); item++)
         {
-            use_item_list->items[item] = ConvertItemNo(a0[item]);
+            use_item_list->items[item] = ConvertItemNo(itemNos[item]);
             if (use_item_list->items[item] < 0)
                 return;
         }

@@ -18,13 +18,13 @@ namespace dc::game
     using namespace decomp;
 
     // __kernel_cosf(): a leaf (no calls).
-    DC_FUNCTION(0x11bd78, "__kernel_cosf", void, __kernel_cosf, (Float a0, Float a1))
+    DC_FUNCTION(0x11bd78, "__kernel_cosf", void, __kernel_cosf, (Float unused, Float unused2))
     {
     }
     DC_REPLACED(0x11bd78); // the engine answers it by name
 
     // __kernel_sinf(): a leaf (no calls).
-    DC_FUNCTION(0x11c820, "__kernel_sinf", void, __kernel_sinf, (int a0, Float a1, Float a2))
+    DC_FUNCTION(0x11c820, "__kernel_sinf", void, __kernel_sinf, (int unused, Float unused2, Float unused3))
     {
     }
     DC_REPLACED(0x11c820); // the engine answers it by name

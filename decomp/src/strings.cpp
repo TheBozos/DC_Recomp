@@ -13,19 +13,19 @@ namespace dc::game
     // suffix StrCmp ignores), else 0. Three loops, each with its checkpoint, in the original's registers so the thread
     // can run on at any of their heads (`from`): a2/t0 the first name's pointer and length, a3/t1 the second's, then
     // a0/a1 the pointers and a2 the index comparing them; v0 the character read (v1 '_').
-    DC_FUNCTION(0x1285f0, "StrCmp__FPcPc", int, StrCmp, (Pointer<char> a0, Pointer<char> a1))
+    DC_FUNCTION(0x1285f0, "StrCmp__FPcPc", int, StrCmp, (Pointer<char> nameA, Pointer<char> nameB))
     {
-        Pointer<char> text = a0;
-        Pointer<char> text2 = a1;
+        Pointer<char> text = nameA;
+        Pointer<char> text2 = nameB;
         int count = 0;
         int count2 = 0;
         for (;;)
         {
-            int n = *text;
-            if (!n)
+            int letter = *text;
+            if (!letter)
                 break;
             loopTurned();
-            if (int8_t(n) == 95 && text[1] == 95)
+            if (int8_t(letter) == 95 && text[1] == 95)
                 break;
             count++;
             text++;
@@ -45,21 +45,21 @@ namespace dc::game
             return 0;
         for (int i = 0; turn(i < count); i++)
         {
-            if (*a0 != *a1)
+            if (*nameA != *nameB)
                 return 0;
-            a0++;
-            a1++;
+            nameA++;
+            nameB++;
         }
         return 1;
     }
 
-    DC_FUNCTION(0x13eef0, "search_tree__FP9NAME_TREEPc", Pointer<NameTree>, search_tree, (Pointer<NameTree> nameTree, Pointer<char> a1))
+    DC_FUNCTION(0x13eef0, "search_tree__FP9NAME_TREEPc", Pointer<NameTree>, search_tree, (Pointer<NameTree> nameTree, Pointer<char> text))
     {
-        if (!strcasecmp(nameTree->name, a1))
+        if (!strcasecmp(nameTree->name, text))
             return nameTree;
         for (Pointer<NameTree> firstChild = nameTree->firstChild; turn(firstChild); firstChild = firstChild->next)
         {
-            Pointer<NameTree> node = search_tree(firstChild, a1);
+            Pointer<NameTree> node = search_tree(firstChild, text);
             if (node)
                 return node;
         }

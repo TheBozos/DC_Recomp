@@ -107,7 +107,7 @@ namespace dc::game
         static constexpr int kFadeListChannel[] = {0, 1, 2, 15, 14, 10, 13, 12, 11};
         static constexpr int kFadeListFlag[] = {0x1ce829c, 0x1ce839c, 0x1ce849c, 0x1ce832c, 0x1ce84ac, 0x1ce842c,
             0x1ce852c, 0x1ce85ac, 0x1ce862c};
-        int n;
+        int portNo;
         for (int i = 0; i < 9; i++)
         {
             uint32_t address = kFadeListFlag[i];
@@ -136,10 +136,10 @@ namespace dc::game
                 }
                 int ambientVol = fptosi(asFloat(*Pointer<uint32_t>(address + 8)));
                 if (!kFadeListChannel[i])
-                    n = 0;
+                    portNo = 0;
                 else
-                    n = kFadeListChannel[i];
-                CSound_SetVol(self, n, ambientVol);
+                    portNo = kFadeListChannel[i];
+                CSound_SetVol(self, portNo, ambientVol);
             }
         }
         for (int i = 0; turn(i < 6); i++)
@@ -157,11 +157,11 @@ namespace dc::game
     }
 
     // int CSound::SQ_Play(int, int): a sequence played.
-    DC_FUNCTION(0x145220, "SQ_Play__6CSoundFii", int, CSound_SQ_Play, (int self, int a1, int bankACount))
+    DC_FUNCTION(0x145220, "SQ_Play__6CSoundFii", int, CSound_SQ_Play, (int self, int portNo, int bankACount))
     {
         int bankAIop = 0;
         int bankAIop2 = 0;
-        switch (a1)
+        switch (portNo)
         {
         case 0:
             if (bankACount >= midiState().bankACount)
@@ -182,21 +182,21 @@ namespace dc::game
             bankAIop2 = midi_state->bankIEe[bankACount][3];
             break;
         }
-        printf("MIDI start! port=%d \n", a1, bankACount);
-        ezMidi(a1 + 64, bankAIop);
-        ezMidi(a1 + 176, bankAIop2);
-        ezMidi(a1 + 48, 0);
-        return ezMidi(a1, 0);
+        printf("MIDI start! port=%d \n", portNo, bankACount);
+        ezMidi(portNo + 64, bankAIop);
+        ezMidi(portNo + 176, bankAIop2);
+        ezMidi(portNo + 48, 0);
+        return ezMidi(portNo, 0);
     }
 
     // int CSound::LoadSoundFileFromPack(char *, unsigned int *): a sound file found in its pack and loaded.
-    DC_FUNCTION(0x1440d0, "LoadSoundFileFromPack__6CSoundFPcPUi", int, CSound_LoadSoundFileFromPack, (int self, Pointer<char> a1, Pointer<int> readBuffer))
+    DC_FUNCTION(0x1440d0, "LoadSoundFileFromPack__6CSoundFPcPUi", int, CSound_LoadSoundFileFromPack, (int self, Pointer<char> fileName, Pointer<int> readBuffer))
     {
         Frame<0x50> frame;
         Pointer<LoadSoundFileFromPackFrame> loadSoundFileFromPackFrame(frame + 0x0);
         loadSoundFileFromPackFrame->separators = *Pointer<uint16_t>(0x2a1ea0);
-        printf("SND_INF= %s \n", a1, readBuffer);
-        int token = strtok(GetPackFile2(readBuffer, a1, AddressOf(loadSoundFileFromPackFrame, size)), AddressOf(loadSoundFileFromPackFrame, separators));
+        printf("SND_INF= %s \n", fileName, readBuffer);
+        int token = strtok(GetPackFile2(readBuffer, fileName, AddressOf(loadSoundFileFromPackFrame, size)), AddressOf(loadSoundFileFromPackFrame, separators));
         while (turn(token))
         {
             strncpy(wk_name, 0x2997c0, 9);
@@ -396,37 +396,37 @@ namespace dc::game
         {
             strncpy(AddressOf(sq_inf_tbl, entries[sqInfTbl().count]), token, 9);
             strcpy(bytes, strtok(0, values));
-            int number2 = atoi(bytes);
-            sq_inf_tbl->entries[sqInfTbl().count].number = number2;
+            int number = atoi(bytes);
+            sq_inf_tbl->entries[sqInfTbl().count].number = number;
             sqInfTbl().count++;
             token = strtok(0, values);
         }
     }
 
     // CSound::StopVoice(int): it calls sceSdRemote, printf.
-    DC_FUNCTION(0x143bf0, "StopVoice__6CSoundFi", int, CSound_StopVoice, (int self, int a1))
+    DC_FUNCTION(0x143bf0, "StopVoice__6CSoundFi", int, CSound_StopVoice, (int self, int core))
     {
-        sceSdRemote(1, 32816, a1 | 5632, 0xffffff);
-        return printf("voice completed Core=%d\n", a1);
+        sceSdRemote(1, 32816, core | 5632, 0xffffff);
+        return printf("voice completed Core=%d\n", core);
     }
 
     // CSound::SetReverb(int, int, int): it calls sceSdRemote.
-    DC_FUNCTION(0x143c50, "SetReverb__6CSoundFiii", int, CSound_SetReverb, (int self, int a1, int reverbMode, int reverbDepth))
+    DC_FUNCTION(0x143c50, "SetReverb__6CSoundFiii", int, CSound_SetReverb, (int self, int core, int reverbMode, int reverbDepth))
     {
         Frame<0x60> frame;
         Pointer<SetReverbFrame> setReverbFrame(frame + 0x0);
         sceSdRemote(1, 32880, 10, 128);
-        sceSdRemote(1, 32848, a1 | 7424, 0x1fffff - (a1 << 17));
+        sceSdRemote(1, 32848, core | 7424, 0x1fffff - (core << 17));
         setReverbFrame->attr.depthL = 0;
         setReverbFrame->attr.depthR = 0;
         setReverbFrame->attr.mode = reverbMode | 256;
-        sceSdRemote(1, 33072, a1, frame + 0x40);
-        sceSdRemote(1, 32880, a1 | 2, 1);
+        sceSdRemote(1, 33072, core, frame + 0x40);
+        sceSdRemote(1, 32880, core | 2, 1);
         int n = (reverbDepth << 8) & 65535;
-        sceSdRemote(1, 32784, a1 | 2944, n);
-        sceSdRemote(1, 32784, a1 | 3200, n);
-        sceSdRemote(1, 32784, a1 | 2432, 16383);
-        return sceSdRemote(1, 32784, a1 | 2688, 16383);
+        sceSdRemote(1, 32784, core | 2944, n);
+        sceSdRemote(1, 32784, core | 3200, n);
+        sceSdRemote(1, 32784, core | 2432, 16383);
+        return sceSdRemote(1, 32784, core | 2688, 16383);
     }
 
     // set_spu(int, int, int, int): it calls sceSdRemoteInit, sceSdRemote.
@@ -506,10 +506,10 @@ namespace dc::game
     }
 
     // CSound::SQ_Play(int, int, int): it calls printf, ezMidi.
-    DC_FUNCTION(0x1453f0, "SQ_Play__6CSoundFiii", void, CSound_SQ_Play2, (int self, int a1, int bankACount, int bankAIop))
+    DC_FUNCTION(0x1453f0, "SQ_Play__6CSoundFiii", void, CSound_SQ_Play2, (int self, int portNo, int bankACount, int bankAIop))
     {
         int bankAIop2 = 0;
-        switch (a1)
+        switch (portNo)
         {
         case 0:
             if (bankACount >= midiState().bankACount)
@@ -536,60 +536,60 @@ namespace dc::game
             bankAIop2 = midi_state->bankIIop[bankACount];
             break;
         }
-        ezMidi(a1 + 32, 0);
-        printf("MIDI start! port=%d \n", a1);
-        ezMidi(a1 + 64, bankAIop2);
-        ezMidi(a1 + 176, bankAIop);
-        ezMidi(a1 + 48, 0);
-        ezMidi(a1, 0);
+        ezMidi(portNo + 32, 0);
+        printf("MIDI start! port=%d \n", portNo);
+        ezMidi(portNo + 64, bankAIop2);
+        ezMidi(portNo + 176, bankAIop);
+        ezMidi(portNo + 48, 0);
+        ezMidi(portNo, 0);
     }
 
     // CSound::SQ_RePlay(int): it calls printf, ezMidi.
-    DC_FUNCTION(0x1455a0, "SQ_RePlay__6CSoundFi", void, CSound_SQ_RePlay, (int self, int a1))
+    DC_FUNCTION(0x1455a0, "SQ_RePlay__6CSoundFi", void, CSound_SQ_RePlay, (int self, int portNo))
     {
-        printf("MIDI restart! port=%d \n", a1);
-        ezMidi(a1, 0);
+        printf("MIDI restart! port=%d \n", portNo);
+        ezMidi(portNo, 0);
     }
 
     // CSound::SE_Play(int, int, int, int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
-    DC_FUNCTION(0x1455f0, "SE_Play__6CSoundFiiiiiii", int, CSound_SE_Play4, (int self, int portNo, int program, int note, int pan, int a5, int a6, int pan2))
+    DC_FUNCTION(0x1455f0, "SE_Play__6CSoundFiiiiiii", int, CSound_SE_Play4, (int self, int portNo, int program, int note, int pan, int pan3, int volume, int pan2))
     {
         Frame<0xb0> frame;
         Pointer<HsSynthMessage> hsSynthMessage(frame + 0xa8);
-        int n = portNo - 10;
-        int n2 = 0;
-        if (uint32_t(n) < 6)
+        int slot = portNo - 10;
+        int n = 0;
+        if (uint32_t(slot) < 6)
         {
             jumpTable();
-            switch (n)
+            switch (slot)
             {
             case 0:
-                n2 = 0;
+                n = 0;
                 break;
             case 1:
-                n2 = 1;
+                n = 1;
                 break;
             case 2:
-                n2 = 2;
+                n = 2;
                 break;
             case 3:
-                n2 = 3;
+                n = 3;
                 break;
             case 4:
-                n2 = 4;
+                n = 4;
                 break;
             default:
-                n2 = 5;
+                n = 5;
                 break;
             }
         }
-        sceMSIn_PutMsg(msinCtx, n2, ((program & 127) << 8) | 192);
+        sceMSIn_PutMsg(msinCtx, n, ((program & 127) << 8) | 192);
         hsSynthMessage->status = 249;
         hsSynthMessage->data[0] = 0;
         hsSynthMessage->data[1] = 0;
-        hsSynthMessage->data[2] = a6;
+        hsSynthMessage->data[2] = volume;
         hsSynthMessage->data[3] = 0;
-        sceMSIn_PutHsMsg(msinCtx, n2, hsSynthMessage);
+        sceMSIn_PutHsMsg(msinCtx, n, hsSynthMessage);
         hsSynthMessage->data[0] = 2;
         hsSynthMessage->data[1] = 0;
         hsSynthMessage->data[2] = 0;
@@ -599,119 +599,119 @@ namespace dc::game
         hsSynthMessage->data[1] = 0;
         hsSynthMessage->data[2] = pan;
         hsSynthMessage->data[3] = 0;
-        sceMSIn_PutHsMsg(msinCtx, n2, hsSynthMessage);
+        sceMSIn_PutHsMsg(msinCtx, n, hsSynthMessage);
         hsSynthMessage->status = 253;
         hsSynthMessage->data[0] = 16;
         hsSynthMessage->data[1] = 0;
         hsSynthMessage->data[2] = note;
         hsSynthMessage->data[3] = pan2;
-        hsSynthMessage->data[4] = a5;
+        hsSynthMessage->data[4] = pan3;
         hsSynthMessage->data[5] = 0;
-        return sceMSIn_PutHsMsg(msinCtx, n2, hsSynthMessage);
+        return sceMSIn_PutHsMsg(msinCtx, n, hsSynthMessage);
     }
 
     // CSound::SE_Play(int, int, int, int, int): it calls CSound::SE_Play.
-    DC_FUNCTION(0x145820, "SE_Play__6CSoundFiiiii", int, CSound_SE_Play3, (int self, int portNo, int program, int note, int a4, int pan))
+    DC_FUNCTION(0x145820, "SE_Play__6CSoundFiiiii", int, CSound_SE_Play3, (int self, int portNo, int program, int note, int volume, int pan))
     {
-        return CSound_SE_Play4(self, portNo, program, note, 64, 127, a4, pan);
+        return CSound_SE_Play4(self, portNo, program, note, 64, 127, volume, pan);
     }
 
     // CSound::SE_Play(int, int, int, int): it calls CSound::SE_Play.
-    DC_FUNCTION(0x145850, "SE_Play__6CSoundFiiii", void, CSound_SE_Play2, (int self, int portNo, int program, int note, int a4))
+    DC_FUNCTION(0x145850, "SE_Play__6CSoundFiiii", void, CSound_SE_Play2, (int self, int portNo, int program, int note, int pan))
     {
-        CSound_SE_Play4(self, portNo, program, note, 64, 127, 127, a4);
+        CSound_SE_Play4(self, portNo, program, note, 64, 127, 127, pan);
     }
 
     // CSound::SE_SetVol(int, int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
-    DC_FUNCTION(0x145880, "SE_SetVol__6CSoundFiiiii", void, CSound_SE_SetVol, (int self, int portNo, int program, int note, int seNo, int a5))
+    DC_FUNCTION(0x145880, "SE_SetVol__6CSoundFiiiii", void, CSound_SE_SetVol, (int self, int portNo, int program, int note, int seNo, int volume))
     {
         Frame<0x60> frame;
         Pointer<HsSynthMessage> hsSynthMessage(frame + 0x58);
-        int n = portNo - 10;
-        int n2 = 0;
-        if (uint32_t(n) < 6)
+        int slot = portNo - 10;
+        int n = 0;
+        if (uint32_t(slot) < 6)
         {
             jumpTable();
-            switch (n)
+            switch (slot)
             {
             case 0:
-                n2 = 0;
+                n = 0;
                 break;
             case 1:
-                n2 = 1;
+                n = 1;
                 break;
             case 2:
-                n2 = 2;
+                n = 2;
                 break;
             case 3:
-                n2 = 3;
+                n = 3;
                 break;
             case 4:
-                n2 = 4;
+                n = 4;
                 break;
             default:
-                n2 = 5;
+                n = 5;
                 break;
             }
         }
-        sceMSIn_PutMsg(msinCtx, n2, ((program & 127) << 8) | 192);
+        sceMSIn_PutMsg(msinCtx, n, ((program & 127) << 8) | 192);
         hsSynthMessage->status = 253;
         hsSynthMessage->data[0] = 0;
         hsSynthMessage->data[1] = 0;
         hsSynthMessage->data[2] = note;
-        hsSynthMessage->data[3] = a5;
+        hsSynthMessage->data[3] = volume;
         hsSynthMessage->data[4] = seNo;
         hsSynthMessage->data[5] = 0;
-        sceMSIn_PutHsMsg(msinCtx, n2, hsSynthMessage);
+        sceMSIn_PutHsMsg(msinCtx, n, hsSynthMessage);
     }
 
     // CSound::SE_SetPan(int, int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
-    DC_FUNCTION(0x145990, "SE_SetPan__6CSoundFiiiii", int, CSound_SE_SetPan2, (int self, int portNo, int program, int note, int sndGetPanf, int a5))
+    DC_FUNCTION(0x145990, "SE_SetPan__6CSoundFiiiii", int, CSound_SE_SetPan2, (int self, int portNo, int program, int note, int sndGetPanf, int pan))
     {
         Frame<0x60> frame;
         Pointer<HsSynthMessage> hsSynthMessage(frame + 0x58);
-        int n = portNo - 10;
-        int n2 = 0;
-        if (uint32_t(n) < 6)
+        int slot = portNo - 10;
+        int n = 0;
+        if (uint32_t(slot) < 6)
         {
             jumpTable();
-            switch (n)
+            switch (slot)
             {
             case 0:
-                n2 = 0;
+                n = 0;
                 break;
             case 1:
-                n2 = 1;
+                n = 1;
                 break;
             case 2:
-                n2 = 2;
+                n = 2;
                 break;
             case 3:
-                n2 = 3;
+                n = 3;
                 break;
             case 4:
-                n2 = 4;
+                n = 4;
                 break;
             default:
-                n2 = 5;
+                n = 5;
                 break;
             }
         }
-        sceMSIn_PutMsg(msinCtx, n2, ((program & 127) << 8) | 192);
+        sceMSIn_PutMsg(msinCtx, n, ((program & 127) << 8) | 192);
         hsSynthMessage->status = 253;
         hsSynthMessage->data[0] = 1;
         hsSynthMessage->data[1] = 0;
         hsSynthMessage->data[2] = note;
-        hsSynthMessage->data[3] = a5;
+        hsSynthMessage->data[3] = pan;
         hsSynthMessage->data[4] = sndGetPanf;
         hsSynthMessage->data[5] = 0;
-        return sceMSIn_PutHsMsg(msinCtx, n2, hsSynthMessage);
+        return sceMSIn_PutHsMsg(msinCtx, n, hsSynthMessage);
     }
 
     // CSound::SE_SetPan(int, int, int, int): it calls CSound::SE_SetPan.
-    DC_FUNCTION(0x145aa0, "SE_SetPan__6CSoundFiiii", void, CSound_SE_SetPan, (int self, int portNo, int entry, int sndGetPanf, int a4))
+    DC_FUNCTION(0x145aa0, "SE_SetPan__6CSoundFiiii", void, CSound_SE_SetPan, (int self, int portNo, int entry, int sndGetPanf, int pan))
     {
-        CSound_SE_SetPan2(self, portNo, se_inf_tbl->entries[entry].program, se_inf_tbl->entries[entry].note, sndGetPanf, a4);
+        CSound_SE_SetPan2(self, portNo, se_inf_tbl->entries[entry].program, se_inf_tbl->entries[entry].note, sndGetPanf, pan);
     }
 
     // CSound::SE_Stop(int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
@@ -719,34 +719,34 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<HsSynthMessage> hsSynthMessage(frame + 0x48);
-        int n = portNo - 10;
-        int n2 = 0;
-        if (uint32_t(n) < 6)
+        int slot = portNo - 10;
+        int n = 0;
+        if (uint32_t(slot) < 6)
         {
             jumpTable();
-            switch (n)
+            switch (slot)
             {
             case 0:
-                n2 = 0;
+                n = 0;
                 break;
             case 1:
-                n2 = 1;
+                n = 1;
                 break;
             case 2:
-                n2 = 2;
+                n = 2;
                 break;
             case 3:
-                n2 = 3;
+                n = 3;
                 break;
             case 4:
-                n2 = 4;
+                n = 4;
                 break;
             default:
-                n2 = 5;
+                n = 5;
                 break;
             }
         }
-        sceMSIn_PutMsg(msinCtx, n2, ((seArg & 127) << 8) | 192);
+        sceMSIn_PutMsg(msinCtx, n, ((seArg & 127) << 8) | 192);
         hsSynthMessage->status = 253;
         hsSynthMessage->data[0] = 16;
         hsSynthMessage->data[1] = 0;
@@ -754,82 +754,82 @@ namespace dc::game
         hsSynthMessage->data[3] = pan;
         hsSynthMessage->data[4] = 0;
         hsSynthMessage->data[5] = 0;
-        return sceMSIn_PutHsMsg(msinCtx, n2, hsSynthMessage);
+        return sceMSIn_PutHsMsg(msinCtx, n, hsSynthMessage);
     }
 
     // CSound::Fade(int, float, int): it calls ezMidi.
-    DC_FUNCTION(0x145bf0, "Fade__6CSoundFifi", void, CSound_Fade, (int self, int a1, Float fadeCh0Step, int fadeCh0Target))
+    DC_FUNCTION(0x145bf0, "Fade__6CSoundFifi", void, CSound_Fade, (int self, int portNo, Float fadeCh0Step, int fadeCh0Target))
     {
-        switch (a1)
+        switch (portNo)
         {
         case 1:
             midiState().fadeCh1On = 1;
             midiState().fadeCh1Target = fadeCh0Target;
             midiState().fadeCh1Step = fadeCh0Step;
-            midiState().fadeCh1Volume = Float(ezMidi(a1 + 32992, 0));
+            midiState().fadeCh1Volume = Float(ezMidi(portNo + 32992, 0));
             return;
         case 2:
             midiState().fadeCh2On = 1;
             midiState().fadeCh2Target = fadeCh0Target;
             midiState().fadeCh2Step = fadeCh0Step;
-            midiState().fadeCh2Volume = Float(ezMidi(a1 + 32992, 0));
+            midiState().fadeCh2Volume = Float(ezMidi(portNo + 32992, 0));
             return;
         case 10:
             midiState().fadeChAOn = 1;
             midiState().fadeChATarget = fadeCh0Target;
             midiState().fadeChAStep = fadeCh0Step;
-            midiState().fadeChAVolume = Float(ezMidi(a1 + 32992, 0));
+            midiState().fadeChAVolume = Float(ezMidi(portNo + 32992, 0));
             return;
         case 11:
             midiState().fadeChBOn = 1;
             midiState().fadeChBTarget = fadeCh0Target;
             midiState().fadeChBStep = fadeCh0Step;
-            midiState().fadeChBVolume = Float(ezMidi(a1 + 32992, 0));
+            midiState().fadeChBVolume = Float(ezMidi(portNo + 32992, 0));
             return;
         case 12:
             midiState().fadeChCOn = 1;
             midiState().fadeChCTarget = fadeCh0Target;
             midiState().fadeChCStep = fadeCh0Step;
-            midiState().fadeChCVolume = Float(ezMidi(a1 + 32992, 0));
+            midiState().fadeChCVolume = Float(ezMidi(portNo + 32992, 0));
             return;
         case 13:
             midiState().fadeChDOn = 1;
             midiState().fadeChDTarget = fadeCh0Target;
             midiState().fadeChDStep = fadeCh0Step;
-            midiState().fadeChDVolume = Float(ezMidi(a1 + 32992, 0));
+            midiState().fadeChDVolume = Float(ezMidi(portNo + 32992, 0));
             return;
         case 14:
             midiState().fadeChEOn = 1;
             midiState().fadeChETarget = fadeCh0Target;
             midiState().fadeChEStep = fadeCh0Step;
-            midiState().fadeChEVolume = Float(ezMidi(a1 + 32992, 0));
+            midiState().fadeChEVolume = Float(ezMidi(portNo + 32992, 0));
             return;
         case 15:
             midiState().fadeChFOn = 1;
             midiState().fadeChFTarget = fadeCh0Target;
             midiState().fadeChFStep = fadeCh0Step;
-            midiState().fadeChFVolume = Float(ezMidi(a1 + 32992, 0));
+            midiState().fadeChFVolume = Float(ezMidi(portNo + 32992, 0));
             return;
         }
-        if (a1)
+        if (portNo)
             return;
         midiState().fadeCh0On = 1;
         midiState().fadeCh0Target = fadeCh0Target;
         midiState().fadeCh0Step = fadeCh0Step;
-        midiState().fadeCh0Volume = Float(ezMidi(a1 + 32992, 0));
+        midiState().fadeCh0Volume = Float(ezMidi(portNo + 32992, 0));
     }
 
     // CSound::Stop(int): it calls ezMidi, printf.
-    DC_FUNCTION(0x146910, "Stop__6CSoundFi", void, CSound_Stop, (int self, int a1))
+    DC_FUNCTION(0x146910, "Stop__6CSoundFi", void, CSound_Stop, (int self, int portNo))
     {
-        ezMidi(a1 + 32, 0);
-        printf("MIDI stop! %d\n", a1);
+        ezMidi(portNo + 32, 0);
+        printf("MIDI stop! %d\n", portNo);
     }
 
     // CSound::SetVol(int, int): it calls ezMidi.
-    DC_FUNCTION(0x146960, "SetVol__6CSoundFii", int, CSound_SetVol, (int self, int a1, int bankAIop))
+    DC_FUNCTION(0x146960, "SetVol__6CSoundFii", int, CSound_SetVol, (int self, int portNo, int bankAIop))
     {
-        return ezMidi(a1 + 176, bankAIop);
+        return ezMidi(portNo + 176, bankAIop);
     }
 
     // CSound::SetStereoMode(int): it calls ezMidi.

@@ -207,15 +207,15 @@ namespace dc::game
                         {
                             int address = (n2 << 4) + stackArgs.address + 480;
                             Float distance = DistVector2(pos2, address);
-                            int n4 = (n << 4) + stackArgs.address + 480;
-                            if (distance - DistVector2(pos2, n4) < 0.0f)
+                            int target = (n << 4) + stackArgs.address + 480;
+                            if (distance - DistVector2(pos2, target) < 0.0f)
                             {
                                 int n5 = values2[n];
                                 CameraAutoMove_dun(w.dunCamera, n1_Alloc + n5 * 80, address, Float(1000000), Float(1000000));
                             }
                             else
                             {
-                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + values[n] * 80, n4, Float(1000000), Float(1000000));
+                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + values[n] * 80, target, Float(1000000), Float(1000000));
                             }
                         }
                         else
@@ -432,7 +432,7 @@ namespace dc::game
 
     // void CameraAutoMove(CCameraFollow *, CCPoly *, float *, float, float, float): the follow camera moved toward its
     // place.
-    DC_OVERLAY_FUNCTION(dun, 0x1dbe760, "CameraAutoMove__FP13CCameraFollowP6CCPolyPfff", void, CameraAutoMove_dun, (Pointer<CCameraFollow> cameraFollow, int a1, Pointer<Float> a2, Float a3, Float a4))
+    DC_OVERLAY_FUNCTION(dun, 0x1dbe760, "CameraAutoMove__FP13CCameraFollowP6CCPolyPfff", void, CameraAutoMove_dun, (Pointer<CCameraFollow> cameraFollow, int polys, Pointer<Float> target, Float minDist, Float maxDist))
     {
         Frame<0x60> frame;
         Pointer<CameraAutoMoveFrame> cameraAutoMoveFrame(frame + 0x0);
@@ -440,8 +440,8 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x50);
         World &w = world();
         CCamera_GetRef(cameraFollow, ref);
-        cameraAutoMoveFrame->toPoint.x = *a2 - ref->x;
-        cameraAutoMoveFrame->toPoint.z = a2[2] - ref->z;
+        cameraAutoMoveFrame->toPoint.x = *target - ref->x;
+        cameraAutoMoveFrame->toPoint.z = target[2] - ref->z;
         cameraAutoMoveFrame->toPoint.y = 0.0f;
         CCameraFollow_SetDistance(cameraFollow, 0.1f + DistVector(vector));
         Float f = 0.0f;
@@ -459,7 +459,7 @@ namespace dc::game
             f *= 2.0f;
         Float angle = atan2f(cameraAutoMoveFrame->toPoint.x, vector->z);
         CCameraFollow_SetAngle(w.dunCamera, angle);
-        if (a3 < a4)
+        if (minDist < maxDist)
             CCameraFollow_AddAngle(w.dunCamera, 0.2f * -f);
         else
             CCameraFollow_AddAngle(w.dunCamera, 0.2f * f);

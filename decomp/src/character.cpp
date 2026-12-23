@@ -336,7 +336,7 @@ namespace dc::game
     }
 
     // void CCharacter::ClothStep(int): its cloth stepped.
-    DC_FUNCTION(0x138e50, "ClothStep__10CCharacterFi", void, CCharacter_ClothStep, (Pointer<CCharacter> self, int a1))
+    DC_FUNCTION(0x138e50, "ClothStep__10CCharacterFi", void, CCharacter_ClothStep, (Pointer<CCharacter> self, int steps))
     {
         Frame<0x50> frame;
         Pointer<FVector> position(frame + 0x40);
@@ -361,7 +361,7 @@ namespace dc::game
             {
                 clothSlots->wind = Pointer<CWind>(self->clothWind);
                 Element(CCharacter, clothSlots, int((self->cloths + i).address))->floorY = position->y;
-                CCloth_Step(self->cloths[i], a1);
+                CCloth_Step(self->cloths[i], steps);
             }
         }
     }
@@ -799,12 +799,12 @@ namespace dc::game
         if (f5 < 0.0f)
             i7++;
         int n = i7 + (i6 + i8);
-        int n2;
+        int result;
         if (!n)
         {
             for (int i10 = 0; turn(i10 < 5); i10++)
                 matrix.as<Quad>()[i10] = *matrix2.as<Quad>();
-            n2 = 0;
+            result = 0;
         }
         else
         {
@@ -817,33 +817,33 @@ namespace dc::game
                 }
                 if (f < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, AddressOf(matrix2, m10), AddressOf(matrix2, m20), matrix.as<FVector>() + n3);
+                    zcross(z, AddressOf(matrix2, m10), AddressOf(matrix2, m20), matrix.as<FVector>() + n2);
                 }
                 if (depthA4 < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, AddressOf(matrix2, m20), matrix2, matrix.as<FVector>() + n3);
+                    zcross(z, AddressOf(matrix2, m20), matrix2, matrix.as<FVector>() + n2);
                 }
                 if (scissiorFrame->depthB[0] * depthB3 < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, matrix3, AddressOf(matrix3, m20), matrix.as<FVector>() + n3);
+                    zcross(z, matrix3, AddressOf(matrix3, m20), matrix.as<FVector>() + n2);
                 }
                 if (depthB3 * depthB < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, AddressOf(matrix3, m20), AddressOf(matrix3, m10), matrix.as<FVector>() + n3);
+                    zcross(z, AddressOf(matrix3, m20), AddressOf(matrix3, m10), matrix.as<FVector>() + n2);
                 }
                 if (depthB * scissiorFrame->depthB[0] < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, AddressOf(matrix3, m10), matrix3, matrix.as<FVector>() + n3);
+                    zcross(z, AddressOf(matrix3, m10), matrix3, matrix.as<FVector>() + n2);
                 }
             }
             else if (uint32_t(n - 3) < 2)
@@ -855,51 +855,51 @@ namespace dc::game
                 }
                 if (depthA2 < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, matrix2, AddressOf(matrix2, m10), matrix.as<FVector>() + n3);
+                    zcross(z, matrix2, AddressOf(matrix2, m10), matrix.as<FVector>() + n2);
                 }
                 if (depthB2 < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, matrix3, AddressOf(matrix3, m10), matrix.as<FVector>() + n3);
+                    zcross(z, matrix3, AddressOf(matrix3, m10), matrix.as<FVector>() + n2);
                 }
                 if (f4 < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, AddressOf(matrix2, m10), AddressOf(matrix3, m10), matrix.as<FVector>() + n3);
+                    zcross(z, AddressOf(matrix2, m10), AddressOf(matrix3, m10), matrix.as<FVector>() + n2);
                 }
                 if (f2 < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, AddressOf(matrix3, m10), AddressOf(matrix3, m20), matrix.as<FVector>() + n3);
+                    zcross(z, AddressOf(matrix3, m10), AddressOf(matrix3, m20), matrix.as<FVector>() + n2);
                 }
                 if (f < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, AddressOf(matrix2, m10), AddressOf(matrix2, m20), matrix.as<FVector>() + n3);
+                    zcross(z, AddressOf(matrix2, m10), AddressOf(matrix2, m20), matrix.as<FVector>() + n2);
                 }
                 if (f5 < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, AddressOf(matrix2, m20), AddressOf(matrix3, m20), matrix.as<FVector>() + n3);
+                    zcross(z, AddressOf(matrix2, m20), AddressOf(matrix3, m20), matrix.as<FVector>() + n2);
                 }
                 if (depthA4 < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, AddressOf(matrix2, m20), matrix2, matrix.as<FVector>() + n3);
+                    zcross(z, AddressOf(matrix2, m20), matrix2, matrix.as<FVector>() + n2);
                 }
                 if (depthB4 < 0.0f)
                 {
-                    int n3 = i;
+                    int n2 = i;
                     i++;
-                    zcross(z, AddressOf(matrix3, m20), matrix3, matrix.as<FVector>() + n3);
+                    zcross(z, AddressOf(matrix3, m20), matrix3, matrix.as<FVector>() + n2);
                 }
             }
             else if (n == 5)
@@ -925,42 +925,42 @@ namespace dc::game
                 }
                 for (int i10 = 0; turn(i10 < 3); i10++)
                 {
-                    int n3 = i2 + 1;
-                    if (n3 >= 3)
-                        n3 = 0;
+                    int n2 = i2 + 1;
+                    if (n2 >= 3)
+                        n2 = 0;
                     if (!flag)
                     {
-                        values[52] = n3 << 2;
+                        values[52] = n2 << 2;
                         if (scissiorFrame->depthA[i2] * asFloat(*Pointer<uint32_t>(values[52] + values.address + 240)) < 0.0f)
                         {
-                            int n4 = i;
+                            int n3 = i;
                             i++;
-                            zcross(z, matrix2.as<FVector>() + i2, matrix2.as<FVector>() + n3, matrix.as<FVector>() + n4);
+                            zcross(z, matrix2.as<FVector>() + i2, matrix2.as<FVector>() + n2, matrix.as<FVector>() + n3);
                             flag = 0;
                         }
                         if (scissiorFrame->depthB[i2] * asFloat(*Pointer<uint32_t>(values[52] + values.address + 256)) < 0.0f)
                         {
-                            int n4 = i;
+                            int n3 = i;
                             i++;
-                            zcross(z, matrix3.as<FVector>() + i2, matrix3.as<FVector>() + n3, matrix.as<FVector>() + n4);
+                            zcross(z, matrix3.as<FVector>() + i2, matrix3.as<FVector>() + n2, matrix.as<FVector>() + n3);
                             flag = 1;
                         }
                     }
                     else
                     {
-                        values[56] = n3 << 2;
+                        values[56] = n2 << 2;
                         if (scissiorFrame->depthB[i2] * asFloat(*Pointer<uint32_t>(values[56] + values.address + 256)) < 0.0f)
                         {
-                            int n4 = i;
+                            int n3 = i;
                             i++;
-                            zcross(z, matrix3.as<FVector>() + i2, matrix3.as<FVector>() + n3, matrix.as<FVector>() + n4);
+                            zcross(z, matrix3.as<FVector>() + i2, matrix3.as<FVector>() + n2, matrix.as<FVector>() + n3);
                             flag = 1;
                         }
                         if (scissiorFrame->depthA[i2] * asFloat(*Pointer<uint32_t>(values[56] + values.address + 240)) < 0.0f)
                         {
-                            int n4 = i;
+                            int n3 = i;
                             i++;
-                            zcross(z, matrix2.as<FVector>() + i2, matrix2.as<FVector>() + n3, matrix.as<FVector>() + n4);
+                            zcross(z, matrix2.as<FVector>() + i2, matrix2.as<FVector>() + n2, matrix.as<FVector>() + n3);
                             flag = 0;
                         }
                     }
@@ -981,13 +981,13 @@ namespace dc::game
                 for (int i10 = i; turn(i10 < 5); i10++)
                     matrix.as<Quad>()[i10] = matrix.as<Quad>()[i10 - i];
             }
-            n2 = i;
+            result = i;
         }
-        return n2;
+        return result;
     }
 
     // CVisualVu1::SetMDTDataAddress(unsigned int *): a leaf (no calls).
-    DC_FUNCTION(0x137e80, "SetMDTDataAddress__10CVisualVu1FPUi", void, CVisualVu1_SetMDTDataAddress, (Pointer<CVisualVu1> self, Pointer<int> a1))
+    DC_FUNCTION(0x137e80, "SetMDTDataAddress__10CVisualVu1FPUi", void, CVisualVu1_SetMDTDataAddress, (Pointer<CVisualVu1> self, Pointer<int> unused))
     {
     }
 
@@ -998,15 +998,15 @@ namespace dc::game
     }
 
     // CCharacter::SetPointLight(float *, float, float, float, float, float, float): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x137ee0, "SetPointLight__10CCharacterFPfffffff", int, CCharacter_SetPointLight, (Pointer<CCharacter> self, Pointer<Float> a1, Float nearDist, Float farDist, Float colorR, Float colorG, Float colorB, Float colorA))
+    DC_FUNCTION(0x137ee0, "SetPointLight__10CCharacterFPfffffff", int, CCharacter_SetPointLight, (Pointer<CCharacter> self, Pointer<Float> lightParams, Float nearDist, Float farDist, Float colorR, Float colorG, Float colorB, Float colorA))
     {
         for (int pointLight = 0; turn(pointLight < 2); pointLight++)
         {
             if (!self->pointLights[pointLight].active)
             {
                 self->pointLights[pointLight].active = 1;
-                sceVu0CopyVector(AddressOf(self, pointLights[pointLight]), a1);
-                self->pointLights[pointLight].positionW = a1[3].bits;
+                sceVu0CopyVector(AddressOf(self, pointLights[pointLight]), lightParams);
+                self->pointLights[pointLight].positionW = lightParams[3].bits;
                 self->pointLights[pointLight].nearDist = nearDist;
                 self->pointLights[pointLight].farDist = farDist;
                 self->pointLights[pointLight].colorR = colorR;
@@ -1193,25 +1193,25 @@ namespace dc::game
     }
 
     // CActionSeq::SetPos(float *): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
-    DC_FUNCTION(0x154fc0, "SetPos__10CActionSeqFPf", void, CActionSeq_SetPos, (Pointer<CActionSeq> self, Pointer<Float> a1))
+    DC_FUNCTION(0x154fc0, "SetPos__10CActionSeqFPf", void, CActionSeq_SetPos, (Pointer<CActionSeq> self, Pointer<Float> target))
     {
         Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
         if (!nextStep)
             return;
         nextStep->kind = 1;
-        sceVu0CopyVector(AddressOf(nextStep, params[0]), a1);
-        sceVu0CopyVector(AddressOf(self, lastTarget), a1);
+        sceVu0CopyVector(AddressOf(nextStep, params[0]), target);
+        sceVu0CopyVector(AddressOf(self, lastTarget), target);
         nextStep->frames = 0;
     }
 
     // CActionSeq::RotRefSeq(float *, float): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
-    DC_FUNCTION(0x155040, "RotRefSeq__10CActionSeqFPff", void, CActionSeq_RotRefSeq, (Pointer<CActionSeq> self, Pointer<Float> a1, Float params))
+    DC_FUNCTION(0x155040, "RotRefSeq__10CActionSeqFPff", void, CActionSeq_RotRefSeq, (Pointer<CActionSeq> self, Pointer<Float> target, Float params))
     {
         Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
         if (!nextStep)
             return;
         nextStep->kind = 4;
-        sceVu0CopyVector(AddressOf(nextStep, params[0]), a1);
+        sceVu0CopyVector(AddressOf(nextStep, params[0]), target);
         nextStep->params[3] = params;
         nextStep->frames = 0;
     }
@@ -1262,13 +1262,13 @@ namespace dc::game
     }
 
     // CActionSeq::SetRot(float *): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
-    DC_FUNCTION(0x1551e0, "SetRot__10CActionSeqFPf", void, CActionSeq_SetRot, (Pointer<CActionSeq> self, Pointer<Float> a1))
+    DC_FUNCTION(0x1551e0, "SetRot__10CActionSeqFPf", void, CActionSeq_SetRot, (Pointer<CActionSeq> self, Pointer<Float> angles))
     {
         Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
         if (!nextStep)
             return;
         nextStep->kind = 10;
-        sceVu0CopyVector(AddressOf(nextStep, params[0]), a1);
+        sceVu0CopyVector(AddressOf(nextStep, params[0]), angles);
         nextStep->frames = 0;
     }
 
@@ -1303,7 +1303,7 @@ namespace dc::game
     }
 
     // CActionSeq::MotionSeq(int, int, float, int): it calls CActionSeq::NextMotionSeq.
-    DC_FUNCTION(0x155300, "MotionSeq__10CActionSeqFiifi", void, CActionSeq_MotionSeq, (Pointer<CActionSeq> self, int params, int params2, Float params3, int a4))
+    DC_FUNCTION(0x155300, "MotionSeq__10CActionSeqFiifi", void, CActionSeq_MotionSeq, (Pointer<CActionSeq> self, int params, int params2, Float params3, int motionFlags))
     {
         Pointer<ActSeq> nextStep = CActionSeq_NextMotionSeq(self);
         if (!nextStep)
@@ -1313,7 +1313,7 @@ namespace dc::game
         nextStep->params[0].bits = params;
         nextStep->params[1].bits = params2;
         nextStep->params[2] = params3;
-        nextStep->params[3].bits = a4 & 4;
+        nextStep->params[3].bits = motionFlags & 4;
     }
 
     // CActionSeq::AnimeSeq(int, int, int, int): it calls CActionSeq::NextAnimeSeq.
@@ -1411,11 +1411,11 @@ namespace dc::game
     }
 
     // CNPCharacter::SetSeq(float *, float): it calls CNPCharacter::GetNextSeq, sceVu0CopyVector.
-    DC_FUNCTION(0x1563a0, "SetSeq__12CNPCharacterFPff", void, CNPCharacter_SetSeq, (Pointer<CNPCharacter> self, Pointer<Float> a1, Float speed2))
+    DC_FUNCTION(0x1563a0, "SetSeq__12CNPCharacterFPff", void, CNPCharacter_SetSeq, (Pointer<CNPCharacter> self, Pointer<Float> goal, Float speed2))
     {
         Pointer<NpcSeq> nextSeq = CNPCharacter_GetNextSeq(self);
         nextSeq->kind = 1;
-        sceVu0CopyVector(AddressOf(nextSeq, target), a1);
+        sceVu0CopyVector(AddressOf(nextSeq, target), goal);
         nextSeq->speed = speed2;
         nextSeq->speed2 = speed2;
         nextSeq->speed3 = speed2;
@@ -1496,31 +1496,31 @@ namespace dc::game
     }
 
     // CCharacter::SetPosition(CVector3<f>): it calls CCharacter::SetPosition.
-    DC_FUNCTION(0x139110, "SetPosition__10CCharacterF11CVector3<f>", int, CCharacter_SetPosition2, (Pointer<CCharacter> self, int a1))
+    DC_FUNCTION(0x139110, "SetPosition__10CCharacterF11CVector3<f>", int, CCharacter_SetPosition2, (Pointer<CCharacter> self, int pos))
     {
         Frame<0x20> frame;
         Pointer<FVector> vector(frame + 0x10);
-        Quad quad = *Pointer<Quad>(a1);
+        Quad quad = *Pointer<Quad>(pos);
         *vector.as<Quad>() = quad;
         CCharacter_SetPosition3(self, vector->x, vector->y, vector->z);
         return quad.low;
     }
 
     // CCharacter::SetRotation(CVector3<f>): it calls CCharacter::SetRotation.
-    DC_FUNCTION(0x139210, "SetRotation__10CCharacterF11CVector3<f>", int, CCharacter_SetRotation2, (Pointer<CCharacter> self, int a1))
+    DC_FUNCTION(0x139210, "SetRotation__10CCharacterF11CVector3<f>", int, CCharacter_SetRotation2, (Pointer<CCharacter> self, int angles))
     {
         Frame<0x20> frame;
         Pointer<FVector> vector(frame + 0x10);
-        Quad quad = *Pointer<Quad>(a1);
+        Quad quad = *Pointer<Quad>(angles);
         *vector.as<Quad>() = quad;
         CCharacter_SetRotation3(self, vector->x, vector->y, vector->z);
         return quad.low;
     }
 
     // CCharacter::LoadPackData(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *): a leaf (no calls).
-    DC_FUNCTION(0x1397f0, "LoadPackData__10CCharacterFPUiPcP14CDataAlloc2<1>P14CDataAlloc2<1>", int, CCharacter_LoadPackData, (Pointer<CCharacter> self, Pointer<int> readBuffer, Pointer<char> packNames, int a3, int a4))
+    DC_FUNCTION(0x1397f0, "LoadPackData__10CCharacterFPUiPcP14CDataAlloc2<1>P14CDataAlloc2<1>", int, CCharacter_LoadPackData, (Pointer<CCharacter> self, Pointer<int> readBuffer, Pointer<char> packNames, int alloc, int alloc2))
     {
-        return callAt<int>(self->vtable->loadPackDataAlloc3, self, readBuffer, packNames, a3, a3, a4);
+        return callAt<int>(self->vtable->loadPackDataAlloc3, self, readBuffer, packNames, alloc, alloc, alloc2);
     }
 
     // CCharacter::LoadPackData(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *, CDataAlloc2<1> *): it calls

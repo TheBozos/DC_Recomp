@@ -63,12 +63,12 @@ namespace dc::game
     }
 
     // ReflectionPlane(float *, float *, float *, float *): it calls DistPlanePoint, sceVu0ScaleVector, sceVu0SubVector.
-    DC_FUNCTION(0x123180, "ReflectionPlane__FPfPfPfPf", int, ReflectionPlane, (Pointer<Float> a0, Pointer<Float> a1, Pointer<Float> a2, Pointer<Float> delta))
+    DC_FUNCTION(0x123180, "ReflectionPlane__FPfPfPfPf", int, ReflectionPlane, (Pointer<Float> direction, Pointer<Float> hitPoint, Pointer<Float> origin, Pointer<Float> delta))
     {
         Frame<0x70> frame;
         Pointer<FVector> scaled(frame + 0x60);
-        sceVu0ScaleVector(scaled, a0, -(2.0f * DistPlanePoint(a0, a1, a2)));
-        sceVu0SubVector(delta, a1, a2);
+        sceVu0ScaleVector(scaled, direction, -(2.0f * DistPlanePoint(direction, hitPoint, origin)));
+        sceVu0SubVector(delta, hitPoint, origin);
         sceVu0SubVector(delta, delta, scaled);
         return 0x40000000;
     }

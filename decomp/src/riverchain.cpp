@@ -15,7 +15,7 @@ namespace dc::game
 {
     using namespace decomp;
 
-    DC_FUNCTION(0x16fd00, "CheckRiverChain__9CEditAreaFiiii", int, CEditArea_CheckRiverChain, (Pointer<CEditArea> self, int width, int height, int a3, int a4))
+    DC_FUNCTION(0x16fd00, "CheckRiverChain__9CEditAreaFiiii", int, CEditArea_CheckRiverChain, (Pointer<CEditArea> self, int width, int height, int goalX, int goalY))
     {
         World &w = world();
         if (width >= 0 && height >= 0 && width < 16 && height < 16 && !self->riverChecked[width][height])
@@ -29,8 +29,8 @@ namespace dc::game
             w.riverPartExtra = CEditArea_GetPartsExtra(self, width, height);
             if (w.riverPartExtra == 2 || w.riverPartExtra == 3 || w.riverPartExtra == 5)
             {
-                if ((width != a3 || height != a4) && !CEditArea_CheckRiverChain(self, width - 1, height, a3, a4) && !CEditArea_CheckRiverChain(self, width + 1, height, a3, a4) && !CEditArea_CheckRiverChain(self, width, height - 1, a3, a4))
-                    return CEditArea_CheckRiverChain(self, width, height + 1, a3, a4) != 0;
+                if ((width != goalX || height != goalY) && !CEditArea_CheckRiverChain(self, width - 1, height, goalX, goalY) && !CEditArea_CheckRiverChain(self, width + 1, height, goalX, goalY) && !CEditArea_CheckRiverChain(self, width, height - 1, goalX, goalY))
+                    return CEditArea_CheckRiverChain(self, width, height + 1, goalX, goalY) != 0;
                 return 1;
             }
         }
@@ -38,20 +38,20 @@ namespace dc::game
     }
 
     // CEditArea::PickUpPoly(CCPoly *, CBoxVu0): it calls CEditArea::GetPos, CEditArea::PickUpPoly.
-    DC_FUNCTION(0x16fa70, "PickUpPoly__9CEditAreaFP6CCPoly7CBoxVu0", int, CEditArea_PickUpPoly2, (Pointer<CEditArea> self, int a1, int a2))
+    DC_FUNCTION(0x16fa70, "PickUpPoly__9CEditAreaFP6CCPoly7CBoxVu0", int, CEditArea_PickUpPoly2, (Pointer<CEditArea> self, int collisionPoly, int boxCorners))
     {
         Frame<0xa0> frame;
         Pointer<uint32_t> values(frame + 0x60);
         Pointer<IntVector> cell(frame + 0x80);
-        Quad quad = *Pointer<Quad>(a2 + 16);
-        *values.as<Quad>() = *Pointer<Quad>(a2);
+        Quad quad = *Pointer<Quad>(boxCorners + 16);
+        *values.as<Quad>() = *Pointer<Quad>(boxCorners);
         *Pointer<Quad>(values.address + 16) = quad;
         CEditArea_GetPos(self, cell, asFloat(values[4]), asFloat(values[5]), asFloat(values[6]));
         int x = cell->x;
         int z = cell->z;
         CEditArea_GetPos(self, cell, asFloat(values[0]), asFloat(values[1]), asFloat(values[2]));
         int x2 = cell->x;
-        return CEditArea_PickUpPoly(self, a1, Rect(x - 1, z - 1, x2 - x + 2, cell->z - z + 2));
+        return CEditArea_PickUpPoly(self, collisionPoly, Rect(x - 1, z - 1, x2 - x + 2, cell->z - z + 2));
     }
 
     // CEditArea::ChainWorkClear(): a leaf (no calls).
@@ -94,21 +94,21 @@ namespace dc::game
     }
 
     // CEditArea::GetPartsRect(CRect<i> &, int *, int): it calls CEditArea::GetPartsID.
-    DC_FUNCTION(0x16fb50, "GetPartsRect__9CEditAreaFR8CRect<i>Pii", int, CEditArea_GetPartsRect, (Pointer<CEditArea> self, Pointer<IntRect> intRect, Pointer<int> a2, int a3))
+    DC_FUNCTION(0x16fb50, "GetPartsRect__9CEditAreaFR8CRect<i>Pii", int, CEditArea_GetPartsRect, (Pointer<CEditArea> self, Pointer<IntRect> intRect, Pointer<int> parts, int maxParts))
     {
         int count = 0;
         for (int width = intRect->x; turn(width < intRect->x + intRect->w); width++)
         {
             for (int height = intRect->y; turn(height < intRect->y + intRect->h); height++)
             {
-                if (count >= a3)
+                if (count >= maxParts)
                     break;
                 int partsID = CEditArea_GetPartsID(self, width, height);
                 if (partsID >= 0)
                 {
                     if (!count)
                     {
-                        a2[count] = partsID;
+                        parts[count] = partsID;
                         count++;
                     }
                     else
@@ -116,12 +116,12 @@ namespace dc::game
                         int flag = 0;
                         for (int i = 0; turn(i < count); i++)
                         {
-                            if (partsID == a2[i])
+                            if (partsID == parts[i])
                                 flag = 1;
                         }
                         if (!flag)
                         {
-                            a2[count] = partsID;
+                            parts[count] = partsID;
                             count++;
                         }
                     }

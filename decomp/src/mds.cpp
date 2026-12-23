@@ -114,11 +114,11 @@ namespace dc::game
                     {
                         for (;;)
                         {
-                            int n = *words;
-                            if (!n)
+                            int nameB = *words;
+                            if (!nameB)
                                 break;
                             loopTurned();
-                            if (FrameNameComp(AddressOf(frames + index, name), n))
+                            if (FrameNameComp(AddressOf(frames + index, name), nameB))
                             {
                                 attr2 = attr2 | 2 | 4;
                                 break;
@@ -131,11 +131,11 @@ namespace dc::game
                     {
                         for (;;)
                         {
-                            int n = *words;
-                            if (!n)
+                            int nameB = *words;
+                            if (!nameB)
                                 break;
                             loopTurned();
-                            if (FrameNameComp(AddressOf(frames + index, name), n))
+                            if (FrameNameComp(AddressOf(frames + index, name), nameB))
                             {
                                 attr2 |= 2;
                                 break;
@@ -322,11 +322,11 @@ namespace dc::game
     }
 
     // LoadMDSFileLOD(CFrameVu1 **, unsigned int **, CDataAlloc2<1> *, int): it calls LoadMDSFile.
-    DC_FUNCTION(0x126eb0, "LoadMDSFileLOD__FPP9CFrameVu1PPUiP14CDataAlloc2<1>i", void, LoadMDSFileLOD, (Pointer<int> out, Pointer<int> a1, int alloc, int attr))
+    DC_FUNCTION(0x126eb0, "LoadMDSFileLOD__FPP9CFrameVu1PPUiP14CDataAlloc2<1>i", void, LoadMDSFileLOD, (Pointer<int> out, Pointer<int> fileNames, int alloc, int attr))
     {
         for (int i = 0; turn(i < 4); i++)
         {
-            int file = a1[i];
+            int file = fileNames[i];
             if (!file)
                 out[i] = 0;
             else

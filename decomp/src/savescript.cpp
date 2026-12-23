@@ -36,8 +36,8 @@ namespace dc::game
     // int _SADD_TIME(RS_STACKDATA *, int): the script command that adds to the play time (AddNowTime).
     DC_FUNCTION(0x195b20, "_SADD_TIME__FP12RS_STACKDATAi", int, _SADD_TIME, (Pointer<ScriptStackData> args, int argCount))
     {
-        Float f = GetStackFloat(args);
-        CSaveData_AddNowTime(world().saveDataPtr, f);
+        Float hours = GetStackFloat(args);
+        CSaveData_AddNowTime(world().saveDataPtr, hours);
         return 1;
     }
 
@@ -53,8 +53,8 @@ namespace dc::game
     {
         if (argCount != 2)
             return 0;
-        int n = GetStackInt(args);
-        SetStack(args + 1, CSaveData_GetGameFlag(world().saveDataPtr, n));
+        int gameFlag = GetStackInt(args);
+        SetStack(args + 1, CSaveData_GetGameFlag(world().saveDataPtr, gameFlag));
         return 1;
     }
 
@@ -63,9 +63,9 @@ namespace dc::game
     {
         if (argCount != 2)
             return 0;
-        int n = GetStackInt(args);
-        int n2 = GetStackInt(args + 1);
-        CSaveData_SetGameFlag(world().saveDataPtr, n, n2);
+        int gameFlag = GetStackInt(args);
+        int on = GetStackInt(args + 1);
+        CSaveData_SetGameFlag(world().saveDataPtr, gameFlag, on);
         return 1;
     }
 
@@ -225,8 +225,8 @@ namespace dc::game
     // (GetGrdData).
     DC_FUNCTION(0x1954d0, "_SSET_REQUEST_EVENT_FLAG__FP12RS_STACKDATAi", int, _SSET_REQUEST_EVENT_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args) - 1;
-        Pointer<SaveGround> grdData = CSaveData_GetGrdData(world().saveDataPtr, n);
+        int groundNo = GetStackInt(args) - 1;
+        Pointer<SaveGround> grdData = CSaveData_GetGrdData(world().saveDataPtr, groundNo);
         if (!grdData)
             return 0;
         grdData->requestEvent = GetStackInt(args + 1);
@@ -264,8 +264,8 @@ namespace dc::game
     // int _SGET_REQUEST(RS_STACKDATA *, int): the script command that pushes a request's state (GetGrdData).
     DC_FUNCTION(0x195890, "_SGET_REQUEST__FP12RS_STACKDATAi", int, _SGET_REQUEST, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args) - 1;
-        Pointer<SaveGround> grdData = CSaveData_GetGrdData(world().saveDataPtr, n);
+        int groundNo = GetStackInt(args) - 1;
+        Pointer<SaveGround> grdData = CSaveData_GetGrdData(world().saveDataPtr, groundNo);
         if (!grdData)
         {
             SetStack(args + 1, 0);
@@ -630,10 +630,10 @@ namespace dc::game
     }
 
     // GetMes(int): a leaf (no calls).
-    DC_FUNCTION(0x18f990, "GetMes__Fi", Pointer<ClsMes>, GetMes, (int a0))
+    DC_FUNCTION(0x18f990, "GetMes__Fi", Pointer<ClsMes>, GetMes, (int windowNo))
     {
-        if (a0 >= 0 && a0 < 8)
-            return g_EdEventInfo->mesWin[a0];
+        if (windowNo >= 0 && windowNo < 8)
+            return g_EdEventInfo->mesWin[windowNo];
         return nullptr;
     }
 
@@ -1051,8 +1051,8 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x70);
         Pointer<FVector> vector2(frame + 0x80);
         Pointer<FVector> vector3(frame + 0x90);
-        int n = GetStackInt(args);
-        int n2 = GetStackInt(args + 1);
+        int animeNo = GetStackInt(args);
+        int handleNo = GetStackInt(args + 1);
         int type = GetStackInt(args + 2);
         int mode = GetStackInt(args + 3);
         *vector = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -1093,18 +1093,18 @@ namespace dc::game
                 vector3->z = 180.0f * vector3->z / 3.141592f;
             }
         }
-        init_obj_anime(n, n2, type, mode, vector, vector2, vector3);
+        init_obj_anime(animeNo, handleNo, type, mode, vector, vector2, vector3);
         return 1;
     }
 
     // _SITEM_GET(RS_STACKDATA *, int): it calls GetStackInt, GetAddAttachItem, EdGetItem.
     DC_FUNCTION(0x1950f0, "_SITEM_GET__FP12RS_STACKDATAi", int, _SITEM_GET, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = -1;
+        int itemCount = -1;
         int side = GetStackInt(args);
         if (GetAddAttachItem(side))
-            n = 3;
-        EdGetItem(side, 1, n);
+            itemCount = 3;
+        EdGetItem(side, 1, itemCount);
         return 1;
     }
 
@@ -1126,8 +1126,8 @@ namespace dc::game
     // _SET_WORK_FLAG(RS_STACKDATA *, int): it calls GetStackInt, SetWorkFlag.
     DC_FUNCTION(0x195220, "_SET_WORK_FLAG__FP12RS_STACKDATAi", int, _SET_WORK_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        return SetWorkFlag(n, GetStackInt(args + 1));
+        int flagNo = GetStackInt(args);
+        return SetWorkFlag(flagNo, GetStackInt(args + 1));
     }
 
     // _GET_WORK_FLAG(RS_STACKDATA *, int): it calls GetStackInt, GetWorkFlag, SetStack.

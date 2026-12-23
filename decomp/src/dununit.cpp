@@ -159,7 +159,7 @@ namespace dc::game
 
     // void SetNearLockOnTarget(int, int): the nearest monster in front locked on (dunLockOnSet, dunLockOnIndex), its
     // lock-on cursor (dunLockOnFrame) placed on it, grown (dunCursorScale 8.0f).
-    DC_OVERLAY_FUNCTION(dun, 0x1dc0160, "SetNearLockOnTarget__Fii", int, SetNearLockOnTarget, (int dunCursorTarget, int a1))
+    DC_OVERLAY_FUNCTION(dun, 0x1dc0160, "SetNearLockOnTarget__Fii", int, SetNearLockOnTarget, (int dunCursorTarget, int keepCurrent))
     {
         Frame<0x360> frame;
         Pointer<SetNearLockOnTargetFrame> setNearLockOnTargetFrame(frame + 0x0);
@@ -247,7 +247,7 @@ namespace dc::game
             setNearLockOnTargetFrame->candidates[candidate2] = -1;
         }
         int sorted;
-        if (!a1)
+        if (!keepCurrent)
         {
             if (candidate == 1)
                 sorted = setNearLockOnTargetFrame->sorted[0];
@@ -269,7 +269,7 @@ namespace dc::game
             LockOffTargte();
             return 0;
         }
-        if (w.dunLockOnIndex == sorted && !a1)
+        if (w.dunLockOnIndex == sorted && !keepCurrent)
             return candidate;
         if (sorted != -1)
         {

@@ -127,12 +127,12 @@ namespace dc::game
         Pointer<SpriteRgba> spriteRgba2(frame + 0x33c);
         Pointer<int> out(frame + 0x340);
         Pointer<int> out2(frame + 0x344);
-        Pointer<int> value(frame + 0x348);
-        Pointer<int> value2(frame + 0x34c);
-        Pointer<int> value3(frame + 0x350);
-        Pointer<int> value4(frame + 0x354);
-        Pointer<int> value5(frame + 0x358);
-        Pointer<int> value6(frame + 0x35c);
+        Pointer<int> y4(frame + 0x348);
+        Pointer<int> value(frame + 0x34c);
+        Pointer<int> height(frame + 0x350);
+        Pointer<int> y5(frame + 0x354);
+        Pointer<int> value2(frame + 0x358);
+        Pointer<int> height2(frame + 0x35c);
         if (!info)
             return;
         *spriteRgba = {128, 128, 128, 0};
@@ -154,15 +154,15 @@ namespace dc::game
             int number = info->number;
             for (int digits = GetNumberKeta(number); turn(digits > 0); digits--)
             {
-                *value = n;
+                *y4 = n;
                 int w = values[2];
                 x2 -= w - 1;
                 int u = values[0] + w * (number % 10);
-                *value2 = values[1];
-                *value3 = values[3];
-                MenuTextureClip(value, value2, value3, 0, 448);
-                int h = *value3;
-                DrawMenu2DSprite3(world().saveTexture, Rect(x2, *value, w, h - 1), Rect(u, *value2, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+                *value = values[1];
+                *height = values[3];
+                MenuTextureClip(y4, value, height, 0, 448);
+                int h = *height;
+                DrawMenu2DSprite3(world().saveTexture, Rect(x2, *y4, w, h - 1), Rect(u, *value, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
                 number /= 10;
             }
         }
@@ -212,15 +212,15 @@ namespace dc::game
         int quests = info->questSum;
         for (int digits = GetNumberKeta(quests); turn(digits > 0); digits--)
         {
-            *value4 = y2;
+            *y5 = y2;
             int w = values[2];
             x2 -= w - 1;
             int u = values[0] + w * (quests % 10);
-            *value5 = values[1];
-            *value6 = values[3];
-            MenuTextureClip(value4, value5, value6, 0, 448);
-            int h = *value6;
-            DrawMenu2DSprite3(world().saveTexture, Rect(x2, *value4, w, h - 1), Rect(u, *value5, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+            *value2 = values[1];
+            *height2 = values[3];
+            MenuTextureClip(y5, value2, height2, 0, 448);
+            int h = *height2;
+            DrawMenu2DSprite3(world().saveTexture, Rect(x2, *y5, w, h - 1), Rect(u, *value2, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
             quests /= 10;
         }
         // The dungeon's map icon: its cell from the 0x294070 table (one of 15 halves by the saved dungeon).
@@ -270,7 +270,7 @@ namespace dc::game
     // into place (a board each, or an empty one; not while the card is being formatted or checked), the message
     // window placed by the step (and the card's function), the cursor breathing over the chosen slot, and the
     // step's buttons or the main menu's icon.
-    DC_FUNCTION(0x2203d0, "DrawMenuSave__FPc", void, DrawMenuSave, (Pointer<char> a0))
+    DC_FUNCTION(0x2203d0, "DrawMenuSave__FPc", void, DrawMenuSave, (Pointer<char> unused2))
     {
         Frame<0x100> frame;
         Pointer<uint32_t> values(frame + 0x70);
@@ -468,11 +468,11 @@ namespace dc::game
     // data read in the background (StartReadBG, LoadFileBGMenuData), the card access (CMemoryCardAccess::InitForMC),
     // the pad's repeat and menu mode; from the editor (EditSave) the config's (CSaveData::GetConfigData) read flag
     // (saveMenuConfigRead: the screen's mode 0x1DA8AD0 was 2), the mode 2, the card's function.
-    DC_FUNCTION(0x21fb10, "InitMenuSave__FiiP1", void, InitMenuSave, (int mode, int textureId, int a2))
+    DC_FUNCTION(0x21fb10, "InitMenuSave__FiiP1", void, InitMenuSave, (int mode, int textureId, int buffer))
     {
         World &w = world();
-        int readBuffer = a2;
-        if (!a2)
+        int readBuffer = buffer;
+        if (!buffer)
             readBuffer = w.readBuffer;
         int aligned = MenuCalcBufAlignment(readBuffer);
         w.saveMenu.mode = mode;
@@ -713,7 +713,7 @@ namespace dc::game
     DC_FUNCTION(0x222410, "GetSaveMenuMsgNo__Fv", int, GetSaveMenuMsgNo, ())
     {
         World &w = world();
-        int n = 0;
+        int result = 0;
         int funcNo = CMemoryCardAccess_GetFuncNo(g_McAccess);
         switch (funcNo)
         {
@@ -721,14 +721,14 @@ namespace dc::game
         {
             int step = w.saveMenu.step;
             if (step == 15 || step == 13 || step == 10 || step == 7 || step == 8 || step == 4)
-                n = 255;
+                result = 255;
             [[fallthrough]];
         }
         case 1:
         {
             int step = w.saveMenu.step;
             if (uint32_t(step) >= 26)
-                return n;
+                return result;
             jumpTable();
             switch (step)
             {
@@ -742,7 +742,7 @@ namespace dc::game
             case 13:
             case 15:
             case 18:
-                return n;
+                return result;
             case 2:
                 return 250;
             case 3:
@@ -757,7 +757,7 @@ namespace dc::game
             {
                 int message = w.saveMenu.message;
                 if (uint32_t(message) >= 13)
-                    return n;
+                    return result;
                 jumpTable();
                 switch (message)
                 {
@@ -765,7 +765,7 @@ namespace dc::game
                 case 3:
                 case 4:
                 case 5:
-                    return n;
+                    return result;
                 case 1:
                     return 253;
                 case 2:
@@ -819,7 +819,7 @@ namespace dc::game
     }
 
     // GetSaveBoardAlphaInfo(int, int, int &, int &, int): a leaf (no calls).
-    DC_FUNCTION(0x222940, "GetSaveBoardAlphaInfo__FiiRiRii", void, GetSaveBoardAlphaInfo, (int y, int a1, Pointer<int> out, Pointer<int> out2, int alpha))
+    DC_FUNCTION(0x222940, "GetSaveBoardAlphaInfo__FiiRiRii", void, GetSaveBoardAlphaInfo, (int y, int height, Pointer<int> out, Pointer<int> out2, int alpha))
     {
         if (y < 0)
             *out = 0;
@@ -831,7 +831,7 @@ namespace dc::game
             *out = ((448 - y) * alpha) >> 7;
         else
             *out = 0;
-        int n = y + a1;
+        int n = y + height;
         if (n < 0)
         {
             *out2 = 0;

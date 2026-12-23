@@ -119,7 +119,7 @@ namespace dc::game
     }
 
     // void CMonstorUnit::SetupBaseModel(int, int, int, CDataAlloc2<1> *): a monster's base model set up.
-    DC_FUNCTION(0x1dfe90, "SetupBaseModel__12CMonstorUnitFiiiP14CDataAlloc2<1>", int, CMonstorUnit_SetupBaseModel, (Pointer<CMonstorUnit> self, int baseModel, int a2, int textureGroup, Pointer<CDataAlloc2> dataAlloc))
+    DC_FUNCTION(0x1dfe90, "SetupBaseModel__12CMonstorUnitFiiiP14CDataAlloc2<1>", int, CMonstorUnit_SetupBaseModel, (Pointer<CMonstorUnit> self, int baseModel, int monstorNo, int textureGroup, Pointer<CDataAlloc2> dataAlloc))
     {
         Frame<0x150> frame;
         Pointer<char> file(frame + 0xa0);
@@ -128,7 +128,7 @@ namespace dc::game
         World &w = world();
         CFrameAttr_construct(frameAttributes);
         frameAttributes->renderByte = 1;
-        sprintf(file, "dun/monstor/%s.chr", MonstorTable + a2, textureGroup, dataAlloc);
+        sprintf(file, "dun/monstor/%s.chr", MonstorTable + monstorNo, textureGroup, dataAlloc);
         LoadFile(file, w.readBuffer, 0);
         wait_now_loading_vsync();
         CCharacter_InitializeTexAnime(AddressOf(self, baseModels[baseModel]), MonsterTexAnim, 320);
@@ -137,9 +137,9 @@ namespace dc::game
         SetFrameAttr(self->baseModels[baseModel].charas[0].rootFrame, 1);
         for (int partName = 0; turn(partName < 3); partName++)
         {
-            if (MonstorTable[a2].partNames[partName].name[0])
+            if (MonstorTable[monstorNo].partNames[partName].name[0])
             {
-                sprintf(file, "dun/monstor/%s.chr", AddressOf(MonstorTable + a2, modelName.name[(partName + 1) * 16]));
+                sprintf(file, "dun/monstor/%s.chr", AddressOf(MonstorTable + monstorNo, modelName.name[(partName + 1) * 16]));
                 LoadFile(file, w.readBuffer, 0);
                 wait_now_loading_vsync();
                 self->baseModels[baseModel].charas[partName + 1].vtable->loadPackData(AddressOf(self, baseModels[baseModel].charas[partName + 1]), w.readBuffer, "info.cfg", dataAlloc, dataAlloc);
@@ -147,17 +147,17 @@ namespace dc::game
                 SetFrameAttr(self->baseModels[baseModel].charas[partName + 1].rootFrame, 1);
             }
         }
-        sprintf(file, "dun/monstor/%s.stb", AddressOf(MonstorTable + a2, scriptName));
+        sprintf(file, "dun/monstor/%s.stb", AddressOf(MonstorTable + monstorNo, scriptName));
         LoadFile(file, w.readBuffer, fileSize);
         wait_now_loading_vsync();
         self->baseData[baseModel] = dataAlloc->base + (dataAlloc->used << 4);
         CDataAlloc2_1_Alloc(dataAlloc, (((fileSize->size >> 6) + 1) << 6) >> 4);
         memcpy(self->baseData[baseModel], w.readBuffer, fileSize->size);
-        memcpy(AddressOf(self, params[baseModel]), MonstorTable + a2, 156);
+        memcpy(AddressOf(self, params[baseModel]), MonstorTable + monstorNo, 156);
         int partCount = 2;
-        if (MonstorTable[a2].rank == 2)
+        if (MonstorTable[monstorNo].rank == 2)
             partCount = 6;
-        int shot = MonstorTable[a2].shot;
+        int shot = MonstorTable[monstorNo].shot;
         if (shot != -1)
         {
             int eFFECT_PACK_Entry = CSHOT_EFFECT_PACK_Entry(w.dunMonsterData, BtEntryEffectTbl->effects[shot], w.readBuffer, textureGroup, dataAlloc, partCount);
@@ -166,7 +166,7 @@ namespace dc::game
             else
                 self->params[baseModel].shot = eFFECT_PACK_Entry;
         }
-        shot = MonstorTable[a2].shot2;
+        shot = MonstorTable[monstorNo].shot2;
         if (shot != -1)
         {
             int eFFECT_PACK_Entry = CSHOT_EFFECT_PACK_Entry(w.dunMonsterData, BtEntryEffectTbl->effects[shot], w.readBuffer, textureGroup, dataAlloc, partCount);
@@ -182,7 +182,7 @@ namespace dc::game
 
     // void CMonstorUnit::Step(int): the monsters' frame: their moves, attacks, deaths and drops. The ABS gain's
     // instruction (0x1DF2A0) stays the port's cheats' hook.
-    DC_FUNCTION(0x1dd540, "Step__12CMonstorUnitFi", void, CMonstorUnit_Step, (Pointer<CMonstorUnit> self, int a1))
+    DC_FUNCTION(0x1dd540, "Step__12CMonstorUnitFi", void, CMonstorUnit_Step, (Pointer<CMonstorUnit> self, int stopped))
     {
         Frame<0x180> frame;
         Pointer<FVector> position(frame + 0x90);
@@ -201,7 +201,7 @@ namespace dc::game
         Pointer<FVector> out6(frame + 0x170);
         World &w = world();
         CMonstorUnit_CheckViewLevel(self);
-        if (a1)
+        if (stopped)
         {
             self->stepHeld = 1;
             return;
@@ -674,7 +674,7 @@ namespace dc::game
         Pointer<FVector> direction3(frame + 0x250);
         Pointer<FVector> direction4(frame + 0x260);
         World &w = world();
-        int n = 0;
+        int result = 0;
         int flag = 0;
         if (self->slots[self->currentUnit].stopTimer <= 0)
         {
@@ -785,12 +785,12 @@ namespace dc::game
                 currentUnit = self->currentUnit;
                 Float maxLife = 0.1f * Float(self->slots[currentUnit].maxLife);
                 self->slots[currentUnit].life -= fptosi(maxLife);
-                n = 1;
+                result = 1;
                 if (self->slots[self->currentUnit].life <= 0)
                 {
                     self->slots[self->currentUnit].life = 0;
                     self->liveCount--;
-                    n = 2;
+                    result = 2;
                     CDngStatusData_AddKills(w.dunStatus);
                 }
                 currentUnit = self->currentUnit;
@@ -802,7 +802,7 @@ namespace dc::game
         }
         currentUnit = self->currentUnit;
         if (self->slots[currentUnit].muteki > 0)
-            return n;
+            return result;
         self->slots[currentUnit].wordE4 = 0;
         int area = 0;
         int entry;
@@ -810,7 +810,7 @@ namespace dc::game
         for (;; area++)
         {
             if (area >= 16)
-                return n;
+                return result;
             loopTurned();
             currentUnit = self->currentUnit;
             if (self->work[currentUnit].used[area])
@@ -958,16 +958,16 @@ namespace dc::game
         }
         if (!w.dunCollision->entries[entry].tagKind || w.dunCollision->entries[entry].tagKind == 2 || w.dunCollision->entries[entry].tagKind == 4)
             SwordDmgCheck1.from(0x1db390, entry * 160)(1.0f, self->slots[self->currentUnit].weaponWear);
-        n = 1;
+        result = 1;
         int flag2 = 0;
         if (!w.dunNumber && w.dunStatus->floor == 14)
             flag2 = 1;
         if ((w.dunNumber != 5 || w.dunStatus->floor != 24) && !flag2)
         {
             if (tagKind == 5 && w.dunCollision->entries[entry].tagId == 6)
-                n = 0;
+                result = 0;
             if (tagKind == 1)
-                n = 0;
+                result = 0;
         }
         dunCollision2 = w.dunCollision;
         if (dunCollision2->entries[entry].kickBackKind == 2)
@@ -999,7 +999,7 @@ namespace dc::game
         if (int(kind.address) < 5)
         {
             int weaponSlots = w.dunStatus->weaponSlots[tagKind];
-            Float f = Float(Pointer<WeaponHave>(w.dunStatus->charaWeapons[tagKind].weapons[weaponSlots].element)->elementValues[int(AddressOf(w.dunStatus, charaWeapons[tagKind].weapons[weaponSlots]).address)]);
+            Float charge = Float(Pointer<WeaponHave>(w.dunStatus->charaWeapons[tagKind].weapons[weaponSlots].element)->elementValues[int(AddressOf(w.dunStatus, charaWeapons[tagKind].weapons[weaponSlots]).address)]);
             if (!w.monDmgStaticSet)
             {
                 w.monDmgStatic = 0;
@@ -1007,7 +1007,7 @@ namespace dc::game
             }
             Pointer<FMatrix> anchor = AddressOf(self, work[self->currentUnit].pos[area]).as<FMatrix>();
             int monDmgStatic = w.monDmgStatic;
-            CWeaponElement_Set(CWeaponElFx + monDmgStatic * 1984, anchor, anchor, f, kind.address, self->slots[self->currentUnit].radius);
+            CWeaponElement_Set(CWeaponElFx + monDmgStatic * 1984, anchor, anchor, charge, kind.address, self->slots[self->currentUnit].radius);
             monDmgStatic = w.monDmgStatic;
             if (monDmgStatic >= 3)
                 w.monDmgStatic = 0;
@@ -1153,9 +1153,9 @@ namespace dc::game
             f *= 0.01f * Float(self->slots[int(currentUnit2)].otherDmgRate);
         if (f <= 0.0f)
             f = 0.0f;
-        int n2 = fptosi(f);
-        int i = n2;
-        if (f - Float(n2) > 0.0f)
+        int n = fptosi(f);
+        int i = n;
+        if (f - Float(n) > 0.0f)
             i++;
         if (self->work[int(currentUnit2)].hitStatus & 1024 && f >= 100.0f)
         {
@@ -1183,7 +1183,7 @@ namespace dc::game
             self->slots[currentUnit].killedBy = tagKind;
             self->slots[self->currentUnit].life = 0;
             self->liveCount--;
-            n = 2;
+            result = 2;
             CDngStatusData_AddKills.from(0x1dc484, self.address, tagKind)(w.dunStatus);
             if (self->slots[self->currentUnit].killEvent != -1)
                 self->slots[self->currentUnit].killEventDone = 1;
@@ -1212,9 +1212,9 @@ namespace dc::game
         }
         if (w.dunCollision->entries[entry].targetMask != 3)
             w.dunCollision->used[entry] = 0;
-        if (n == 2)
+        if (result == 2)
             return 2;
-        return n;
+        return result;
     }
 
     // int CRandomItem::CheckPosition(): whether a random item's place is free.
@@ -1421,7 +1421,7 @@ namespace dc::game
 
     // int CMonstorUnit::SetupViewMonstor(int, float *, int): the monsters in view of a point set up (their distance and
     // angle, the active character's reach).
-    DC_FUNCTION(0x1e02b0, "SetupViewMonstor__12CMonstorUnitFiPfi", void, CMonstorUnit_SetupViewMonstor, (Pointer<CMonstorUnit> self, int baseModel, Pointer<FVector> vector, int half0F6))
+    DC_FUNCTION(0x1e02b0, "SetupViewMonstor__12CMonstorUnitFiPfi", void, CMonstorUnit_SetupViewMonstor, (Pointer<CMonstorUnit> self, int baseModel, Pointer<FVector> vector, int killEvent))
     {
         World &w = world();
         self->currentUnit = -1;
@@ -1603,7 +1603,7 @@ namespace dc::game
         self->slots[self->currentUnit].otherDmgRate = uint16_t(self->params[baseModel].otherDmgRate);
         self->slots[self->currentUnit].statusChance = uint16_t(self->params[baseModel].half086);
         self->slots[self->currentUnit].item0E0 = uint16_t(self->params[baseModel].item088);
-        self->slots[self->currentUnit].killEvent = half0F6;
+        self->slots[self->currentUnit].killEvent = killEvent;
         self->slots[self->currentUnit].pushScale = self->params[baseModel].pushScale;
         for (int i = 0; turn(i < 16); i++)
         {
@@ -1637,7 +1637,7 @@ namespace dc::game
 
     // int CMonstorUnit::MoveCheck(float *, float *, int): a move checked against the monsters (the player's, by the
     // cheats' hook too).
-    DC_FUNCTION(0x1dc820, "MoveCheck__12CMonstorUnitFPfPfi", void, CMonstorUnit_MoveCheck, (Pointer<CMonstorUnit> self, Pointer<Float> a1, Pointer<FVector> vector, int dunTarget))
+    DC_FUNCTION(0x1dc820, "MoveCheck__12CMonstorUnitFPfPfi", void, CMonstorUnit_MoveCheck, (Pointer<CMonstorUnit> self, Pointer<Float> dataSlotPos, Pointer<FVector> vector, int dunTarget))
     {
         Frame<0x150> frame;
         Pointer<UnitMoveCheckFrame> unitMoveCheckFrame(frame + 0x0);
@@ -1649,7 +1649,7 @@ namespace dc::game
         Pointer<FVector> direction2(frame + 0x100);
         Pointer<FVector> vector4(frame + 0x110);
         Pointer<FVector> vector5(frame + 0x120);
-        sceVu0CopyVector(vector2, a1);
+        sceVu0CopyVector(vector2, dataSlotPos);
         vector3->x = vector2->x + vector->x;
         vector3->y = vector2->y + vector->y;
         vector3->z = vector2->z + vector->z;
@@ -1832,7 +1832,7 @@ namespace dc::game
     }
 
     // void CMonstorUnit::DrawMapSymbol(float *): the dungeon's monsters drawn on the minimap.
-    DC_FUNCTION(0x1d7aa0, "DrawMapSymbol__12CMonstorUnitFPf", void, CMonstorUnit_DrawMapSymbol, (Pointer<CMonstorUnit> self, Pointer<Float> a1))
+    DC_FUNCTION(0x1d7aa0, "DrawMapSymbol__12CMonstorUnitFPf", void, CMonstorUnit_DrawMapSymbol, (Pointer<CMonstorUnit> self, Pointer<Float> unused))
     {
         Frame<0x80> frame;
         Pointer<FVector> position(frame + 0x50);
@@ -1877,13 +1877,13 @@ namespace dc::game
 
     // CMainItemModel::SetThrowModel(int, float *, float *): it calls CMainItemModel::GetFreeModelNo, sceVu0CopyVector,
     // CFrame::SetPosition, CFrame::SetRotation.
-    DC_FUNCTION(0x1d49c0, "SetThrowModel__14CMainItemModelFiPfPf", void, CMainItemModel_SetThrowModel, (Pointer<CMainItemModel> self, int cashe, Pointer<Float> a2, Pointer<Float> a3))
+    DC_FUNCTION(0x1d49c0, "SetThrowModel__14CMainItemModelFiPfPf", void, CMainItemModel_SetThrowModel, (Pointer<CMainItemModel> self, int cashe, Pointer<Float> position, Pointer<Float> velocity))
     {
         int freeModelNo = CMainItemModel_GetFreeModelNo(self);
         self->states[freeModelNo] = 2;
-        sceVu0CopyVector(AddressOf(self, throwVecs[freeModelNo]), a3);
+        sceVu0CopyVector(AddressOf(self, throwVecs[freeModelNo]), velocity);
         Pointer<ItemModelFrame> itemModelFrame = AddressOf(self, frames[freeModelNo]);
-        CFrame_SetPosition(itemModelFrame, a2);
+        CFrame_SetPosition(itemModelFrame, position);
         CFrame_SetRotation(itemModelFrame, 1.5707964f, 0.0f, 0.0f);
         self->throwTimers[freeModelNo] = 0;
         self->cashes[freeModelNo] = self->cashes[cashe];
@@ -1968,14 +1968,14 @@ namespace dc::game
     }
 
     // CWeaponEffect::InitSet(CFrame *, char *, char *): it calls CFrame::SearchFrame.
-    DC_FUNCTION(0x1d65c0, "InitSet__13CWeaponEffectFP6CFramePcPc", void, CWeaponEffect_InitSet, (Pointer<CWeaponEffect> self, Pointer<CFrame> frame2, Pointer<char> a2, Pointer<char> a3))
+    DC_FUNCTION(0x1d65c0, "InitSet__13CWeaponEffectFP6CFramePcPc", void, CWeaponEffect_InitSet, (Pointer<CWeaponEffect> self, Pointer<CFrame> frame2, Pointer<char> rootFrameName, Pointer<char> tipFrameName))
     {
         self->frameB = nullptr;
         self->frameA = nullptr;
         if (!frame2)
             return;
-        self->frameA = CFrame_SearchFrame(frame2, a2);
-        self->frameB = CFrame_SearchFrame(frame2, a3);
+        self->frameA = CFrame_SearchFrame(frame2, rootFrameName);
+        self->frameB = CFrame_SearchFrame(frame2, tipFrameName);
     }
 
     // CWeaponEffect::Set(int, float, float): it calls CFrame::GetWorldPosition.
@@ -2203,12 +2203,12 @@ namespace dc::game
     }
 
     // CRandomItem::Set(float *, int, int, int): it calls CRandomItem::CheckID, sceVu0CopyVector.
-    DC_FUNCTION(0x1d71f0, "Set__11CRandomItemFPfiii", void, CRandomItem_Set, (Pointer<CRandomItem> self, Pointer<Float> a1, int kinds, int amounts, int itemNos))
+    DC_FUNCTION(0x1d71f0, "Set__11CRandomItemFPfiii", void, CRandomItem_Set, (Pointer<CRandomItem> self, Pointer<Float> pos, int kinds, int amounts, int itemNos))
     {
         int iD = CRandomItem_CheckID(self);
         if (iD == -1)
             return;
-        sceVu0CopyVector(AddressOf(self, places[iD]), a1);
+        sceVu0CopyVector(AddressOf(self, places[iD]), pos);
         self->places[iD].y += 1.75f;
         self->kinds[iD] = kinds;
         self->amounts[iD] = amounts;
@@ -2294,7 +2294,7 @@ namespace dc::game
     }
 
     // CStealItem::Set(float *, int): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x1d7520, "Set__10CStealItemFPfi", void, CStealItem_Set, (Pointer<CStealItem> self, Pointer<Float> a1, int item))
+    DC_FUNCTION(0x1d7520, "Set__10CStealItemFPfi", void, CStealItem_Set, (Pointer<CStealItem> self, Pointer<Float> dropPos, int item))
     {
         int n = -1;
         for (int i = 0; turn(i < 8); i++)
@@ -2307,8 +2307,8 @@ namespace dc::game
         }
         if (n == -1)
             return;
-        sceVu0CopyVector(AddressOf(self, pos[n]), a1);
-        self->baseY[n] = a1[1];
+        sceVu0CopyVector(AddressOf(self, pos[n]), dropPos);
+        self->baseY[n] = dropPos[1];
         self->state[n] = 0;
         self->speed[n] = 0.5f;
         self->phase[n] = 0.0f;
@@ -2424,7 +2424,7 @@ namespace dc::game
     // CMonstorUnit::ArrangementPos(CDungeonMap *, int, int, int): it calls SearchiDoPutArea,
     // CDungeonMap::CheckTreasureBox, CDungeonMap::CheckAtra, CDungeonMap::CheckTrapCircle, DistVector, rand, fptosi,
     // CMonstorUnit::SetupViewMonstor and others.
-    DC_FUNCTION(0x1d7fc0, "ArrangementPos__12CMonstorUnitFP11CDungeonMapiii", void, CMonstorUnit_ArrangementPos, (Pointer<CMonstorUnit> self, Pointer<DngMap> dngMap, int setting, int setting2, int a4))
+    DC_FUNCTION(0x1d7fc0, "ArrangementPos__12CMonstorUnitFP11CDungeonMapiii", void, CMonstorUnit_ArrangementPos, (Pointer<CMonstorUnit> self, Pointer<DngMap> dngMap, int setting, int setting2, int unused))
     {
         Frame<0xf0> frame;
         Pointer<FVector> vector(frame + 0xa0);
@@ -2617,7 +2617,7 @@ namespace dc::game
 
     // set3DCellModel(float *, char *, float, int, int, int, int): it calls CTextureManager::GetTexture,
     // MGRotTransPers3DSprite, set3DSprite.
-    DC_FUNCTION(0x1d92f0, "set3DCellModel__FPfPcfiiii", void, set3DCellModel, (Pointer<Float> pos, Pointer<char> name, Float a2, int x, int y, int w, int h))
+    DC_FUNCTION(0x1d92f0, "set3DCellModel__FPfPcfiiii", void, set3DCellModel, (Pointer<Float> pos, Pointer<char> name, Float size, int x, int y, int w, int h))
     {
         Frame<0xd0> frame;
         Pointer<IntVector> intVector(frame + 0x80);
@@ -2626,7 +2626,7 @@ namespace dc::game
         Pointer<IntVector> intVector4(frame + 0xb0);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, name, -1);
         pos[3] = 1.0f;
-        if (MGRotTransPers3DSprite(intVector, intVector4, pos, a2, a2 / 2.0f, 0) != 1)
+        if (MGRotTransPers3DSprite(intVector, intVector4, pos, size, size / 2.0f, 0) != 1)
             return;
         *intVector2 = {intVector4->x, intVector->y, intVector->z};
         *intVector3 = {intVector->x, intVector4->y, intVector4->z};
@@ -2634,11 +2634,11 @@ namespace dc::game
     }
 
     // InitBee(CFrame *, int): it calls CFrame::GetFrameNum, printf, rand, fptosi.
-    DC_FUNCTION(0x1d9420, "InitBee__FP6CFramei", void, InitBee, (Pointer<CFrameVu1> frames, int a1))
+    DC_FUNCTION(0x1d9420, "InitBee__FP6CFramei", void, InitBee, (Pointer<CFrameVu1> frames, int beeCount))
     {
         int frameNum = CFrame_GetFrameNum(frames);
         printf("bee num = %d\n", frameNum);
-        for (int i = 0; turn(i < frameNum * a1); i++)
+        for (int i = 0; turn(i < frameNum * beeCount); i++)
         {
             BeeTbl[i].frame = 6.0f * Float(rand()) / 2.1474836e+09f;
             BeeTbl[i].row = fptosi(2.0f * Float(rand()) / 2.1474836e+09f);
@@ -2650,7 +2650,7 @@ namespace dc::game
 
     // DrawBee(CFrame *, int): it calls CFrame::GetFrameNum, MGSetGsZBUF, setAlphaFlag, CFrame::GetLWMatrix,
     // sceVu0InterVectorXYZ, fptosi, set3DCellModel, MGSetGsALPHA.
-    DC_FUNCTION(0x1d9590, "DrawBee__FP6CFramei", void, DrawBee, (Pointer<CFrameVu1> frames, int a1))
+    DC_FUNCTION(0x1d9590, "DrawBee__FP6CFramei", void, DrawBee, (Pointer<CFrameVu1> frames, int beeCount))
     {
         Frame<0x130> frame;
         Pointer<FMatrix> lWMatrix(frame + 0x90);
@@ -2676,9 +2676,9 @@ namespace dc::game
         {
             CFrame_GetLWMatrix(frames + i2, lWMatrix);
             CFrame_GetLWMatrix(frames[i2].parent, lWMatrix2);
-            for (int i3 = 0; turn(i3 < a1); i3++)
+            for (int i3 = 0; turn(i3 < beeCount); i3++)
             {
-                sceVu0InterVectorXYZ(position, vector2, vector, 1.0f / Float(a1) * Float(i3));
+                sceVu0InterVectorXYZ(position, vector2, vector, 1.0f / Float(beeCount) * Float(i3));
                 position->w = 1.0f;
                 int n = fptosi(BeeTbl[i].frame);
                 int y = BeeTbl[i].row << 6;
@@ -2723,27 +2723,27 @@ namespace dc::game
     {
         if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 71)
             return -1;
-        int n = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
+        int result = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
         int flag = 0;
-        int n2 = 0;
+        int n = 0;
         for (int i = 1; turn(i < 5); i++)
         {
-            if (self->slots[self->currentUnit].halves02A[n2] < self->slots[self->currentUnit].halves02A[i])
+            if (self->slots[self->currentUnit].halves02A[n] < self->slots[self->currentUnit].halves02A[i])
             {
-                n2 = i;
+                n = i;
                 flag = 1;
             }
         }
-        if (n < 30 && flag)
+        if (result < 30 && flag)
         {
-            n = n2 + 81;
-            if (n >= 81 && n < 86)
-                return n;
+            result = n + 81;
+            if (result >= 81 && result < 86)
+                return result;
             return -1;
         }
-        n = self->slots[self->currentUnit].modelKind + 111;
-        if (n >= 111 && n < 121)
-            return n;
+        result = self->slots[self->currentUnit].modelKind + 111;
+        if (result >= 111 && result < 121)
+            return result;
         return -1;
     }
 

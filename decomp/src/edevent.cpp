@@ -288,7 +288,7 @@ namespace dc::game
     // the pad's auto repeat and menu mode off). The projection and the background colour (by the fog's) set each time;
     // the camera follows the script's targets (0x2A2A38..0x2A2A44: characters by their height scaled, map objects by
     // their world position). The result: 1 once the event ended.
-    DC_FUNCTION(0x197ad0, "EdEventMode__FP13CCameraFollowi", int, EdEventMode, (Pointer<CCameraFollow> camera2, int a1))
+    DC_FUNCTION(0x197ad0, "EdEventMode__FP13CCameraFollowi", int, EdEventMode, (Pointer<CCameraFollow> camera2, int unused))
     {
         Frame<0x160> frame;
         Pointer<FVector> pos(frame + 0x60);
@@ -1053,7 +1053,7 @@ namespace dc::game
     // EdGetEvent(ED_EVENT_POINT *, int, ED_EVENT_PARAM *, float *, float *, float): it calls CheckEventPoint,
     // sceVu0CopyVector, CEditGround::GetPartsObject, GetPosRot, sceVu0SubVector, DistVector, AngleCmp, AngleLimit and
     // others.
-    DC_FUNCTION(0x184350, "EdGetEvent__FP14ED_EVENT_POINTiP14ED_EVENT_PARAMPfPff", int, EdGetEvent, (Pointer<EdEventPoint> edEventPoint, int eventPointsNum, Pointer<EdEventParam> edEventParam, Pointer<Float> a3, Pointer<Float> a4, Float now))
+    DC_FUNCTION(0x184350, "EdGetEvent__FP14ED_EVENT_POINTiP14ED_EVENT_PARAMPfPff", int, EdGetEvent, (Pointer<EdEventPoint> edEventPoint, int eventPointsNum, Pointer<EdEventParam> edEventParam, Pointer<Float> position, Pointer<Float> angles, Float now))
     {
         Frame<0x140> frame;
         Pointer<FVector> local(frame + 0xa0);
@@ -1095,16 +1095,16 @@ namespace dc::game
                 }
                 if (point->kind == 2)
                 {
-                    sceVu0SubVector(delta, local, a3);
+                    sceVu0SubVector(delta, local, position);
                     delta->y = 0.0f;
                     distVector = DistVector(delta);
-                    Float f = a3[1];
+                    Float f = position[1];
                     Float y = local->y;
                     if (y < f - 1.0f || y > 20.0f + f)
                         distVector = Float(1000000);
                 }
                 else
-                    distVector = DistVector2(local, a3);
+                    distVector = DistVector2(local, position);
                 int flag = 0;
                 if (distVector < point->size.x)
                 {
@@ -1112,12 +1112,12 @@ namespace dc::game
                     int kind = point->kind;
                     if (kind != 5)
                     {
-                        if ((kind == 1 || kind == 4) && AngleCmp(a4[1], posRot->y, 0.8f))
+                        if ((kind == 1 || kind == 4) && AngleCmp(angles[1], posRot->y, 0.8f))
                             flag = 0;
                     }
                     else
                     {
-                        Float limited = AngleLimit(a4[1] - 3.14f);
+                        Float limited = AngleLimit(angles[1] - 3.14f);
                         if (AngleCmp(limited, posRot->y, 0.8f))
                             flag = 0;
                     }
@@ -1146,11 +1146,11 @@ namespace dc::game
     }
 
     // ClearObjAnime(int): it calls GetObjAnime.
-    DC_FUNCTION(0x18a230, "ClearObjAnime__Fi", void, ClearObjAnime, (int a0))
+    DC_FUNCTION(0x18a230, "ClearObjAnime__Fi", void, ClearObjAnime, (int animeNo))
     {
-        if (a0 >= 0)
+        if (animeNo >= 0)
         {
-            Pointer<ObjAnimeSeq> objAnime = GetObjAnime(a0);
+            Pointer<ObjAnimeSeq> objAnime = GetObjAnime(animeNo);
             if (!objAnime)
                 return;
             objAnime->type = -1;
@@ -1161,19 +1161,19 @@ namespace dc::game
     }
 
     // SetWorkFlag(int, int): a leaf (no calls).
-    DC_FUNCTION(0x18a2d0, "SetWorkFlag__Fii", int, SetWorkFlag, (int a0, int a1))
+    DC_FUNCTION(0x18a2d0, "SetWorkFlag__Fii", int, SetWorkFlag, (int flagNo, int value))
     {
-        if (a0 < 0 || a0 >= 32)
+        if (flagNo < 0 || flagNo >= 32)
             return 0;
-        work_flag[a0] = a1;
+        work_flag[flagNo] = value;
         return 1;
     }
 
     // GetWorkFlag(int): a leaf (no calls).
-    DC_FUNCTION(0x18a310, "GetWorkFlag__Fi", int, GetWorkFlag, (int a0))
+    DC_FUNCTION(0x18a310, "GetWorkFlag__Fi", int, GetWorkFlag, (int flagNo))
     {
-        if (a0 >= 0 && a0 < 32)
-            return work_flag[a0];
+        if (flagNo >= 0 && flagNo < 32)
+            return work_flag[flagNo];
         return 0;
     }
 
@@ -1186,11 +1186,11 @@ namespace dc::game
     }
 
     // SetStack(RS_STACKDATA *, float): a leaf (no calls).
-    DC_FUNCTION(0x18a400, "SetStack__FP12RS_STACKDATAf", void, SetStack2, (Pointer<ScriptStackData> scriptStackData, Float a1))
+    DC_FUNCTION(0x18a400, "SetStack__FP12RS_STACKDATAf", void, SetStack2, (Pointer<ScriptStackData> scriptStackData, Float value))
     {
         if (scriptStackData->type != 3)
             return;
-        Pointer<ScriptStackData>(scriptStackData->value)->value = a1.bits;
+        Pointer<ScriptStackData>(scriptStackData->value)->value = value.bits;
     }
 
     // PrintMemory(): a leaf (no calls).
@@ -1199,23 +1199,23 @@ namespace dc::game
     }
 
     // GetObjHandle(int): a leaf (no calls).
-    DC_FUNCTION(0x18a430, "GetObjHandle__Fi", int, GetObjHandle, (int a0))
+    DC_FUNCTION(0x18a430, "GetObjHandle__Fi", int, GetObjHandle, (int handleNo))
     {
-        if (a0 >= 0 && a0 < 32)
-            return (ObjHandle + a0).address;
+        if (handleNo >= 0 && handleNo < 32)
+            return (ObjHandle + handleNo).address;
         return 0;
     }
 
     // SetObjHandle(int, CMapParts *, char *): it calls GetObjHandle, memset, CMapObject::GetCollisionFrame,
     // CFrame::SetPosition, CFrame::SetRotation, CFrame::SearchFrame.
-    DC_FUNCTION(0x18a470, "SetObjHandle__FiP9CMapPartsPc", int, SetObjHandle2, (int a0, Pointer<CMapParts> mapParts, Pointer<char> a2))
+    DC_FUNCTION(0x18a470, "SetObjHandle__FiP9CMapPartsPc", int, SetObjHandle2, (int handleNo, Pointer<CMapParts> mapParts, Pointer<char> frameName))
     {
-        Pointer<ObjectHandle> objHandle(GetObjHandle(a0));
+        Pointer<ObjectHandle> objHandle(GetObjHandle(handleNo));
         if (!objHandle)
             return 0;
         if (!mapParts)
             return 0;
-        if (!a2)
+        if (!frameName)
             return 0;
         memset(objHandle, 0, 56);
         objHandle->frames[0] = mapParts->frames[0];
@@ -1238,12 +1238,12 @@ namespace dc::game
         objHandle->frames[8] = mapParts->subFrame;
         for (int frame = 9; turn(frame < 12); frame++)
             objHandle->frames[frame] = nullptr;
-        if (*a2)
+        if (*frameName)
         {
             for (int frame = 0; turn(frame < 12); frame++)
             {
                 if (objHandle->frames[frame])
-                    objHandle->frames[frame] = CFrame_SearchFrame(objHandle->frames[frame], a2);
+                    objHandle->frames[frame] = CFrame_SearchFrame(objHandle->frames[frame], frameName);
             }
             objHandle->mapParts = nullptr;
         }
@@ -1253,26 +1253,26 @@ namespace dc::game
     }
 
     // SetObjHandle(int, CCharacter *, char *): it calls GetObjHandle, memset, CFrame::SearchFrame.
-    DC_FUNCTION(0x18a640, "SetObjHandle__FiP10CCharacterPc", int, SetObjHandle3, (int a0, Pointer<CCharacter> character2, Pointer<char> a2))
+    DC_FUNCTION(0x18a640, "SetObjHandle__FiP10CCharacterPc", int, SetObjHandle3, (int handleNo, Pointer<CCharacter> character2, Pointer<char> frameName))
     {
-        Pointer<ObjectHandle> objHandle(GetObjHandle(a0));
+        Pointer<ObjectHandle> objHandle(GetObjHandle(handleNo));
         if (!objHandle)
             return 0;
         if (!character2)
             return 0;
-        if (!a2)
+        if (!frameName)
             return 0;
         memset(objHandle, 0, 56);
         objHandle->frames[0] = character2->rootFrame;
         objHandle->frames[1] = character2->partFrame;
         for (int frame = 2; turn(frame < 12); frame++)
             objHandle->frames[frame] = nullptr;
-        if (*a2)
+        if (*frameName)
         {
             for (int frame = 0; turn(frame < 12); frame++)
             {
                 if (objHandle->frames[frame])
-                    objHandle->frames[frame] = CFrame_SearchFrame(objHandle->frames[frame], a2);
+                    objHandle->frames[frame] = CFrame_SearchFrame(objHandle->frames[frame], frameName);
             }
             objHandle->mapParts = nullptr;
         }
@@ -1282,9 +1282,9 @@ namespace dc::game
     }
 
     // SetObjHandle(int, CFrame *): it calls GetObjHandle, memset.
-    DC_FUNCTION(0x18a780, "SetObjHandle__FiP6CFrame", int, SetObjHandle, (int a0, Pointer<CFrame> frames))
+    DC_FUNCTION(0x18a780, "SetObjHandle__FiP6CFrame", int, SetObjHandle, (int handleNo, Pointer<CFrame> frames))
     {
-        Pointer<ObjectHandle> objHandle(GetObjHandle(a0));
+        Pointer<ObjectHandle> objHandle(GetObjHandle(handleNo));
         if (!frames)
             return 0;
         memset(objHandle, 0, 56);
@@ -1320,24 +1320,24 @@ namespace dc::game
     }
 
     // set_obj_pos(OBJ_HANDLE *, float *): it calls CFrame::SetPosition.
-    DC_FUNCTION(0x18a870, "set_obj_pos__FP10OBJ_HANDLEPf", void, set_obj_pos, (Pointer<ObjectHandle> objectHandle, Pointer<Float> a1))
+    DC_FUNCTION(0x18a870, "set_obj_pos__FP10OBJ_HANDLEPf", void, set_obj_pos, (Pointer<ObjectHandle> objectHandle, Pointer<Float> position))
     {
         Pointer<CMapParts> mapParts = objectHandle->mapParts;
         if (mapParts)
         {
-            mapParts->vtable->setPositionPtr(mapParts, a1);
+            mapParts->vtable->setPositionPtr(mapParts, position);
             return;
         }
         Pointer<CCharacter> character = objectHandle->character;
         if (character)
         {
-            character->vtable->setPositionPtr(character, a1);
+            character->vtable->setPositionPtr(character, position);
             return;
         }
         for (int frame = 0; turn(frame < 12); frame++)
         {
             if (objectHandle->frames[frame])
-                CFrame_SetPosition(objectHandle->frames[frame], a1);
+                CFrame_SetPosition(objectHandle->frames[frame], position);
         }
     }
 

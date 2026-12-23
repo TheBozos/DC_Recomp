@@ -519,22 +519,22 @@ namespace dc::game
     }
 
     // GetArg(input_str &, int *, void **): it calls SkipSpace, CheckChar, strcpy, atoi, atof, dptofp.
-    DC_FUNCTION(0x13ace0, "GetArg__FR9input_strPiPPv", int, GetArg, (Pointer<InputText> inputText, Pointer<int> a1, Pointer<Pointer<int>> args))
+    DC_FUNCTION(0x13ace0, "GetArg__FR9input_strPiPPv", int, GetArg, (Pointer<InputText> inputText, Pointer<int> argKinds, Pointer<Pointer<int>> args))
     {
         Frame<0x180> frame;
         Pointer<InfoGetArgFrame> infoGetArgFrame(frame + 0x0);
         Pointer<uint8_t> bytes(frame + 0x0);
-        if (*a1 < 0)
+        if (*argKinds < 0)
             return 1;
         if (!SkipSpace(inputText))
             return 0;
         int count = 0;
-        int n;
+        int argKind;
         do
         {
-            n = count;
+            argKind = count;
             count++;
-        } while (turn(a1[n] >= 0));
+        } while (turn(argKinds[argKind] >= 0));
         for (int i = 0; turn(i < count - 1); i++)
         {
             int i2 = 0;
@@ -552,12 +552,12 @@ namespace dc::game
                 i2++;
             }
             infoGetArgFrame->token[i2] = 0;
-            if (a1[i] != 2)
+            if (argKinds[i] != 2)
             {
                 i2 = 1;
-                if (a1[i] != 1)
+                if (argKinds[i] != 1)
                 {
-                    if (a1[i])
+                    if (argKinds[i])
                         return -1;
                     if (infoGetArgFrame->token[0] != 34)
                         return -1;
@@ -582,13 +582,13 @@ namespace dc::game
                         if (!token)
                             break;
                         loopTurned();
-                        int n2 = int8_t(token);
-                        if (n2 < 48 || n2 >= 58)
+                        int letter = int8_t(token);
+                        if (letter < 48 || letter >= 58)
                             return -1;
                         i2++;
                     }
-                    int n2 = atoi(AddressOf(infoGetArgFrame, token[0]));
-                    *args[i] = n2;
+                    int n = atoi(AddressOf(infoGetArgFrame, token[0]));
+                    *args[i] = n;
                 }
             }
             else
@@ -600,8 +600,8 @@ namespace dc::game
                     if (!token)
                         break;
                     loopTurned();
-                    int n2 = int8_t(token);
-                    if ((n2 < 48 || n2 >= 58) && n2 != 46 && n2 != 45)
+                    int letter = int8_t(token);
+                    if ((letter < 48 || letter >= 58) && letter != 46 && letter != 45)
                         return -1;
                     i2++;
                 }

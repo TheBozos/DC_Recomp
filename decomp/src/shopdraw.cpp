@@ -87,22 +87,22 @@ namespace dc::game
     DC_FUNCTION(0x1ec870, "DrawSmallSellTicket__Fiiiiii", void, DrawSmallSellTicket, (int sold, int x, int y, int top, int bottom, int alpha))
     {
         Frame<0x60> frame;
-        Pointer<int> value(frame + 0x54);
-        Pointer<int> value2(frame + 0x58);
-        Pointer<int> value3(frame + 0x5c);
+        Pointer<int> y2(frame + 0x54);
+        Pointer<int> value(frame + 0x58);
+        Pointer<int> height(frame + 0x5c);
         int x2 = x + 22;
-        *value = y + 24;
-        *value2 = 176;
-        *value3 = 12;
+        *y2 = y + 24;
+        *value = 176;
+        *height = 12;
         if (sold)
-            *value2 = 188;
-        if (top >= *value + 12)
+            *value = 188;
+        if (top >= *y2 + 12)
             return;
-        if (*value >= bottom)
+        if (*y2 >= bottom)
             return;
-        MenuTextureClip(value, value2, value3, top, bottom);
-        int h = *value3;
-        DrawMenu2DSprite(world().shopTexture, Rect(x2, *value, 16, h), Rect(304, *value2, 16, h), alpha);
+        MenuTextureClip(y2, value, height, top, bottom);
+        int h = *height;
+        DrawMenu2DSprite(world().shopTexture, Rect(x2, *y2, 16, h), Rect(304, *value, 16, h), alpha);
     }
 
     // void DrawBigSellTicket(int sold, int number, int x, int y, int alpha): the big ticket (u 416, 460 sold, with
@@ -178,12 +178,12 @@ namespace dc::game
         World &w = world();
         int z = y + 9;
         int alpha2 = y + 169;
-        int n = x + 20;
+        int x2 = x + 20;
         Float goodsScrollY = shopMenu().goodsScrollY;
         goodsScrollY = goodsScrollY + (Float(y + 6 - shopMenu().goodsFirstRow * 40) - goodsScrollY) / 4.0f;
         shopMenu().goodsScrollY = goodsScrollY;
         int bagScrollY = fptosi(goodsScrollY);
-        DrawPerBoardDraw(0, 100, n, bagScrollY, z, alpha2, w.shopTexture, alpha);
+        DrawPerBoardDraw(0, 100, x2, bagScrollY, z, alpha2, w.shopTexture, alpha);
         int bagTab = shopMenu().board.tab;
         int number = 0;
         switch (bagTab)
@@ -222,7 +222,7 @@ namespace dc::game
             chargeShopBoardFrame->numbers[number] = -1;
             chargeShopBoardFrame->kinds[number] = 0;
         }
-        ShopIconDraw(AddressOf(chargeShopBoardFrame, numbers[0]), AddressOf(chargeShopBoardFrame, kinds[0]), 128, n + 4, bagScrollY + 6, z, alpha2, 128);
+        ShopIconDraw(AddressOf(chargeShopBoardFrame, numbers[0]), AddressOf(chargeShopBoardFrame, kinds[0]), 128, x2 + 4, bagScrollY + 6, z, alpha2, 128);
         int offset = 0;
         switch (bagTab)
         {
@@ -254,13 +254,13 @@ namespace dc::game
         World &w = world();
         uint32_t z = y + 9;
         int alpha2 = y + 169;
-        int n = x + 20;
+        int x3 = x + 20;
         Float goodsScrollY = shopMenu().goodsScrollY;
         goodsScrollY = goodsScrollY + (Float(y + 6 - shopMenu().goodsFirstRow * 40) - goodsScrollY) / 4.0f;
         shopMenu().goodsScrollY = goodsScrollY;
         int bagScrollY = fptosi(goodsScrollY);
-        DrawPerBoardDraw(0, 30, n, bagScrollY, z, alpha2, w.shopTexture, 128);
-        int x2 = n + 2;
+        DrawPerBoardDraw(0, 30, x3, bagScrollY, z, alpha2, w.shopTexture, 128);
+        int x2 = x3 + 2;
         int y2 = bagScrollY + 6;
         for (int i = 0; turn(i < 30); i++)
         {
@@ -274,11 +274,11 @@ namespace dc::game
             x2 += 40;
             if (i % 5 == 4)
             {
-                x2 = n + 2;
+                x2 = x3 + 2;
                 y2 += 40;
             }
         }
-        DrawSellTicket_2(n + 2, bagScrollY + 6, z, alpha2, 128);
+        DrawSellTicket_2(x3 + 2, bagScrollY + 6, z, alpha2, 128);
         *dest = {x, y - 19, 128, 20};
         *source = {256, 124, 128, 20};
         DrawMenu2DSprite(w.shopTexture, dest, source, alpha);
@@ -433,11 +433,10 @@ namespace dc::game
     }
 
     // void DrawSellTicket_2(int, int, int, int, int): the sell ticket drawn.
-    DC_FUNCTION(0x1eca30, "DrawSellTicket_2__Fiiiii", void, DrawSellTicket_2, (int a0, int a1, int top, int bottom, int alpha))
+    DC_FUNCTION(0x1eca30, "DrawSellTicket_2__Fiiiii", void, DrawSellTicket_2, (int startX, int y, int top, int bottom, int alpha))
     {
         World &w = world();
-        int x = a0;
-        int y = a1;
+        int x = startX;
         for (int cursor = 0; turn(cursor < 30); cursor++)
         {
             if (!w.shopFlags[cursor])
@@ -445,7 +444,7 @@ namespace dc::game
                 x += 40;
                 if (cursor % 5 == 4)
                 {
-                    x = a0;
+                    x = startX;
                     y += 40;
                 }
             }
@@ -464,7 +463,7 @@ namespace dc::game
                 x += 40;
                 if (cursor % 5 == 4)
                 {
-                    x = a0;
+                    x = startX;
                     y += 40;
                 }
             }
@@ -472,7 +471,7 @@ namespace dc::game
     }
 
     // void DrawSellTicket22(int, int, int, int, int): the buy ticket drawn.
-    DC_FUNCTION(0x1ecd10, "DrawSellTicket22__Fiiiii", void, DrawSellTicket22, (int a0, int a1, int top, int bottom, int alpha))
+    DC_FUNCTION(0x1ecd10, "DrawSellTicket22__Fiiiii", void, DrawSellTicket22, (int x, int y, int top, int bottom, int alpha))
     {
         Frame<0xa0> frame;
         Pointer<Float> values(frame + 0x90);
@@ -490,7 +489,7 @@ namespace dc::game
                 {
                     int itemId = shopParty->attachStock[cursor].itemId;
                     if (itemId >= 81)
-                        DrawLocalTicket(a0, a1, top, bottom, cursor, itemId, 128);
+                        DrawLocalTicket(x, y, top, bottom, cursor, itemId, 128);
                 }
             }
             return;
@@ -505,7 +504,7 @@ namespace dc::game
                 {
                     int items = shopParty->items[cursor];
                     if (items >= 132)
-                        DrawLocalTicket(a0, a1, top, bottom, cursor, items, alpha);
+                        DrawLocalTicket(x, y, top, bottom, cursor, items, alpha);
                 }
             }
             return;
@@ -519,7 +518,7 @@ namespace dc::game
                 {
                     int weaponId = weaponHave[i2].weaponId;
                     if (weaponId >= 257)
-                        DrawLocalTicket(a0, a1, top, bottom, i2 + i * 10, weaponId, 128);
+                        DrawLocalTicket(x, y, top, bottom, i2 + i * 10, weaponId, 128);
                 }
             }
         }
@@ -527,20 +526,20 @@ namespace dc::game
 
     // DrawLocalTicket(int, int, int, int, int, int, int): it calls CalItemMoney, DrawBigSellTicket,
     // DrawSmallSellTicket.
-    DC_FUNCTION(0x1ecbc0, "DrawLocalTicket__Fiiiiiii", void, DrawLocalTicket, (int a0, int a1, int top, int bottom, int cursor, int item, int alpha))
+    DC_FUNCTION(0x1ecbc0, "DrawLocalTicket__Fiiiiiii", void, DrawLocalTicket, (int startX, int startY, int top, int bottom, int cursor, int item, int alpha))
     {
         if (cursor != shopMenu().board.cursor || shopMenu().focus != 1)
         {
-            DrawSmallSellTicket(0, a0 + (cursor % 5) * 40, a1 + (cursor / 5) * 40, top, bottom, alpha);
+            DrawSmallSellTicket(0, startX + (cursor % 5) * 40, startY + (cursor / 5) * 40, top, bottom, alpha);
             return;
         }
         int price = CalItemMoney(item, 0);
         if (price < 0)
             price = 1;
         int column = cursor % 5;
-        int x = a0 + column * 40;
+        int x = startX + column * 40;
         int row = cursor / 5;
-        int y = a1 + row * 40;
+        int y = startY + row * 40;
         if (y < top && y >= bottom)
             return;
         DrawBigSellTicket(0, price, x, y, 128);

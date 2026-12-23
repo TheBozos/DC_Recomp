@@ -310,13 +310,13 @@ namespace dc::game
         if (w.interiorGameMode == 4)
             EdDrawItem();
         Pointer<EdEventInfo> edEventInfo(nullptr);
-        int n = 3;
-        int n2 = values.address;
+        int drawFlags = 3;
+        int npcDrawFlags = values.address;
         if (EdCheckViewMode())
-            n = 0;
+            drawFlags = 0;
         int interiorGameMode = w.interiorGameMode;
         if (interiorGameMode == 2)
-            n2 = 0;
+            npcDrawFlags = 0;
         else
         {
             for (int i = 0; turn(i < 10); i++)
@@ -325,9 +325,9 @@ namespace dc::game
         if (interiorGameMode == 4)
         {
             edEventInfo = g_EdEventInfo;
-            n = 3;
+            drawFlags = 3;
         }
-        EdDrawCharacter(w.interiorChara, n, 10, EdVillager, n2, 1, edEventInfo);
+        EdDrawCharacter(w.interiorChara, drawFlags, 10, EdVillager, npcDrawFlags, 1, edEventInfo);
         CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 24);
         *pos = {0.0f, 0.0f, 0.0f, 0.0f};
         if (w.interiorGameMode != 5 || !w.edPaused)
@@ -1066,12 +1066,12 @@ namespace dc::game
         }
         if (CGamePad_AllOn(GamePad))
             w.interiorEvents[2] = 0;
-        int n;
+        int result;
         if (w.interiorJumpResult == 1)
         {
             w.interiorJumpResult = 0;
             MapJump(800, -1);
-            n = 99;
+            result = 99;
         }
         else
         {
@@ -1081,9 +1081,9 @@ namespace dc::game
             w.interiorEvents[2]++;
             w.interiorEvents[3]++;
             SndStep();
-            n = 0;
+            result = 0;
         }
-        return n;
+        return result;
     }
     // It calls SndBgmFadeOutStop, which waits for vblanks (DC_WAITS): so does it.
     DC_WAITS(0x19c2b0);
@@ -1130,14 +1130,14 @@ namespace dc::game
     }
 
     // int GetCollision(CCPoly *, CBoxVu0 *): the inside view's own: the collision polygons near a box.
-    DC_FUNCTION(0x19e920, "GetCollision__FP6CCPolyP7CBoxVu0", int, GetCollision2, (int n1_Alloc, int a1))
+    DC_FUNCTION(0x19e920, "GetCollision__FP6CCPolyP7CBoxVu0", int, GetCollision2, (int n1_Alloc, int boxCorners))
     {
         int i = 0;
         for (int interiorPartsNum = 0; turn(interiorPartsNum < world().interiorPartsNum); interiorPartsNum++)
         {
             Pointer<CFrame> collisionFrame = CMapObject_GetCollisionFrame(InteriorParts + interiorPartsNum);
             if (collisionFrame)
-                i += CFrame_PickUpNearPoly(collisionFrame, n1_Alloc + i * 80, a1);
+                i += CFrame_PickUpNearPoly(collisionFrame, n1_Alloc + i * 80, boxCorners);
         }
         return i;
     }
@@ -1342,14 +1342,14 @@ namespace dc::game
                 {
                     if (0.0f == groundWater->shakes[shake].height && 0.0f == groundWater->shakes[shake].spread)
                         break;
-                    int n = fptosi(groundWater->shakes[shake].row);
-                    int n2 = fptosi(groundWater->shakes[shake].column);
-                    if (n < 0)
-                        n = fptosi(Float(groundWater->water.rows) * Float(rand()) / 2.1474836e+09f);
-                    if (n2 < 0)
-                        n2 = fptosi(Float(groundWater->water.rows) * Float(rand()) / 2.1474836e+09f);
-                    Float f = Float(rand());
-                    CWater_Shake(AddressOf(groundWater, water), n, n2, groundWater->shakes[shake].height + groundWater->shakes[shake].spread * f / 2.1474836e+09f);
+                    int row = fptosi(groundWater->shakes[shake].row);
+                    int column = fptosi(groundWater->shakes[shake].column);
+                    if (row < 0)
+                        row = fptosi(Float(groundWater->water.rows) * Float(rand()) / 2.1474836e+09f);
+                    if (column < 0)
+                        column = fptosi(Float(groundWater->water.rows) * Float(rand()) / 2.1474836e+09f);
+                    Float roll = Float(rand());
+                    CWater_Shake(AddressOf(groundWater, water), row, column, groundWater->shakes[shake].height + groundWater->shakes[shake].spread * roll / 2.1474836e+09f);
                 }
                 CWater_Hamon(AddressOf(groundWater, water));
             }
@@ -1370,11 +1370,11 @@ namespace dc::game
         Pointer<uint8_t> bytes = AddressOf(readBGFile, path[0]);
         for (;;)
         {
-            int n = int8_t(*bytes);
-            if (!n)
+            int letter = int8_t(*bytes);
+            if (!letter)
                 break;
             loopTurned();
-            if (int8_t(n) == 46)
+            if (int8_t(letter) == 46)
             {
                 bytes++;
                 break;

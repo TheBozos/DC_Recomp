@@ -107,7 +107,7 @@ namespace dc::game
 
     // void CFireOmni::DrawFire(int, int, CCamera *, float *, float, int, float): the fire drawn: its flames as 3D
     // sprites with fog, their blend (blendTextuer) and the GS registers set in the packet.
-    DC_FUNCTION(0x161ac0, "DrawFire__9CFireOmniFiiP7CCameraPffif", void, CFireOmni_DrawFire, (Pointer<CFireOmni> self, int a1, int a2, Pointer<CCamera> camera2, Pointer<Float> a4, Float size, int pointKind, Float a7))
+    DC_FUNCTION(0x161ac0, "DrawFire__9CFireOmniFiiP7CCameraPffif", void, CFireOmni_DrawFire, (Pointer<CFireOmni> self, int unused, int unused2, Pointer<CCamera> camera2, Pointer<Float> unused3, Float size, int pointKind, Float scale))
     {
         Frame<0x170> frame;
         Pointer<FireOmniDrawFireFrame> fireOmniDrawFireFrame(frame + 0x0);
@@ -130,7 +130,7 @@ namespace dc::game
         CCamera_GetRef(camera2, ref);
         sceVu0SubVector(pos, pos, ref);
         sceVu0Normalize(pos, pos);
-        sceVu0ScaleVector(pos, pos, a7);
+        sceVu0ScaleVector(pos, pos, scale);
         fireOmniDrawFireFrame->fog.bits = *Pointer<uint32_t>(0x2a1ef8);
         if (pointKind & 1)
         {
@@ -253,7 +253,7 @@ namespace dc::game
     // blendTextuer(sceVif1Packet *, int, int, int, CTexture *, const CRect<i> &, const CRect<i> &, CTexture *, const
     // CRect<i> &, const CRect<i> &): it calls MGGetFBuffTex, sceVif1PkCnt, sceVif1PkOpenDirectCode,
     // sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x162580, "blendTextuer__FP13sceVif1PacketiiiP8CTextureRC8CRect<i>RC8CRect<i>P8CTextureRC8CRect<i>RC8CRect<i>", void, blendTextuer, (int vif1Packet, int a1, int a2, int a3, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, Pointer<CTexture> texture2, Pointer<IntRect> intRect3, Pointer<IntRect> intRect4))
+    DC_FUNCTION(0x162580, "blendTextuer__FP13sceVif1PacketiiiP8CTextureRC8CRect<i>RC8CRect<i>P8CTextureRC8CRect<i>RC8CRect<i>", void, blendTextuer, (int vif1Packet, int bufferAddress, int bufferWidth, int format, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, Pointer<CTexture> texture2, Pointer<IntRect> intRect3, Pointer<IntRect> intRect4))
     {
         Frame<0xd0> frame;
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0xa8);
@@ -270,7 +270,7 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 20, 97);
         sceVif1PkAddGsAD(vif1Packet, 63, 0);
         sceVif1PkAddGsAD(vif1Packet, 6, gsTex0Reg->value);
-        sceVif1PkAddGsAD(vif1Packet, 76, (uint64_t(a3) << 24) | (uint64_t(a1 >> 5) | (uint64_t(a2) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 76, (uint64_t(format) << 24) | (uint64_t(bufferAddress >> 5) | (uint64_t(bufferWidth) << 16)));
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;

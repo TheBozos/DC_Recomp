@@ -227,15 +227,15 @@ namespace dc::game
 
     // GetDistLine(float *, float *, float *, float *): it calls sceVu0SubVector, DistVector, sceVu0InnerProduct,
     // sceVu0CopyVector, sceVu0ScaleVector, sceVu0AddVector.
-    DC_FUNCTION(0x171b70, "GetDistLine__FPfPfPfPf", Float, GetDistLine, (Pointer<Float> a0, Pointer<Float> a1, Pointer<Float> a2, Pointer<Float> a3))
+    DC_FUNCTION(0x171b70, "GetDistLine__FPfPfPfPf", Float, GetDistLine, (Pointer<Float> point, Pointer<Float> lineA, Pointer<Float> lineB, Pointer<Float> nearest))
     {
         Frame<0xa0> frame;
         Pointer<FVector> delta(frame + 0x60);
         Pointer<FVector> delta2(frame + 0x70);
         Pointer<FVector> vector(frame + 0x80);
         Pointer<FVector> delta3(frame + 0x90);
-        sceVu0SubVector(delta, a1, a0);
-        sceVu0SubVector(delta2, a2, a0);
+        sceVu0SubVector(delta, lineA, point);
+        sceVu0SubVector(delta2, lineB, point);
         sceVu0SubVector(delta3, delta2, delta);
         Float distance = DistVector(delta3);
         Float sceVu0InnerProduct2 = -sceVu0InnerProduct(delta, delta3) / (distance * distance);
@@ -243,24 +243,24 @@ namespace dc::game
         {
             sceVu0ScaleVector(vector, delta3, sceVu0InnerProduct2);
             sceVu0AddVector(vector, delta, vector);
-            sceVu0AddVector(a3, vector, a0);
+            sceVu0AddVector(nearest, vector, point);
             return DistVector(vector);
         }
-        distance = DistVector2(a0, a1);
-        Float distance2 = DistVector2(a0, a2);
+        distance = DistVector2(point, lineA);
+        Float distance2 = DistVector2(point, lineB);
         if (distance < distance2)
         {
-            sceVu0CopyVector(a3, a1);
+            sceVu0CopyVector(nearest, lineA);
             return distance;
         }
-        sceVu0CopyVector(a3, a2);
+        sceVu0CopyVector(nearest, lineB);
         return distance2;
     }
 
     // EdSetSoundSrcVol(float, CMapParts **, int, float *, float *): it calls SndSetCamera, init_sound_src,
     // CMapParts::GetPosition, CFrame::SetPosition, CFrame::SetRotation, CheckEditEffect, CFrame::GetWorldPosition,
     // sceVu0CopyVector and others.
-    DC_FUNCTION(0x171d20, "EdSetSoundSrcVol__FfPP9CMapPartsiPfPf", void, EdSetSoundSrcVol, (Float x, Pointer<int> a1, int interiorPartsNum, Pointer<Float> a3, Pointer<Float> a4))
+    DC_FUNCTION(0x171d20, "EdSetSoundSrcVol__FfPP9CMapPartsiPfPf", void, EdSetSoundSrcVol, (Float x, Pointer<int> values, int interiorPartsNum, Pointer<Float> cameraPos, Pointer<Float> cameraDir))
     {
         Frame<0x100> frame;
         Pointer<EdSetSoundSrcVolFrame> edSetSoundSrcVolFrame(frame + 0x0);
@@ -270,13 +270,13 @@ namespace dc::game
         Pointer<FVector> worldPos2(frame + 0xd0);
         Pointer<FVector> vector(frame + 0xe0);
         Float now = x;
-        SndSetCamera2(a3, a4);
+        SndSetCamera2(cameraPos, cameraDir);
         init_sound_src();
         int i = 0;
         Float distLine;
         for (; turn(i < interiorPartsNum); i++)
         {
-            Pointer<CMapParts> mapParts(a1[i]);
+            Pointer<CMapParts> mapParts(values[i]);
             if (mapParts)
             {
                 Pointer<CFrame> frame2 = mapParts->frames[0];
@@ -284,13 +284,13 @@ namespace dc::game
                 {
                     CMapParts_GetPosition(mapParts, position);
                     CFrame_SetPosition(frame2, position);
-                    mapParts = Pointer<CMapParts>(a1[i]);
+                    mapParts = Pointer<CMapParts>(values[i]);
                     mapParts->vtable->getRotationPtr(mapParts, xyz);
                     x = xyz->x;
                     CFrame_SetRotation(frame2, x, xyz->y, xyz->z);
                     for (int effect = 0; turn(effect < 24); effect++)
                     {
-                        mapParts = Pointer<CMapParts>(a1[i]);
+                        mapParts = Pointer<CMapParts>(values[i]);
                         Pointer<EditEffectInfo> effects = mapParts->effects[effect];
                         if (mapParts->effectUsed[effect] && effects)
                         {
@@ -302,10 +302,10 @@ namespace dc::game
                                 {
                                     CFrame_GetWorldPosition(effects->frame, worldPos2, AddressOf(effects, scale));
                                     sceVu0CopyVector(vector, worldPos);
-                                    distLine = GetDistLine(a3, vector, worldPos2, worldPos);
+                                    distLine = GetDistLine(cameraPos, vector, worldPos2, worldPos);
                                 }
                                 else
-                                    distLine = DistVector2(a3, worldPos);
+                                    distLine = DistVector2(cameraPos, worldPos);
                                 Float soundFar = effects->params.z;
                                 Float soundNear = effects->params.y;
                                 x = effects->params.x;
@@ -337,7 +337,7 @@ namespace dc::game
                             }
                         }
                     }
-                    if (*Pointer<uint32_t>(a1[i] + 280) == 2 && DistVector2(a3, position) < 300.0f)
+                    if (*Pointer<uint32_t>(values[i] + 280) == 2 && DistVector2(cameraPos, position) < 300.0f)
                     {
                         Pointer<SoundSrc> _sound_src = get_sound_src(52);
                         if (_sound_src)
@@ -361,30 +361,30 @@ namespace dc::game
     }
 
     // EdDoorOpenSe(int, float *): it calls SndSePlay.
-    DC_FUNCTION(0x172100, "EdDoorOpenSe__FiPf", void, EdDoorOpenSe, (int a0, Pointer<Float> a1))
+    DC_FUNCTION(0x172100, "EdDoorOpenSe__FiPf", void, EdDoorOpenSe, (int doorKind, Pointer<Float> position))
     {
-        if (a0 < 0)
+        if (doorKind < 0)
             return;
-        if (a0 >= 8)
+        if (doorKind >= 8)
             return;
-        SndSePlay(se_open[a0], -1, 0);
+        SndSePlay(se_open[doorKind], -1, 0);
     }
 
     // EdDoorCloseSe(int, float *): it calls SndSePlay.
-    DC_FUNCTION(0x172160, "EdDoorCloseSe__FiPf", void, EdDoorCloseSe, (int a0, Pointer<Float> a1))
+    DC_FUNCTION(0x172160, "EdDoorCloseSe__FiPf", void, EdDoorCloseSe, (int doorKind, Pointer<Float> unused))
     {
-        if (a0 < 0)
+        if (doorKind < 0)
             return;
-        if (a0 >= 8)
+        if (doorKind >= 8)
             return;
-        SndSePlay(se_close[a0], -1, 0);
+        SndSePlay(se_close[doorKind], -1, 0);
     }
 
     // EdGetDoorMotion(int, int): a leaf (no calls).
-    DC_FUNCTION(0x1721c0, "EdGetDoorMotion__Fii", int, EdGetDoorMotion, (int a0, int a1))
+    DC_FUNCTION(0x1721c0, "EdGetDoorMotion__Fii", int, EdGetDoorMotion, (int doorKind, int closing))
     {
-        if (a0 >= 0 && a0 < 8)
-            return motion[(a1 != 0) + a0 * 2];
+        if (doorKind >= 0 && doorKind < 8)
+            return motion[(closing != 0) + doorKind * 2];
         return 0;
     }
 
@@ -404,11 +404,11 @@ namespace dc::game
     }
 
     // EdSetDOF(DEPTH_OF_FIELD_INFO *): it calls EdSetDOFLevel.
-    DC_FUNCTION(0x1722a0, "EdSetDOF__FP19DEPTH_OF_FIELD_INFO", void, EdSetDOF, (Pointer<int> a0))
+    DC_FUNCTION(0x1722a0, "EdSetDOF__FP19DEPTH_OF_FIELD_INFO", void, EdSetDOF, (Pointer<int> dof))
     {
         Pointer<int> words = g_dof.as<int>();
         int i = 7;
-        Pointer<int> words2 = a0;
+        Pointer<int> words2 = dof;
         for (;; loopTurned())
         {
             int n = *words2;
@@ -418,20 +418,20 @@ namespace dc::game
             words++;
             if (i <= 0)
             {
-                EdSetDOFLevel(a0[4]);
+                EdSetDOFLevel(dof[4]);
                 return;
             }
         }
     }
 
     // EdDrawDOF(int): it calls DepthOfField.
-    DC_FUNCTION(0x1722f0, "EdDrawDOF__Fi", void, EdDrawDOF, (int a0))
+    DC_FUNCTION(0x1722f0, "EdDrawDOF__Fi", void, EdDrawDOF, (int maxLevel))
     {
         int level = dof().level;
         if (level < 0)
             return;
-        if (a0 < level)
-            level = a0;
+        if (maxLevel < level)
+            level = maxLevel;
         DepthOfField(AddressOf(g_dof, rangeNear), level, dof().alpha, dof().lastArg);
     }
 }

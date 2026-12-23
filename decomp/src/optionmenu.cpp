@@ -165,7 +165,7 @@ namespace dc::game
             return 0;
         }
         int cursor = g_OptionMenu->cursor;
-        int n = g_OptionMenu->onDefault;
+        int onDefault = g_OptionMenu->onDefault;
         // L1/L2/R1/R2: to the other column (rows 1..6 and 7..12).
         if (CGamePad_Down(GamePad, 15))
             g_OptionMenu->cursor += g_OptionMenu->cursor / 10 - 1 < 6 ? 60 : -60;
@@ -232,12 +232,12 @@ namespace dc::game
                     g_OptionMenu->cursor--;
                 else
                 {
-                    int n2 = g_OptionMenu->cursor / 10 - 1;
-                    if (!n2)
+                    int n = g_OptionMenu->cursor / 10 - 1;
+                    if (!n)
                         g_OptionMenu->cursor = 73;
                     else
                     {
-                        g_OptionMenu->cursor += n2 < 6 ? 60 : -60;
+                        g_OptionMenu->cursor += n < 6 ? 60 : -60;
                         g_OptionMenu->cursor++;
                     }
                 }
@@ -251,7 +251,7 @@ namespace dc::game
                 *Pointer<uint32_t>(((g_OptionMenu->cursor / 10) << 2) + kValues) = g_OptionMenu->cursor % 10;
             }
         }
-        if (cursor != g_OptionMenu->cursor || n != g_OptionMenu->onDefault)
+        if (cursor != g_OptionMenu->cursor || onDefault != g_OptionMenu->onDefault)
             ComMenuSePlay(0);
         if (CGamePad_Down(GamePad, 32))
         {
@@ -426,7 +426,7 @@ namespace dc::game
 
     // AtoraNameDraw(int): it calls MenuTextureReload, fptosi, SearchAtoraInfo, GetAtraMsgNo, GetMsgLengthMenu,
     // GetMenuLangFlag, GetMsgLengthCharaName, ClsMes::MakeMesWin and others.
-    DC_FUNCTION(0x21dc60, "AtoraNameDraw__Fi", void, AtoraNameDraw, (int a0))
+    DC_FUNCTION(0x21dc60, "AtoraNameDraw__Fi", void, AtoraNameDraw, (int unused))
     {
         Frame<0x70> frame;
         Pointer<AtoraNameDrawFrame> atoraNameDrawFrame(frame + 0x0);

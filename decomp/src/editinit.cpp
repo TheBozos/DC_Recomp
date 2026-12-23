@@ -27,7 +27,7 @@ namespace dc::game
     // system messages, the ibox models, the editor's flags cleared, the work buffer and the item volume. 0.
     // Its words left guest RAM for the native world (world.h: ed..., debugMenuPickedAlt). It calls LoadTexture, which
     // waits for a frame: DC_WAITS (the check runs it as "on").
-    DC_FUNCTION(0x178380, "EditInit__FPv", void, EditInit, (int a0))
+    DC_FUNCTION(0x178380, "EditInit__FPv", void, EditInit, (int unused))
     {
         Frame<0x2a0> frame;
         Pointer<char> editDataDir(frame + 0x40);
@@ -905,12 +905,11 @@ namespace dc::game
     }
 
     // void EdLoadMainChara(char *, char *, CDataAlloc2<1> *): the town's character loaded (its model and motions).
-    DC_FUNCTION(0x181480, "EdLoadMainChara__FPcPcP14CDataAlloc2<1>", void, EdLoadMainChara, (Pointer<char> file, Pointer<char> name, int a2))
+    DC_FUNCTION(0x181480, "EdLoadMainChara__FPcPcP14CDataAlloc2<1>", void, EdLoadMainChara, (Pointer<char> file, Pointer<char> name, int alloc))
     {
         Frame<0xa0> frame;
         Pointer<FrameAttributes> frameAttributes(frame + 0x40);
         World &w = world();
-        int alloc = a2;
         if (!alloc)
         {
             alloc = CharaBuffer.address;
@@ -932,7 +931,7 @@ namespace dc::game
 
     // int EdLoadVillager(unsigned int *, char *, CNPCharacter *, CDataAlloc2<1> *): a villager loaded (its model,
     // motions and script).
-    DC_FUNCTION(0x1860c0, "EdLoadVillager__FPUiPcP12CNPCharacterP14CDataAlloc2<1>", void, EdLoadVillager2, (Pointer<int> readBuffer, Pointer<char> a1, Pointer<CNPCharacter> nPCharacter, int a3))
+    DC_FUNCTION(0x1860c0, "EdLoadVillager__FPUiPcP12CNPCharacterP14CDataAlloc2<1>", void, EdLoadVillager2, (Pointer<int> readBuffer, Pointer<char> charaName, Pointer<CNPCharacter> nPCharacter, int alloc))
     {
         Frame<0x120> frame;
         Pointer<uint8_t> bytes(frame + 0x60);
@@ -941,14 +940,14 @@ namespace dc::game
         Pointer<FVector> position(frame + 0x100);
         Pointer<FVector> vector(frame + 0x110);
         int textureGroup = nPCharacter->textureGroup;
-        strcpy(bytes, a1);
+        strcpy(bytes, charaName);
         nPCharacter->textureGroup = textureGroup;
         strcpy(AddressOf(nPCharacter, name), bytes);
         if (GetPackFile2(readBuffer, 0x29b0b8 /* "info.cfg" */, 0))
             sprintf(text, 0x29b0b8 /* "info.cfg" */);
         else
-            sprintf(text, "%s.cfg", a1);
-        nPCharacter->vtable->loadPackData2(nPCharacter, readBuffer, text, a3, textureGroup, a3, 0);
+            sprintf(text, "%s.cfg", charaName);
+        nPCharacter->vtable->loadPackData2(nPCharacter, readBuffer, text, alloc, textureGroup, alloc, 0);
         if (nPCharacter->rootFrame)
         {
             CFrameAttr_construct(frameAttributes);
@@ -975,19 +974,19 @@ namespace dc::game
     }
 
     // void EdLoadVillager(char *, CNPCharacter *, CDataAlloc2<1> *): a villager loaded by name.
-    DC_FUNCTION(0x186290, "EdLoadVillager__FPcP12CNPCharacterP14CDataAlloc2<1>", void, EdLoadVillager, (Pointer<char> a0, Pointer<CNPCharacter> nPCharacter, int a2))
+    DC_FUNCTION(0x186290, "EdLoadVillager__FPcP12CNPCharacterP14CDataAlloc2<1>", void, EdLoadVillager, (Pointer<char> charaName, Pointer<CNPCharacter> nPCharacter, int alloc))
     {
         Frame<0xc0> frame;
         Pointer<char> text(frame + 0x40);
         Pointer<char> editDataDir(frame + 0x80);
         World &w = world();
-        if (!a0 || !*a0)
+        if (!charaName || !*charaName)
             return;
         GetEditDataDir(editDataDir);
-        sprintf(text, "%schara/%s.chr", editDataDir, a0);
+        sprintf(text, "%schara/%s.chr", editDataDir, charaName);
         if (!LoadFile2(text, w.readBuffer, 0, 0))
             return;
-        EdLoadVillager2(w.readBuffer, a0, nPCharacter, a2);
+        EdLoadVillager2(w.readBuffer, charaName, nPCharacter, alloc);
     }
 
     // void EdInitVilagerPosition(CNPCharacter *, VILLAGER_INFO *, CEditGround *, float (*)[4]): a villager placed on
@@ -1182,7 +1181,7 @@ namespace dc::game
     }
 
     // void SetPacketReadBuffer(int, int): the read buffer and the packet buffers set up.
-    DC_FUNCTION(0x125ae0, "SetPacketReadBuffer__Fii", void, SetPacketReadBuffer, (int a0, int size))
+    DC_FUNCTION(0x125ae0, "SetPacketReadBuffer__Fii", void, SetPacketReadBuffer, (int unused, int size))
     {
         World &w = world();
         w.readBuffer = CDataAlloc_1_1690000_Alloc64(GlobalDataBuffer, size);
@@ -1211,30 +1210,30 @@ namespace dc::game
             Pointer<CNPCharacter> nPCharacter = EdVillager + i;
             CNPCharacter_Initialize(nPCharacter);
             EdVillager[i].textureGroup = i + 54;
-            int n = values[i];
-            strcpy(AddressOf(nPCharacter, name), n);
+            int charaName = values[i];
+            strcpy(AddressOf(nPCharacter, name), charaName);
             GetEditDataDir(editDataDir);
-            sprintf(path, "%schara/%s.chr", editDataDir, n);
+            sprintf(path, "%schara/%s.chr", editDataDir, charaName);
             if (edVillagerPick)
             {
                 LoadFileBG(path, dest, fileSize);
                 dest += ((((fileSize->size >> 6) + 1) << 6) >> 4) << 4;
             }
             else
-                EdLoadVillager(n, nPCharacter, EdVillagerBuffer);
+                EdLoadVillager(charaName, nPCharacter, EdVillagerBuffer);
         }
     }
 
     // EdVillagerAppearMove(int, int, int): a leaf (no calls).
-    DC_FUNCTION(0x185720, "EdVillagerAppearMove__Fiii", void, EdVillagerAppearMove, (int a0, int moveTo, int priority))
+    DC_FUNCTION(0x185720, "EdVillagerAppearMove__Fiii", void, EdVillagerAppearMove, (int villagerNo, int moveTo, int priority))
     {
-        if (a0 < 0)
+        if (villagerNo < 0)
             return;
-        if (a0 >= 16)
+        if (villagerNo >= 16)
             return;
-        if (priority < appear[a0].priority)
+        if (priority < appear[villagerNo].priority)
             return;
-        appear[a0].moveTo = moveTo;
+        appear[villagerNo].moveTo = moveTo;
     }
 
     // RestoreVillagerInfo(VILLAGER_INFO *): a leaf (no calls).
@@ -1347,9 +1346,9 @@ namespace dc::game
 
     // EdCheckVillager(int, VILLAGER_INFO *, CEditGround *): it calls CEditPartsInfo::GetPartsInfo,
     // CEditGround::GetPartsObject.
-    DC_FUNCTION(0x185c50, "EdCheckVillager__FiP13VILLAGER_INFOP11CEditGround", int, EdCheckVillager, (int a0, Pointer<VillagerInfo> villagerInfo, Pointer<CEditGround> editGround))
+    DC_FUNCTION(0x185c50, "EdCheckVillager__FiP13VILLAGER_INFOP11CEditGround", int, EdCheckVillager, (int villagerNo, Pointer<VillagerInfo> villagerInfo, Pointer<CEditGround> editGround))
     {
-        if (a0 < 0 || a0 >= 16)
+        if (villagerNo < 0 || villagerNo >= 16)
             return 0;
         if (!editGround)
             return 0;
@@ -1449,9 +1448,9 @@ namespace dc::game
     }
 
     // htoi(char *): a leaf (no calls).
-    DC_FUNCTION(0x125e20, "htoi__FPc", int, htoi, (Pointer<char> a0))
+    DC_FUNCTION(0x125e20, "htoi__FPc", int, htoi, (Pointer<char> letter))
     {
-        int i = a0.address;
+        int i = letter.address;
         int count = 0;
         int i2 = 0;
         for (;;)
@@ -1466,7 +1465,7 @@ namespace dc::game
         int n = 1;
         for (int i3 = 0; turn(i3 < count); i3++)
         {
-            int n2 = uint8_t(a0[count - i3 - 1]);
+            int n2 = uint8_t(letter[count - i3 - 1]);
             int n3 = 0;
             if (n2 >= 48 && n2 < 58)
                 n3 = n2 - 48;
@@ -1481,7 +1480,7 @@ namespace dc::game
     }
 
     // SetFrameAttr(CFrame *, int): it calls htoi, SetFrameAttr.
-    DC_FUNCTION(0x125ef0, "SetFrameAttr__FP6CFramei", void, SetFrameAttr, (Pointer<CFrame> frame2, int a1))
+    DC_FUNCTION(0x125ef0, "SetFrameAttr__FP6CFramei", void, SetFrameAttr, (Pointer<CFrame> frame2, int attr))
     {
         Frame<0x40> frame;
         Pointer<SetFrameAttrFrame> setFrameAttrFrame(frame + 0x0);
@@ -1590,10 +1589,10 @@ namespace dc::game
             }
             bytes++;
         }
-        if (!a1)
+        if (!attr)
             return;
         for (Pointer<CFrame> child = frame2->child; turn(child); child = child->brother)
-            SetFrameAttr(child, a1);
+            SetFrameAttr(child, attr);
     }
 
     // SetDataBuffer(CDataAlloc2<1> *, int): it calls CDataAlloc_1_1690000_::Alloc64.

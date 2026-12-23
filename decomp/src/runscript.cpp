@@ -75,11 +75,11 @@ namespace dc::game
     }
 
     // void SetStack(RS_STACKDATA *, float): when the slot is a pointer, the slot it points to takes the float.
-    DC_FUNCTION(0x1e16f0, "SetStack__FP12RS_STACKDATAf", void, SetStack6, (Pointer<ScriptStackData> scriptStackData, Float a1))
+    DC_FUNCTION(0x1e16f0, "SetStack__FP12RS_STACKDATAf", void, SetStack6, (Pointer<ScriptStackData> scriptStackData, Float value))
     {
         if (scriptStackData->type != kPointer)
             return;
-        Pointer<ScriptStackData>(scriptStackData->value)->value = a1.bits;
+        Pointer<ScriptStackData>(scriptStackData->value)->value = value.bits;
     }
 
     // bool is_true(RS_STACKDATA v): v (64 bits in a0) stored at sp - 8 as the original's frame has it; its value
@@ -192,9 +192,9 @@ namespace dc::game
     }
 
     // runerror(const char *): it calls fprintf, exit.
-    DC_FUNCTION(0x23d6c0, "runerror__FPCc", int, runerror, (Pointer<char> a0))
+    DC_FUNCTION(0x23d6c0, "runerror__FPCc", int, runerror, (Pointer<char> text))
     {
-        fprintf(impurePtr().reent->stderrFile, "RUNTIME ERROR: %s\n", a0);
+        fprintf(impurePtr().reent->stderrFile, "RUNTIME ERROR: %s\n", text);
         return game_exit2(-1);
     }
 
@@ -230,13 +230,13 @@ namespace dc::game
     }
 
     // CRunScript::push_str(char *): it calls CRunScript::check_stack.
-    DC_FUNCTION(0x23da60, "push_str__10CRunScriptFPc", void, CRunScript_push_str, (Pointer<CRunScript> self, Pointer<char> a1))
+    DC_FUNCTION(0x23da60, "push_str__10CRunScriptFPc", void, CRunScript_push_str, (Pointer<CRunScript> self, Pointer<char> text))
     {
         CRunScript_check_stack(self);
         self->stackTop->type = Float(Float::raw(0x2)).bits;
         Pointer<ScriptStackData> stackTop = self->stackTop;
         self->stackTop = stackTop + 1;
-        stackTop->value = a1.address;
+        stackTop->value = text.address;
     }
 
     // CRunScript::call_func(funcdata *, vmcode_t *): it calls printf, exit, memset, CRunScript::check_stack.

@@ -52,14 +52,14 @@ namespace dc::game
     // its blocks in the manager's tables (this + 0x38 + id * 0x34), the name and sizes, the mip registers. Kinds: 4
     // PSMCT32, 3 PSMCT24, 1 PSMT8 (0x13); any other: nothing. A buffer overflow prints and stops for good, as the
     // original does. The word set once at the first call (0x3E80) and its flag left guest RAM for the native world.
-    DC_FUNCTION(0x1313b0, "EnterTexture__15CTextureManagerFiPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterTexture, (Pointer<CTextureManager> self, int id, Pointer<char> name, Pointer<char> image, int w, int h, int kind, Pointer<char> clut, int a8, int a9, Pointer<char> mip1, Pointer<char> mip2, Pointer<char> a12, uint64_t a13, int raw))
+    DC_FUNCTION(0x1313b0, "EnterTexture__15CTextureManagerFiPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterTexture, (Pointer<CTextureManager> self, int id, Pointer<char> name, Pointer<char> image, int w, int h, int kind, Pointer<char> clut, int unused, int mipCount, Pointer<char> mip1, Pointer<char> mip2, Pointer<char> unused2, uint64_t tex1Bits, int raw))
     {
         uint32_t mip = image.address;
         if (!*name)
             return;
         Pointer<CTexture> texture = CTextureManager_SearchTexture(self, name.address);
         if (!mip || !mip1)
-            a9 = 0;
+            mipCount = 0;
         int n;
         switch (int(kind))
         {
@@ -140,7 +140,7 @@ namespace dc::game
                 n2 = n7;
                 vramEnd += n2;
                 self->bufUsed += n2 << 4;
-                if (a9)
+                if (mipCount)
                 {
                     pixels = self->bufBase + (self->bufUsed << 4);
                     texture->pixels1 = Pointer<char>(pixels);
@@ -220,12 +220,12 @@ namespace dc::game
         texture->height = h;
         texture->kind = kind;
         texture->group = id;
-        if (int(kind) > 0 && a9)
+        if (int(kind) > 0 && mipCount)
         {
             // MIPTBP1 at +0x30: the mips' blocks, or the caller's when it gives them (its bits 3-4 and 32-43).
             texture->tex1 = 0xffffff8800000368ull;
-            if (a13)
-                texture->tex1 = (((uint64_t(int(a13 >> 16) & 255) << 59) >> 62) << 19) | 872 | (uint64_t(int(a13 >> 32) & 65535 & 4095) << 32);
+            if (tex1Bits)
+                texture->tex1 = (((uint64_t(int(tex1Bits >> 16) & 255) << 59) >> 62) << 19) | 872 | (uint64_t(int(tex1Bits >> 32) & 65535 & 4095) << 32);
         }
         self->lastRecord = 195;
     }

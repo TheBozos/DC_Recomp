@@ -17,18 +17,18 @@ namespace dc::game
 {
     using namespace decomp;
 
-    DC_FUNCTION(0x12b230, "AxisCalibration__Fi", int, AxisCalibration, (int a0))
+    DC_FUNCTION(0x12b230, "AxisCalibration__Fi", int, AxisCalibration, (int stick))
     {
-        int n = a0 - 128;
-        int n2;
+        int n = stick - 128;
+        int result;
         if (n >= 50)
-            n2 = (n - 49) * 128 / 78;
+            result = (n - 49) * 128 / 78;
         else if (n < -49)
-            n2 = (n + 50) * 128 / 78;
+            result = (n + 50) * 128 / 78;
         else
-            n2 = 0;
-        n = a0 - 128;
-        return n2;
+            result = 0;
+        n = stick - 128;
+        return result;
     }
 
     // int CGamePad::GetLX() ...: a stick, calibrated (AxisCalibration, its call returning to `site`).
@@ -70,9 +70,9 @@ namespace dc::game
     {
         return !self->keyLock && self->pads[0].buttons & buttons;
     }
-    DC_FUNCTION(0x12b840, "On2__8CGamePadFi", int, CGamePad_On2, (Pointer<CGamePad> self, int a1))
+    DC_FUNCTION(0x12b840, "On2__8CGamePadFi", int, CGamePad_On2, (Pointer<CGamePad> self, int buttons))
     {
-        return !self->keyLock && self->pads[1].buttons & a1;
+        return !self->keyLock && self->pads[1].buttons & buttons;
     }
 
     // int CGamePad::Down(int buttons): any of them pressed this frame (down now, not the frame before).
@@ -80,9 +80,9 @@ namespace dc::game
     {
         return !self->keyLock && self->pads[0].buttons & ~self->padsBefore[0].buttons & buttons;
     }
-    DC_FUNCTION(0x12b8b0, "Down2__8CGamePadFi", int, CGamePad_Down2, (Pointer<CGamePad> self, int a1))
+    DC_FUNCTION(0x12b8b0, "Down2__8CGamePadFi", int, CGamePad_Down2, (Pointer<CGamePad> self, int buttons))
     {
-        return !self->keyLock && self->pads[1].buttons & ~self->padsBefore[1].buttons & a1;
+        return !self->keyLock && self->pads[1].buttons & ~self->padsBefore[1].buttons & buttons;
     }
 
     DC_FUNCTION(0x12b9b0, "VibrationEnable__8CGamePadFi", void, CGamePad_VibrationEnable, (Pointer<CGamePad> self, int vibration))
@@ -104,7 +104,7 @@ namespace dc::game
             w.padLastButtons = 0;
             w.padLastStarted = 1;
         }
-        int n = 0;
+        int result = 0;
         if (!scePadRead(port, slot, bytes))
             return 0;
         if (!bytes[0])
@@ -116,9 +116,9 @@ namespace dc::game
             status->leftX = bytes[6];
             status->leftY = bytes[7];
             w.padLastButtons = padLastButtons;
-            n = bytes[1] >> 4;
+            result = bytes[1] >> 4;
         }
-        return n;
+        return result;
     }
 
     // void CGamePad::UpDate(): the pad read for the frame (its buttons, their presses and repeats, the sticks; the
@@ -291,13 +291,13 @@ namespace dc::game
     }
 
     // CGamePad::CancelAutoRepeat(int): a leaf (no calls).
-    DC_FUNCTION(0x12b4f0, "CancelAutoRepeat__8CGamePadFi", void, CGamePad_CancelAutoRepeat, (Pointer<CGamePad> self, int a1))
+    DC_FUNCTION(0x12b4f0, "CancelAutoRepeat__8CGamePadFi", void, CGamePad_CancelAutoRepeat, (Pointer<CGamePad> self, int buttons))
     {
         int n = 1;
         int count = 0;
         while (turn(count < 32))
         {
-            if (a1 & n)
+            if (buttons & n)
             {
                 uint64_t n2 = ~uint64_t(n);
                 self->repeats[0].mask &= int(n2);
@@ -312,13 +312,13 @@ namespace dc::game
     }
 
     // CGamePad::SetAutoRepeat(int, int, int): a leaf (no calls).
-    DC_FUNCTION(0x12b560, "SetAutoRepeat__8CGamePadFiii", void, CGamePad_SetAutoRepeat, (Pointer<CGamePad> self, int a1, int delays, int intervals))
+    DC_FUNCTION(0x12b560, "SetAutoRepeat__8CGamePadFiii", void, CGamePad_SetAutoRepeat, (Pointer<CGamePad> self, int buttons, int delays, int intervals))
     {
         int n = 1;
         int count = 0;
         while (turn(count < 32))
         {
-            if (!(self->repeats[0].mask & n) && a1 & n)
+            if (!(self->repeats[0].mask & n) && buttons & n)
             {
                 self->repeats[0].mask |= n;
                 self->repeats[0].repeating &= ~n;
@@ -425,7 +425,7 @@ namespace dc::game
     }
 
     // CSpriteTable::AddTable(int, int, MG_SPRITE *, int, int): it calls CSpriteTable::GetNext.
-    DC_FUNCTION(0x12be90, "AddTable__12CSpriteTableFiiP9MG_SPRITEii", void, CSpriteTable_AddTable, (Pointer<CSpriteTable> self, int x, int y, Pointer<MgSprite> mgSprite, int tail, int a5))
+    DC_FUNCTION(0x12be90, "AddTable__12CSpriteTableFiiP9MG_SPRITEii", void, CSpriteTable_AddTable, (Pointer<CSpriteTable> self, int x, int y, Pointer<MgSprite> mgSprite, int tail, int alignment))
     {
         if (tail < 0)
             tail = 0;
@@ -447,20 +447,20 @@ namespace dc::game
         tails->green = mgSprite->green;
         tails->blue = mgSprite->blue;
         tails->alpha = mgSprite->alpha;
-        if (a5 & 1)
+        if (alignment & 1)
             tails->x -= tails->width;
-        if (a5 & 2)
+        if (alignment & 2)
             tails->y -= tails->height;
-        if (a5 & 4)
+        if (alignment & 4)
             tails->x -= int16_t(tails->width >> 1);
-        if (a5 & 8)
+        if (alignment & 8)
             tails->y -= int16_t(tails->height >> 1);
         tails->next = Pointer<SpriteTableEntry>(CSpriteTable_GetNext(self));
         self->tails[tail] = tails->next;
     }
 
     // CSpriteTable::AddTable(int, int, sceGsTex0 *, RECT *, int, int): it calls CSpriteTable::AddTable.
-    DC_FUNCTION(0x12bff0, "AddTable__12CSpriteTableFiiP9sceGsTex0P4RECTii", void, CSpriteTable_AddTable2, (Pointer<CSpriteTable> self, int x, int y, Pointer<GsTex0Reg> gsTex0Reg, Pointer<ScreenRect> screenRect, int tail, int a6))
+    DC_FUNCTION(0x12bff0, "AddTable__12CSpriteTableFiiP9sceGsTex0P4RECTii", void, CSpriteTable_AddTable2, (Pointer<CSpriteTable> self, int x, int y, Pointer<GsTex0Reg> gsTex0Reg, Pointer<ScreenRect> screenRect, int tail, int alignment))
     {
         Frame<0x40> frame;
         Pointer<MgSprite> mgSprite(frame + 0x10);
@@ -476,7 +476,7 @@ namespace dc::game
         mgSprite->green = 128;
         mgSprite->blue = 128;
         mgSprite->alpha = 128;
-        CSpriteTable_AddTable(self, x, y, mgSprite, tail, a6);
+        CSpriteTable_AddTable(self, x, y, mgSprite, tail, alignment);
     }
 
     // CSpriteTable::Initialize(SPRITE_TABLE *, int, int): it calls CSpriteTable::ClearPointer.
@@ -621,14 +621,14 @@ namespace dc::game
     // game's callback (gp - 0x73e8, MGInitVSyncCallBack's) called, the vblank count (gp - 0x73f0) up; interrupts
     // enabled again (ei, as the original). It calls iFlushCache. An interrupt handler that enables interrupts: the
     // check cannot run it twice (the main loop then waits for ever), so it runs as in the on mode: DC_WAITS.
-    DC_FUNCTION(0x12c170, "VSyncCallBack__Fi", int, VSyncCallBack, (int a0))
+    DC_FUNCTION(0x12c170, "VSyncCallBack__Fi", int, VSyncCallBack, (int cause))
     {
         World &w = world();
         iFlushCache();
         w.vsyncCallbackActive = 1;
         *VSyncField = !(portSite(0x12c19c, {}, 2) & 1);
         if (w.vsyncCallback)
-            callAt<void>(uint32_t(w.vsyncCallback), a0);
+            callAt<void>(uint32_t(w.vsyncCallback), cause);
         w.vcount++;
         w.vsyncCallbackActive = 0;
         enableInterrupts();
@@ -863,10 +863,10 @@ namespace dc::game
     DC_REPLACED(0x12ba20);
 
     // MGInitVif1Packet(...): it calls sceVif1PkInit, sceVif1PkReset.
-    DC_FUNCTION(0x12c720, "MGInitVif1Packet__FP1P1", void, MGInitVif1Packet, (int a0, int a1))
+    DC_FUNCTION(0x12c720, "MGInitVif1Packet__FP1P1", void, MGInitVif1Packet, (int bufferA, int bufferB))
     {
-        *packetbuf = a0;
-        packetbuf[1] = a1;
+        *packetbuf = bufferA;
+        packetbuf[1] = bufferB;
         int n = *packetbuf;
         int i = n & 3;
         if (n < 0 && i)

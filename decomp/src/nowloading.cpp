@@ -42,7 +42,7 @@ namespace dc::game
     DC_FUNCTION(0x153fc0, "init_now_loading__Fi", void, init_now_loading, (int scene))
     {
         Frame<0xfac0> frame;
-        Pointer<int> size2(frame + 0x3c);
+        Pointer<int> size(frame + 0x3c);
         Pointer<uint8_t> bytes(frame + 0x40);
         Pointer<uint8_t> text(frame + 0xfa40);
         Pointer<char> text2(frame + 0xfa80);
@@ -94,7 +94,7 @@ namespace dc::game
         if (scene == 801)
         {
             sprintf(text2, "%s/title.img", text);
-            if (!LoadFile2(text2, tim2Header, size2, 0))
+            if (!LoadFile2(text2, tim2Header, size, 0))
                 return;
             LoadTexture4("SCElogo", tim2Header, nl_tex, 6720, 10000);
             LoadTexture4("L5logo", tim2Header, nl_tex2, 8000, 10100);
@@ -103,7 +103,7 @@ namespace dc::game
         {
             if (!text2[0])
                 return;
-            if (!LoadFile2(text2, tim2Header, size2, 0))
+            if (!LoadFile2(text2, tim2Header, size, 0))
                 return;
             LoadTexture3(tim2Header, nl_tex, 6720, 8000);
         }
@@ -238,26 +238,26 @@ namespace dc::game
     }
 
     // CActionSeq::MoveSeq(float *, int): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
-    DC_FUNCTION(0x154e50, "MoveSeq__10CActionSeqFPfi", void, CActionSeq_MoveSeq2, (Pointer<CActionSeq> self, Pointer<Float> a1, int frames))
+    DC_FUNCTION(0x154e50, "MoveSeq__10CActionSeqFPfi", void, CActionSeq_MoveSeq2, (Pointer<CActionSeq> self, Pointer<Float> target, int frames))
     {
         Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
         if (!nextStep)
             return;
         nextStep->kind = 2;
-        sceVu0CopyVector(AddressOf(nextStep, params[0]), a1);
-        sceVu0CopyVector(AddressOf(self, lastTarget), a1);
+        sceVu0CopyVector(AddressOf(nextStep, params[0]), target);
+        sceVu0CopyVector(AddressOf(self, lastTarget), target);
         nextStep->frames = frames;
     }
 
     // CActionSeq::MoveSeq(float *, float): it calls DistVector, fptosi, fptodp, _dpfgt, CActionSeq::MoveSeq.
-    DC_FUNCTION(0x154ee0, "MoveSeq__10CActionSeqFPff", void, CActionSeq_MoveSeq3, (Pointer<CActionSeq> self, Pointer<Float> a1, Float a2))
+    DC_FUNCTION(0x154ee0, "MoveSeq__10CActionSeqFPff", void, CActionSeq_MoveSeq3, (Pointer<CActionSeq> self, Pointer<Float> target, Float speed))
     {
-        Float distance = DistVector2(a1, AddressOf(self, lastTarget)) / a2;
+        Float distance = DistVector2(target, AddressOf(self, lastTarget)) / speed;
         int n = fptosi(distance);
         int frames = n;
         if (Double(distance - Float(n)) > 0.0)
             frames++;
-        CActionSeq_MoveSeq2(self, a1, frames);
+        CActionSeq_MoveSeq2(self, target, frames);
     }
 
     // CActionSeq::MoveSeq(int): it calls CActionSeq::MoveSeq.
@@ -272,7 +272,7 @@ namespace dc::game
     // reset (0x120C18, which the port retires) is never run (its jump skips it), kept only for the resumes. It calls
     // sceVif1PkReset, fptosi, set2DSprite, sceVif1PkEnd, sceVif1PkTerminate, sceGsSetHalfOffset, iSyncDCache,
     // sceGsSwapDBuff. The vblank interrupt's callback: like VSyncCallBack, not checked (DC_WAITS).
-    DC_FUNCTION(0x154320, "VSyncCallBack_Load__Fi", int, VSyncCallBack_Load, (int a0))
+    DC_FUNCTION(0x154320, "VSyncCallBack_Load__Fi", int, VSyncCallBack_Load, (int unused))
     {
         World &w = world();
         if (w.loadingEnd)
@@ -353,47 +353,47 @@ namespace dc::game
 
     // LoadTexture(char *, unsigned char *, CTexture *, int, int): it calls SetTextureInfo, sceGsSetDefLoadImage,
     // FlushCache, sceGsExecLoadImage.
-    DC_FUNCTION(0x154770, "LoadTexture__FPcPUcP8CTextureii", void, LoadTexture4, (Pointer<char> a0, Pointer<char> a1, Pointer<CTexture> texture, int a3, int a4))
+    DC_FUNCTION(0x154770, "LoadTexture__FPcPUcP8CTextureii", void, LoadTexture4, (Pointer<char> textureHeader, Pointer<char> tim2Header, Pointer<CTexture> texture, int imageAddress, int clutAddress))
     {
         Frame<0xb0> frame;
         Pointer<uint8_t> bytes(frame + 0x50);
-        SetTextureInfo2(texture, a0, a1);
-        sceGsSetDefLoadImage(bytes, int16_t(a3), int16_t((texture->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(texture.address + 42)) << 54) >> 58), 0, 0, texture->width, texture->height);
+        SetTextureInfo2(texture, textureHeader, tim2Header);
+        sceGsSetDefLoadImage(bytes, int16_t(imageAddress), int16_t((texture->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(texture.address + 42)) << 54) >> 58), 0, 0, texture->width, texture->height);
         FlushCache();
         sceGsExecLoadImage(bytes, texture->pixels);
         if (!texture->kind)
-            sceGsSetDefLoadImage(bytes, int16_t(a4), 1, 0, 0, 0, 8, 2);
+            sceGsSetDefLoadImage(bytes, int16_t(clutAddress), 1, 0, 0, 0, 8, 2);
         if (texture->kind == 1)
-            sceGsSetDefLoadImage(bytes, int16_t(a4), 1, 0, 0, 0, 16, 16);
+            sceGsSetDefLoadImage(bytes, int16_t(clutAddress), 1, 0, 0, 0, 16, 16);
         FlushCache();
         if (texture->kind < 2)
             sceGsExecLoadImage(bytes, texture->palette);
-        *AddressOf(texture, tex0).as<uint16_t>() = (uint16_t(texture->tex0) & -16384) | (a3 & 16383);
+        *AddressOf(texture, tex0).as<uint16_t>() = (uint16_t(texture->tex0) & -16384) | (imageAddress & 16383);
         *Pointer<uint8_t>(texture.address + 44) = (*Pointer<uint8_t>(texture.address + 44) & -5) | 4;
-        texture->tex0 = (texture->tex0 & 0xfff8001fffffffffull) | (uint64_t(a4 & 16383) << 37);
+        texture->tex0 = (texture->tex0 & 0xfff8001fffffffffull) | (uint64_t(clutAddress & 16383) << 37);
     }
     DC_REPLACED(0x154770);
 
     // LoadTexture(TM2_head *, CTexture *, int, int): it calls SetTextureInfo, sceGsSetDefLoadImage, FlushCache,
     // sceGsExecLoadImage.
-    DC_FUNCTION(0x154950, "LoadTexture__FP8TM2_headP8CTextureii", void, LoadTexture3, (int tim2Header, Pointer<CTexture> texture, int a2, int a3))
+    DC_FUNCTION(0x154950, "LoadTexture__FP8TM2_headP8CTextureii", void, LoadTexture3, (int tim2Header, Pointer<CTexture> texture, int imageAddress, int clutAddress))
     {
         Frame<0xb0> frame;
         Pointer<uint8_t> bytes(frame + 0x50);
         SetTextureInfo(texture, "maptitle", tim2Header);
-        sceGsSetDefLoadImage(bytes, int16_t(a2), int16_t((texture->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(texture.address + 42)) << 54) >> 58), 0, 0, texture->width, texture->height);
+        sceGsSetDefLoadImage(bytes, int16_t(imageAddress), int16_t((texture->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(texture.address + 42)) << 54) >> 58), 0, 0, texture->width, texture->height);
         FlushCache();
         sceGsExecLoadImage(bytes, texture->pixels);
         if (!texture->kind)
-            sceGsSetDefLoadImage(bytes, int16_t(a3), 1, 0, 0, 0, 8, 2);
+            sceGsSetDefLoadImage(bytes, int16_t(clutAddress), 1, 0, 0, 0, 8, 2);
         if (texture->kind == 1)
-            sceGsSetDefLoadImage(bytes, int16_t(a3), 1, 0, 0, 0, 16, 16);
+            sceGsSetDefLoadImage(bytes, int16_t(clutAddress), 1, 0, 0, 0, 16, 16);
         FlushCache();
         if (texture->kind < 2)
             sceGsExecLoadImage(bytes, texture->palette);
-        *AddressOf(texture, tex0).as<uint16_t>() = (uint16_t(texture->tex0) & -16384) | (a2 & 16383);
+        *AddressOf(texture, tex0).as<uint16_t>() = (uint16_t(texture->tex0) & -16384) | (imageAddress & 16383);
         *Pointer<uint8_t>(texture.address + 44) = (*Pointer<uint8_t>(texture.address + 44) & -5) | 4;
-        texture->tex0 = (texture->tex0 & 0xfff8001fffffffffull) | (uint64_t(a3 & 16383) << 37);
+        texture->tex0 = (texture->tex0 & 0xfff8001fffffffffull) | (uint64_t(clutAddress & 16383) << 37);
     }
     DC_REPLACED(0x154950);
 }

@@ -330,7 +330,7 @@ namespace dc::game
     }
 
     // int checkCollision(float *, float *, float *, int, float): a shot's path checked against the floor's collision.
-    DC_FUNCTION(0x1ab740, "checkCollision__FPfPfPfif", int, checkCollision, (Pointer<Float> a0, Pointer<FVector> vector, Pointer<Float> a2, int targetMask, Float radii))
+    DC_FUNCTION(0x1ab740, "checkCollision__FPfPfPfif", int, checkCollision, (Pointer<Float> hitPoint, Pointer<FVector> vector, Pointer<Float> ray, int targetMask, Float radii))
     {
         Frame<0x100> frame;
         Pointer<ShotCheckCollisionFrame> shotCheckCollisionFrame(frame + 0x0);
@@ -343,9 +343,9 @@ namespace dc::game
         int polyCount = setCollisionData(w.nowDngMap, n1_Alloc, vector, 20.0f, 1.5f);
         if (polyCount >= 256)
             printf("err %d\n", polyCount);
-        q->x = vector->x + *a2;
-        q->y = vector->y + a2[1];
-        q->z = vector->z + a2[2];
+        q->x = vector->x + *ray;
+        q->y = vector->y + ray[1];
+        q->z = vector->z + ray[2];
         if (targetMask != 2)
         {
             sceVu0CopyVector(position, AddressOf(CharaMain, position));
@@ -355,7 +355,7 @@ namespace dc::game
             position->y += values[w.dunStatus->chara];
             if (DistVector2(position, q) <= 6.0f + radii)
             {
-                sceVu0CopyVector(a0, position);
+                sceVu0CopyVector(hitPoint, position);
                 return 2;
             }
         }
@@ -376,7 +376,7 @@ namespace dc::game
                                 Float distance = DistVector2(AddressOf(w.nowMonstorUnit, work[slot].pos[area]), vector);
                                 if (distance <= radii + w.nowMonstorUnit->work[slot].radius[area])
                                 {
-                                    sceVu0CopyVector(a0, AddressOf(w.nowMonstorUnit, work[slot].pos[area]));
+                                    sceVu0CopyVector(hitPoint, AddressOf(w.nowMonstorUnit, work[slot].pos[area]));
                                     return 3;
                                 }
                             }
@@ -385,10 +385,10 @@ namespace dc::game
                 }
             }
         }
-        int hit = CheckHit(n1_Alloc, polyCount, vector, q, a0, 1, 4);
+        int hit = CheckHit(n1_Alloc, polyCount, vector, q, hitPoint, 1, 4);
         if (hit < 0)
         {
-            sceVu0CopyVector(a0, vector);
+            sceVu0CopyVector(hitPoint, vector);
             return 0;
         }
         int attr = int16_t(uint16_t(n1_Alloc[hit].attr40));
@@ -482,7 +482,7 @@ namespace dc::game
     // CSHOT_EFFECT::Set(float *, float *, int, int, int, CFrame *, int): it calls printf, sceVu0SubVector,
     // sceVu0Normalize, LookAtMatrixZ, CFrame::SetTransMatrix, CFrame::DeleteReference, CFrame::SetReference,
     // sceVu0ScaleVectorXYZ.
-    DC_FUNCTION(0x1add60, "Set__12CSHOT_EFFECTFPfPfiiiP6CFramei", int, CSHOT_EFFECT_Set, (Pointer<CShotEffect> self, Pointer<Float> out, Pointer<Float> out2, int userIds, int element, int a5, Pointer<CFrame> parent, int steps))
+    DC_FUNCTION(0x1add60, "Set__12CSHOT_EFFECTFPfPfiiiP6CFramei", int, CSHOT_EFFECT_Set, (Pointer<CShotEffect> self, Pointer<Float> out, Pointer<Float> out2, int userIds, int element, int power, Pointer<CFrame> parent, int steps))
     {
         Frame<0xf0> frame;
         Pointer<FMatrix> transform(frame + 0xb0);
@@ -490,7 +490,7 @@ namespace dc::game
         self->lastPart = -1;
         Pointer<BtShotEffect> shotData = self->shotData;
         if (!shotData)
-            return printf("******** shot err ***********\n", shotData, out2, userIds, element, a5, parent, steps);
+            return printf("******** shot err ***********\n", shotData, out2, userIds, element, power, parent, steps);
         for (int partCount = 0; turn(partCount < self->partCount); partCount++)
         {
             if (!self->partOn[partCount])
@@ -553,7 +553,7 @@ namespace dc::game
         self->userIds[chara] = userIds;
         self->setArg2[chara] = element;
         self->wepStatus[chara] = 1;
-        self->setArg3[chara] = a5;
+        self->setArg3[chara] = power;
         self->loops[chara] = -1;
         self->randomRates[chara] = -1.0f;
         self->lifeTimes[chara] = -1;
@@ -679,7 +679,7 @@ namespace dc::game
     }
 
     // CSHOT_MACHINGUN::Set(float *, float *, int, int): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x1ae660, "Set__15CSHOT_MACHINGUNFPfPfii", void, CSHOT_MACHINGUN_Set, (Pointer<CShotMachinegun> self, Pointer<Float> a1, Pointer<Float> a2, int power, int a4))
+    DC_FUNCTION(0x1ae660, "Set__15CSHOT_MACHINGUNFPfPfii", void, CSHOT_MACHINGUN_Set, (Pointer<CShotMachinegun> self, Pointer<Float> position, Pointer<Float> direction, int power, int power2))
     {
         int n = -1;
         for (int i = 0; turn(i < 16); i++)
@@ -693,15 +693,15 @@ namespace dc::game
         if (n == -1)
             return;
         Pointer<FVector> vector = AddressOf(self, pos[n]);
-        sceVu0CopyVector(vector, a1);
-        sceVu0CopyVector(vector + 16, a2);
+        sceVu0CopyVector(vector, position);
+        sceVu0CopyVector(vector + 16, direction);
         self->power[n] = power;
-        self->word240[n] = a4;
+        self->word240[n] = power2;
         self->age[n] = 1;
     }
 
     // CHIT_MACHINGUN_EFFECT::Set(float *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x1ae980, "Set__21CHIT_MACHINGUN_EFFECTFPf", void, CHIT_MACHINGUN_EFFECT_Set, (Pointer<int> self, Pointer<Float> a1))
+    DC_FUNCTION(0x1ae980, "Set__21CHIT_MACHINGUN_EFFECTFPf", void, CHIT_MACHINGUN_EFFECT_Set, (Pointer<int> self, Pointer<Float> pos))
     {
         int n = -1;
         for (int i = 0; turn(i < 16); i++)
@@ -714,7 +714,7 @@ namespace dc::game
         }
         if (n == -1)
             return;
-        sceVu0CopyVector(self + n * 4, a1);
+        sceVu0CopyVector(self + n * 4, pos);
         self[n + 64] = 17;
     }
 
@@ -740,7 +740,7 @@ namespace dc::game
 
     // CSHOT_FIREBAR::Init(float *, float *, int, int): it calls sceVu0Normalize, sceVu0ScaleVectorXYZ,
     // sceVu0CopyVector.
-    DC_FUNCTION(0x1aeb20, "Init__13CSHOT_FIREBARFPfPfii", void, CSHOT_FIREBAR_Init, (Pointer<CSHOT_FIREBAR> self, Pointer<FVector> vector, Pointer<FVector> direction, int a3, int a4))
+    DC_FUNCTION(0x1aeb20, "Init__13CSHOT_FIREBARFPfPfii", void, CSHOT_FIREBAR_Init, (Pointer<CSHOT_FIREBAR> self, Pointer<FVector> vector, Pointer<FVector> direction, int power, int hitSize))
     {
         Frame<0x80> frame;
         Pointer<FVector> vector2(frame + 0x70);
@@ -761,8 +761,8 @@ namespace dc::game
             self->fade[i + self->firstFlame] = 180.0f - 8.0f * f;
             self->state[i + self->firstFlame] = 0;
         }
-        self->fade[63].bits = a3;
-        self->hitSize[63] = a4;
+        self->fade[63].bits = power;
+        self->hitSize[63] = hitSize;
     }
 
     // CSHOT_FIREBAR::Set(float *, float *, int, int): it calls sceVu0Normalize, sceVu0ScaleVectorXYZ, rand.

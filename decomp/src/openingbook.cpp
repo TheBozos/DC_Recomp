@@ -169,7 +169,7 @@ namespace dc::game
     }
 
     // void InitOpeningBook(...): the opening book set up (its pages read).
-    DC_FUNCTION(0x23ce60, "InitOpeningBook__FP1Pi", void, InitOpeningBook, (int readBuffer, Pointer<uint16_t> a1))
+    DC_FUNCTION(0x23ce60, "InitOpeningBook__FP1Pi", void, InitOpeningBook, (int readBuffer, Pointer<uint16_t> values))
     {
         World &w = world();
         int readBuffer2 = readBuffer;
@@ -178,8 +178,8 @@ namespace dc::game
         int aligned = MenuCalcBufAlignment(readBuffer2);
         StartReadBG();
         LoadFileBGMenuData("openbook.pak", aligned);
-        w.openBook.textureBlock = *a1;
-        w.openBook.nameKind = a1[2];
+        w.openBook.textureBlock = *values;
+        w.openBook.nameKind = values[2];
         w.openBook.shown = 0;
         w.openBook.step = 0;
         w.openBook.page = 0;

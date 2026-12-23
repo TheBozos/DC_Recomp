@@ -76,7 +76,7 @@ namespace dc::game
         Pointer<FVector> vector11(frame + 0x6f0);
         Pointer<FVector> pos3(frame + 0x700);
         Pointer<CDataAlloc2> dataAlloc(frame + 0x710);
-        Pointer<int> value2(frame + 0x720);
+        Pointer<int> point2(frame + 0x720);
         Pointer<FVector> vector12(frame + 0x730);
         Pointer<FVector> out(frame + 0x740);
         Pointer<FVector> local(frame + 0x750);
@@ -728,7 +728,7 @@ namespace dc::game
             edMoveCharaInfo().started = started;
         }
         Float f = -1.0f;
-        Float f2 = -1.0f;
+        Float pull = -1.0f;
         int flag = 0;
         if (!w.edMoveBgmSet)
         {
@@ -1078,7 +1078,7 @@ namespace dc::game
                                 editMes1().anchorMode = 1;
                                 ClsMes_MakeMesWin(EditMes1, 2000);
                                 editMes1().anchorMode = 1;
-                                ClsMes_AutoSet(EditMes1, value2);
+                                ClsMes_AutoSet(EditMes1, point2);
                             }
                             break;
                         }
@@ -1102,7 +1102,7 @@ namespace dc::game
                             break;
                         }
                     }
-                    f2 = 1.0f;
+                    pull = 1.0f;
                     break;
                 default:
                     CCameraFollow_SetAngle(camera, AngleLimit(edMoveCharaFrame->cameraTurn.y));
@@ -1125,7 +1125,7 @@ namespace dc::game
                         FishingInitFishStatus();
                     }
                     f = 1.0f;
-                    f2 = 1.0f;
+                    pull = 1.0f;
                     break;
                 }
             }
@@ -1173,7 +1173,7 @@ namespace dc::game
                 if (frame6)
                     frame6->attr.drawFlags = 2;
                 FishLineSetUki(worldPos2, f);
-                FishLineSetHook(worldPos, f2);
+                FishLineSetHook(worldPos, pull);
             }
             Pointer<CFish> fishingGetBattleFish = FishingGetBattleFish();
             if (fishingGetBattleFish)
@@ -1417,15 +1417,15 @@ namespace dc::game
 
     // void EdDrawCharacter(CCharacter *, int, int, CNPCharacter *, int *, int, ED_EVENT_POINT *, int): the town's
     // characters drawn.
-    DC_FUNCTION(0x1725f0, "EdDrawCharacter__FP10CCharacteriiP12CNPCharacterPiiP13ED_EVENT_INFO", void, EdDrawCharacter, (Pointer<CCharacter> character2, int a1, int a2, Pointer<CNPCharacter> nPCharacter, Pointer<int> a4, int a5, Pointer<EdEventInfo> edEventInfo2))
+    DC_FUNCTION(0x1725f0, "EdDrawCharacter__FP10CCharacteriiP12CNPCharacterPiiP13ED_EVENT_INFO", void, EdDrawCharacter, (Pointer<CCharacter> character2, int drawFlags, int npcCount, Pointer<CNPCharacter> nPCharacter, Pointer<int> npcDrawFlags, int shadow, Pointer<EdEventInfo> edEventInfo2))
     {
         Frame<0x1d0> frame;
         Pointer<FMatrix> light(frame + 0xd0);
         Pointer<FMatrix> light2(frame + 0x110);
         Pointer<FMatrix> color(frame + 0x150);
         Pointer<FMatrix> matrix(frame + 0x190);
-        int n = a1;
-        int n2 = a5;
+        int n = drawFlags;
+        int n2 = shadow;
         if (*EdDebugCharaDrawOff)
             n = 0;
         if (edEventInfo2)
@@ -1438,25 +1438,25 @@ namespace dc::game
                 n = n & -3;
             else
                 n2 = 1;
-            if (a4)
+            if (npcDrawFlags)
             {
-                for (int i = 0; turn(i < a2); i++)
+                for (int i = 0; turn(i < npcCount); i++)
                 {
                     if (!edEventInfo2->npcDrawOf[i])
-                        a4[i] = 0;
+                        npcDrawFlags[i] = 0;
                     if (!edEventInfo2->npcDrawShadowOf[i])
-                        a4[i] &= -3;
+                        npcDrawFlags[i] &= -3;
                     else
                         n2 |= 1;
                 }
             }
-            for (int i = 0; turn(i < a2 && a4); i++)
+            for (int i = 0; turn(i < npcCount && npcDrawFlags); i++)
             {
-                if (CNPCharacter_CheckDraw(nPCharacter + i) && edEventInfo2->npcDrawBefore[i] && a4[i] & 1)
+                if (CNPCharacter_CheckDraw(nPCharacter + i) && edEventInfo2->npcDrawBefore[i] && npcDrawFlags[i] & 1)
                 {
                     if ((nPCharacter[i].on && nPCharacter[i].homeReady) & 255)
                     {
-                        a4[i] = 0;
+                        npcDrawFlags[i] = 0;
                         CTextureManager_ReloadTexture(TexManager, 0, nPCharacter[i].textureGroup);
                         CCharacter_TextureAnime(nPCharacter + i, nPCharacter[i].textureGroup);
                         (nPCharacter + i).as<CCharacter>()->vtable->draw(nPCharacter + i);
@@ -1476,9 +1476,9 @@ namespace dc::game
             MGBeginDrawShadow(int(texture->tex0));
             if (n & 2)
                 character2->vtable->drawShadow(character2);
-            for (int i = 0; turn(i < a2 && a4); i++)
+            for (int i = 0; turn(i < npcCount && npcDrawFlags); i++)
             {
-                if (a4[i] & 2)
+                if (npcDrawFlags[i] & 2)
                 {
                     int flag = 0;
                     if (nPCharacter[i].on && nPCharacter[i].homeReady)
@@ -1496,12 +1496,12 @@ namespace dc::game
             CCharacter_TextureAnime(character2, 8);
             character2->vtable->draw(character2);
         }
-        for (int i = 0; i < a2; i++)
+        for (int i = 0; i < npcCount; i++)
         {
-            if (!a4)
+            if (!npcDrawFlags)
                 return;
             loopTurned();
-            if (CNPCharacter_CheckDraw(nPCharacter + i) && a4[i] & 1)
+            if (CNPCharacter_CheckDraw(nPCharacter + i) && npcDrawFlags[i] & 1)
             {
                 if ((nPCharacter[i].on && nPCharacter[i].homeReady) & 255)
                 {
@@ -1514,7 +1514,7 @@ namespace dc::game
     }
 
     // int EdSearchNearNPC(CCharacter *, CNPCharacter *, int): the villager nearest the player (to talk to).
-    DC_FUNCTION(0x198cc0, "EdSearchNearNPC__FP10CCharacterP12CNPCharacteri", int, EdSearchNearNPC, (Pointer<CCharacter> object, Pointer<CNPCharacter> nPCharacter, int a2))
+    DC_FUNCTION(0x198cc0, "EdSearchNearNPC__FP10CCharacterP12CNPCharacteri", int, EdSearchNearNPC, (Pointer<CCharacter> object, Pointer<CNPCharacter> nPCharacter, int npcCount))
     {
         Frame<0x100> frame;
         Pointer<FVector> delta(frame + 0xb0);
@@ -1522,10 +1522,10 @@ namespace dc::game
         Pointer<FVector> xyz2(frame + 0xd0);
         Pointer<FVector> position(frame + 0xe0);
         Pointer<FVector> position2(frame + 0xf0);
-        int n = -1;
+        int result = -1;
         Float f = 0.0f;
         object->vtable->getRotationPtr(object, xyz);
-        for (int i = 0; turn(i < a2); i++)
+        for (int i = 0; turn(i < npcCount); i++)
         {
             if (nPCharacter[i].talkInfo >= 0)
             {
@@ -1551,15 +1551,15 @@ namespace dc::game
                             nPCharacter[i].vtable->getRotationPtr(nPCharacter + i, xyz2);
                             if (!AngleCmp(angle, xyz2->y, 1.570796f) || edEventInfo().villagerInfo[nPCharacter[i].talkInfo * 36 + 27] || nPCharacter[i].talkVariants)
                             {
-                                if (n < 0)
+                                if (result < 0)
                                 {
                                     f = distance;
-                                    n = i;
+                                    result = i;
                                 }
                                 else if (distance < f)
                                 {
                                     f = distance;
-                                    n = i;
+                                    result = i;
                                 }
                             }
                         }
@@ -1567,11 +1567,11 @@ namespace dc::game
                 }
             }
         }
-        return n;
+        return result;
     }
 
     // int GetNearVill(CCamera *, CCharacter *, CNPCharacter *, int *, float *): the villager nearest the camera's view.
-    DC_FUNCTION(0x186cf0, "GetNearVill__FP7CCameraP10CCharacterP12CNPCharacterPiPf", void, GetNearVill, (Pointer<CCamera> camera2, Pointer<CCharacter> character2, Pointer<CNPCharacter> nPCharacter, Pointer<int> a3, Pointer<Float> a4))
+    DC_FUNCTION(0x186cf0, "GetNearVill__FP7CCameraP10CCharacterP12CNPCharacterPiPf", void, GetNearVill, (Pointer<CCamera> camera2, Pointer<CCharacter> character2, Pointer<CNPCharacter> nPCharacter, Pointer<int> values, Pointer<Float> distances))
     {
         Frame<0xb0> frame;
         Pointer<FVector> position(frame + 0x60);
@@ -1584,33 +1584,33 @@ namespace dc::game
         CCamera_GetPos(camera2, pos);
         for (int i = 0; turn(i < 10); i++)
         {
-            a3[i] = i;
-            a4[i] = -1.0f;
+            values[i] = i;
+            distances[i] = -1.0f;
             if (nPCharacter[i].shown)
             {
                 nPCharacter[i].shown = 0;
                 nPCharacter[i].vtable->getPositionPtr(nPCharacter + i, position2);
                 sceVu0SubVector(delta, position2, pos);
                 if (sceVu0InnerProduct(delta, dir) > 0.0f)
-                    a4[i] = DistVector2(position, position2);
+                    distances[i] = DistVector2(position, position2);
             }
         }
         for (int i = 0; turn(i < 9); i++)
         {
             for (int i2 = i + 1; turn(i2 < 10); i2++)
             {
-                Float f = a4[i2];
+                Float f = distances[i2];
                 if (f >= 0.0f)
                 {
-                    Float f2 = a4[i];
+                    Float f2 = distances[i];
                     if (f2 > f || f2 < 0.0f)
                     {
-                        int n = a3[i];
-                        a3[i] = a3[i2];
-                        a3[i2] = n;
-                        f = a4[i];
-                        a4[i] = a4[i2];
-                        a4[i2] = f;
+                        int n = values[i];
+                        values[i] = values[i2];
+                        values[i2] = n;
+                        f = distances[i];
+                        distances[i] = distances[i2];
+                        distances[i2] = f;
                     }
                 }
             }

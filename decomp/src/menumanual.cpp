@@ -30,10 +30,10 @@ namespace dc::game
         MenuTextureReload(CommonMenuMes3->fontTexture);
         w.manualMes->x = 134;
         w.manualMes->y = 70;
-        int n = g_ManualMenu->focus;
-        if (n < 0)
+        int focus = g_ManualMenu->focus;
+        if (focus < 0)
         {
-            w.manualMes->alpha = n != -1 ? 128 : 80;
+            w.manualMes->alpha = focus != -1 ? 128 : 80;
             ClsMes_Step(w.manualMes);
             ClsMes_DrawMesWin(w.manualMes);
         }
@@ -268,17 +268,17 @@ namespace dc::game
             return 1;
         case 2:
         {
-            int n = g_ManualMenu->focus;
+            int focus = g_ManualMenu->focus;
             int flag = 0;
             int partLimits = 0;
             Pointer<int> words;
-            if (n == -2)
+            if (focus == -2)
             {
                 flag = 0;
                 partLimits = 3;
                 words = AddressOf(g_ManualMenu, part).as<int>();
             }
-            if (n == -1)
+            if (focus == -1)
             {
                 copyBytes(AddressOf(menuManualKeyFrame, partLimits[0]), 0x295800, 16);
                 flag = 0;
@@ -316,17 +316,17 @@ namespace dc::game
             }
             if (CGamePad_Down(GamePad, 64))
             {
-                n = g_ManualMenu->focus;
-                if (n == -1)
+                focus = g_ManualMenu->focus;
+                if (focus == -1)
                 {
-                    g_ManualMenu->focus = n + 1;
+                    g_ManualMenu->focus = focus + 1;
                     g_ManualMenu->step = 3;
                     g_ManualMenu->image = 0;
                     ManualImgLoad();
                 }
-                else if (n == -2)
+                else if (focus == -2)
                 {
-                    g_ManualMenu->focus = n + 1;
+                    g_ManualMenu->focus = focus + 1;
                     CommonMenuMes3->cursorLine = 0;
                 }
                 ComMenuSePlay(1);
@@ -334,8 +334,8 @@ namespace dc::game
             }
             if (!CGamePad_Down(GamePad, 32))
                 return 0;
-            n = g_ManualMenu->focus;
-            if (n < -1)
+            focus = g_ManualMenu->focus;
+            if (focus < -1)
             {
                 g_ManualMenu->step = 1;
                 ClsMes_Preset(w.manualMes, 1);
@@ -347,9 +347,9 @@ namespace dc::game
                 ClsMes_SetBuff(w.manualMes, g_ManualMenu->savedTextBuf1);
                 ClsMes_Preset(w.manualMes, 1);
             }
-            else if (n == -1)
+            else if (focus == -1)
             {
-                g_ManualMenu->focus = n - 1;
+                g_ManualMenu->focus = focus - 1;
                 *words = 0;
             }
             ComMenuSePlay(2);

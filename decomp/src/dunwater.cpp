@@ -28,9 +28,9 @@ namespace dc::game
         Frame<0xf0> frame;
         Pointer<FVector> vector(frame + 0xc0);
         Pointer<FVector> position(frame + 0xd0);
-        Pointer<Float> value(frame + 0xe0);
+        Pointer<Float> volume(frame + 0xe0);
         Pointer<Float> out(frame + 0xe4);
-        Pointer<Float> value2(frame + 0xe8);
+        Pointer<Float> volume2(frame + 0xe8);
         Pointer<Float> out2(frame + 0xec);
         World &w = world();
         int n = 0;
@@ -100,10 +100,10 @@ namespace dc::game
                 SndSetSeVol(52, 0, 0);
                 return;
             }
-            SndGetVolPan(value2, out2, position, 50.0f, 300.0f);
+            SndGetVolPan(volume2, out2, position, 50.0f, 300.0f);
             if (silent)
-                *value2 = 0.0f;
-            SndSetSeVolf(52, *value2, 0);
+                *volume2 = 0.0f;
+            SndSetSeVolf(52, *volume2, 0);
             SndSetSePanf(52, *out2, 0);
             return;
         }
@@ -120,10 +120,10 @@ namespace dc::game
             SndSetSeVol(61, 0, 0);
             return;
         }
-        SndGetVolPan(value, out, position, 50.0f, 300.0f);
+        SndGetVolPan(volume, out, position, 50.0f, 300.0f);
         if (silent)
-            *value = 0.0f;
-        SndSetSeVolf(61, *value, 0);
+            *volume = 0.0f;
+        SndSetSeVolf(61, *volume, 0);
         SndSetSePanf(61, *out, 0);
     }
 
@@ -273,7 +273,7 @@ namespace dc::game
 
     // CDungeonMap::DrawItemBox(float *): it calls DistVector, CFrame::SetPosition, sceVu0CopyVector,
     // CFrame::SetRotation, MGDraw.
-    DC_FUNCTION(0x1c4de0, "DrawItemBox__11CDungeonMapFPf", void, CDungeonMap_DrawItemBox, (Pointer<DngMap> self, Pointer<Float> a1))
+    DC_FUNCTION(0x1c4de0, "DrawItemBox__11CDungeonMapFPf", void, CDungeonMap_DrawItemBox, (Pointer<DngMap> self, Pointer<Float> viewPos))
     {
         Frame<0x70> frame;
         Pointer<FVector> position(frame + 0x60);
@@ -290,7 +290,7 @@ namespace dc::game
             if (self->treasureBoxes[chest].used)
             {
                 int address = int(AddressOf(self, treasureBoxes[chest].posX).address);
-                Float distance = DistVector2(address, a1);
+                Float distance = DistVector2(address, viewPos);
                 if (distance <= 160.0f * self->viewLevel)
                 {
                     if (self->treasureBoxes[chest].type != 1)
@@ -324,7 +324,7 @@ namespace dc::game
     }
 
     // CDungeonMap::DrawAtraBoll(float *): it calls DistVector, sceVu0CopyVector, sinf, CFrame::SetPosition, MGDraw.
-    DC_FUNCTION(0x1c5100, "DrawAtraBoll__11CDungeonMapFPf", void, CDungeonMap_DrawAtraBoll, (Pointer<DngMap> self, Pointer<Float> a1))
+    DC_FUNCTION(0x1c5100, "DrawAtraBoll__11CDungeonMapFPf", void, CDungeonMap_DrawAtraBoll, (Pointer<DngMap> self, Pointer<Float> viewPos))
     {
         Frame<0x70> frame;
         Pointer<FVector> position(frame + 0x60);
@@ -335,7 +335,7 @@ namespace dc::game
             if (self->atlaBalls[atlaBall].active)
             {
                 Pointer<DngAtlaBall> dngAtlaBall = AddressOf(self, atlaBalls[atlaBall]);
-                Float distance = DistVector2(dngAtlaBall, a1);
+                Float distance = DistVector2(dngAtlaBall, viewPos);
                 if (distance <= 160.0f * self->viewLevel)
                 {
                     sceVu0CopyVector(position, dngAtlaBall);
@@ -355,14 +355,14 @@ namespace dc::game
 
     // CDungeonMap::CreateCollision(CCPoly *, CBoxVu0, int): it calls sceVu0CopyVector, DistVector, CFrame::SetPosition,
     // CFrame::PickUpNearPoly.
-    DC_FUNCTION(0x1c5270, "CreateCollision__11CDungeonMapFP6CCPoly7CBoxVu0i", int, CDungeonMap_CreateCollision, (Pointer<DngMap> self, int n1_Alloc, int a2, int dunMoveCount))
+    DC_FUNCTION(0x1c5270, "CreateCollision__11CDungeonMapFP6CCPoly7CBoxVu0i", int, CDungeonMap_CreateCollision, (Pointer<DngMap> self, int n1_Alloc, int box, int dunMoveCount))
     {
         Frame<0xa0> frame;
         Pointer<Quad> boxCorners(frame + 0x70);
         Pointer<FVector> position(frame + 0x90);
         int i = dunMoveCount;
-        Quad quad = *Pointer<Quad>(a2 + 16);
-        boxCorners[0] = *Pointer<Quad>(a2);
+        Quad quad = *Pointer<Quad>(box + 16);
+        boxCorners[0] = *Pointer<Quad>(box);
         boxCorners[1] = quad;
         Pointer<CFrame> rootFrame = charaMain().rootFrame;
         sceVu0CopyVector(position, AddressOf(rootFrame, position));

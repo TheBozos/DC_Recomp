@@ -51,6 +51,9 @@ since the title's and the dungeon's code share their addresses. The symbol is th
 - **Calls** are by name (`functions.h`), whatever answers: a routine here, the port's own version, the engine's library.
   A virtual method goes through its class's table (`Method<R(P...)>` in `records.h`), a computed address through
   `callAt<R>(address, ...)`.
+- **A routine handed to another** is its `address`: `MenuPolygonDraw(alpha, MenuCharaPolyDraw.address)`.
+- **Names** of parameters and locals are ours, from what each one holds; `unused` is a parameter the routine never reads.
+- **`fromUnsigned(value)`** is the PS2's way from an unsigned number to a float (halved, converted, doubled).
 - **`Float`** is the PS2's float. Its arithmetic is not IEEE (no infinities, other rounding), so nothing is computed with
   the host's floats; plain copies may be.
 - **`Pointer<T>`** is an address the game keeps in 32 bits. It reaches the bytes where they live, native block or not.

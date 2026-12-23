@@ -153,8 +153,8 @@ namespace dc::game
     {
         Frame<0x1860> frame;
         Pointer<uint8_t> bytes(frame + 0x0);
-        Pointer<FVector> out(frame + 0x70);
-        Pointer<FVector> vector(frame + 0x80);
+        Pointer<FVector> position(frame + 0x70);
+        Pointer<FVector> transformed(frame + 0x80);
         Pointer<CameraBox> cameraBox(frame + 0x90);
         Pointer<FMatrix> matrix(frame + 0x1810);
         Pointer<FVector> worldPosition(frame + 0x1850);
@@ -162,7 +162,7 @@ namespace dc::game
         static constexpr uint32_t kFrames[] = {240, 0x3e0, 0x6d0, 0x9c0, 0xcb0, 0xfa0, 0x1290, 0x1580};
         uint32_t n = 0;
         Pointer<EditPartFunction> mapRecords = w.mapRecords;
-        who->vtable->getPositionPtr(who, out);
+        who->vtable->getPositionPtr(who, position);
         while (n < 8)
         {
             CFrame_construct(bytes.address + kFrames[int(n)]);
@@ -206,10 +206,10 @@ namespace dc::game
             else
             {
                 int inverseMatrix = CFrame_GetInverseMatrix(i2 * 752 + bytes.address + 240);
-                out->w = 1.0f;
-                sceVu0ApplyMatrix(vector, inverseMatrix, out);
-                Float x = vector->x;
-                if (x >= cameraBox[i2].boxMin.x && vector->y >= cameraBox[i2].boxMin.y && vector->z >= cameraBox[i2].boxMin.z && x <= cameraBox[i2].boxMax.x && vector->y <= cameraBox[i2].boxMax.y && vector->z <= cameraBox[i2].boxMax.z)
+                position->w = 1.0f;
+                sceVu0ApplyMatrix(transformed, inverseMatrix, position);
+                Float x = transformed->x;
+                if (x >= cameraBox[i2].boxMin.x && transformed->y >= cameraBox[i2].boxMin.y && transformed->z >= cameraBox[i2].boxMin.z && x <= cameraBox[i2].boxMax.x && transformed->y <= cameraBox[i2].boxMax.y && transformed->z <= cameraBox[i2].boxMax.z)
                 {
                     interiorCameraFrame = int((cameraBox + i2).address);
                     break;
@@ -237,11 +237,11 @@ namespace dc::game
             return;
         *worldPosition = {0.0f, 0.0f, 0.0f, 1.0f};
         CFrame_GetWorldPosition(interiorCameraFrame2 + 96, worldPosition, worldPosition);
-        out->y += 17.0f;
+        position->y += 17.0f;
         CCamera_SetPos(camera2, worldPosition);
-        CCamera_SetRef(camera2, out);
+        CCamera_SetRef(camera2, position);
         CCamera_SetNextPos(camera2, 0, worldPosition->x, worldPosition->y, worldPosition->z);
-        CCamera_SetNextRef(camera2, 0, out->x, out->y, out->z);
+        CCamera_SetNextRef(camera2, 0, position->x, position->y, position->z);
     }
 
     // CMapPartsInfo *SearchMapJump(float *pos, float *dir): the map's first jump record (kind 2; world.h:
@@ -251,7 +251,7 @@ namespace dc::game
     DC_FUNCTION(0x19e1f0, "SearchMapJump__FPfPf", Pointer<EditPartFunction>, SearchMapJump, (Pointer<Float> pos, Pointer<Float> dir))
     {
         Frame<0x60> frame;
-        Pointer<FVector> out(frame + 0x50);
+        Pointer<FVector> worldPos(frame + 0x50);
         World &w = world();
         Pointer<EditPartFunction> mapRecords = w.mapRecords;
         for (int mapRecordCount = 0; turn(mapRecordCount < w.mapRecordCount); mapRecordCount++, mapRecords++)
@@ -259,9 +259,9 @@ namespace dc::game
             if (mapRecords->kind == 2)
             {
                 mapRecords->point.w = 1.0f;
-                CFrame_GetWorldPosition(mapRecords->frame, out, AddressOf(mapRecords, point));
+                CFrame_GetWorldPosition(mapRecords->frame, worldPos, AddressOf(mapRecords, point));
                 w.edDoorObjects = mapRecords->id;
-                if (DistVector2(pos, out) < 10.0f && !AngleCmp(dir[1], mapRecords->dir.y, 0.87f))
+                if (DistVector2(pos, worldPos) < 10.0f && !AngleCmp(dir[1], mapRecords->dir.y, 0.87f))
                     return mapRecords;
             }
         }
@@ -383,7 +383,7 @@ namespace dc::game
     {
         Frame<0x70> frame;
         Pointer<LoadPTSFrame> loadPTSFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> position(frame + 0x60);
         int infoOffset = ptsPart->infoOffset;
         copyBlock(AddressOf(loadPTSFrame, lods[0]), 0x26a7b0, 40, 16);
         if (ptsPart->lodSizes[0] <= 0)
@@ -412,11 +412,11 @@ namespace dc::game
             mapParts->collisionFrame2 = Pointer<CFrame>(LoadCollisionFile2(loadPTSFrame->collision2, EdNPCBuffer));
         else
             mapParts->collisionFrame2 = nullptr;
-        *vector = {0.0f, 0.0f, 0.0f, 1.0f};
-        vector->x = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionX;
-        vector->y.bits = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionY;
-        vector->z.bits = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionZ;
-        mapParts->vtable->setPositionPtr(mapParts, vector);
+        *position = {0.0f, 0.0f, 0.0f, 1.0f};
+        position->x = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionX;
+        position->y.bits = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionY;
+        position->z.bits = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionZ;
+        mapParts->vtable->setPositionPtr(mapParts, position);
         mapParts->vtable->setRotationXyz(mapParts, Pointer<PtsInfo>(ptsPart.address + infoOffset)->rotationX, Pointer<PtsInfo>(ptsPart.address + infoOffset)->rotationY, Pointer<PtsInfo>(ptsPart.address + infoOffset)->rotationZ);
     }
 
@@ -544,7 +544,7 @@ namespace dc::game
         Frame<0x100> frame;
         Pointer<SetMapPartsFrame> setMapPartsFrame(frame + 0x0);
         Pointer<FVector3> vector(frame + 0xd0);
-        Pointer<FVector> vector2(frame + 0xe0);
+        Pointer<FVector> position(frame + 0xe0);
         int partsNo2 = partsNo;
         int rotY = turns;
         int n;
@@ -657,11 +657,11 @@ namespace dc::game
                             }
                             vector->y = CEditArea_GetAlt2(self->areas[int(areaCode)], vector->x, vector->y, vector->z);
                             mapParts2->unitSize = CEditArea_GetUnitSize(self->areas[int(areaCode)]);
-                            *vector2 = {0.0f, 0.0f, 0.0f, 1.0f};
+                            *position = {0.0f, 0.0f, 0.0f, 1.0f};
                             setMapPartsFrame->position.x = vector->x;
                             setMapPartsFrame->position.y = vector->y;
                             setMapPartsFrame->position.z = vector->z;
-                            mapParts2->vtable->setPositionPtr(mapParts2, vector2);
+                            mapParts2->vtable->setPositionPtr(mapParts2, position);
                             CMapParts_SetRotY(mapParts2, rotY);
                             mapParts2->areaNo = areaCode;
                             CEditArea_SetMapParts(self->areas[int(areaCode)], part, AddressOf(self, parts[0]), x, y, z, rotY);

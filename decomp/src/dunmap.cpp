@@ -356,9 +356,9 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x130);
         Pointer<FVector> ref(frame + 0x140);
         Pointer<FVector> direction(frame + 0x150);
-        Pointer<FVector> vector2(frame + 0x160);
-        Pointer<FVector> vector3(frame + 0x170);
-        Pointer<FVector> vector4(frame + 0x180);
+        Pointer<FVector> position(frame + 0x160);
+        Pointer<FVector> vector2(frame + 0x170);
+        Pointer<FVector> vector3(frame + 0x180);
         Pointer<FVector> color(frame + 0x190);
         Pointer<FVector> color2(frame + 0x1a0);
         Pointer<Float> value2(frame + 0x258);
@@ -367,9 +367,9 @@ namespace dc::game
         CCamera_GetRef.from(0x1c2708)(cameraFollow, ref);
         *vector = {ref->x - pos->x, ref->y - pos->y, ref->z - pos->z, 1.0f};
         sceVu0Normalize(direction, vector);
-        sceVu0CopyVector(vector2, AddressOf(frameVu1, position));
-        fptosi(vector2->x / 160.0f);
-        fptosi(vector2->z / 160.0f);
+        sceVu0CopyVector(position, AddressOf(frameVu1, position));
+        fptosi(position->x / 160.0f);
+        fptosi(position->z / 160.0f);
         dungeonDrawMapFrame->markers = Pointer<PutAreaRecord>(ItemFreeAreaAll[world().dunNumber]);
         CDungeonMap_ClearNPC_Cash(self);
         Float f = Float(10000);
@@ -386,7 +386,7 @@ namespace dc::game
                 dungeonDrawMapFrame->distance.y = 0.0f;
                 dungeonDrawMapFrame->distance.z = z2;
                 dungeonDrawMapFrame->distance.w = 0.0f;
-                Float distVector = DistVector(vector4);
+                Float distVector = DistVector(vector3);
                 self->cells[i2 + i * 20].word08 = distVector;
                 if (self->cells[i2 + i * 20].part == -1)
                     self->cells[i2 + i * 20].word0C = 0;
@@ -395,13 +395,13 @@ namespace dc::game
                     if (self->cells[i2 + i * 20].part == 59 && world().dunStatus->dungeon == 2 && distVector < f)
                     {
                         f = distVector;
-                        *vector3 = {x, 0.0f, z, 1.0f};
+                        *vector2 = {x, 0.0f, z, 1.0f};
                         dungeonDrawMapFrame->nearestPart = 65;
                     }
                     if (self->cells[i2 + i * 20].part == 75 && distVector < f)
                     {
                         f = distVector;
-                        *vector3 = {x, 0.0f, z, 1.0f};
+                        *vector2 = {x, 0.0f, z, 1.0f};
                         dungeonDrawMapFrame->nearestPart = 75;
                     }
                     if (distVector < 160.0f * self->viewLevel)
@@ -427,11 +427,11 @@ namespace dc::game
                     {
                         dungeonDrawMapFrame->turnsAddr = AddressOf(self, cells[i2 + i * 20].word04);
                         self->parts[part].turns = *dungeonDrawMapFrame->turnsAddr;
-                        int part2 = self->cells[i2 + i * 20].part;
-                        self->parts[part2].posX = x;
-                        self->parts[part2].posY = 0.0f;
-                        self->parts[part2].posZ = z;
-                        self->parts[part2].posW = 1.0f;
+                        part = self->cells[i2 + i * 20].part;
+                        self->parts[part].posX = x;
+                        self->parts[part].posY = 0.0f;
+                        self->parts[part].posZ = z;
+                        self->parts[part].posW = 1.0f;
                         for (int npc = 0; turn(npc < 4); npc++)
                         {
                             if (self->npcs[npc].word11D0 == self->cells[i2 + i * 20].part)
@@ -460,11 +460,11 @@ namespace dc::game
                             int i3 = 0;
                             for (;;)
                             {
-                                int part3 = dungeonDrawMapFrame->markers[i3].part;
-                                if (part3 == -1)
+                                part = dungeonDrawMapFrame->markers[i3].part;
+                                if (part == -1)
                                     break;
                                 loopTurned();
-                                if (self->cells[i2 + i * 20].part == part3)
+                                if (self->cells[i2 + i * 20].part == part)
                                 {
                                     for (int chest = 0; turn(chest < dungeonDrawMapFrame->markers[i3].boxCount); chest++)
                                     {
@@ -473,8 +473,8 @@ namespace dc::game
                                         if (i4 >= 4)
                                             i4 -= 4;
                                         dungeonDrawMapFrame->markerDrawn = 1;
-                                        int n2 = 4 - i4;
-                                        Float f2 = 3.1415927f * Float(n2 * 15 * 6) / 180.0f;
+                                        n = 4 - i4;
+                                        Float f2 = 3.1415927f * Float(n * 15 * 6) / 180.0f;
                                         Pointer<PutAreaRecord> markers = dungeonDrawMapFrame->markers;
                                         dungeonDrawMapFrame->cornerX[0] = 10.0f * markers[i3].boxes[chest].x0;
                                         Float y = 10.0f * markers[i3].boxes[chest].y0;
@@ -494,13 +494,13 @@ namespace dc::game
                                             dungeonDrawMapFrame->cornerOffset = i5 << 4;
                                             int cornerOffset = dungeonDrawMapFrame->cornerOffset;
                                             Pointer<FVector>(cornerOffset + value.address + 432)->x = -cornerZ * sinf2 - cornerX * cosf2;
-                                            Float sinf3 = -cornerX * sinf(f2);
-                                            Float cosf3 = cosf(f2);
+                                            sinf2 = -cornerX * sinf(f2);
+                                            cosf2 = cosf(f2);
                                             int cornerOffset2 = dungeonDrawMapFrame->cornerOffset;
-                                            Member(FVector, z, cornerOffset2 + value.address + 440) = sinf3 + cornerZ * cosf3;
-                                            Float x3 = Pointer<FVector>(cornerOffset + value.address + 432)->x * -1.0f;
-                                            Pointer<FVector>(cornerOffset + value.address + 432)->x = x3;
-                                            Pointer<FVector>(cornerOffset + value.address + 432)->x = x3 + x;
+                                            Member(FVector, z, cornerOffset2 + value.address + 440) = sinf2 + cornerZ * cosf2;
+                                            x2 = Pointer<FVector>(cornerOffset + value.address + 432)->x * -1.0f;
+                                            Pointer<FVector>(cornerOffset + value.address + 432)->x = x2;
+                                            Pointer<FVector>(cornerOffset + value.address + 432)->x = x2 + x;
                                             Pointer<DungeonDrawMapFrame>(cornerOffset2 + value.address)->corners[0].y = 2.0f + y;
                                             Member(FVector, z, cornerOffset2 + value.address + 440) += z;
                                             Pointer<DungeonDrawMapFrame>(cornerOffset2 + value.address)->corners[0].w = 1.0f;
@@ -523,7 +523,7 @@ namespace dc::game
         }
         if (f < Float(10000))
         {
-            SndGetVolPan(value2, out, vector3, 10.0f, 500.0f);
+            SndGetVolPan(value2, out, vector2, 10.0f, 500.0f);
             SndSetSeVolf(dungeonDrawMapFrame->nearestPart, *value2, 0);
             SndSetSePanf(dungeonDrawMapFrame->nearestPart, *out, 0);
         }
@@ -1141,11 +1141,11 @@ namespace dc::game
                                     int pointCorner = searchiDoPutAreaFrame->pointCorner;
                                     int pointOffset = searchiDoPutAreaFrame->pointOffset;
                                     Pointer<SearchiDoPutAreaFrame>(pointCorner + pointOffset + bytes.address)->points[0] = -cornerZ * sinf2 - cornerX * cosf2;
-                                    Float sinf3 = -cornerX * sinf(f);
-                                    Float cosf3 = cosf(f);
+                                    sinf2 = -cornerX * sinf(f);
+                                    cosf2 = cosf(f);
                                     int pointCorner2 = searchiDoPutAreaFrame->pointCorner;
                                     int pointOffset2 = searchiDoPutAreaFrame->pointOffset;
-                                    Pointer<SearchiDoPutAreaFrame>(pointCorner2 + pointOffset2 + bytes.address)->points[2] = sinf3 + cornerZ * cosf3;
+                                    Pointer<SearchiDoPutAreaFrame>(pointCorner2 + pointOffset2 + bytes.address)->points[2] = sinf2 + cornerZ * cosf2;
                                     Float points = Pointer<SearchiDoPutAreaFrame>(pointCorner + pointOffset + bytes.address)->points[0] * -1.0f;
                                     Pointer<SearchiDoPutAreaFrame>(pointCorner + pointOffset + bytes.address)->points[0] = points;
                                     Pointer<SearchiDoPutAreaFrame>(pointCorner + pointOffset + bytes.address)->points[0] = points + 160.0f * Float(column2);
@@ -1174,11 +1174,11 @@ namespace dc::game
                 f = points3;
             if (points < points3)
                 points = points3;
-            Float points4 = searchiDoPutAreaFrame->points[i2 * 3 + n * 12 + 2];
-            if (f2 > points4)
-                f2 = points4;
-            if (points2 < points4)
-                points2 = points4;
+            points3 = searchiDoPutAreaFrame->points[i2 * 3 + n * 12 + 2];
+            if (f2 > points3)
+                f2 = points3;
+            if (points2 < points3)
+                points2 = points3;
         }
         vector->x = f + (points - f) * Float(rand()) / 2.1474836e+09f;
         vector->y = searchiDoPutAreaFrame->points[n * 12 + 1];
@@ -1190,7 +1190,7 @@ namespace dc::game
     DC_FUNCTION(0x1ccba0, "CheckCollisionDataHit__16CDungeonEventManFi", int, CDungeonEventMan_CheckCollisionDataHit, (Pointer<CDungeonEventMan> self, int slot))
     {
         Frame<0xa0> frame;
-        Pointer<FVector> vector(frame + 0x90);
+        Pointer<FVector> entries(frame + 0x90);
         int hitKind = self->slots[slot].event->hitKind;
         int element = self->slots[slot].event->element;
         if (hitKind != -1)
@@ -1200,9 +1200,9 @@ namespace dc::game
                 Pointer<CCollisionData> dunCollision = world().dunCollision;
                 if (dunCollision->used[entry] && hitKind == dunCollision->entries[entry].tagKind && (element == -1 || element == dunCollision->entries[entry].tagId))
                 {
-                    sceVu0CopyVector(vector, AddressOf(dunCollision, entries[entry]));
+                    sceVu0CopyVector(entries, AddressOf(dunCollision, entries[entry]));
                     Pointer<CDungeonEvent> dungeonEvent = AddressOf(self, events[slot]);
-                    if (DistVector2(vector, dungeonEvent.address + 4112) <= self->slots[slot].event->radius)
+                    if (DistVector2(entries, dungeonEvent.address + 4112) <= self->slots[slot].event->radius)
                         return int((dungeonEvent + 64).address);
                 }
             }
@@ -1404,22 +1404,22 @@ namespace dc::game
     DC_FUNCTION(0x1c1f80, "DrawNPCDraw__11CDungeonMapFv", void, CDungeonMap_DrawNPCDraw, (Pointer<DngMap> self))
     {
         Frame<0x90> frame;
-        Pointer<FVector> vector(frame + 0x70);
-        Pointer<FVector> vector2(frame + 0x80);
+        Pointer<FVector> position(frame + 0x70);
+        Pointer<FVector> vector(frame + 0x80);
         for (int npc = 0; turn(npc < 4); npc++)
         {
             for (int drawCount = 0; turn(drawCount < self->npcs[npc].drawCount); drawCount++)
             {
                 if (!self->npcs[npc].rootFrame)
                     break;
-                Pointer<FVector> vector3 = AddressOf(self, npcs[npc].drawPlaces[drawCount]);
-                sceVu0CopyVector(vector, vector3);
-                sceVu0CopyVector(vector2, vector3);
-                vector->x += self->npcs[npc].place.x;
-                vector->y += self->npcs[npc].place.y;
-                vector->z += self->npcs[npc].place.z;
-                vector->w = 1.0f;
-                self->npcs[npc].vtable->setPositionPtr(AddressOf(self, npcs[npc]), vector);
+                Pointer<FVector> vector2 = AddressOf(self, npcs[npc].drawPlaces[drawCount]);
+                sceVu0CopyVector(position, vector2);
+                sceVu0CopyVector(vector, vector2);
+                position->x += self->npcs[npc].place.x;
+                position->y += self->npcs[npc].place.y;
+                position->z += self->npcs[npc].place.z;
+                position->w = 1.0f;
+                self->npcs[npc].vtable->setPositionPtr(AddressOf(self, npcs[npc]), position);
                 int drawDirs = self->npcs[npc].drawDirs[drawCount];
                 if (drawDirs >= 4)
                     drawDirs -= 3;
@@ -1615,13 +1615,13 @@ namespace dc::game
     {
         Frame<0x100> frame;
         Pointer<FVector> vector(frame + 0xa0);
-        Pointer<FVector> vector2(frame + 0xb0);
+        Pointer<FVector> subOffsets(frame + 0xb0);
         Pointer<FVector> pos(frame + 0xc0);
-        Pointer<FVector> vector3(frame + 0xd0);
-        Pointer<FVector> vector4(frame + 0xe0);
+        Pointer<FVector> vector2(frame + 0xd0);
+        Pointer<FVector> position(frame + 0xe0);
         Pointer<Float> value(frame + 0xf8);
         Pointer<Float> out(frame + 0xfc);
-        sceVu0CopyVector(vector4, AddressOf(frameVu1, position));
+        sceVu0CopyVector(position, AddressOf(frameVu1, position));
         CCamera_GetPos(cameraFollow, pos);
         sceVu0ScaleVectorXYZ(pos, pos, 0.1f);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "lightling", -1);
@@ -1632,7 +1632,7 @@ namespace dc::game
         Float z;
         for (int part = 0; turn(self->parts[part].subFrames[0]); part++)
         {
-            sceVu0CopyVector(vector2, AddressOf(self, parts[part].subOffsets[0]));
+            sceVu0CopyVector(subOffsets, AddressOf(self, parts[part].subOffsets[0]));
             for (int point = 0; turn(point < self->parts[part].pointCount); point++)
             {
                 *vector = {self->parts[part].points[point].x, self->parts[part].points[point].y, self->parts[part].points[point].z, 1.0f};
@@ -1656,28 +1656,28 @@ namespace dc::game
                     z = x3 + vector->z * cosf2;
                     x = x2 * -1.0f;
                 }
-                vector->x = vector2->x / 10.0f + x;
-                vector->y += vector2->y / 10.0f;
-                Float z2 = vector2->z / 10.0f + z;
+                vector->x = subOffsets->x / 10.0f + x;
+                vector->y += subOffsets->y / 10.0f;
+                Float z2 = subOffsets->z / 10.0f + z;
                 vector->z = z2;
                 Float y = vector->y;
                 self->fire.position.x = 10.0f * vector->x;
                 self->fire.position.y = 10.0f * y;
                 self->fire.position.z = 10.0f * z2;
                 self->fire.position.w = 1.0f;
-                CFireOmni_DrawFire(AddressOf(self, fire), 1, 1, cameraFollow, vector4, 1.0f, pointKinds, 15.0f);
+                CFireOmni_DrawFire(AddressOf(self, fire), 1, 1, cameraFollow, position, 1.0f, pointKinds, 15.0f);
                 Float distVector = DistVector2(pos, vector);
                 if (f >= distVector)
                 {
                     f = distVector;
-                    sceVu0CopyVector(vector3, vector);
-                    sceVu0ScaleVectorXYZ(vector3, vector3, 10.0f);
+                    sceVu0CopyVector(vector2, vector);
+                    sceVu0ScaleVectorXYZ(vector2, vector2, 10.0f);
                 }
             }
         }
         if (f <= 30.0f)
         {
-            SndGetVolPan(value, out, vector3, 10.0f, 500.0f);
+            SndGetVolPan(value, out, vector2, 10.0f, 500.0f);
             SndSetSeVolf(53, *value, 0);
             SndSetSePanf(53, *out, 0);
         }
@@ -2069,15 +2069,15 @@ namespace dc::game
     DC_FUNCTION(0x1c7bd0, "DrawTrapCircle__11CDungeonMapFv", void, CDungeonMap_DrawTrapCircle, (Pointer<DngMap> self))
     {
         Frame<0x80> frame;
-        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> position(frame + 0x70);
         int flag = 0;
-        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
+        sceVu0CopyVector(position, AddressOf(CharaMain, position));
         for (int trapCircle = 0; turn(trapCircle < 3); trapCircle++)
         {
             if (self->trapCircles[trapCircle].active)
             {
                 Pointer<DngTrapCircle> dngTrapCircle = AddressOf(self, trapCircles[trapCircle]);
-                Float distVector = DistVector2(dngTrapCircle, vector);
+                Float distVector = DistVector2(dngTrapCircle, position);
                 if (distVector <= 160.0f * self->viewLevel)
                 {
                     if (!flag)
@@ -2100,14 +2100,14 @@ namespace dc::game
     DC_FUNCTION(0x1c7d80, "DistTrapCircle__11CDungeonMapFv", Pointer<DngTrapCircle>, CDungeonMap_DistTrapCircle, (Pointer<DngMap> self))
     {
         Frame<0x60> frame;
-        Pointer<FVector> vector(frame + 0x50);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
+        Pointer<FVector> position(frame + 0x50);
+        sceVu0CopyVector(position, AddressOf(CharaMain, position));
         for (int trapCircle = 0; turn(trapCircle < 3); trapCircle++)
         {
             if (self->trapCircles[trapCircle].active == 1)
             {
                 Pointer<DngTrapCircle> dngTrapCircle = AddressOf(self, trapCircles[trapCircle]);
-                if (DistVector2(dngTrapCircle, vector) <= 5.0f)
+                if (DistVector2(dngTrapCircle, position) <= 5.0f)
                 {
                     self->trapCircles[trapCircle].active = 2;
                     return dngTrapCircle;
@@ -2225,10 +2225,10 @@ namespace dc::game
     DC_FUNCTION(0x1c8bc0, "SetMimicEvent__11CDungeonMapFfffii", void, CDungeonMap_SetMimicEvent, (Pointer<DngMap> self, Float posX, Float posY, Float z, int unit, int type))
     {
         Frame<0x80> frame;
-        Pointer<FVector> vector(frame + 0x70);
-        vector->x = posX;
-        vector->y = posY;
-        vector->z = z;
+        Pointer<FVector> position(frame + 0x70);
+        position->x = posX;
+        position->y = posY;
+        position->z = z;
         int chest = -1;
         for (int chest2 = 0; turn(chest2 < 24); chest2++)
         {
@@ -2251,7 +2251,7 @@ namespace dc::game
             self->events[event].kind = 8;
             self->events[event].word0C = 0;
             self->events[event].index = chest;
-            sceVu0CopyVector(AddressOf(self, treasureBoxes[chest].posX), vector);
+            sceVu0CopyVector(AddressOf(self, treasureBoxes[chest].posX), position);
             self->treasureBoxes[chest].used = 1;
             self->treasureBoxes[chest].angle = 0.0f;
             self->treasureBoxes[chest].type = type;
@@ -2295,15 +2295,15 @@ namespace dc::game
     DC_FUNCTION(0x1c8ed0, "GetActiveIvent__11CDungeonMapFP9CFrameVu1", int, CDungeonMap_GetActiveIvent, (Pointer<DngMap> self, Pointer<CFrameVu1> frameVu1))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x40);
-        sceVu0CopyVector(vector, AddressOf(frameVu1, position));
-        fptosi(Float(fptosi(80.0f + vector->x)) / 160.0f);
-        fptosi(Float(fptosi(80.0f + vector->z)) / 160.0f);
+        Pointer<FVector> position(frame + 0x40);
+        sceVu0CopyVector(position, AddressOf(frameVu1, position));
+        fptosi(Float(fptosi(80.0f + position->x)) / 160.0f);
+        fptosi(Float(fptosi(80.0f + position->z)) / 160.0f);
         for (int event = 0; turn(event < 48); event++)
         {
             if (self->events[event].kind != -1)
             {
-                Float distVector = DistVector2(AddressOf(self, events[event].posX), vector);
+                Float distVector = DistVector2(AddressOf(self, events[event].posX), position);
                 if (distVector <= self->events[event].radius)
                     return event;
             }
@@ -2315,7 +2315,7 @@ namespace dc::game
     DC_FUNCTION(0x1c9020, "buildDummyModel__11CDungeonMapFv", void, CDungeonMap_buildDummyModel, (Pointer<DngMap> self))
     {
         Frame<0x90> frame;
-        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> dummyPlaces(frame + 0x70);
         int i = 0;
         int i2 = 0;
         self->dummyCount = 0;
@@ -2339,7 +2339,7 @@ namespace dc::game
                 }
                 if (dummyKinds != -1)
                 {
-                    *vector = {80.0f + 160.0f * Float(n), 0.0f, 80.0f + 160.0f * Float(n2), 1.0f};
+                    *dummyPlaces = {80.0f + 160.0f * Float(n), 0.0f, 80.0f + 160.0f * Float(n2), 1.0f};
                 }
                 break;
             case 1:
@@ -2354,7 +2354,7 @@ namespace dc::game
                 }
                 if (dummyKinds != -1)
                 {
-                    *vector = {160.0f + 160.0f * Float(n), 0.0f, 160.0f + 160.0f * Float(n2), 1.0f};
+                    *dummyPlaces = {160.0f + 160.0f * Float(n), 0.0f, 160.0f + 160.0f * Float(n2), 1.0f};
                 }
                 break;
             case 2:
@@ -2369,7 +2369,7 @@ namespace dc::game
                 }
                 if (dummyKinds != -1)
                 {
-                    *vector = {240.0f + 160.0f * Float(n), 0.0f, 240.0f + 160.0f * Float(n2), 1.0f};
+                    *dummyPlaces = {240.0f + 160.0f * Float(n), 0.0f, 240.0f + 160.0f * Float(n2), 1.0f};
                 }
                 break;
             }
@@ -2377,7 +2377,7 @@ namespace dc::game
             {
                 for (int i3 = 0; turn(i3 < i); i3++)
                 {
-                    if (DistVector2(vector, AddressOf(self, dummyPlaces[i3])) < 40.0f * Float(dummyKinds))
+                    if (DistVector2(dummyPlaces, AddressOf(self, dummyPlaces[i3])) < 40.0f * Float(dummyKinds))
                     {
                         dummyKinds = -1;
                         break;
@@ -2389,7 +2389,7 @@ namespace dc::game
                     {
                         if (self->cells[i4 + i3 * 20].part == 40)
                         {
-                            if (DistVector2(Vector(80.0f + 160.0f * Float(i4), 0.0f, 80.0f + 160.0f * Float(i3), 1.0f), vector) < 160.0f * Float(dummyKinds + 2))
+                            if (DistVector2(Vector(80.0f + 160.0f * Float(i4), 0.0f, 80.0f + 160.0f * Float(i3), 1.0f), dummyPlaces) < 160.0f * Float(dummyKinds + 2))
                             {
                                 i3 = 21;
                                 i4 = 21;
@@ -2402,7 +2402,7 @@ namespace dc::game
                 {
                     if (self->dummyCount < 8)
                     {
-                        sceVu0CopyVector(AddressOf(self, dummyPlaces[self->dummyCount]), vector);
+                        sceVu0CopyVector(AddressOf(self, dummyPlaces[self->dummyCount]), dummyPlaces);
                         self->dummyKinds[self->dummyCount] = dummyKinds;
                         self->dummyCount++;
                     }

@@ -126,7 +126,7 @@ namespace dc::game
         Frame<0x2f0> frame;
         Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<FVector> delta(frame + 0x60);
-        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> scaled(frame + 0x70);
         Pointer<CFrame> frame2(frame + 0x80);
         Pointer<Float> values(frame + 0x2e8);
         if (world().edDebugOn)
@@ -143,15 +143,15 @@ namespace dc::game
             Float y = -CGamePad_GetRYf(GamePad);
             Float lYf = -CGamePad_GetLYf(GamePad);
             Float cosf2 = lXf * cosf(atan2f2);
-            vector->x = cosf2 + lYf * sinf(atan2f2);
-            vector->y = y;
+            scaled->x = cosf2 + lYf * sinf(atan2f2);
+            scaled->y = y;
             cosf2 = lYf * cosf(atan2f2);
-            vector->z = cosf2 - lXf * sinf(atan2f2);
+            scaled->z = cosf2 - lXf * sinf(atan2f2);
             if (CGamePad_On(GamePad, 64))
-                sceVu0ScaleVector(vector, vector, 3.0f);
-            sceVu0AddVector(eye, eye, vector);
+                sceVu0ScaleVector(scaled, scaled, 3.0f);
+            sceVu0AddVector(eye, eye, scaled);
             if (CGamePad_On(GamePad, 128) && !CGamePad_On(GamePad, 12))
-                sceVu0AddVector(ref, ref, vector);
+                sceVu0AddVector(ref, ref, scaled);
             Float projScaleX = MGGetProjection();
             if (CGamePad_On(GamePad, 8192))
                 projScaleX += 1.0f;
@@ -345,16 +345,16 @@ namespace dc::game
     {
         Frame<0x330> frame;
         Pointer<EdDMoveCharaFrame> edDMoveCharaFrame(frame + 0x0);
-        Pointer<FVector> out(frame + 0x60);
+        Pointer<FVector> position(frame + 0x60);
         Pointer<FVector> pos(frame + 0x70);
         Pointer<FVector> ref(frame + 0x80);
         Pointer<FVector> xyz(frame + 0x90);
         Pointer<FVector> delta(frame + 0xa0);
-        Pointer<FVector> vector(frame + 0xb0);
+        Pointer<FVector> scaled(frame + 0xb0);
         Pointer<CFrame> frame2(frame + 0xc0);
         if (character2)
         {
-            character2->vtable->getPositionPtr(character2, out);
+            character2->vtable->getPositionPtr(character2, position);
             character2->vtable->getRotationPtr(character2, xyz);
             CCamera_GetPos(camera2, pos);
             CCamera_GetRef(camera2, ref);
@@ -373,19 +373,19 @@ namespace dc::game
             if (xyz->y < -3.141592f)
                 xyz->y += 6.283184f;
             Float cosf2 = lXf * cosf(atan2f2);
-            vector->x = cosf2 + lYf * sinf(atan2f2);
-            vector->y = y;
+            scaled->x = cosf2 + lYf * sinf(atan2f2);
+            scaled->y = y;
             cosf2 = lYf * cosf(atan2f2);
-            vector->z = cosf2 - lXf * sinf(atan2f2);
+            scaled->z = cosf2 - lXf * sinf(atan2f2);
             if (CGamePad_On(GamePad, 128))
                 f = 1.0f;
-            sceVu0ScaleVector(vector, vector, f);
-            sceVu0AddVector(out, out, vector);
-            character2->vtable->setPositionPtr(character2, out);
+            sceVu0ScaleVector(scaled, scaled, f);
+            sceVu0AddVector(position, position, scaled);
+            character2->vtable->setPositionPtr(character2, position);
             character2->vtable->setRotationPtr(character2, xyz);
             if (CGamePad_Down(GamePad, 16))
             {
-                sceVu0CopyVector(ref, out);
+                sceVu0CopyVector(ref, position);
                 ref->y += 0.7f * character2->shopTalkScale;
                 CCamera_SetRef(camera2, ref);
             }
@@ -409,7 +409,7 @@ namespace dc::game
                 edDMoveCharaFrame->corners[corner].z = edDMoveCharaFrame->xzRange[(corner & 4) != 0];
                 edDMoveCharaFrame->corners[corner].w = 1.0f;
             }
-            CFrame_SetPosition(AddressOf(frame2, collisionFlags), out);
+            CFrame_SetPosition(AddressOf(frame2, collisionFlags), position);
             CFrame_SetRotation(AddressOf(frame2, collisionFlags), xyz->x, xyz->y, xyz->z);
             DrawBound(AddressOf(frame2, collisionFlags));
         }

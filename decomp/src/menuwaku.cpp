@@ -53,8 +53,8 @@ namespace dc::game
     DC_FUNCTION(0x217710, "MenuHelpWinDraw2__FiiffiiiP8CTexture", void, MenuHelpWinDraw23, (int x, int y, Float a2, Float a3, int alpha, int x2, int y2, Pointer<CTexture> texture))
     {
         Frame<0x1e0> frame;
-        Pointer<IntRect> intRect(frame + 0xc0);
-        Pointer<IntRect> intRect2(frame + 0xd0);
+        Pointer<IntRect> dest(frame + 0xc0);
+        Pointer<IntRect> source(frame + 0xd0);
         int w = fptosi(a2);
         int n = fptosi(a3);
         uint32_t h = n;
@@ -62,10 +62,10 @@ namespace dc::game
         int y4 = y3 + n;
         if (!texture)
             return;
-        *intRect2 = {x2, y2, 24, 22};
-        *intRect = {x, y, 24, 22};
+        *source = {x2, y2, 24, 22};
+        *dest = {x, y, 24, 22};
         n = (alpha * 5 * 20) >> 7;
-        DrawMenu2DSprite(texture, intRect, intRect2, n);
+        DrawMenu2DSprite(texture, dest, source, n);
         DrawMenu2DSprite(texture, Rect(x, y3, 24, h), Rect(x2, y2 + 22, 24, 20), n);
         DrawMenu2DSprite(texture, Rect(x, y4, 24, 22), Rect(x2, y2 + 42, 24, 22), n);
         int x3 = x + 24;
@@ -101,7 +101,7 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<DrawMenuNumberFrame> drawMenuNumberFrame(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0xd0);
+        Pointer<IntRect> source(frame + 0xd0);
         Pointer<MenuClipY> menuClipY(frame + 0xe4);
         Pointer<MenuClipV> menuClipV(frame + 0xe8);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xec);
@@ -126,8 +126,8 @@ namespace dc::game
             menuClipHeight->height = drawMenuNumberFrame->picture.height;
             MenuTextureClip(menuClipY, menuClipV, menuClipHeight, 0, 448);
             int height2 = menuClipHeight->height;
-            *intRect = {x2, menuClipV->v, width2, height2};
-            DrawMenu2DSprite2(texture, Rect(x, menuClipY->y, width2, height2 - 1), intRect, a6, a7, uint8_t(a8), alpha);
+            *source = {x2, menuClipV->v, width2, height2};
+            DrawMenu2DSprite2(texture, Rect(x, menuClipY->y, width2, height2 - 1), source, a6, a7, uint8_t(a8), alpha);
             n /= 10;
         }
     }

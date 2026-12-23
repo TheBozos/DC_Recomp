@@ -47,7 +47,7 @@ namespace dc::game
         Frame<0x90> frame;
         Pointer<FVector> position(frame + 0x60);
         Pointer<FVector> scale(frame + 0x70);
-        Pointer<FVector> out(frame + 0x80);
+        Pointer<FVector> rotation(frame + 0x80);
         if (!world().objAnimeStopped)
         {
             if (seq->type >= 0)
@@ -97,13 +97,13 @@ namespace dc::game
                     scale->x = frame2->scale.x;
                     scale->y = frame2->scale.y;
                     scale->z = frame2->scale.z;
-                    CFrame_GetRotation(seq->frames[0], out);
+                    CFrame_GetRotation(seq->frames[0], rotation);
                     for (int frame3 = 1; turn(frame3 < 10); frame3++)
                     {
                         if (seq->frames[frame3])
                         {
                             CFrame_SetRotType(seq->frames[frame3], 2);
-                            CFrame_SetRotation(seq->frames[frame3], out->x, out->y, out->z);
+                            CFrame_SetRotation(seq->frames[frame3], rotation->x, rotation->y, rotation->z);
                             CFrame_SetPosition(seq->frames[frame3], position);
                             CFrame_SetScale(seq->frames[frame3], scale);
                             if (seq->type == 3)

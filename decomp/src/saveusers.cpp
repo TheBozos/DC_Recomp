@@ -890,11 +890,11 @@ namespace dc::game
     {
         Frame<0xb0> frame;
         Pointer<int> values(frame + 0x50);
-        Pointer<FVector> vector(frame + 0x60);
-        Pointer<IntRect> intRect(frame + 0x70);
-        Pointer<IntRect> intRect2(frame + 0x80);
-        Pointer<IntRect> intRect3(frame + 0x90);
-        Pointer<IntRect> intRect4(frame + 0xa0);
+        Pointer<FVector> position(frame + 0x60);
+        Pointer<IntRect> dest(frame + 0x70);
+        Pointer<IntRect> source(frame + 0x80);
+        Pointer<IntRect> dest2(frame + 0x90);
+        Pointer<IntRect> source2(frame + 0xa0);
         World &w = world();
         if (!self->active)
             return;
@@ -915,23 +915,23 @@ namespace dc::game
         Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "itempack", -1);
         if (self->frame)
         {
-            sceVu0CopyVector(vector, AddressOf(self->frame, position));
-            vector->x += self->posX;
-            vector->y += self->posY;
-            vector->z += self->posZ;
-            vector->w = 1.0f;
+            sceVu0CopyVector(position, AddressOf(self->frame, position));
+            position->x += self->posX;
+            position->y += self->posY;
+            position->z += self->posZ;
+            position->w = 1.0f;
         }
         else
-            sceVu0CopyVector(vector, self);
-        if (!MGRotTransPers2D(values, vector, 0))
+            sceVu0CopyVector(position, self);
+        if (!MGRotTransPers2D(values, position, 0))
             return;
         if (self->digit0 == -2)
         {
             int n = fptosi(48.0f * sinf(self->digitRise0));
-            *intRect2 = {0, 128, 72, 24};
+            *source = {0, 128, 72, 24};
             int y = values[1] - n - 48;
-            *intRect = {values[0], y, 72, 24};
-            set2DSprite3(0, texture2, intRect, intRect2, fptoui(self->alpha));
+            *dest = {values[0], y, 72, 24};
+            set2DSprite3(0, texture2, dest, source, fptoui(self->alpha));
             return;
         }
         for (int i = 0; turn(i < 5); i++)
@@ -942,13 +942,13 @@ namespace dc::game
                 int digitHeight = self->digitHeight;
                 int digitWidth = self->digitWidth;
                 int digitV = self->digitV;
-                intRect4->x = self->digitU + *Pointer<uint32_t>(i * 4 + self.address + 40) * digitWidth;
-                intRect4->y = digitV;
-                intRect4->w = digitWidth;
-                intRect4->h = digitHeight;
+                source2->x = self->digitU + *Pointer<uint32_t>(i * 4 + self.address + 40) * digitWidth;
+                source2->y = digitV;
+                source2->w = digitWidth;
+                source2->h = digitHeight;
                 int y = values[1] - sinf2 - 48;
-                *intRect3 = {values[0] - i * self->digitWidth, y, self->digitWidth, self->digitHeight};
-                set2DSprite3(0, texture, intRect3, intRect4, fptoui(self->alpha));
+                *dest2 = {values[0] - i * self->digitWidth, y, self->digitWidth, self->digitHeight};
+                set2DSprite3(0, texture, dest2, source2, fptoui(self->alpha));
             }
         }
     }
@@ -1547,7 +1547,7 @@ namespace dc::game
     DC_FUNCTION(0x216240, "LoadFromMc__17CMemoryCardAccessFi", int, CMemoryCardAccess_LoadFromMc, (Pointer<CMemoryCardAccess> self, int cardSlot))
     {
         Frame<0x120> frame;
-        Pointer<uint8_t> bytes(frame + 0x50);
+        Pointer<uint8_t> text(frame + 0x50);
         Pointer<uint8_t> value(frame + 0xd0);
         Pointer<uint8_t> value2(frame + 0xf0);
         Pointer<McSyncResult> mcSyncResult(frame + 0x118);
@@ -1556,10 +1556,10 @@ namespace dc::game
         switch (self->step)
         {
         case 0:
-            strcpy(bytes, AddressOf(self, fileName));
-            strcat(bytes, "%d");
-            sprintf(bytes, bytes, cardSlot);
-            if (sceMcOpen(self->port, 1, bytes, 1))
+            strcpy(text, AddressOf(self, fileName));
+            strcat(text, "%d");
+            sprintf(text, text, cardSlot);
+            if (sceMcOpen(self->port, 1, text, 1))
                 return -1;
             self->step++;
             break;
@@ -1607,7 +1607,7 @@ namespace dc::game
                 }
                 else if (!strcmp(value, value2))
                 {
-                    bytes = Pointer<uint8_t>(readBuffer + 32);
+                    text = Pointer<uint8_t>(readBuffer + 32);
                     Pointer<uint8_t> readBuffer2 = self->readBuffer;
                     int i = 0;
                     for (int i2 = 0; turn(uint32_t(i2) < 0x131c0); i2++)
@@ -1619,13 +1619,13 @@ namespace dc::game
                             i3 -= 64;
                         if (i3 == 63)
                         {
-                            if (int8_t(i) != int8_t(*bytes))
+                            if (int8_t(i) != int8_t(*text))
                             {
                                 printf("save data break!!!\n", i, i2);
                                 flag = 0;
                                 break;
                             }
-                            bytes++;
+                            text++;
                             i = 0;
                         }
                     }
@@ -1788,9 +1788,9 @@ namespace dc::game
     DC_FUNCTION(0x20c070, "DrawMenuNothing__FiiiiPcii", void, DrawMenuNothing, (int x, int y, int a2, int a3, Pointer<char> name, int a5, int alpha))
     {
         Frame<0x1e0> frame;
-        Pointer<IntRect> intRect(frame + 0x110);
-        Pointer<IntRect> intRect2(frame + 0x160);
-        Pointer<IntRect> intRect3(frame + 0x170);
+        Pointer<IntRect> source(frame + 0x110);
+        Pointer<IntRect> dest(frame + 0x160);
+        Pointer<IntRect> source2(frame + 0x170);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, name, -1);
         int w = a2 - 36;
         int h = a3 - 36;
@@ -1803,18 +1803,18 @@ namespace dc::game
         }
         DrawMenu2DSprite(texture, Rect(x, y, 18, 18), Rect(x2, y2, 18, 18), alpha);
         DrawMenu2DSprite(texture, Rect(x + 18, y, w, 18), Rect(x2 + 16, y2, 4, 18), alpha);
-        *intRect = {x2 + 18, y2, 18, 18};
+        *source = {x2 + 18, y2, 18, 18};
         uint32_t x3 = x + 18 + w;
-        DrawMenu2DSprite(texture, Rect(x3, y, 18, 18), intRect, alpha);
+        DrawMenu2DSprite(texture, Rect(x3, y, 18, 18), source, alpha);
         DrawMenu2DSprite(texture, Rect(x, y + 18, 18, h), Rect(x2, y2 + 14, 18, 4), alpha);
         DrawMenu2DSprite(texture, Rect(x3, y + 18, 18, h), Rect(x2 + 18, y2 + 14, 18, 4), alpha);
-        *intRect3 = {x2, y2 + 18, 18, 18};
-        intRect2->x = x;
+        *source2 = {x2, y2 + 18, 18, 18};
+        dest->x = x;
         int y3 = y + 18 + h;
-        intRect2->y = y3;
-        intRect2->w = 18;
-        intRect2->h = 18;
-        DrawMenu2DSprite(texture, intRect2, intRect3, alpha);
+        dest->y = y3;
+        dest->w = 18;
+        dest->h = 18;
+        DrawMenu2DSprite(texture, dest, source2, alpha);
         DrawMenu2DSprite(texture, Rect(x + 18, y3, w, 18), Rect(x2 + 16, y2 + 18, 4, 18), alpha);
         DrawMenu2DSprite(texture, Rect(x3, y3, 18, 18), Rect(x2 + 18, y2 + 18, 18, 18), alpha);
         DrawMenu2DSprite(texture, Rect(x - 51 + (w >> 1), y - 1 + (h >> 1), 134, 34), Rect(250, 466, 134, 34), alpha);
@@ -2809,7 +2809,7 @@ namespace dc::game
     DC_FUNCTION(0x225420, "DrawEventItemBoard__FiiiiiP8CTexture", void, DrawEventItemBoard, (int a0, int y, int top, int bottom, int alpha, Pointer<CTexture> texture))
     {
         Frame<0x80> frame;
-        Pointer<IntRect> intRect(frame + 0x60);
+        Pointer<IntRect> source(frame + 0x60);
         Pointer<MenuClipY> menuClipY(frame + 0x74);
         Pointer<MenuClipV> menuClipV(frame + 0x78);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0x7c);
@@ -2825,8 +2825,8 @@ namespace dc::game
         for (int i = 0; turn(i < 5); i++)
         {
             int height = menuClipHeight->height;
-            *intRect = {278, menuClipV->v, 40, height};
-            DrawMenu2DSprite(texture, Rect(x, menuClipY->y + 1, 40, height), intRect, alpha);
+            *source = {278, menuClipV->v, 40, height};
+            DrawMenu2DSprite(texture, Rect(x, menuClipY->y + 1, 40, height), source, alpha);
             x += 42;
         }
     }
@@ -2925,15 +2925,15 @@ namespace dc::game
         Frame<0xf0> frame;
         Pointer<FMatrix> cameraMatrix(frame + 0x20);
         Pointer<FVector> pos(frame + 0x60);
-        Pointer<FMatrix> matrix(frame + 0x70);
-        Pointer<FMatrix> matrix2(frame + 0xb0);
+        Pointer<FMatrix> viewMatrix(frame + 0x70);
+        Pointer<FMatrix> matrix(frame + 0xb0);
         MGSetProjection(800.0f);
         CCamera_GetCameraMatrix(camera2, cameraMatrix);
         camera2->vtable->step(camera2, 1);
         CCamera_GetPos(camera2, pos);
-        sceVu0UnitMatrix(matrix2);
-        sceVu0MulMatrix(matrix, matrix2, cameraMatrix);
-        MGSetViewMatrix2(matrix, pos);
+        sceVu0UnitMatrix(matrix);
+        sceVu0MulMatrix(viewMatrix, matrix, cameraMatrix);
+        MGSetViewMatrix2(viewMatrix, pos);
     }
 
     // MenuPolygonDraw(int, void (*)() *): it calls CCamera::SetRef, CCamera::SetPos, MGGetPLight, MGGetAmbient,
@@ -3783,7 +3783,7 @@ namespace dc::game
     DC_FUNCTION(0x23c900, "CharaSelectNameDraw2__FiiPsPP8CTexturei", void, CharaSelectNameDraw2, (int a0, int y, Pointer<int16_t> a2, int a3, int alpha))
     {
         Frame<0xf0> frame;
-        Pointer<IntRect> intRect(frame + 0xb0);
+        Pointer<IntRect> source(frame + 0xb0);
         Pointer<int> out(frame + 0xe8);
         Pointer<int> out2(frame + 0xec);
         if (!a2)
@@ -3805,9 +3805,9 @@ namespace dc::game
         for (; turn(i >= 0); i--)
         {
             Pointer<CTexture> nameTextureInfo = GetNameTextureInfo(a3, a2[i], out, out2);
-            *intRect = {*out, *out2, 22, 23};
-            DrawMenu2DSprite2(nameTextureInfo, Rect(x + 2, y + 2, 22, 21), intRect, 10, 10, 10, alpha);
-            DrawMenu2DSprite(nameTextureInfo, Rect(x, y, 22, 21), intRect, alpha);
+            *source = {*out, *out2, 22, 23};
+            DrawMenu2DSprite2(nameTextureInfo, Rect(x + 2, y + 2, 22, 21), source, 10, 10, 10, alpha);
+            DrawMenu2DSprite(nameTextureInfo, Rect(x, y, 22, 21), source, alpha);
             int fontLRTumeW = 0;
             if (i >= 0 && flag == 1)
                 fontLRTumeW = GetFontLRTumeW(i, a2[i - 1], a2[i]);
@@ -3823,7 +3823,7 @@ namespace dc::game
         Pointer<DrawSaveBoardCharaName2Frame> drawSaveBoardCharaName2Frame(frame + 0x0);
         Pointer<SpriteRgba> spriteRgba3(frame + 0xa8);
         Pointer<SpriteRgba> spriteRgba4(frame + 0xac);
-        Pointer<IntRect> intRect(frame + 0xb0);
+        Pointer<IntRect> source(frame + 0xb0);
         Pointer<SpriteRgba> spriteRgba5(frame + 0xe0);
         Pointer<SpriteRgba> spriteRgba6(frame + 0xe4);
         *spriteRgba3.as<uint32_t>() = spriteRgba.address;
@@ -3849,9 +3849,9 @@ namespace dc::game
         for (; turn(i >= 0); i--)
         {
             Pointer<CTexture> nameTextureInfo = GetNameTextureInfo(a3, a2[i], AddressOf(drawSaveBoardCharaName2Frame, texX), AddressOf(drawSaveBoardCharaName2Frame, texY));
-            *intRect = {drawSaveBoardCharaName2Frame->texX, drawSaveBoardCharaName2Frame->texY, 22, 23};
-            DrawMenu2DSprite3(nameTextureInfo, Rect(x + 2, y + 2, 22, 21), intRect, spriteRgba5, spriteRgba5, spriteRgba6, spriteRgba6);
-            DrawMenu2DSprite3(nameTextureInfo, Rect(x, y, 22, 21), intRect, spriteRgba3, spriteRgba3, spriteRgba4, spriteRgba4);
+            *source = {drawSaveBoardCharaName2Frame->texX, drawSaveBoardCharaName2Frame->texY, 22, 23};
+            DrawMenu2DSprite3(nameTextureInfo, Rect(x + 2, y + 2, 22, 21), source, spriteRgba5, spriteRgba5, spriteRgba6, spriteRgba6);
+            DrawMenu2DSprite3(nameTextureInfo, Rect(x, y, 22, 21), source, spriteRgba3, spriteRgba3, spriteRgba4, spriteRgba4);
             int fontLRTumeW = 0;
             if (i >= 0 && flag == 1)
                 fontLRTumeW = GetFontLRTumeW(i, a2[i - 1], a2[i]);

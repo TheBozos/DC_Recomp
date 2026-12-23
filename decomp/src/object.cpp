@@ -225,22 +225,22 @@ namespace dc::game
     DC_FUNCTION(0x156bb0, "GetDistance__7CObjectFR7CObject", Float, CObject_GetDistance, (Pointer<CObject> self, Pointer<CObject> object))
     {
         Frame<0x40> frame;
-        Pointer<FVector> vector(frame + 0x20);
-        Pointer<FVector> vector2(frame + 0x30);
-        sceVu0CopyVector(vector2, AddressOf(object, position));
-        sceVu0CopyVector(vector, AddressOf(self, position));
-        return DistVector2(vector, vector2);
+        Pointer<FVector> position(frame + 0x20);
+        Pointer<FVector> position2(frame + 0x30);
+        sceVu0CopyVector(position2, AddressOf(object, position));
+        sceVu0CopyVector(position, AddressOf(self, position));
+        return DistVector2(position, position2);
     }
 
     // CObject::GetDir(CObject &, float *): it calls sceVu0CopyVector, sceVu0SubVector.
     DC_FUNCTION(0x156c10, "GetDir__7CObjectFR7CObjectPf", void, CObject_GetDir, (Pointer<CObject> self, Pointer<CObject> object, Pointer<Float> delta))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x30);
-        Pointer<FVector> vector2(frame + 0x40);
-        sceVu0CopyVector(vector2, AddressOf(object, position));
-        sceVu0CopyVector(vector, AddressOf(self, position));
-        sceVu0SubVector(delta, vector2, vector);
+        Pointer<FVector> position(frame + 0x30);
+        Pointer<FVector> position2(frame + 0x40);
+        sceVu0CopyVector(position2, AddressOf(object, position));
+        sceVu0CopyVector(position, AddressOf(self, position));
+        sceVu0SubVector(delta, position2, position);
     }
 
     // CObjectFrame::SetFrame(CFrameVu1 *, int): a leaf (no calls).
@@ -289,7 +289,7 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<FMatrix> lWMatrix(frame + 0x70);
-        Pointer<FMatrix> matrix(frame + 0xb0);
+        Pointer<FMatrix> product(frame + 0xb0);
         int n = a2;
         int n2 = a3;
         if (!self->visible)
@@ -316,10 +316,10 @@ namespace dc::game
             CFrame_SetPosition(self->frames[0], AddressOf(self, position));
             CFrame_SetRotation(self->frames[0], self->rotX, self->rotY, self->rotZ);
             CFrame_GetLWMatrix(self->frames[0], lWMatrix);
-            MulMatrix(matrix, AddressOf(g_mgRenderInfo, viewMatrix), lWMatrix);
-            Float m = matrix->m30;
-            Float m2 = matrix->m31;
-            Float m3 = matrix->m32;
+            MulMatrix(product, AddressOf(g_mgRenderInfo, viewMatrix), lWMatrix);
+            Float m = product->m30;
+            Float m2 = product->m31;
+            Float m3 = product->m32;
             Float f = m * m + m2 * m2 + m3 * m3;
             int n3 = 0;
             for (int i = 0; turn(i < 4); i++)

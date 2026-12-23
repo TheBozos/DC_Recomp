@@ -37,12 +37,12 @@ namespace dc::game
         Pointer<FVector> delta3(frame + 0x150);
         Pointer<int> values(frame + 0x160);
         Pointer<uint32_t> values2(frame + 0x164);
-        Pointer<FMatrix> matrix(frame + 0x1e0);
+        Pointer<FMatrix> xyz(frame + 0x1e0);
         Pointer<FVector> vector(frame + 0x3e0);
         Pointer<FVector> vector2(frame + 0x3f0);
         Pointer<FVector> pos3(frame + 0x400);
-        Pointer<FVector> vector3(frame + 0x410);
-        Pointer<FVector> vector4(frame + 0x420);
+        Pointer<FVector> position(frame + 0x410);
+        Pointer<FVector> position2(frame + 0x420);
         Pointer<FVector> out2(frame + 0x430);
         Pointer<FMatrix> lWMatrix(frame + 0x440);
         World &w = world();
@@ -182,10 +182,10 @@ namespace dc::game
             delta->y += ref2->y;
             delta->z += ref2->z;
             stackArgs->arg9 = 0;
-            int hits = CheckHits(n1_Alloc, pickUpCameraPoly, ref2, delta, 32, values, matrix, 1, stackArgs->arg9);
+            int hits = CheckHits(n1_Alloc, pickUpCameraPoly, ref2, delta, 32, values, xyz, 1, stackArgs->arg9);
             w.camTrialDistance = 80.0f;
             if (hits > 0)
-                w.camTrialDistance = DistVector2(ref2, matrix);
+                w.camTrialDistance = DistVector2(ref2, xyz);
             if (hits > 0)
             {
                 sceVu0InnerProduct(delta2, n1_Alloc + values[0] * 80 + 48);
@@ -222,7 +222,7 @@ namespace dc::game
                         {
                             Float camTrialDistance = w.camTrialDistance;
                             if (camTrialDistance >= *camera_near_dist_2 && camTrialDistance < *camera_far_dist_2)
-                                CCamera_SetPos(w.dunCamera, matrix);
+                                CCamera_SetPos(w.dunCamera, xyz);
                             else
                             {
                                 CameraAutoMove_dun(w.dunCamera, n1_Alloc + values[n] * 80, (n << 4) + stackArgs.address + 480, Float(1000000), Float(1000000));
@@ -235,7 +235,7 @@ namespace dc::game
                     sceVu0CopyVector(vector2, n1_Alloc + values[0] * 80 + 48);
                     if (sceVu0InnerProduct(delta2, vector2) < 0.0f)
                     {
-                        CameraAutoMove_dun(w.dunCamera, n1_Alloc + values[0] * 80, matrix, Float(1000000), Float(1000000));
+                        CameraAutoMove_dun(w.dunCamera, n1_Alloc + values[0] * 80, xyz, Float(1000000), Float(1000000));
                     }
                 }
             }
@@ -251,9 +251,9 @@ namespace dc::game
                     CCameraFollow_SetHeight(w.dunCamera, y4 - ref2->y - 0.01f);
                 }
             }
-            sceVu0CopyVector(vector3, AddressOf(CharaMain, position));
+            sceVu0CopyVector(position, AddressOf(CharaMain, position));
             CCamera_GetPos(w.dunCamera, pos3);
-            Float distVector = DistVector2(vector3, pos3);
+            Float distVector = DistVector2(position, pos3);
             Float camTrialDistance;
             if (distVector < *camera_up_near_dist)
             {
@@ -332,11 +332,11 @@ namespace dc::game
             }
             if (w.dunTarget)
             {
-                sceVu0CopyVector(vector4, AddressOf(CharaMain, position));
+                sceVu0CopyVector(position2, AddressOf(CharaMain, position));
                 Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
                 int dunLockOnIndex = w.dunLockOnIndex;
                 nowMonstorUnit->units[dunLockOnIndex].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[dunLockOnIndex]), out2);
-                Float distVector2 = DistVector2(vector4, out2);
+                Float distVector2 = DistVector2(position2, out2);
                 if (distVector2 > 30.0f)
                 {
                     CFrame_GetLWMatrix(charaMain().rootFrame, lWMatrix);
@@ -369,12 +369,12 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dc1790, "InitEyeCamera__Fv", void, InitEyeCamera_dun, ())
     {
         Frame<0x20> frame;
-        Pointer<FVector> vector(frame + 0x10);
+        Pointer<FVector> position(frame + 0x10);
         World &w = world();
         Pointer<FVector> rotation = CObject_GetRotation(CharaMain);
         w.dunEyeYaw = rotation->y;
         w.dunEyePitch = 0.0f;
-        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
+        sceVu0CopyVector(position, AddressOf(CharaMain, position));
     }
 
     // void EyeCamera(): the eye (first person) camera turned and tilted by the right stick, placed at the eyes.
@@ -384,8 +384,8 @@ namespace dc::game
         Pointer<EyeCameraFrame> eyeCameraFrame(frame + 0x0);
         Pointer<FVector> pos(frame + 0x40);
         Pointer<FVector> ref(frame + 0x50);
-        Pointer<FMatrix> matrix(frame + 0x60);
-        Pointer<FMatrix> matrix2(frame + 0xa0);
+        Pointer<FMatrix> rotation(frame + 0x60);
+        Pointer<FMatrix> matrix(frame + 0xa0);
         World &w = world();
         Float lXf = CGamePad_GetLXf(GamePad);
         Float lYf = -CGamePad_GetLYf(GamePad);
@@ -414,10 +414,10 @@ namespace dc::game
                 w.dunEyePitch = w.dunEyePitch + lYf * 0.02f;
         }
         *ref = {0.0f, 0.0f, 10.0f, 0.0f};
-        sceVu0UnitMatrix(matrix2);
-        sceVu0RotMatrixX(matrix, matrix2, w.dunEyePitch);
-        sceVu0RotMatrixY(matrix, matrix, w.dunEyeYaw);
-        sceVu0ApplyMatrix(ref, matrix, ref);
+        sceVu0UnitMatrix(matrix);
+        sceVu0RotMatrixX(rotation, matrix, w.dunEyePitch);
+        sceVu0RotMatrixY(rotation, rotation, w.dunEyeYaw);
+        sceVu0ApplyMatrix(ref, rotation, ref);
         sceVu0CopyVector(pos, AddressOf(CharaMain, position));
         uint64_t heights = dunCharaHitHeights().heights45;
         *Pointer<FVector>(frame + 0xe0) = FVector{16.0f, 14.0f, 16.0f, 16.0f};

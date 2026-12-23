@@ -61,7 +61,7 @@ namespace dc::game
         Frame<0x1e0> frame;
         Pointer<FrameAttributes> frameAttributes(frame + 0x80);
         Pointer<FVector> position(frame + 0xe0);
-        Pointer<FVector> out(frame + 0xf0);
+        Pointer<FVector> rotation(frame + 0xf0);
         Pointer<FrameAttributes> frameAttributes2(frame + 0x100);
         Pointer<FrameAttributes> frameAttributes3(frame + 0x160);
         Pointer<uint32_t> values(frame + 0x1c0);
@@ -75,7 +75,7 @@ namespace dc::game
         if (!keep)
         {
             sceVu0CopyVector(position, w.dunMainChara + 544);
-            CFrame_GetRotation(w.dunMainChara, out);
+            CFrame_GetRotation(w.dunMainChara, rotation);
         }
         CTextureManager_DeleteTextureBlock(TexManager, 17);
         CTextureManager_DeleteTextureBlock(TexManager, 29);
@@ -110,9 +110,9 @@ namespace dc::game
         if (!keep)
         {
             CFrame_SetPosition(charaMain().rootFrame, position);
-            CFrame_SetRotation(charaMain().rootFrame, out->x, out->y, out->z);
+            CFrame_SetRotation(charaMain().rootFrame, rotation->x, rotation->y, rotation->z);
             CCharacter_SetPosition(CharaMain, position);
-            CCharacter_SetRotation3(CharaMain, out->x, out->y, out->z);
+            CCharacter_SetRotation3(CharaMain, rotation->x, rotation->y, rotation->z);
         }
         w.dunMainChara = charaMain().rootFrame.address;
         if (chara2 == 5)

@@ -279,7 +279,7 @@ namespace dc::game
     {
         Frame<0xc0> frame;
         Pointer<FVector> worldPosition(frame + 0x80);
-        Pointer<FVector> out(frame + 0x90);
+        Pointer<FVector> quaternion(frame + 0x90);
         Pointer<FVector> a(frame + 0xa0);
         Pointer<FVector> b(frame + 0xb0);
         Pointer<MotionKeyList> next = motionKeyList;
@@ -371,8 +371,8 @@ namespace dc::game
                     sceVu0CopyVector(b, next->keys + (n2 << 5) + 16);
                     if (t > 0.0001f && t < 0.9999f)
                     {
-                        QuatSlerp(a, b, t, out);
-                        CFrame_SetTransMatrix2(frames + frame2, out);
+                        QuatSlerp(a, b, t, quaternion);
+                        CFrame_SetTransMatrix2(frames + frame2, quaternion);
                     }
                     else
                     {

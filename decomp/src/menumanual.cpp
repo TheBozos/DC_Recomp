@@ -442,11 +442,11 @@ namespace dc::game
     {
         Frame<0xa0> frame;
         Pointer<DrawPrevNextCursorFrame> drawPrevNextCursorFrame(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0x70);
+        Pointer<IntRect> source(frame + 0x70);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "mncursor", -1);
         if (!texture)
             return;
-        *intRect = {64, 0, 32, 32};
+        *source = {64, 0, 32, 32};
         copyBytes(AddressOf(drawPrevNextCursorFrame, cursorXs[0]), 0x2a21c0, 8);
         int nowManualPartTgaNum = GetNowManualPartTgaNum();
         int i = 0;
@@ -456,10 +456,10 @@ namespace dc::game
             {
                 if (i == 1 && manualMenu().pictureIndex == nowManualPartTgaNum - 1)
                     return;
-                DrawMenu2DSprite(texture, Rect(drawPrevNextCursorFrame->cursorXs[i], 262, intRect->w, intRect->h), intRect, 128);
+                DrawMenu2DSprite(texture, Rect(drawPrevNextCursorFrame->cursorXs[i], 262, source->w, source->h), source, 128);
             }
             i++;
-            intRect->y += 32;
+            source->y += 32;
         }
     }
 
@@ -474,8 +474,8 @@ namespace dc::game
     DC_FUNCTION(0x234cd0, "MenuManualDraw__Fv", void, MenuManualDraw, ())
     {
         Frame<0x90> frame;
-        Pointer<IntRect> intRect(frame + 0x60);
-        Pointer<IntRect> intRect2(frame + 0x70);
+        Pointer<IntRect> dest(frame + 0x60);
+        Pointer<IntRect> source(frame + 0x70);
         Pointer<MenuClipV> menuClipV(frame + 0x84);
         Pointer<MenuClipY> menuClipY(frame + 0x88);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0x8c);
@@ -506,11 +506,11 @@ namespace dc::game
                 if (menuClipHeight->height < 0)
                     menuClipHeight->height = 0;
                 int height = menuClipHeight->height;
-                *intRect = {menuClipY->y, 0, height, 448};
-                *intRect2 = {menuClipV->v, 0, height, 448};
+                *dest = {menuClipY->y, 0, height, 448};
+                *source = {menuClipV->v, 0, height, 448};
                 Pointer<CTexture> textures = Element(ManualTextures, textures, (ManualMenuTex + i).address);
                 if (textures)
-                    set2DSprite6(GetVif1Packet(), textures, intRect, intRect2, 100, 100, 100, 128);
+                    set2DSprite6(GetVif1Packet(), textures, dest, source, 100, 100, 100, 128);
                 else
                 {
                     int i2 = i - 1;
@@ -522,7 +522,7 @@ namespace dc::game
                         i2--;
                     } while (i2 > 0);
                     if (i2 >= 0)
-                        set2DSprite6(GetVif1Packet(), textures, intRect, intRect2, 80, 80, 80, 128);
+                        set2DSprite6(GetVif1Packet(), textures, dest, source, 80, 80, 80, 128);
                 }
             }
             MenuTextureReload(manualMenu().textureBlock0);

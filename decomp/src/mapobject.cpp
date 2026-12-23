@@ -95,36 +95,36 @@ namespace dc::game
     {
         Frame<0x100> frame;
         Pointer<FMatrix> m(frame + 0x60);
-        Pointer<FVector> vector(frame + 0x90);
-        Pointer<FVector> vector2(frame + 0xa0);
-        Pointer<FVector> vector3(frame + 0xb0);
-        Pointer<FVector> vector4(frame + 0xc0);
-        Pointer<FVector> vector5(frame + 0xd0);
-        Pointer<FVector> vector6(frame + 0xe0);
-        Pointer<FVector> vector7(frame + 0xf0);
+        Pointer<FVector> position(frame + 0x90);
+        Pointer<FVector> bboxMin(frame + 0xa0);
+        Pointer<FVector> bboxMin2(frame + 0xb0);
+        Pointer<FVector> bboxMax(frame + 0xc0);
+        Pointer<FVector> bboxMax2(frame + 0xd0);
+        Pointer<FVector> vector(frame + 0xe0);
+        Pointer<FVector> vector2(frame + 0xf0);
         RotMatrixY(m, self->rotationY);
-        sceVu0CopyVector(vector2, AddressOf(self, bboxMinX));
-        sceVu0CopyVector(vector3, AddressOf(self, bboxMinX));
-        sceVu0CopyVector(vector4, AddressOf(self, bboxMaxX));
-        sceVu0CopyVector(vector5, AddressOf(self, bboxMaxX));
-        vector3->z = self->bboxMaxZ;
-        vector4->z = self->bboxMinZ;
-        sceVu0CopyVector(vector, AddressOf(self, positionX));
+        sceVu0CopyVector(bboxMin, AddressOf(self, bboxMinX));
+        sceVu0CopyVector(bboxMin2, AddressOf(self, bboxMinX));
+        sceVu0CopyVector(bboxMax, AddressOf(self, bboxMaxX));
+        sceVu0CopyVector(bboxMax2, AddressOf(self, bboxMaxX));
+        bboxMin2->z = self->bboxMaxZ;
+        bboxMax->z = self->bboxMinZ;
+        sceVu0CopyVector(position, AddressOf(self, positionX));
         m->m33 = 1.0f;
         self->bboxMinW = 1.0f;
         self->bboxMaxW = 1.0f;
-        sceVu0ApplyMatrix(vector2, m, vector2);
-        sceVu0ApplyMatrix(vector3, m, vector3);
-        sceVu0ApplyMatrix(vector4, m, vector4);
-        sceVu0ApplyMatrix(vector5, m, vector5);
-        VectorMaxMin3(vector6, vector7, vector2, vector3, vector4, vector5);
-        if (vector6->x < boxCorners->minX)
+        sceVu0ApplyMatrix(bboxMin, m, bboxMin);
+        sceVu0ApplyMatrix(bboxMin2, m, bboxMin2);
+        sceVu0ApplyMatrix(bboxMax, m, bboxMax);
+        sceVu0ApplyMatrix(bboxMax2, m, bboxMax2);
+        VectorMaxMin3(vector, vector2, bboxMin, bboxMin2, bboxMax, bboxMax2);
+        if (vector->x < boxCorners->minX)
             return 0;
-        if (vector6->z < boxCorners->minZ)
+        if (vector->z < boxCorners->minZ)
             return 0;
-        if (vector7->x > boxCorners->maxX)
+        if (vector2->x > boxCorners->maxX)
             return 0;
-        if (vector7->z <= boxCorners->maxZ)
+        if (vector2->z <= boxCorners->maxZ)
             return 1;
         return 0;
     }
@@ -133,35 +133,35 @@ namespace dc::game
     DC_FUNCTION(0x19b0a0, "DrawLOD__9CMapPartsFPfiiPi", void, CMapParts_DrawLOD, (Pointer<CMapParts> self, Pointer<Float> a1, int a2, int a3, Pointer<int> out))
     {
         Frame<0xa0> frame;
-        Pointer<FVector> vector(frame + 0x60);
-        Pointer<FVector> vector2(frame + 0x70);
-        Pointer<FVector> vector3(frame + 0x80);
-        Pointer<FVector> vector4(frame + 0x90);
+        Pointer<FVector> position(frame + 0x60);
+        Pointer<FVector> position2(frame + 0x70);
+        Pointer<FVector> transformed(frame + 0x80);
+        Pointer<FVector> rotation(frame + 0x90);
         if (self->index < 0)
             return;
         if (!self->shown)
             return;
-        sceVu0CopyVector(vector, AddressOf(self, positionX));
-        sceVu0CopyVector(vector4, AddressOf(self, rotationX));
-        sceVu0CopyVector(vector2, vector);
+        sceVu0CopyVector(position, AddressOf(self, positionX));
+        sceVu0CopyVector(rotation, AddressOf(self, rotationX));
+        sceVu0CopyVector(position2, position);
         if (self->liftY > 0.0f)
         {
-            vector2->w = 1.0f;
-            sceVu0ApplyMatrix(vector3, AddressOf(g_mgRenderInfo, viewMatrix), vector2);
-            Float z = vector3->z / 1000.0f;
+            position2->w = 1.0f;
+            sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, viewMatrix), position2);
+            Float z = transformed->z / 1000.0f;
             if (z < 0.1f)
                 z = 0.02f;
             if (z > 2.0f)
                 z = 2.0f;
             if (self->liftY <= 1.0f)
-                vector2->y += z * self->liftY;
+                position2->y += z * self->liftY;
             else
-                vector2->y += 0.1f;
+                position2->y += 0.1f;
         }
-        sceVu0CopyVector(AddressOf(self, positionX), vector2);
-        sceVu0CopyVector(AddressOf(self, rotationX), vector4);
+        sceVu0CopyVector(AddressOf(self, positionX), position2);
+        sceVu0CopyVector(AddressOf(self, rotationX), rotation);
         CObjectFrame_DrawLOD(self, a1, a2, a3, out);
-        sceVu0CopyVector(AddressOf(self, positionX), vector);
+        sceVu0CopyVector(AddressOf(self, positionX), position);
     }
 
     // void CMapParts::DrawEffect(CCamera *, float, CEffectGroup *): the part's edit effect drawn when it has one.
@@ -169,7 +169,7 @@ namespace dc::game
     {
         Frame<0x90> frame;
         Pointer<FVector> position(frame + 0x70);
-        Pointer<FVector> vector(frame + 0x80);
+        Pointer<FVector> rotation(frame + 0x80);
         if (self->index < 0)
             return;
         if (!self->shown)
@@ -185,11 +185,11 @@ namespace dc::game
                 if (effects && CheckEditEffect(effects, now))
                 {
                     sceVu0CopyVector(position, AddressOf(self, positionX));
-                    sceVu0CopyVector(vector, AddressOf(self, rotationX));
+                    sceVu0CopyVector(rotation, AddressOf(self, rotationX));
                     if (self->frames[0])
                     {
                         CFrame_SetPosition(self->frames[0], position);
-                        CFrame_SetRotation(self->frames[0], vector->x, vector->y, vector->z);
+                        CFrame_SetRotation(self->frames[0], rotation->x, rotation->y, rotation->z);
                     }
                     DrawEditEffect(effects, camera2, group);
                 }
@@ -532,24 +532,24 @@ namespace dc::game
     {
         Frame<0x90> frame;
         Pointer<FMatrix> m(frame + 0x30);
-        Pointer<FVector> vector(frame + 0x60);
-        Pointer<FVector> vector2(frame + 0x70);
-        Pointer<FVector> vector3(frame + 0x80);
+        Pointer<FVector> position(frame + 0x60);
+        Pointer<FVector> transformed(frame + 0x70);
+        Pointer<FVector> transformed2(frame + 0x80);
         RotMatrixY(m, self->rotationY);
-        sceVu0CopyVector(vector, AddressOf(self, positionX));
+        sceVu0CopyVector(position, AddressOf(self, positionX));
         m->m33 = 1.0f;
         self->bboxMinW = 1.0f;
         self->bboxMaxW = 1.0f;
-        sceVu0ApplyMatrix(vector3, m, AddressOf(self, bboxMaxX));
-        sceVu0ApplyMatrix(vector2, m, AddressOf(self, bboxMinX));
-        VectorMaxMin(vector3, vector2, vector3, vector2);
-        if (vector3->x < boxCorners->minX)
+        sceVu0ApplyMatrix(transformed2, m, AddressOf(self, bboxMaxX));
+        sceVu0ApplyMatrix(transformed, m, AddressOf(self, bboxMinX));
+        VectorMaxMin(transformed2, transformed, transformed2, transformed);
+        if (transformed2->x < boxCorners->minX)
             return 0;
-        if (vector3->z < boxCorners->minZ)
+        if (transformed2->z < boxCorners->minZ)
             return 0;
-        if (vector2->x > boxCorners->maxX)
+        if (transformed->x > boxCorners->maxX)
             return 0;
-        if (vector2->z <= boxCorners->maxZ)
+        if (transformed->z <= boxCorners->maxZ)
             return 1;
         return 0;
     }
@@ -568,9 +568,9 @@ namespace dc::game
         Pointer<FMatrix> color4(frame + 0x140);
         Pointer<FMatrix> light2(frame + 0x180);
         Pointer<FVector> position(frame + 0x1c0);
-        Pointer<FVector> vector(frame + 0x1d0);
-        Pointer<FVector> vector2(frame + 0x1e0);
-        Pointer<FVector> out(frame + 0x1f0);
+        Pointer<FVector> rotation(frame + 0x1d0);
+        Pointer<FVector> vector(frame + 0x1e0);
+        Pointer<FVector> worldPos(frame + 0x1f0);
         Pointer<FVector> delta(frame + 0x200);
         if (!self->shown)
             return;
@@ -597,16 +597,16 @@ namespace dc::game
                         sceVu0CopyMatrix(light2, light);
                         sceVu0CopyVector(color2, color);
                         sceVu0CopyVector(position, AddressOf(self, positionX));
-                        sceVu0CopyVector(vector, AddressOf(self, rotationX));
+                        sceVu0CopyVector(rotation, AddressOf(self, rotationX));
                         if (self->frames[0])
                         {
                             CFrame_SetPosition(self->frames[0], position);
-                            CFrame_SetRotation(self->frames[0], vector->x, vector->y, vector->z);
+                            CFrame_SetRotation(self->frames[0], rotation->x, rotation->y, rotation->z);
                         }
                         flag = 1;
                     }
-                    CFrame_GetWorldPosition(effects->frame, out, AddressOf(effects, position));
-                    sceVu0SubVector(delta, out, position);
+                    CFrame_GetWorldPosition(effects->frame, worldPos, AddressOf(effects, position));
+                    sceVu0SubVector(delta, worldPos, position);
                     sceVu0Normalize(delta, delta);
                     mapPartsDrawPartsFrame.as<TitleLightSet>()->dirX[colour + 48] = delta->x;
                     mapPartsDrawPartsFrame.as<TitleLightSet>()->dirY[colour + 48] = delta->y;
@@ -623,7 +623,7 @@ namespace dc::game
         }
         if (flag)
             MGSetPLight(light, color3);
-        CMapParts_DrawLOD(self, vector2, a3, a4, a5);
+        CMapParts_DrawLOD(self, vector, a3, a4, a5);
         if (!flag)
             return;
         MGSetAmbient(color2);

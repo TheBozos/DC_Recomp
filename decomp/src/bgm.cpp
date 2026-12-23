@@ -332,10 +332,10 @@ namespace dc::game
     DC_FUNCTION(0x159790, "GetBGMFile__FiPcPc", int, GetBGMFile, (int no, Pointer<char> a1, Pointer<char> a2))
     {
         Frame<0x40> frame;
-        Pointer<uint8_t> bytes(frame + 0x30);
-        sprintf(bytes, "bgm%d", no);
-        sprintf(a1, "sound/bgm/%s.snd", bytes);
-        return sprintf(a2, "%s.txt", bytes);
+        Pointer<uint8_t> text(frame + 0x30);
+        sprintf(text, "bgm%d", no);
+        sprintf(a1, "sound/bgm/%s.snd", text);
+        return sprintf(a2, "%s.txt", text);
     }
 
     // SndBgmFadeOutStop(): it calls SndGetBgmVol, sceGsSyncV, fptosi, SndSetBgmVol, SndStep, SndBgmStop.

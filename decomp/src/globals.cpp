@@ -173,8 +173,8 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<UnitRotationFrame> unitRotationFrame(frame + 0x0);
-        Pointer<FVector> out(frame + 0x40);
-        CFrame_GetRotation(frameVu1, out);
+        Pointer<FVector> rotation(frame + 0x40);
+        CFrame_GetRotation(frameVu1, rotation);
         Float y2 = y - unitRotationFrame->rotation.y;
         Float f;
         if (y2 <= 0.0f)

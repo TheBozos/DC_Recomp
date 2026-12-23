@@ -444,8 +444,8 @@ namespace dc::game
     {
         Frame<0x1c0> frame;
         Pointer<DrawAtoraSelectFrame> drawAtoraSelectFrame(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0xd0);
-        Pointer<IntRect> intRect2(frame + 0xe0);
+        Pointer<IntRect> source(frame + 0xd0);
+        Pointer<IntRect> source2(frame + 0xe0);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x1b0);
         AtoraTexInfoGet();
         int alpha = 128;
@@ -515,15 +515,15 @@ namespace dc::game
             if (flag || (menuAtoraSel().village == 5 && atoraAllTipGet))
             {
                 y = 208.0f + 8.0f * sinf(3.1415927f * (Float(world().cursorVibeCnt % 89) - 45.0f) / 45.0f);
-                *intRect = {0, 0, 80, 32};
+                *source = {0, 0, 80, 32};
                 if (menuAtoraSel().village == 5 && atoraAllTipGet)
-                    intRect->x += 80;
-                int h = intRect->h;
-                int w = intRect->w;
-                DrawMenu2DSprite2(world().atoraCompleteTexture, Rect(131, fptosi(1.0f + y), w, h), intRect, 6, 6, 6, (alpha * 80) >> 7);
-                h = intRect->h;
-                w = intRect->w;
-                DrawMenu2DSprite(world().atoraCompleteTexture, Rect(128, fptosi(y), w, h), intRect, alpha);
+                    source->x += 80;
+                int h = source->h;
+                int w = source->w;
+                DrawMenu2DSprite2(world().atoraCompleteTexture, Rect(131, fptosi(1.0f + y), w, h), source, 6, 6, 6, (alpha * 80) >> 7);
+                h = source->h;
+                w = source->w;
+                DrawMenu2DSprite(world().atoraCompleteTexture, Rect(128, fptosi(y), w, h), source, alpha);
             }
             if (menuAtoraSel().step == 4)
             {
@@ -681,14 +681,14 @@ namespace dc::game
                     f2 = 5.0f * sinf(0.116355285f * Float(world().cursorVibeCnt));
                     int x = fptosi(2.0f + (menuAtoraSel().vibeX + f));
                     int y2 = fptosi(menuAtoraSel().vibeY + f2 - 14.0f);
-                    *intRect2 = {drawAtoraSelectFrame->chipU, drawAtoraSelectFrame->chipV, 36, 36};
-                    DrawMenu2DSprite2(retCTexAtora, Rect(x + 5, y2 + 3, 36, 36), intRect2, 10, 10, 10, 80);
+                    *source2 = {drawAtoraSelectFrame->chipU, drawAtoraSelectFrame->chipV, 36, 36};
+                    DrawMenu2DSprite2(retCTexAtora, Rect(x + 5, y2 + 3, 36, 36), source2, 10, 10, 10, 80);
                     Float vibeX = menuAtoraSel().vibeX + f;
                     fptosi(vibeX);
                     Float vibeY = menuAtoraSel().vibeY + f2;
                     fptosi(vibeY);
                     DrawMenu2DSprite2(world().stayTexture, Rect(fptosi(vibeX) + 6, fptosi(vibeY) + 3, 32, 32), Rect(128, 40, 32, 32), 10, 10, 10, 80);
-                    DrawMenu2DSprite(retCTexAtora, Rect(x, y2, 36, 36), intRect2, 128);
+                    DrawMenu2DSprite(retCTexAtora, Rect(x, y2, 36, 36), source2, 128);
                 }
             }
             flag = 1;

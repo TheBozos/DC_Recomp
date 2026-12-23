@@ -22,42 +22,42 @@ namespace dc::game
     {
         Frame<0x180> frame;
         Pointer<MoveCheckFrame> moveCheckFrame(frame + 0x0);
-        Pointer<FVector> vector4(frame + 0xe0);
-        Pointer<FVector> vector5(frame + 0xf0);
+        Pointer<FVector> hitPoint(frame + 0xe0);
+        Pointer<FVector> vector4(frame + 0xf0);
         Pointer<FVector> q(frame + 0x100);
         Pointer<FVector> direction(frame + 0x140);
-        Pointer<FVector> vector6(frame + 0x160);
-        Pointer<FVector> vector7(frame + 0x170);
+        Pointer<FVector> vector5(frame + 0x160);
+        Pointer<FVector> vector6(frame + 0x170);
         uint32_t collision = dunMoveCount;
         vector3->x = vector->x;
         vector3->y = vector->y;
         vector3->z = vector->z;
-        vector5->x = vector->x + vector2->x;
-        vector5->y = 17.0f + vector->y;
-        vector5->z = vector->z + vector2->x;
-        q->x = vector5->x;
+        vector4->x = vector->x + vector2->x;
+        vector4->y = 17.0f + vector->y;
+        vector4->z = vector->z + vector2->x;
+        q->x = vector4->x;
         q->y = 4.0f + vector->y + vector2->y;
-        q->z = vector5->z;
-        if (CheckHit(collisionPoly, collision, vector5, q, vector4, 0, a6) >= 0)
+        q->z = vector4->z;
+        if (CheckHit(collisionPoly, collision, vector4, q, hitPoint, 0, a6) >= 0)
         {
             vector2->z = 0.0f;
             vector2->x = 0.0f;
         }
-        vector5->x = vector->x;
-        vector5->y = 4.0f + vector->y;
-        vector5->z = vector->z;
-        q->x = vector5->x + vector2->x;
-        q->y = vector5->y + vector2->y;
-        q->z = vector5->z + vector2->z;
-        int hit = CheckHit(collisionPoly, collision, vector5, q, vector4, 0, a6);
+        vector4->x = vector->x;
+        vector4->y = 4.0f + vector->y;
+        vector4->z = vector->z;
+        q->x = vector4->x + vector2->x;
+        q->y = vector4->y + vector2->y;
+        q->z = vector4->z + vector2->z;
+        int hit = CheckHit(collisionPoly, collision, vector4, q, hitPoint, 0, a6);
         if (hit < 0)
         {
-            vector5->x = q->x;
-            vector5->y = q->y;
-            vector5->z = q->z;
-            q->x = vector5->x;
-            q->y = vector5->y - 4.0f;
-            q->z = vector5->z;
+            vector4->x = q->x;
+            vector4->y = q->y;
+            vector4->z = q->z;
+            q->x = vector4->x;
+            q->y = vector4->y - 4.0f;
+            q->z = vector4->z;
         }
         else
         {
@@ -71,12 +71,12 @@ namespace dc::game
             }
             else
             {
-                vector5->x = vector4->x;
-                vector5->y = 4.0f + vector4->y;
-                vector5->z = vector4->z;
-                q->x = vector5->x;
-                q->y = vector5->y - 4.0f;
-                q->z = vector5->z;
+                vector4->x = hitPoint->x;
+                vector4->y = 4.0f + hitPoint->y;
+                vector4->z = hitPoint->z;
+                q->x = vector4->x;
+                q->y = vector4->y - 4.0f;
+                q->z = vector4->z;
             }
         }
         moveCheckInfo->polyFound = 0;
@@ -84,14 +84,14 @@ namespace dc::game
         Float f = 2.0f;
         if (vector2->y > 0.1f)
             f = 0.0f;
-        sceVu0CopyVector(vector6, vector5);
+        sceVu0CopyVector(vector5, vector4);
         int i;
         for (i = 0; turn(i < 2); i++)
         {
-            if (GetFootPoly(vector6, 15.0f, AddressOf(moveCheckFrame, footPoly), vector4, collisionPoly, collision, a6))
+            if (GetFootPoly(vector5, 15.0f, AddressOf(moveCheckFrame, footPoly), hitPoint, collisionPoly, collision, a6))
                 break;
-            vector6->x += 0.01f;
-            vector6->z += 0.001f;
+            vector5->x += 0.01f;
+            vector5->z += 0.001f;
         }
         if (i < 2)
         {
@@ -99,17 +99,17 @@ namespace dc::game
             copyBlock(AddressOf(moveCheckInfo, poly), AddressOf(moveCheckFrame, footPoly), 80, 16);
             copyBlock(AddressOf(moveCheckInfo, poly2), AddressOf(moveCheckFrame, footPoly), 80, 16);
             moveCheckInfo->polyFound = 1;
-            *AddressOf(moveCheckInfo, foot).as<Quad>() = *vector4.as<Quad>();
-            if (vector4->y <= vector5->y + vector2->y - 4.0f - f)
+            *AddressOf(moveCheckInfo, foot).as<Quad>() = *hitPoint.as<Quad>();
+            if (hitPoint->y <= vector4->y + vector2->y - 4.0f - f)
                 moveCheckInfo->onFloor = 0;
             else
                 moveCheckInfo->onFloor = 1;
         }
         if (moveCheckInfo->onFloor)
         {
-            vector3->x = vector4->x;
-            vector3->y = vector4->y;
-            vector3->z = vector4->z;
+            vector3->x = hitPoint->x;
+            vector3->y = hitPoint->y;
+            vector3->z = hitPoint->z;
         }
         else
         {
@@ -117,9 +117,9 @@ namespace dc::game
             vector3->y = q->y;
             vector3->z = q->z;
         }
-        *vector7 = *vector3;
+        *vector6 = *vector3;
         moveCheckFrame->widthPos.y += 4.0f;
-        if (!CheckWidth(collisionPoly, collision, vector7, 5.0f, q, a6))
+        if (!CheckWidth(collisionPoly, collision, vector6, 5.0f, q, a6))
             return;
         vector3->x = q->x;
         vector3->z = q->z;
@@ -410,20 +410,20 @@ namespace dc::game
     {
         Frame<0x100> frame;
         Pointer<FVector> q(frame + 0xb0);
-        Pointer<FVector> vector2(frame + 0xc0);
-        Pointer<FVector> vector3(frame + 0xd0);
-        Pointer<FVector> vector4(frame + 0xe0);
+        Pointer<FVector> hitPoint(frame + 0xc0);
+        Pointer<FVector> hitPoint2(frame + 0xd0);
+        Pointer<FVector> vector2(frame + 0xe0);
         Pointer<FVector> direction(frame + 0xf0);
         int flag = 0;
         Float f = radius / 1.4142135f;
-        sceVu0CopyVector(vector4, a2);
+        sceVu0CopyVector(vector2, a2);
         sceVu0CopyVector(vector, a2);
         int flag2 = 0;
         int flag3 = 0;
-        q->x = vector4->x + f;
-        q->y = vector4->y;
-        q->z = vector4->z + f;
-        int hit = CheckHit(n1_Alloc, pickUpNearPoly, vector4, q, vector2, 0, a5);
+        q->x = vector2->x + f;
+        q->y = vector2->y;
+        q->z = vector2->z + f;
+        int hit = CheckHit(n1_Alloc, pickUpNearPoly, vector2, q, hitPoint, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -433,10 +433,10 @@ namespace dc::game
                 flag = 1;
             }
         }
-        q->x = vector4->x - f;
-        q->y = vector4->y;
-        q->z = vector4->z - f;
-        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector4, q, vector3, 0, a5);
+        q->x = vector2->x - f;
+        q->y = vector2->y;
+        q->z = vector2->z - f;
+        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector2, q, hitPoint2, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -448,29 +448,29 @@ namespace dc::game
         }
         if (flag3 && flag2)
         {
-            vector->x = 0.5f * (vector2->x + vector3->x);
-            vector->z = 0.5f * (vector2->z + vector3->z);
+            vector->x = 0.5f * (hitPoint->x + hitPoint2->x);
+            vector->z = 0.5f * (hitPoint->z + hitPoint2->z);
         }
         else
         {
             if (flag3)
             {
-                vector->x = vector2->x - f;
-                vector->z = vector2->z - f;
+                vector->x = hitPoint->x - f;
+                vector->z = hitPoint->z - f;
             }
             if (flag2)
             {
-                vector->x = vector3->x + f;
-                vector->z = vector3->z + f;
+                vector->x = hitPoint2->x + f;
+                vector->z = hitPoint2->z + f;
             }
         }
-        sceVu0CopyVector(vector4, vector);
+        sceVu0CopyVector(vector2, vector);
         flag2 = 0;
         flag3 = 0;
-        q->x = vector4->x + f;
-        q->y = vector4->y;
-        q->z = vector4->z - f;
-        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector4, q, vector2, 0, a5);
+        q->x = vector2->x + f;
+        q->y = vector2->y;
+        q->z = vector2->z - f;
+        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector2, q, hitPoint, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -480,10 +480,10 @@ namespace dc::game
                 flag = 1;
             }
         }
-        q->x = vector4->x - f;
-        q->y = vector4->y;
-        q->z = vector4->z + f;
-        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector4, q, vector3, 0, a5);
+        q->x = vector2->x - f;
+        q->y = vector2->y;
+        q->z = vector2->z + f;
+        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector2, q, hitPoint2, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -495,29 +495,29 @@ namespace dc::game
         }
         if (flag3 && flag2)
         {
-            vector->x = 0.5f * (vector2->x + vector3->x);
-            vector->z = 0.5f * (vector2->z + vector3->z);
+            vector->x = 0.5f * (hitPoint->x + hitPoint2->x);
+            vector->z = 0.5f * (hitPoint->z + hitPoint2->z);
         }
         else
         {
             if (flag3)
             {
-                vector->x = vector2->x - f;
-                vector->z = vector2->z + f;
+                vector->x = hitPoint->x - f;
+                vector->z = hitPoint->z + f;
             }
             if (flag2)
             {
-                vector->x = vector3->x + f;
-                vector->z = vector3->z - f;
+                vector->x = hitPoint2->x + f;
+                vector->z = hitPoint2->z - f;
             }
         }
-        sceVu0CopyVector(vector4, vector);
+        sceVu0CopyVector(vector2, vector);
         flag2 = 0;
         flag3 = 0;
-        q->x = vector4->x + radius;
-        q->y = vector4->y;
-        q->z = vector4->z;
-        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector4, q, vector2, 0, a5);
+        q->x = vector2->x + radius;
+        q->y = vector2->y;
+        q->z = vector2->z;
+        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector2, q, hitPoint, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -527,10 +527,10 @@ namespace dc::game
                 flag = 1;
             }
         }
-        q->x = vector4->x - radius;
-        q->y = vector4->y;
-        q->z = vector4->z;
-        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector4, q, vector3, 0, a5);
+        q->x = vector2->x - radius;
+        q->y = vector2->y;
+        q->z = vector2->z;
+        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector2, q, hitPoint2, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -541,21 +541,21 @@ namespace dc::game
             }
         }
         if (flag3 && flag2)
-            vector->x = 0.5f * (vector2->x + vector3->x);
+            vector->x = 0.5f * (hitPoint->x + hitPoint2->x);
         else
         {
             if (flag3)
-                vector->x = vector2->x - radius;
+                vector->x = hitPoint->x - radius;
             if (flag2)
-                vector->x = vector3->x + radius;
+                vector->x = hitPoint2->x + radius;
         }
-        sceVu0CopyVector(vector4, vector);
+        sceVu0CopyVector(vector2, vector);
         flag2 = 0;
         flag3 = 0;
-        q->x = vector4->x;
-        q->y = vector4->y;
-        q->z = vector4->z + radius;
-        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector4, q, vector2, 0, a5);
+        q->x = vector2->x;
+        q->y = vector2->y;
+        q->z = vector2->z + radius;
+        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector2, q, hitPoint, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -565,10 +565,10 @@ namespace dc::game
                 flag3 = 1;
             }
         }
-        q->x = vector4->x;
-        q->y = vector4->y;
-        q->z = vector4->z - radius;
-        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector4, q, vector3, 0, a5);
+        q->x = vector2->x;
+        q->y = vector2->y;
+        q->z = vector2->z - radius;
+        hit = CheckHit(n1_Alloc, pickUpNearPoly, vector2, q, hitPoint2, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -579,13 +579,13 @@ namespace dc::game
             }
         }
         if (flag3 && flag2)
-            vector->z = 0.5f * (vector2->z + vector3->z);
+            vector->z = 0.5f * (hitPoint->z + hitPoint2->z);
         else
         {
             if (flag3)
-                vector->z = vector2->z - radius;
+                vector->z = hitPoint->z - radius;
             if (flag2)
-                vector->z = vector3->z + radius;
+                vector->z = hitPoint2->z + radius;
         }
         return flag;
     }
@@ -596,20 +596,20 @@ namespace dc::game
     {
         Frame<0x100> frame;
         Pointer<FVector> q(frame + 0xb0);
-        Pointer<FVector> vector2(frame + 0xc0);
-        Pointer<FVector> vector3(frame + 0xd0);
-        Pointer<FVector> vector4(frame + 0xe0);
+        Pointer<FVector> hitPoint(frame + 0xc0);
+        Pointer<FVector> hitPoint2(frame + 0xd0);
+        Pointer<FVector> vector2(frame + 0xe0);
         Pointer<FVector> direction(frame + 0xf0);
         int flag = 0;
         Float f = a3 / 1.4142135f;
-        sceVu0CopyVector(vector4, a2);
+        sceVu0CopyVector(vector2, a2);
         sceVu0CopyVector(vector, a2);
         int flag2 = 0;
         int flag3 = 0;
-        q->x = vector4->x + f;
-        q->y = vector4->y;
-        q->z = vector4->z + f;
-        int hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector4, q, vector2, 0, a5);
+        q->x = vector2->x + f;
+        q->y = vector2->y;
+        q->z = vector2->z + f;
+        int hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector2, q, hitPoint, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -619,10 +619,10 @@ namespace dc::game
                 flag = 1;
             }
         }
-        q->x = vector4->x - f;
-        q->y = vector4->y;
-        q->z = vector4->z - f;
-        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector4, q, vector3, 0, a5);
+        q->x = vector2->x - f;
+        q->y = vector2->y;
+        q->z = vector2->z - f;
+        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector2, q, hitPoint2, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -634,29 +634,29 @@ namespace dc::game
         }
         if (flag3 && flag2)
         {
-            vector->x = 0.5f * (vector2->x + vector3->x);
-            vector->z = 0.5f * (vector2->z + vector3->z);
+            vector->x = 0.5f * (hitPoint->x + hitPoint2->x);
+            vector->z = 0.5f * (hitPoint->z + hitPoint2->z);
         }
         else
         {
             if (flag3)
             {
-                vector->x = vector2->x - f;
-                vector->z = vector2->z - f;
+                vector->x = hitPoint->x - f;
+                vector->z = hitPoint->z - f;
             }
             if (flag2)
             {
-                vector->x = vector3->x + f;
-                vector->z = vector3->z + f;
+                vector->x = hitPoint2->x + f;
+                vector->z = hitPoint2->z + f;
             }
         }
-        sceVu0CopyVector(vector4, vector);
+        sceVu0CopyVector(vector2, vector);
         flag2 = 0;
         flag3 = 0;
-        q->x = vector4->x + f;
-        q->y = vector4->y;
-        q->z = vector4->z - f;
-        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector4, q, vector2, 0, a5);
+        q->x = vector2->x + f;
+        q->y = vector2->y;
+        q->z = vector2->z - f;
+        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector2, q, hitPoint, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -666,10 +666,10 @@ namespace dc::game
                 flag = 1;
             }
         }
-        q->x = vector4->x - f;
-        q->y = vector4->y;
-        q->z = vector4->z + f;
-        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector4, q, vector3, 0, a5);
+        q->x = vector2->x - f;
+        q->y = vector2->y;
+        q->z = vector2->z + f;
+        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector2, q, hitPoint2, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -682,29 +682,29 @@ namespace dc::game
         }
         if (flag3 && flag2)
         {
-            vector->x = 0.5f * (vector2->x + vector3->x);
-            vector->z = 0.5f * (vector2->z + vector3->z);
+            vector->x = 0.5f * (hitPoint->x + hitPoint2->x);
+            vector->z = 0.5f * (hitPoint->z + hitPoint2->z);
         }
         else
         {
             if (flag3)
             {
-                vector->x = vector2->x - f;
-                vector->z = vector2->z + f;
+                vector->x = hitPoint->x - f;
+                vector->z = hitPoint->z + f;
             }
             if (flag2)
             {
-                vector->x = vector3->x + f;
-                vector->z = vector3->z - f;
+                vector->x = hitPoint2->x + f;
+                vector->z = hitPoint2->z - f;
             }
         }
-        sceVu0CopyVector(vector4, vector);
+        sceVu0CopyVector(vector2, vector);
         flag2 = 0;
         flag3 = 0;
-        q->x = vector4->x + a3;
-        q->y = vector4->y;
-        q->z = vector4->z;
-        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector4, q, vector2, 0, a5);
+        q->x = vector2->x + a3;
+        q->y = vector2->y;
+        q->z = vector2->z;
+        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector2, q, hitPoint, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -715,10 +715,10 @@ namespace dc::game
                 flag = 1;
             }
         }
-        q->x = vector4->x - a3;
-        q->y = vector4->y;
-        q->z = vector4->z;
-        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector4, q, vector3, 0, a5);
+        q->x = vector2->x - a3;
+        q->y = vector2->y;
+        q->z = vector2->z;
+        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector2, q, hitPoint2, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -730,21 +730,21 @@ namespace dc::game
             }
         }
         if (flag3 && flag2)
-            vector->x = 0.5f * (vector2->x + vector3->x);
+            vector->x = 0.5f * (hitPoint->x + hitPoint2->x);
         else
         {
             if (flag3)
-                vector->x = vector2->x - a3;
+                vector->x = hitPoint->x - a3;
             if (flag2)
-                vector->x = vector3->x + a3;
+                vector->x = hitPoint2->x + a3;
         }
-        sceVu0CopyVector(vector4, vector);
+        sceVu0CopyVector(vector2, vector);
         flag2 = 0;
         flag3 = 0;
-        q->x = vector4->x;
-        q->y = vector4->y;
-        q->z = vector4->z + a3;
-        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector4, q, vector2, 0, a5);
+        q->x = vector2->x;
+        q->y = vector2->y;
+        q->z = vector2->z + a3;
+        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector2, q, hitPoint, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -755,10 +755,10 @@ namespace dc::game
                 flag3 = 1;
             }
         }
-        q->x = vector4->x;
-        q->y = vector4->y;
-        q->z = vector4->z - a3;
-        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector4, q, vector3, 0, a5);
+        q->x = vector2->x;
+        q->y = vector2->y;
+        q->z = vector2->z - a3;
+        hit = CheckHit(n1_Alloc, pickUpCameraPoly, vector2, q, hitPoint2, 0, a5);
         if (hit != -1)
         {
             sceVu0Normalize(direction, n1_Alloc + hit * 80 + 48);
@@ -770,13 +770,13 @@ namespace dc::game
             }
         }
         if (flag3 && flag2)
-            vector->z = 0.5f * (vector2->z + vector3->z);
+            vector->z = 0.5f * (hitPoint->z + hitPoint2->z);
         else
         {
             if (flag3)
-                vector->z = vector2->z - a3;
+                vector->z = hitPoint->z - a3;
             if (flag2)
-                vector->z = vector3->z + a3;
+                vector->z = hitPoint2->z + a3;
         }
         return flag;
     }

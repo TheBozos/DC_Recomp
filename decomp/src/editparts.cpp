@@ -375,11 +375,11 @@ namespace dc::game
     {
         Frame<0x4a0> frame;
         Pointer<NornRequestFrame> nornRequestFrame(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0x30);
-        Pointer<IntRect> intRect2(frame + 0x40);
-        Pointer<IntRect> intRect3(frame + 0x50);
-        Pointer<IntRect> intRect4(frame + 0x60);
-        Pointer<IntRect> intRect5(frame + 0x470);
+        Pointer<IntRect> area(frame + 0x30);
+        Pointer<IntRect> area2(frame + 0x40);
+        Pointer<IntRect> area3(frame + 0x50);
+        Pointer<IntRect> intRect(frame + 0x60);
+        Pointer<IntRect> intRect2(frame + 0x470);
         self->partsInfo->goalCount = 8;
         if (!self->areas[0])
             return;
@@ -398,52 +398,52 @@ namespace dc::game
         }
         if (mapPartsRow->parts[192])
         {
-            intRect->h = 0;
-            intRect->w = 0;
-            intRect->y = 0;
-            intRect->x = 0;
-            CEditGround_GetRectParts(self, intRect, mapPartsRow->parts[768], 2);
-            if (CEditGround_CheckPartsRect(self, 3, 0, intRect))
+            area->h = 0;
+            area->w = 0;
+            area->y = 0;
+            area->x = 0;
+            CEditGround_GetRectParts(self, area, mapPartsRow->parts[768], 2);
+            if (CEditGround_CheckPartsRect(self, 3, 0, area))
                 self->partsInfo->requests[3] = 1;
         }
         if (mapPartsRow->parts[256])
         {
-            intRect2->h = 0;
-            intRect2->w = 0;
-            intRect2->y = 0;
-            intRect2->x = 0;
-            CEditGround_GetRectParts(self, intRect2, mapPartsRow->parts[384], 4);
-            if (CEditGround_CheckPartsRect(self, 4, 0, intRect2))
+            area2->h = 0;
+            area2->w = 0;
+            area2->y = 0;
+            area2->x = 0;
+            CEditGround_GetRectParts(self, area2, mapPartsRow->parts[384], 4);
+            if (CEditGround_CheckPartsRect(self, 4, 0, area2))
                 self->partsInfo->requests[4] = 1;
         }
         if (mapPartsRow->parts[320])
         {
-            intRect3->h = 0;
-            intRect3->w = 0;
-            intRect3->y = 0;
-            intRect3->x = 0;
-            CEditGround_GetRectDirParts(self, intRect3, mapPartsRow->parts[512], 2, 4);
-            if (CEditGround_CheckPartsRect(self, 5, 0, intRect3) && CSaveData_GetGameIntFlag(world().saveDataPtr, 0) >= 100)
+            area3->h = 0;
+            area3->w = 0;
+            area3->y = 0;
+            area3->x = 0;
+            CEditGround_GetRectDirParts(self, area3, mapPartsRow->parts[512], 2, 4);
+            if (CEditGround_CheckPartsRect(self, 5, 0, area3) && CSaveData_GetGameIntFlag(world().saveDataPtr, 0) >= 100)
                 self->partsInfo->requests[5] = 1;
         }
         if (mapPartsRow->parts[384])
         {
-            intRect4->h = 0;
-            intRect4->w = 0;
-            intRect4->y = 0;
-            intRect4->x = 0;
-            CEditGround_GetRectParts(self, intRect4, mapPartsRow->parts[64], 4);
-            if (!CEditGround_CheckPartsRect(self, 6, 0, intRect4))
+            intRect->h = 0;
+            intRect->w = 0;
+            intRect->y = 0;
+            intRect->x = 0;
+            CEditGround_GetRectParts(self, intRect, mapPartsRow->parts[64], 4);
+            if (!CEditGround_CheckPartsRect(self, 6, 0, intRect))
                 self->partsInfo->requests[6] = 1;
         }
         if (!mapPartsRow->parts[448])
             return;
-        intRect5->h = 0;
-        intRect5->w = 0;
-        intRect5->y = 0;
-        intRect5->x = 0;
-        CEditGround_GetRectParts(self, intRect5, mapPartsRow->parts[448], 4);
-        int partsRect = CEditArea_GetPartsRect(self->areas[0], intRect5, AddressOf(nornRequestFrame, parts[0]), 256);
+        intRect2->h = 0;
+        intRect2->w = 0;
+        intRect2->y = 0;
+        intRect2->x = 0;
+        CEditGround_GetRectParts(self, intRect2, mapPartsRow->parts[448], 4);
+        int partsRect = CEditArea_GetPartsRect(self->areas[0], intRect2, AddressOf(nornRequestFrame, parts[0]), 256);
         int i = 0;
         for (int part2 = 0; turn(part2 < partsRect); part2++)
         {
@@ -469,7 +469,7 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x120);
         Pointer<FVector> boundBox2(frame + 0x130);
         Pointer<FVector> vector2(frame + 0x140);
-        Pointer<FVector> vector3(frame + 0x150);
+        Pointer<FVector> position(frame + 0x150);
         World &w = world();
         argSpills2->r8 = r8;
         argSpills->r9 = r9;
@@ -605,11 +605,11 @@ namespace dc::game
                 editPartFunction->frame = mapParts.address;
             }
         }
-        *vector3 = {0.0f, 0.0f, 0.0f, 1.0f};
+        *position = {0.0f, 0.0f, 0.0f, 1.0f};
         loadPTSPartsFrame->position.x = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionX;
         loadPTSPartsFrame->position.y.bits = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionY;
         loadPTSPartsFrame->position.z.bits = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionZ;
-        mapParts->vtable->setPositionPtr(mapParts, vector3);
+        mapParts->vtable->setPositionPtr(mapParts, position);
         mapParts->vtable->setRotationXyz(mapParts, Pointer<PtsInfo>(ptsPart.address + infoOffset)->rotationX, Pointer<PtsInfo>(ptsPart.address + infoOffset)->rotationY, Pointer<PtsInfo>(ptsPart.address + infoOffset)->rotationZ);
         return n1_Alloc;
     }
@@ -1402,7 +1402,7 @@ namespace dc::game
     {
         Frame<0xd0> frame;
         Pointer<FVector> out3(frame + 0xb0);
-        Pointer<FVector> out4(frame + 0xc0);
+        Pointer<FVector> partPos(frame + 0xc0);
         int areaCode = CEditGround_GetAreaCode(self, x, y, z);
         int n;
         if (areaCode < 0)
@@ -1430,21 +1430,21 @@ namespace dc::game
                                 partsInfo->placedCount = 0;
                         }
                     }
-                    CMapParts_GetPosition(AddressOf(self, parts[partsID]), out4);
-                    CEditArea_DeleteMapParts(areas, partsID, AddressOf(self, parts[0]), 1.0f + out4->x, out4->y, 1.0f + out4->z);
+                    CMapParts_GetPosition(AddressOf(self, parts[partsID]), partPos);
+                    CEditArea_DeleteMapParts(areas, partsID, AddressOf(self, parts[0]), 1.0f + partPos->x, partPos->y, 1.0f + partPos->z);
                     if (self->parts[partsID].partsKind == 2)
                     {
-                        CEditGround_SetRiverParts(self, out4->x, out4->y, out4->z, 1, 0);
-                        CEditGround_SetRiverParts(self, out4->x, out4->y, out4->z, 0, 1);
-                        CEditGround_SetRiverParts(self, out4->x, out4->y, out4->z, -1, 0);
-                        CEditGround_SetRiverParts(self, out4->x, out4->y, out4->z, 0, -1);
+                        CEditGround_SetRiverParts(self, partPos->x, partPos->y, partPos->z, 1, 0);
+                        CEditGround_SetRiverParts(self, partPos->x, partPos->y, partPos->z, 0, 1);
+                        CEditGround_SetRiverParts(self, partPos->x, partPos->y, partPos->z, -1, 0);
+                        CEditGround_SetRiverParts(self, partPos->x, partPos->y, partPos->z, 0, -1);
                     }
                     if (self->parts[partsID].partsKind == 1)
                     {
-                        CEditGround_SetRoadParts(self, out4->x, out4->y, out4->z, 1, 0);
-                        CEditGround_SetRoadParts(self, out4->x, out4->y, out4->z, 0, 1);
-                        CEditGround_SetRoadParts(self, out4->x, out4->y, out4->z, -1, 0);
-                        CEditGround_SetRoadParts(self, out4->x, out4->y, out4->z, 0, -1);
+                        CEditGround_SetRoadParts(self, partPos->x, partPos->y, partPos->z, 1, 0);
+                        CEditGround_SetRoadParts(self, partPos->x, partPos->y, partPos->z, 0, 1);
+                        CEditGround_SetRoadParts(self, partPos->x, partPos->y, partPos->z, -1, 0);
+                        CEditGround_SetRoadParts(self, partPos->x, partPos->y, partPos->z, 0, -1);
                     }
                     *out = self->parts[partsID].partsNo;
                     *out2 = self->parts[partsID].turns;
@@ -1555,7 +1555,7 @@ namespace dc::game
     DC_FUNCTION(0x1a1b20, "EffectTask__11CEditGroundFv", void, CEditGround_EffectTask, (Pointer<CEditGround> self))
     {
         Frame<0x40> frame;
-        Pointer<FVector> out(frame + 0x30);
+        Pointer<FVector> position(frame + 0x30);
         int flag = 1;
         int effectPart = self->effectPart;
         if (effectPart >= 0 && effectPart < 128)
@@ -1568,15 +1568,15 @@ namespace dc::game
             return;
         }
         self->effectTime--;
-        CMapParts_GetPosition(AddressOf(self, parts[self->effectPart]), out);
-        out->y += self->effectStep;
+        CMapParts_GetPosition(AddressOf(self, parts[self->effectPart]), position);
+        position->y += self->effectStep;
         effectPart = self->effectPart;
-        self->parts[effectPart].vtable->setPositionPtr(AddressOf(self, parts[effectPart]), out);
+        self->parts[effectPart].vtable->setPositionPtr(AddressOf(self, parts[effectPart]), position);
         if (self->effectTime > 0)
             return;
-        out->y = self->effectTo;
+        position->y = self->effectTo;
         effectPart = self->effectPart;
-        self->parts[effectPart].vtable->setPositionPtr(AddressOf(self, parts[effectPart]), out);
+        self->parts[effectPart].vtable->setPositionPtr(AddressOf(self, parts[effectPart]), position);
     }
 
     // CEditGround::SetFocusParts(float, float, float): it calls CEditGround::GetAreaCode, CEditArea::SearchPartsID,
@@ -2191,22 +2191,22 @@ namespace dc::game
     {
         Frame<0x8e0> frame;
         Pointer<MatatagiRequestFrame> matatagiRequestFrame(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0x440);
-        Pointer<IntRect> intRect2(frame + 0x450);
-        Pointer<IntRect> intRect3(frame + 0x460);
-        Pointer<FVector> out(frame + 0x470);
-        Pointer<IntRect> intRect4(frame + 0x480);
-        Pointer<FVector> out2(frame + 0x490);
-        Pointer<IntRect> intRect5(frame + 0x8a0);
+        Pointer<IntRect> area(frame + 0x440);
+        Pointer<IntRect> area2(frame + 0x450);
+        Pointer<IntRect> intRect(frame + 0x460);
+        Pointer<FVector> partPos(frame + 0x470);
+        Pointer<IntRect> intRect2(frame + 0x480);
+        Pointer<FVector> partPos2(frame + 0x490);
+        Pointer<IntRect> intRect3(frame + 0x8a0);
         self->partsInfo->goalCount = 10;
-        Pointer<CEditArea> area = self->areas[0];
-        if (!area)
+        Pointer<CEditArea> area3 = self->areas[0];
+        if (!area3)
             return;
         if (!self->areas[1])
             return;
         if (!self->areas[2])
             return;
-        CEditArea_ChainWorkClear(area);
+        CEditArea_ChainWorkClear(area3);
         int riverChain = CEditArea_CheckRiverChain(self->areas[0], 5, 0, 2, 7);
         CEditArea_ChainWorkClear(self->areas[1]);
         int n = riverChain & CEditArea_CheckRiverChain(self->areas[1], 3, 5, 11, 3);
@@ -2222,12 +2222,12 @@ namespace dc::game
         }
         if (mapPartsRow->parts[64])
         {
-            intRect->h = 0;
-            intRect->w = 0;
-            intRect->y = 0;
-            intRect->x = 0;
-            CEditGround_GetRectParts(self, intRect, mapPartsRow->parts[64], 1);
-            int partsRect = CEditArea_GetPartsRect(self->areas[mapPartsRow->parts[64]->areaNo], intRect, AddressOf(matatagiRequestFrame, parts[0]), 256);
+            area->h = 0;
+            area->w = 0;
+            area->y = 0;
+            area->x = 0;
+            CEditGround_GetRectParts(self, area, mapPartsRow->parts[64], 1);
+            int partsRect = CEditArea_GetPartsRect(self->areas[mapPartsRow->parts[64]->areaNo], area, AddressOf(matatagiRequestFrame, parts[0]), 256);
             int i = 0;
             for (int part = 0; turn(part < partsRect); part++)
             {
@@ -2242,27 +2242,27 @@ namespace dc::game
         }
         if (mapPartsRow->parts[128])
         {
-            intRect2->h = 0;
-            intRect2->w = 0;
-            intRect2->y = 0;
-            intRect2->x = 0;
-            CEditGround_GetRectParts(self, intRect2, mapPartsRow->parts[128], 3);
+            area2->h = 0;
+            area2->w = 0;
+            area2->y = 0;
+            area2->x = 0;
+            CEditGround_GetRectParts(self, area2, mapPartsRow->parts[128], 3);
             int areaNo = mapPartsRow->parts[128]->areaNo;
-            if (CEditGround_CheckPartsRect(self, 11, areaNo, intRect2))
+            if (CEditGround_CheckPartsRect(self, 11, areaNo, area2))
                 self->partsInfo->requests[2] = 1;
-            if (CEditGround_CheckPartsRect(self, 12, areaNo, intRect2))
+            if (CEditGround_CheckPartsRect(self, 12, areaNo, area2))
                 self->partsInfo->requests[2] = 1;
-            if (CEditGround_CheckPartsRect(self, 13, areaNo, intRect2))
+            if (CEditGround_CheckPartsRect(self, 13, areaNo, area2))
                 self->partsInfo->requests[2] = 1;
         }
         if (mapPartsRow->parts[192])
         {
-            intRect3->h = 0;
-            intRect3->w = 0;
-            intRect3->y = 0;
-            intRect3->x = 0;
-            CEditGround_GetRectParts(self, intRect3, mapPartsRow->parts[192], 4);
-            if (CEditGround_CheckPartsRect(self, 14, mapPartsRow->parts[192]->areaNo, intRect3))
+            intRect->h = 0;
+            intRect->w = 0;
+            intRect->y = 0;
+            intRect->x = 0;
+            CEditGround_GetRectParts(self, intRect, mapPartsRow->parts[192], 4);
+            if (CEditGround_CheckPartsRect(self, 14, mapPartsRow->parts[192]->areaNo, intRect))
                 self->partsInfo->requests[3] = 1;
         }
         if (mapPartsRow->parts[256])
@@ -2272,34 +2272,34 @@ namespace dc::game
         }
         if (mapPartsRow->parts[320])
         {
-            CMapParts_GetPosition(mapPartsRow->parts[320], out);
-            if (CEditGround_GetAlt_i(self, out->x, out->y, out->z) > 0)
+            CMapParts_GetPosition(mapPartsRow->parts[320], partPos);
+            if (CEditGround_GetAlt_i(self, partPos->x, partPos->y, partPos->z) > 0)
                 self->partsInfo->requests[5] = 1;
         }
         if (mapPartsRow->parts[384] && mapPartsRow->parts[192])
         {
-            intRect4->h = 0;
-            intRect4->w = 0;
-            intRect4->y = 0;
-            intRect4->x = 0;
-            CEditGround_GetRectParts(self, intRect4, mapPartsRow->parts[192], 3);
-            if (CEditGround_CheckPartsRect(self, 6, mapPartsRow->parts[192]->areaNo, intRect4))
+            intRect2->h = 0;
+            intRect2->w = 0;
+            intRect2->y = 0;
+            intRect2->x = 0;
+            CEditGround_GetRectParts(self, intRect2, mapPartsRow->parts[192], 3);
+            if (CEditGround_CheckPartsRect(self, 6, mapPartsRow->parts[192]->areaNo, intRect2))
                 self->partsInfo->requests[6] = 1;
         }
         if (mapPartsRow->parts[448])
         {
-            CMapParts_GetPosition(mapPartsRow->parts[448], out2);
-            if (CEditGround_GetAlt_i(self, out2->x, out2->y, out2->z) > 0)
+            CMapParts_GetPosition(mapPartsRow->parts[448], partPos2);
+            if (CEditGround_GetAlt_i(self, partPos2->x, partPos2->y, partPos2->z) > 0)
                 self->partsInfo->requests[7] = 1;
         }
         if (!mapPartsRow->parts[896])
             return;
-        intRect5->h = 0;
-        intRect5->w = 0;
-        intRect5->y = 0;
-        intRect5->x = 0;
-        CEditGround_GetRectParts(self, intRect5, mapPartsRow->parts[896], 1);
-        int partsRect = CEditArea_GetPartsRect(self->areas[mapPartsRow->parts[896]->areaNo], intRect5, AddressOf(matatagiRequestFrame, parts2[0]), 256);
+        intRect3->h = 0;
+        intRect3->w = 0;
+        intRect3->y = 0;
+        intRect3->x = 0;
+        CEditGround_GetRectParts(self, intRect3, mapPartsRow->parts[896], 1);
+        int partsRect = CEditArea_GetPartsRect(self->areas[mapPartsRow->parts[896]->areaNo], intRect3, AddressOf(matatagiRequestFrame, parts2[0]), 256);
         int i = 0;
         for (int i2 = 0; turn(i2 < partsRect); i2++)
         {
@@ -2327,12 +2327,12 @@ namespace dc::game
     DC_FUNCTION(0x1a73f0, "QueensRequest__11CEditGroundFPA64_P9CMapParts", void, CEditGround_QueensRequest, (Pointer<CEditGround> self, Pointer<MapPartsRow> mapPartsRow, Pointer<CMapParts> requestCheckFrame))
     {
         Frame<0xb0> frame;
-        Pointer<IntRect> intRect(frame + 0x30);
-        Pointer<IntRect> intRect2(frame + 0x40);
-        Pointer<IntRect> intRect3(frame + 0x50);
-        Pointer<IntRect> intRect4(frame + 0x60);
-        Pointer<IntRect> intRect5(frame + 0x70);
-        Pointer<IntRect> intRect6(frame + 0x80);
+        Pointer<IntRect> area(frame + 0x30);
+        Pointer<IntRect> area2(frame + 0x40);
+        Pointer<IntRect> area3(frame + 0x50);
+        Pointer<IntRect> intRect(frame + 0x60);
+        Pointer<IntRect> intRect2(frame + 0x70);
+        Pointer<IntRect> intRect3(frame + 0x80);
         self->partsInfo->goalCount = 10;
         if (!self->areas[0])
             return;
@@ -2349,32 +2349,32 @@ namespace dc::game
         }
         if (mapPartsRow->parts[64] && mapPartsRow->parts[640])
         {
-            intRect->h = 0;
-            intRect->w = 0;
-            intRect->y = 0;
-            intRect->x = 0;
-            CEditGround_GetRectParts(self, intRect, mapPartsRow->parts[640], 3);
-            if (CEditGround_CheckPartsRect(self, 1, mapPartsRow->parts[640]->areaNo, intRect))
+            area->h = 0;
+            area->w = 0;
+            area->y = 0;
+            area->x = 0;
+            CEditGround_GetRectParts(self, area, mapPartsRow->parts[640], 3);
+            if (CEditGround_CheckPartsRect(self, 1, mapPartsRow->parts[640]->areaNo, area))
                 self->partsInfo->requests[1] = 1;
         }
         if (mapPartsRow->parts[128] && mapPartsRow->parts[512])
         {
-            intRect2->h = 0;
-            intRect2->w = 0;
-            intRect2->y = 0;
-            intRect2->x = 0;
-            CEditGround_GetRectParts(self, intRect2, mapPartsRow->parts[512], 2);
-            if (CEditGround_CheckPartsRect(self, 2, mapPartsRow->parts[512]->areaNo, intRect2))
+            area2->h = 0;
+            area2->w = 0;
+            area2->y = 0;
+            area2->x = 0;
+            CEditGround_GetRectParts(self, area2, mapPartsRow->parts[512], 2);
+            if (CEditGround_CheckPartsRect(self, 2, mapPartsRow->parts[512]->areaNo, area2))
                 self->partsInfo->requests[2] = 1;
         }
         if (mapPartsRow->parts[192] && mapPartsRow->parts[64])
         {
-            intRect3->h = 0;
-            intRect3->w = 0;
-            intRect3->y = 0;
-            intRect3->x = 0;
-            CEditGround_GetRectParts(self, intRect3, mapPartsRow->parts[64], 2);
-            if (CEditGround_CheckPartsRect(self, 3, mapPartsRow->parts[64]->areaNo, intRect3))
+            area3->h = 0;
+            area3->w = 0;
+            area3->y = 0;
+            area3->x = 0;
+            CEditGround_GetRectParts(self, area3, mapPartsRow->parts[64], 2);
+            if (CEditGround_CheckPartsRect(self, 3, mapPartsRow->parts[64]->areaNo, area3))
                 self->partsInfo->requests[3] = 1;
         }
         if (mapPartsRow->parts[256])
@@ -2388,36 +2388,36 @@ namespace dc::game
             self->partsInfo->requests[5] = 1;
         if (mapPartsRow->parts[384] && mapPartsRow->parts[704] && CMapParts_GetRotY(mapPartsRow->parts[384]) == -1)
         {
-            intRect4->h = 0;
-            intRect4->w = 0;
-            intRect4->y = 0;
-            intRect4->x = 0;
-            CEditGround_GetRectParts(self, intRect4, mapPartsRow->parts[704], 3);
-            if (CEditGround_CheckPartsRect(self, 6, mapPartsRow->parts[704]->areaNo, intRect4))
+            intRect->h = 0;
+            intRect->w = 0;
+            intRect->y = 0;
+            intRect->x = 0;
+            CEditGround_GetRectParts(self, intRect, mapPartsRow->parts[704], 3);
+            if (CEditGround_CheckPartsRect(self, 6, mapPartsRow->parts[704]->areaNo, intRect))
                 self->partsInfo->requests[6] = 1;
         }
         if (mapPartsRow->parts[448] && !mapPartsRow->parts[448]->areaNo)
             self->partsInfo->requests[7] = 1;
         if (mapPartsRow->parts[512])
         {
-            intRect5->h = 0;
-            intRect5->w = 0;
-            intRect5->y = 0;
-            intRect5->x = 0;
-            CEditGround_GetRectParts2(self, intRect5, mapPartsRow->parts[512], 0, 3);
-            if (CEditGround_CheckPartsRect(self, 13, mapPartsRow->parts[512]->areaNo, intRect5))
+            intRect2->h = 0;
+            intRect2->w = 0;
+            intRect2->y = 0;
+            intRect2->x = 0;
+            CEditGround_GetRectParts2(self, intRect2, mapPartsRow->parts[512], 0, 3);
+            if (CEditGround_CheckPartsRect(self, 13, mapPartsRow->parts[512]->areaNo, intRect2))
                 self->partsInfo->requests[8] = 1;
         }
         if (!mapPartsRow->parts[576])
             return;
         if (!mapPartsRow->parts[512])
             return;
-        intRect6->h = 0;
-        intRect6->w = 0;
-        intRect6->y = 0;
-        intRect6->x = 0;
-        CEditGround_GetRectParts(self, intRect6, mapPartsRow->parts[512], 1);
-        if (!CEditGround_CheckPartsRect(self, 9, mapPartsRow->parts[512]->areaNo, intRect6))
+        intRect3->h = 0;
+        intRect3->w = 0;
+        intRect3->y = 0;
+        intRect3->x = 0;
+        CEditGround_GetRectParts(self, intRect3, mapPartsRow->parts[512], 1);
+        if (!CEditGround_CheckPartsRect(self, 9, mapPartsRow->parts[512]->areaNo, intRect3))
             return;
         self->partsInfo->requests[9] = 1;
     }
@@ -2453,10 +2453,10 @@ namespace dc::game
         Pointer<PickUpPolyFrame> pickUpPolyFrame(frame + 0x0);
         Pointer<FVector3> vector(frame + 0xb0);
         Pointer<FVector> vector2(frame + 0xc0);
-        Pointer<FVector> vector3(frame + 0xd0);
-        Pointer<FVector> vector4(frame + 0xe0);
-        Pointer<FVector> vector5(frame + 0xf0);
-        Pointer<FVector> vector6(frame + 0x100);
+        Pointer<FVector> vertices(frame + 0xd0);
+        Pointer<FVector> vertices2(frame + 0xe0);
+        Pointer<FVector> vector3(frame + 0xf0);
+        Pointer<FVector> normal(frame + 0x100);
         Pointer<CollisionPoly> collisionPoly(a1);
         *Pointer<Quad>(frame + 0xa0) = *intRect.as<Quad>();
         int i = 0;
@@ -2471,18 +2471,18 @@ namespace dc::game
                     memset(AddressOf(pickUpPolyFrame, attr40), 0, 16);
                     *Pointer<uint16_t>(frame + 0x112) = sound[self->mapNo * 2];
                     *vector2 = {vector->x - 0.01f * self->unitSize, vector->y, vector->z - 0.01f * self->unitSize, 1.0f};
+                    sceVu0CopyVector(vertices, vector2);
+                    sceVu0CopyVector(vertices2, vector2);
                     sceVu0CopyVector(vector3, vector2);
-                    sceVu0CopyVector(vector4, vector2);
-                    sceVu0CopyVector(vector5, vector2);
+                    vertices->x = 0.02f * self->unitSize + (vector2->x + self->unitSize);
+                    vertices2->z = 0.02f * self->unitSize + (vector2->z + self->unitSize);
                     vector3->x = 0.02f * self->unitSize + (vector2->x + self->unitSize);
-                    vector4->z = 0.02f * self->unitSize + (vector2->z + self->unitSize);
-                    vector5->x = 0.02f * self->unitSize + (vector2->x + self->unitSize);
-                    vector5->z = 0.02f * self->unitSize + (vector2->z + self->unitSize);
-                    *vector6 = {0.0f, 1.0f, 0.0f, 0.0f};
+                    vector3->z = 0.02f * self->unitSize + (vector2->z + self->unitSize);
+                    *normal = {0.0f, 1.0f, 0.0f, 0.0f};
                     sceVu0CopyVector(collisionPoly, vector2);
-                    sceVu0CopyVector(AddressOf(collisionPoly, vertices[1]), vector3);
-                    sceVu0CopyVector(AddressOf(collisionPoly, vertices[2]), vector4);
-                    sceVu0CopyVector(AddressOf(collisionPoly, normal), vector6);
+                    sceVu0CopyVector(AddressOf(collisionPoly, vertices[1]), vertices);
+                    sceVu0CopyVector(AddressOf(collisionPoly, vertices[2]), vertices2);
+                    sceVu0CopyVector(AddressOf(collisionPoly, normal), normal);
                     Float attr = asFloat(pickUpPolyFrame->attr44);
                     Float word = asFloat(pickUpPolyFrame->word48);
                     Float word4C = asFloat(pickUpPolyFrame->word4C);
@@ -2490,10 +2490,10 @@ namespace dc::game
                     collisionPoly->attr44 = attr.bits;
                     collisionPoly->word48 = word.bits;
                     collisionPoly->word4C = word4C.bits;
-                    sceVu0CopyVector(collisionPoly + 1, vector4);
-                    sceVu0CopyVector(collisionPoly.address + 96, vector3);
-                    sceVu0CopyVector(collisionPoly.address + 112, vector5);
-                    sceVu0CopyVector(collisionPoly.address + 128, vector6);
+                    sceVu0CopyVector(collisionPoly + 1, vertices2);
+                    sceVu0CopyVector(collisionPoly.address + 96, vertices);
+                    sceVu0CopyVector(collisionPoly.address + 112, vector3);
+                    sceVu0CopyVector(collisionPoly.address + 128, normal);
                     attr = asFloat(pickUpPolyFrame->attr44);
                     word = asFloat(pickUpPolyFrame->word48);
                     word4C = asFloat(pickUpPolyFrame->word4C);
@@ -2532,7 +2532,7 @@ namespace dc::game
     DC_FUNCTION(0x1a62c0, "GetRectParts__11CEditGroundFP8CRect<i>P9CMapPartsi", void, CEditGround_GetRectParts, (Pointer<CEditGround> self, Pointer<IntRect> intRect, Pointer<CMapParts> mapParts, int a3))
     {
         Frame<0xa0> frame;
-        Pointer<FVector> out(frame + 0x70);
+        Pointer<FVector> partPos(frame + 0x70);
         Pointer<IntVector> cell(frame + 0x80);
         Pointer<uint32_t> values(frame + 0x90);
         values[0] = 0;
@@ -2542,15 +2542,15 @@ namespace dc::game
         *intRect.as<Quad>() = *values.as<Quad>();
         if (!mapParts)
             return;
-        CMapParts_GetPosition(mapParts, out);
-        int areaCode = CEditGround_GetAreaCode(self, out->x, out->y, out->z);
+        CMapParts_GetPosition(mapParts, partPos);
+        int areaCode = CEditGround_GetAreaCode(self, partPos->x, partPos->y, partPos->z);
         if (areaCode < 0)
             return;
         if (areaCode >= 4)
             return;
         if (!self->areas[areaCode])
             return;
-        CEditArea_GetPos(self->areas[areaCode], cell, out->x, out->y, out->z);
+        CEditArea_GetPos(self->areas[areaCode], cell, partPos->x, partPos->y, partPos->z);
         int width = CMapParts_GetWidth(mapParts);
         int height = CMapParts_GetHeight(mapParts);
         intRect->x = cell->x - (width >> 1) - a3;
@@ -2567,7 +2567,7 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<GetRectPartsFrame> getRectPartsFrame(frame + 0x0);
-        Pointer<FVector> out(frame + 0xc0);
+        Pointer<FVector> partPos(frame + 0xc0);
         Pointer<IntVector> cell(frame + 0xd0);
         getRectPartsFrame->empty.x = 0;
         getRectPartsFrame->empty.y = 0;
@@ -2576,15 +2576,15 @@ namespace dc::game
         *intRect.as<Quad>() = *Pointer<Quad>(frame + 0xe0);
         if (!mapParts)
             return;
-        CMapParts_GetPosition(mapParts, out);
-        int areaCode = CEditGround_GetAreaCode(self, out->x, out->y, out->z);
+        CMapParts_GetPosition(mapParts, partPos);
+        int areaCode = CEditGround_GetAreaCode(self, partPos->x, partPos->y, partPos->z);
         if (areaCode < 0)
             return;
         if (areaCode >= 4)
             return;
         if (!self->areas[areaCode])
             return;
-        CEditArea_GetPos(self->areas[areaCode], cell, out->x, out->y, out->z);
+        CEditArea_GetPos(self->areas[areaCode], cell, partPos->x, partPos->y, partPos->z);
         int rotY = CMapParts_GetRotY(mapParts);
         CMapParts_SetRotY(mapParts, 0);
         uint32_t width = CMapParts_GetWidth(mapParts);
@@ -2675,7 +2675,7 @@ namespace dc::game
     DC_FUNCTION(0x1a6750, "GetRectDirParts__11CEditGroundFP8CRect<i>P9CMapPartsii", void, CEditGround_GetRectDirParts, (Pointer<CEditGround> self, Pointer<IntRect> intRect, Pointer<CMapParts> mapParts, int a3, int h))
     {
         Frame<0xb0> frame;
-        Pointer<FVector> out(frame + 0x80);
+        Pointer<FVector> partPos(frame + 0x80);
         Pointer<IntVector> cell(frame + 0x90);
         Pointer<uint32_t> values(frame + 0xa0);
         values[0] = 0;
@@ -2685,15 +2685,15 @@ namespace dc::game
         *intRect.as<Quad>() = *values.as<Quad>();
         if (!mapParts)
             return;
-        CMapParts_GetPosition(mapParts, out);
-        int areaCode = CEditGround_GetAreaCode(self, out->x, out->y, out->z);
+        CMapParts_GetPosition(mapParts, partPos);
+        int areaCode = CEditGround_GetAreaCode(self, partPos->x, partPos->y, partPos->z);
         if (areaCode < 0)
             return;
         if (areaCode >= 4)
             return;
         if (!self->areas[areaCode])
             return;
-        CEditArea_GetPos(self->areas[areaCode], cell, out->x, out->y, out->z);
+        CEditArea_GetPos(self->areas[areaCode], cell, partPos->x, partPos->y, partPos->z);
         int width = CMapParts_GetWidth(mapParts);
         int height = CMapParts_GetHeight(mapParts);
         int i2 = a3 + CMapParts_GetRotY(mapParts);

@@ -33,12 +33,12 @@ namespace dc::game
     {
         Frame<0xb0> frame;
         Pointer<char> path(frame + 0x40);
-        Pointer<uint8_t> bytes(frame + 0x80);
+        Pointer<uint8_t> text(frame + 0x80);
         Pointer<uint8_t> size(frame + 0xac);
         strcpy(path, GetMenuTextureDir());
         strcat(path, "dungeon/");
-        sprintf(bytes, "c0%dmodel.pak", chara2 + 1);
-        strcat(path, bytes);
+        sprintf(text, "c0%dmodel.pak", chara2 + 1);
+        strcat(path, text);
         int menuCalcBufAlignment = MenuCalcBufAlignment(buffer2);
         world().menuCharaSlot = slot;
         if (!slot)

@@ -800,10 +800,10 @@ namespace dc::game
         Frame<0x200> frame;
         Pointer<WeaponMenuDrawFrame> weaponMenuDrawFrame(frame + 0x0);
         Pointer<uint8_t> bytes(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0x90);
-        Pointer<IntRect> intRect2(frame + 0xf0);
-        Pointer<IntRect> intRect3(frame + 0x1b0);
-        Pointer<IntRect> intRect4(frame + 0x1c0);
+        Pointer<IntRect> source(frame + 0x90);
+        Pointer<IntRect> intRect(frame + 0xf0);
+        Pointer<IntRect> dest(frame + 0x1b0);
+        Pointer<IntRect> source2(frame + 0x1c0);
         Pointer<uint16_t> value(frame + 0x1fc);
         Float f = 0;
         weaponMenuDrawFrame.as<FloatSaves>()->f20 = f;
@@ -864,12 +864,12 @@ namespace dc::game
                         x2 = 140;
                         y = 140;
                     }
-                    *intRect4 = {x2, y, 106, 106};
-                    Float x3 = SysChara[partySize].x;
-                    fptosi(x3);
-                    *intRect3 = {fptosi(x3), 14, 100, 100};
+                    *source2 = {x2, y, 106, 106};
+                    x = SysChara[partySize].x;
+                    fptosi(x);
+                    *dest = {fptosi(x), 14, 100, 100};
                     int n2 = n & 255;
-                    DrawMenu2DSprite2(charaFaceTexture, intRect3, intRect4, n2, n2, n2, n);
+                    DrawMenu2DSprite2(charaFaceTexture, dest, source2, n2, n2, n2, n);
                 }
             }
             FadeTexX(220, 50, 370, 50, "frame_image", 0);
@@ -893,19 +893,19 @@ namespace dc::game
                 if (weaponMenuBlink % 50 < 30)
                 {
                     int n3 = (weaponMenuBlink % 30 / 10) << 1;
-                    *intRect = {96, 104, 10, 24};
-                    DrawMenu2DSprite(world().btStatus2Texture, Rect(258 - n3, 72, intRect->w, intRect->h), intRect, n2);
-                    intRect->x += intRect->w;
-                    DrawMenu2DSprite(world().btStatus2Texture, Rect(n3 + 372, 72, intRect->w, intRect->h), intRect, n2);
+                    *source = {96, 104, 10, 24};
+                    DrawMenu2DSprite(world().btStatus2Texture, Rect(258 - n3, 72, source->w, source->h), source, n2);
+                    source->x += source->w;
+                    DrawMenu2DSprite(world().btStatus2Texture, Rect(n3 + 372, 72, source->w, source->h), source, n2);
                 }
             }
         }
-        int screen2 = wepMenu().screen;
+        screen = wepMenu().screen;
         int n2 = 0;
-        if (uint32_t(screen2) < 12)
+        if (uint32_t(screen) < 12)
         {
             jumpTable();
-            switch (screen2)
+            switch (screen)
             {
             case 0:
             case 1:
@@ -959,11 +959,11 @@ namespace dc::game
         if (!flag)
             RepairAndLevelUpDraw(78, 324, n);
         MenuTextureReload(world().battleMenuReadBlock);
-        int screen3 = wepMenu().screen;
-        if (uint32_t(screen3) < 12)
+        screen = wepMenu().screen;
+        if (uint32_t(screen) < 12)
         {
             jumpTable();
-            switch (screen3)
+            switch (screen)
             {
             case 0:
                 if (world().menuUserStatus->partySize < 2)
@@ -1032,55 +1032,55 @@ namespace dc::game
         int screenXY = int16_t(boardCursor * 26) + 220;
         weaponMenuDrawFrame->screenXY[7] = screenXY;
         weaponMenuDrawFrame->screenXY[9] = int16_t(boardCursor * 26) + 242;
-        int n3 = boardCursor << 3;
-        int screenXY2 = int16_t(uint16_t(commonMenuMes1().cellH)) + (((((n3 + boardCursor) << 1) + boardCursor) << 1) + 186);
+        n = boardCursor << 3;
+        int screenXY2 = int16_t(uint16_t(commonMenuMes1().cellH)) + (((((n + boardCursor) << 1) + boardCursor) << 1) + 186);
         weaponMenuDrawFrame->screenXY[11] = screenXY2;
         weaponMenuDrawFrame->screenXY[13] = screenXY;
         weaponMenuDrawFrame->screenXY[15] = screenXY2;
-        weaponMenuDrawFrame->screenXY[18] = 144 - weaponHoleNum * 18 + (n3 - boardCursor) * 6;
-        int screen4 = wepMenu().screen;
-        int screenXY3 = weaponMenuDrawFrame->screenXY[screen4 * 2];
-        int screenXY4 = weaponMenuDrawFrame->screenXY[screen4 * 2 + 1];
-        int step2 = wepMenu().step;
-        if (step2 == 12)
+        weaponMenuDrawFrame->screenXY[18] = 144 - weaponHoleNum * 18 + (n - boardCursor) * 6;
+        screen = wepMenu().screen;
+        screenXY = weaponMenuDrawFrame->screenXY[screen * 2];
+        screenXY2 = weaponMenuDrawFrame->screenXY[screen * 2 + 1];
+        step = wepMenu().step;
+        if (step == 12)
         {
-            screenXY3 = 180;
-            screenXY4 = 158;
+            screenXY = 180;
+            screenXY2 = 158;
         }
-        if (step2 == 13)
+        if (step == 13)
         {
-            screenXY3 = 369;
-            screenXY4 = wepMenu().yesNoChoice * 26 + 190;
+            screenXY = 369;
+            screenXY2 = wepMenu().yesNoChoice * 26 + 190;
         }
-        copyBlock(intRect2, 0x2933a0, 192, 32);
-        weaponMenuDrawFrame->cursorRects[1].x = screenXY3 + 25;
-        int y = screenXY4 - 6;
+        copyBlock(intRect, 0x2933a0, 192, 32);
+        weaponMenuDrawFrame->cursorRects[1].x = screenXY + 25;
+        int y = screenXY2 - 6;
         weaponMenuDrawFrame->cursorRects[1].y = y;
-        weaponMenuDrawFrame->cursorRects[2].x = screenXY3 + 26;
+        weaponMenuDrawFrame->cursorRects[2].x = screenXY + 26;
         weaponMenuDrawFrame->cursorRects[2].y = y;
-        int x = screenXY3 + 24;
+        int x = screenXY + 24;
         weaponMenuDrawFrame->cursorRects[3].x = x;
         weaponMenuDrawFrame->cursorRects[3].y = y;
         weaponMenuDrawFrame->cursorRects[4].x = x;
         weaponMenuDrawFrame->cursorRects[4].y = y;
         weaponMenuDrawFrame->cursorRects[5].x = x;
-        int y2 = screenXY4 - 8;
+        int y2 = screenXY2 - 8;
         weaponMenuDrawFrame->cursorRects[5].y = y2;
         weaponMenuDrawFrame->cursorRects[6].x = x;
         weaponMenuDrawFrame->cursorRects[6].y = y;
         weaponMenuDrawFrame->cursorRects[7].x = x;
         weaponMenuDrawFrame->cursorRects[7].y = y2;
-        weaponMenuDrawFrame->cursorRects[8].x = screenXY3 + 18;
-        weaponMenuDrawFrame->cursorRects[8].y = screenXY4 - 24;
-        int x2 = screenXY3 + 12;
-        weaponMenuDrawFrame->cursorRects[9].x = x2;
+        weaponMenuDrawFrame->cursorRects[8].x = screenXY + 18;
+        weaponMenuDrawFrame->cursorRects[8].y = screenXY2 - 24;
+        x = screenXY + 12;
+        weaponMenuDrawFrame->cursorRects[9].x = x;
         weaponMenuDrawFrame->cursorRects[9].y = y2;
-        weaponMenuDrawFrame->cursorRects[10].x = x2;
+        weaponMenuDrawFrame->cursorRects[10].x = x;
         weaponMenuDrawFrame->cursorRects[10].y = y2;
-        Float y3 = asFloat(intRect2[screen4].y);
-        Float w = asFloat(intRect2[screen4].w);
-        Float h = asFloat(intRect2[screen4].h);
-        weaponMenuDrawFrame->cursor.x = intRect2[screen4].x;
+        Float y3 = asFloat(intRect[screen].y);
+        Float w = asFloat(intRect[screen].w);
+        Float h = asFloat(intRect[screen].h);
+        weaponMenuDrawFrame->cursor.x = intRect[screen].x;
         weaponMenuDrawFrame->cursor.y = y3.bits;
         weaponMenuDrawFrame->cursor.w = w.bits;
         weaponMenuDrawFrame->cursor.h = h.bits;
@@ -1094,17 +1094,17 @@ namespace dc::game
         }
         if (wepMenu().step == 12)
         {
-            weaponMenuDrawFrame->cursor.x = screenXY3 + 25;
-            weaponMenuDrawFrame->cursor.y = screenXY4 - 4;
+            weaponMenuDrawFrame->cursor.x = screenXY + 25;
+            weaponMenuDrawFrame->cursor.y = screenXY2 - 4;
             weaponMenuDrawFrame->cursor.w = 96;
             weaponMenuDrawFrame->cursor.h = 24;
         }
-        int screen5 = wepMenu().screen;
-        if (screen5 != 11)
+        screen = wepMenu().screen;
+        if (screen != 11)
         {
-            if (screen5 != 10)
+            if (screen != 10)
             {
-                if (screen5 != 9 && screen5 != 5 && screen5 == 1 && wepMenu().board.cursor >= 4)
+                if (screen != 9 && screen != 5 && screen == 1 && wepMenu().board.cursor >= 4)
                 {
                     int i = 0;
                     int nowWeaponStatusValue = NowWeaponStatusValue(world().menuWeapon + wepMenu().weaponSlot);
@@ -1113,8 +1113,8 @@ namespace dc::game
                         if (nowWeaponStatusValue & (1 << ((boardCursor2 - 3) & 31)))
                             i += 26;
                     }
-                    screenXY4 = i + 190;
-                    weaponMenuDrawFrame->cursor.y = screenXY4 - 6;
+                    screenXY2 = i + 190;
+                    weaponMenuDrawFrame->cursor.y = screenXY2 - 6;
                 }
             }
             else
@@ -1124,18 +1124,18 @@ namespace dc::game
                 {
                     if (boardPage == 1)
                     {
-                        screenXY3 = (wepMenu().board.cursor % 5) * 40 + 340;
+                        screenXY = (wepMenu().board.cursor % 5) * 40 + 340;
                         int boardScroll = wepMenu().board.topRow;
-                        screenXY4 = ((wepMenu().board.cursor - boardScroll * 5) / 5) * 40 + 126;
+                        screenXY2 = ((wepMenu().board.cursor - boardScroll * 5) / 5) * 40 + 126;
                     }
                 }
                 else
                 {
-                    screenXY3 = 544;
-                    screenXY4 = 272;
+                    screenXY = 544;
+                    screenXY2 = 272;
                 }
-                weaponMenuDrawFrame->cursor.x = screenXY3 + 12;
-                weaponMenuDrawFrame->cursor.y = screenXY4 - 8;
+                weaponMenuDrawFrame->cursor.x = screenXY + 12;
+                weaponMenuDrawFrame->cursor.y = screenXY2 - 8;
                 weaponMenuDrawFrame->cursor.h = 38;
                 weaponMenuDrawFrame->cursor.w = 38;
             }
@@ -1148,59 +1148,58 @@ namespace dc::game
             case 0:
                 if (row < 2)
                 {
-                    screenXY3 = 36;
-                    screenXY4 = row * 20 + 276;
+                    screenXY = 36;
+                    screenXY2 = row * 20 + 276;
                     weaponMenuDrawFrame->cursor.w = 202;
                 }
                 else
                 {
-                    screenXY3 = 42;
-                    screenXY4 = ((row - 2) << 4) + 328;
+                    screenXY = 42;
+                    screenXY2 = ((row - 2) << 4) + 328;
                     weaponMenuDrawFrame->cursor.w = 196;
                 }
                 break;
             case 1:
-                screenXY3 = 42;
-                screenXY4 = row * 24 + 274;
+                screenXY = 42;
+                screenXY2 = row * 24 + 274;
                 weaponMenuDrawFrame->cursor.w = 196;
                 break;
             case 2:
             {
-                screenXY3 = (row / 5) * 104 + 40;
-                screenXY4 = (row % 5) * 24 + 274;
+                screenXY = (row / 5) * 104 + 40;
+                screenXY2 = (row % 5) * 24 + 274;
                 weaponMenuDrawFrame->cursor.w = 102;
                 break;
             }
             }
-            weaponMenuDrawFrame->cursor.x = screenXY3 + 28;
-            weaponMenuDrawFrame->cursor.y = screenXY4 - 6;
+            weaponMenuDrawFrame->cursor.x = screenXY + 28;
+            weaponMenuDrawFrame->cursor.y = screenXY2 - 6;
             weaponMenuDrawFrame->cursor.h = 24;
         }
         Pointer<AttachList> menuUserStatus = AddressOf(world().menuUserStatus, attachStock[0]);
-        int screen6 = wepMenu().screen;
-        int x3;
-        if (screen6 <= 0)
-            x3 = 64;
+        screen = wepMenu().screen;
+        if (screen <= 0)
+            x = 64;
         else if (world().menuHaveData->itemId >= 81)
         {
-            screenXY3 += 18;
-            screenXY4 += 14;
-            x3 = 128;
+            screenXY += 18;
+            screenXY2 += 14;
+            x = 128;
         }
-        else if ((screen6 != 9 || world().menuWeapon[weaponSlot].attach[wepMenu().board.cursor].itemId < 81) && (screen6 != 10 || menuUserStatus[wepMenu().board.cursor].itemId < 81))
-            x3 = 64;
+        else if ((screen != 9 || world().menuWeapon[weaponSlot].attach[wepMenu().board.cursor].itemId < 81) && (screen != 10 || menuUserStatus[wepMenu().board.cursor].itemId < 81))
+            x = 64;
         else
         {
-            screenXY3 += 10;
-            screenXY4 += 24;
-            x3 = 96;
+            screenXY += 10;
+            screenXY2 += 24;
+            x = 96;
         }
-        Float x4 = world().sysCur.x;
-        world().sysCur.x = x4 + (Float(screenXY3) - x4) / 4.0f;
-        Float y4 = world().sysCur.y;
-        world().sysCur.y = y4 + (Float(screenXY4) - y4) / 4.0f;
-        int step3 = wepMenu().step;
-        if (step3 == 14 || step3 == 11)
+        Float x2 = world().sysCur.x;
+        world().sysCur.x = x2 + (Float(screenXY) - x2) / 4.0f;
+        y3 = world().sysCur.y;
+        world().sysCur.y = y3 + (Float(screenXY2) - y3) / 4.0f;
+        step = wepMenu().step;
+        if (step == 14 || step == 11)
         {
             commonMenuMes1().anchorMode = 5;
             MenuTextureReload(commonMenuMes1().fontTexture);
@@ -1208,15 +1207,15 @@ namespace dc::game
             ClsMes_DrawMesWin(CommonMenuMes1);
             return;
         }
-        if (step3 == 10 || step3 == 9 || step3 == 8 || step3 == 7 || step3 == 4 || step3 == 2 || step3 == 1)
+        if (step == 10 || step == 9 || step == 8 || step == 7 || step == 4 || step == 2 || step == 1)
         {
             commonMenuMes1().anchorMode = -1;
             return;
         }
         int kind = 0;
-        if (!screen6)
+        if (!screen)
             kind = 1;
-        if (step3 == 13)
+        if (step == 13)
         {
             DrawDngYesNoDialog(400, 190, 128);
             Float lang4And = asFloat(weaponMenuMesOffsets().lang4And5);
@@ -1233,11 +1232,11 @@ namespace dc::game
             ClsMes_DrawMesWin(CommonMenuMes1);
         }
         DrawMenuWaku(Float(weaponMenuDrawFrame->cursor.x), Float(weaponMenuDrawFrame->cursor.y), weaponMenuDrawFrame->cursor.w, weaponMenuDrawFrame->cursor.h, kind, world().stayTexture, 128);
-        int flag2 = 1;
-        if (x3 >= 128)
-            flag2 = 0;
-        int x5 = fptosi(world().sysCur.x);
-        DrawMenuObjectVibe(x5, fptosi(world().sysCur.y), flag2, x3);
+        flag = 1;
+        if (x >= 128)
+            flag = 0;
+        int x3 = fptosi(world().sysCur.x);
+        DrawMenuObjectVibe(x3, fptosi(world().sysCur.y), flag, x);
     }
 
     // void DrawWepVolumeDisplay(int, int, WEAPON_HAVE *, int): a weapon's values' bars drawn.
@@ -1246,16 +1245,16 @@ namespace dc::game
         Frame<0x220> frame;
         Pointer<DrawWepVolumeDisplayFrame> drawWepVolumeDisplayFrame(frame + 0x0);
         Pointer<WeaponHave> weaponHave2(frame + 0xb0);
-        Pointer<IntRect> intRect(frame + 0x1b0);
-        Pointer<IntRect> intRect2(frame + 0x1c0);
+        Pointer<IntRect> source(frame + 0x1b0);
+        Pointer<IntRect> dest(frame + 0x1c0);
         Pointer<ScreenRect> screenRect(frame + 0x1d0);
         World &w = world();
         Pointer<WeaponData> weaponData = GetWeaponData(weaponHave->weaponId);
         if (!weaponData)
             return;
         WeaponAllValueSet(weaponHave, weaponHave2, 0);
-        *intRect = {272, 204, 16, 16};
-        *intRect2 = {x, y, intRect->w, intRect->h};
+        *source = {272, 204, 16, 16};
+        *dest = {x, y, source->w, source->h};
         *screenRect = {212, 500, 12, 13};
         int element = weaponHave->element;
         if (element < 5)
@@ -1279,13 +1278,13 @@ namespace dc::game
             int maxima = drawWepVolumeDisplayFrame->maxima[i];
             if (maxima < drawWepVolumeDisplayFrame->values[i])
                 drawWepVolumeDisplayFrame->values[i] = maxima;
-            DrawMenu2DSprite(w.wepStatusTexture, intRect2, intRect, alpha);
+            DrawMenu2DSprite(w.wepStatusTexture, dest, source, alpha);
             int width = screenRect->width;
-            DrawMenuNumber(drawWepVolumeDisplayFrame->values[i], intRect2->x + intRect->w + width * 3 - 2, intRect2->y + 2, w.wepStatusTexture, screenRect, 1, alpha);
+            DrawMenuNumber(drawWepVolumeDisplayFrame->values[i], dest->x + source->w + width * 3 - 2, dest->y + 2, w.wepStatusTexture, screenRect, 1, alpha);
             i++;
-            int h = intRect->h;
-            intRect2->y += h;
-            intRect->y += h;
+            int h = source->h;
+            dest->y += h;
+            source->y += h;
         }
     }
 
@@ -1338,15 +1337,15 @@ namespace dc::game
     DC_FUNCTION(0x1f3fe0, "DrawDngYesNoDialog__Fiii", void, DrawDngYesNoDialog, (int x, int y, int alpha))
     {
         Frame<0x70> frame;
-        Pointer<IntRect> intRect(frame + 0x50);
-        Pointer<IntRect> intRect2(frame + 0x60);
-        *intRect = {x, y, 96, 32};
-        *intRect2 = {0, 0, 96, 32};
+        Pointer<IntRect> dest(frame + 0x50);
+        Pointer<IntRect> source(frame + 0x60);
+        *dest = {x, y, 96, 32};
+        *source = {0, 0, 96, 32};
         for (int i = 0; turn(i < 2); i++)
         {
-            DrawMenu2DSprite(world().btStatus2Texture, intRect, intRect2, alpha);
-            intRect->y += 28;
-            intRect2->y += 32;
+            DrawMenu2DSprite(world().btStatus2Texture, dest, source, alpha);
+            dest->y += 28;
+            source->y += 32;
         }
     }
 
@@ -2139,19 +2138,19 @@ namespace dc::game
     {
         Frame<0xe0> frame;
         Pointer<DrawAallWeaponFrame> drawAallWeaponFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0xa0);
+        Pointer<FVector> position(frame + 0xa0);
         World &w = world();
         if (weaponHave)
         {
             MenuTextureReload(w.menuWeaponModel);
             Float swing = 0.0f;
-            *vector = {0.0f, -1.3f, 0.0f, 1.0f};
-            vector->x = x;
+            *position = {0.0f, -1.3f, 0.0f, 1.0f};
+            position->x = x;
             if (character2)
             {
                 if (a5)
                 {
-                    vector->y = -1.3f + sinf(w.weaponSelectWave);
+                    position->y = -1.3f + sinf(w.weaponSelectWave);
                     w.weaponSelectWave += 0.34906587f;
                     if (3.1415927f <= w.weaponSelectWave)
                         w.weaponSelectWave = 3.1415927f;
@@ -2159,9 +2158,9 @@ namespace dc::game
                         swing = 0.0f;
                 }
                 int character = wepMenu().character;
-                vector->x += MenuWepPolyOffset[character * 10];
-                vector->y += MenuWepPolyOffset[character * 10 + 1];
-                character2->vtable->setPositionPtr(character2, vector);
+                position->x += MenuWepPolyOffset[character * 10];
+                position->y += MenuWepPolyOffset[character * 10 + 1];
+                character2->vtable->setPositionPtr(character2, position);
                 Float f = MenuWepPolyOffset[character * 10 + 3];
                 character2->vtable->setScaleXyz(character2, f, f, f);
                 if (holeScale)
@@ -2650,29 +2649,29 @@ namespace dc::game
     DC_FUNCTION(0x1f9580, "DrawWeaponNameBoard__Fiiiii", void, DrawWeaponNameBoard, (int x, int a1, int a2, int alpha, int a4))
     {
         Frame<0x90> frame;
-        Pointer<IntRect> intRect(frame + 0x30);
-        Pointer<IntRect> intRect2(frame + 0x40);
-        Pointer<IntRect> intRect3(frame + 0x50);
-        Pointer<IntRect> intRect4(frame + 0x60);
-        Pointer<IntRect> intRect5(frame + 0x70);
-        Pointer<IntRect> intRect6(frame + 0x80);
+        Pointer<IntRect> dest(frame + 0x30);
+        Pointer<IntRect> dest2(frame + 0x40);
+        Pointer<IntRect> dest3(frame + 0x50);
+        Pointer<IntRect> source(frame + 0x60);
+        Pointer<IntRect> source2(frame + 0x70);
+        Pointer<IntRect> source3(frame + 0x80);
         World &w = world();
-        intRect->x = x;
+        dest->x = x;
         int y = a1 + 1;
-        intRect->y = y;
-        intRect->w = 40;
-        intRect->h = 31;
-        *intRect2 = {x + 40, y, 153, 31};
-        *intRect3 = {x + 172, y, 32, 31};
-        *intRect4 = {224, 424, 40, 32};
+        dest->y = y;
+        dest->w = 40;
+        dest->h = 31;
+        *dest2 = {x + 40, y, 153, 31};
+        *dest3 = {x + 172, y, 32, 31};
+        *source = {224, 424, 40, 32};
         int n = a4 & 255;
-        DrawMenu2DSprite2(w.wepStatusTexture, intRect, intRect4, n, a4 & 255, n, alpha);
-        *intRect5 = {264, 424, 120, 32};
+        DrawMenu2DSprite2(w.wepStatusTexture, dest, source, n, a4 & 255, n, alpha);
+        *source2 = {264, 424, 120, 32};
         n = a4 & 255;
-        DrawMenu2DSprite2(w.wepStatusTexture, intRect2, intRect5, n, n, n, alpha);
-        *intRect6 = {212, 468, 32, 32};
+        DrawMenu2DSprite2(w.wepStatusTexture, dest2, source2, n, n, n, alpha);
+        *source3 = {212, 468, 32, 32};
         n = a4 & 255;
-        DrawMenu2DSprite2(w.wepStatusTexture, intRect3, intRect6, n, n, n, alpha);
+        DrawMenu2DSprite2(w.wepStatusTexture, dest3, source3, n, n, n, alpha);
     }
 
     // void WepStatusVolumeDraw(RECT, int, int *, int, int, int, int): a status value's bar drawn.
@@ -2729,8 +2728,8 @@ namespace dc::game
         Pointer<SpriteRgba> spriteRgba3(frame + 0xd8);
         Pointer<SpriteRgba> spriteRgba4(frame + 0xdc);
         Pointer<ScreenRect> screenRect(frame + 0x120);
-        Pointer<IntRect> intRect(frame + 0x160);
-        Pointer<IntRect> intRect2(frame + 0x1a0);
+        Pointer<IntRect> source(frame + 0x160);
+        Pointer<IntRect> source2(frame + 0x1a0);
         argSpills2->r4 = r4;
         argSpills->r5 = Pointer<VillagerInfo>(r5);
         Pointer<WeaponData> weaponData(nullptr);
@@ -2766,11 +2765,11 @@ namespace dc::game
             penX += drawWeaponStatusTagFrame->digitStepX;
         DrawMenuNumber(weaponHave->maxWhp, penX, y, world().wepStatusTexture, g_WeaponVolumeNumberRect, 1, alpha);
         int texV = weaponVolumeNumberRect().texV;
-        intRect->x = weaponVolumeNumberRect().texU + 120;
-        intRect->y = texV;
-        intRect->w = 12;
-        intRect->h = 12;
-        DrawMenu2DSprite(world().wepStatusTexture, Rect(penX - 32, y, 12, 11), intRect, alpha);
+        source->x = weaponVolumeNumberRect().texU + 120;
+        source->y = texV;
+        source->w = 12;
+        source->h = 12;
+        DrawMenu2DSprite(world().wepStatusTexture, Rect(penX - 32, y, 12, 11), source, alpha);
         DrawMenuNumber(drawWeaponStatusTagFrame->whp, penX - 32, y, world().wepStatusTexture, g_WeaponVolumeNumberRect, 1, alpha);
         drawWeaponStatusTagFrame->penY += 24;
         penX = drawWeaponStatusTagFrame->penX;
@@ -2785,11 +2784,11 @@ namespace dc::game
             penX += weaponVolumeNumberRect().digitW << 1;
         int drawMenuNumber = DrawMenuNumber(weaponMaxExp, penX, y, world().wepStatusTexture, g_WeaponVolumeNumberRect, 1, alpha);
         texV = weaponVolumeNumberRect().texV;
-        intRect2->x = weaponVolumeNumberRect().texU + 120;
-        intRect2->y = texV;
-        intRect2->w = 12;
-        intRect2->h = 12;
-        DrawMenu2DSprite(world().wepStatusTexture, Rect(drawMenuNumber - 11, y, 12, 11), intRect2, alpha);
+        source2->x = weaponVolumeNumberRect().texU + 120;
+        source2->y = texV;
+        source2->w = 12;
+        source2->h = 12;
+        DrawMenu2DSprite(world().wepStatusTexture, Rect(drawMenuNumber - 11, y, 12, 11), source2, alpha);
         DrawMenuNumber(weaponHave->abs, drawMenuNumber - 11, y, world().wepStatusTexture, g_WeaponVolumeNumberRect, 2, alpha);
         copyBytes(AddressOf(drawWeaponStatusTagFrame, values[0]), 0x2930a0, 16);
         drawWeaponStatusTagFrame->values[0] = weaponHave->attack;
@@ -2934,8 +2933,8 @@ namespace dc::game
     DC_FUNCTION(0x1faff0, "DrawWeaponTagBoard__FiiP11WEAPON_HAVEiii", void, DrawWeaponTagBoard, (int x, int y, Pointer<WeaponHave> weaponHave, int a3, int buildUps, int r))
     {
         Frame<0xe0> frame;
-        Pointer<IntRect> intRect(frame + 0xc0);
-        Pointer<IntRect> intRect2(frame + 0xd0);
+        Pointer<IntRect> dest(frame + 0xc0);
+        Pointer<IntRect> source(frame + 0xd0);
         int column = wepMenu().column;
         int i = 0;
         int i2 = 0;
@@ -2957,10 +2956,10 @@ namespace dc::game
             }
             if (wepMenu().screen == 2 && i != 1)
                 n3 = 64;
-            *intRect2 = {0, i * 170, 212, 170};
-            *intRect = {x, y, 212, 170};
+            *source = {0, i * 170, 212, 170};
+            *dest = {x, y, 212, 170};
             n3 &= 255;
-            DrawMenu2DSprite2(world().wepStatusTexture, intRect, intRect2, n3, n3, n3, r);
+            DrawMenu2DSprite2(world().wepStatusTexture, dest, source, n3, n3, n3, r);
             i += int(n);
         }
         if (!weaponHave)
@@ -2984,7 +2983,7 @@ namespace dc::game
     DC_FUNCTION(0x20b2e0, "DrawWepHole__FiiP11WEAPON_HAVEii", void, DrawWepHole, (int holeScales, int a1, Pointer<WeaponHave> weaponHave, int holeScale, int alpha))
     {
         Frame<0xf0> frame;
-        Pointer<IntRect> intRect(frame + 0x90);
+        Pointer<IntRect> source(frame + 0x90);
         Pointer<uint32_t> values(frame + 0xe0);
         Pointer<uint8_t> bytes(frame + 0xe3);
         Pointer<uint8_t> bytes2(frame + 0xe6);
@@ -3016,8 +3015,8 @@ namespace dc::game
                 y = 266;
                 flag = 1;
             }
-            *intRect = {212, y, 42, 42};
-            DrawMenu2DSprite2(w.wepStatusTexture, Rect(x + 1, a1 + 2, 42, 41), intRect, 0, 0, 0, (alpha * 80) >> 7);
+            *source = {212, y, 42, 42};
+            DrawMenu2DSprite2(w.wepStatusTexture, Rect(x + 1, a1 + 2, 42, 41), source, 0, 0, 0, (alpha * 80) >> 7);
             if (weaponData->slots[slot] != 2)
                 bytes3 = values.as<uint8_t>();
             else
@@ -3026,7 +3025,7 @@ namespace dc::game
                 if (flag)
                     bytes3 = bytes2.as<uint8_t>();
             }
-            DrawMenu2DSprite2(w.wepStatusTexture, Rect(x, a1 + 1, 42, 41), intRect, *bytes3, bytes3[1], bytes3[2], alpha);
+            DrawMenu2DSprite2(w.wepStatusTexture, Rect(x, a1 + 1, 42, 41), source, *bytes3, bytes3[1], bytes3[2], alpha);
             x += 42;
         }
     }
@@ -3167,7 +3166,7 @@ namespace dc::game
     DC_FUNCTION(0x22f9d0, "DrawNowEquipWeaponMark__Fiiiii", void, DrawNowEquipWeaponMark, (int x, int r5, int top, int bottom, int scale))
     {
         Frame<0x80> frame;
-        Pointer<IntRect> intRect(frame + 0x60);
+        Pointer<IntRect> source(frame + 0x60);
         Pointer<ArgSpills> argSpills(frame + 0x70);
         Pointer<MenuClipV> menuClipV(frame + 0x78);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0x7c);
@@ -3182,8 +3181,8 @@ namespace dc::game
             return;
         MenuTextureReload(w.perBrdTexture->group);
         int height = menuClipHeight->height;
-        *intRect = {276, menuClipV->v, 40, height};
-        DrawMenu2DSprite(w.perBrdTexture, Rect(x, argSpills->r5.address, 40, height), intRect, scale);
+        *source = {276, menuClipV->v, 40, height};
+        DrawMenu2DSprite(w.perBrdTexture, Rect(x, argSpills->r5.address, 40, height), source, scale);
     }
 
     // void WeaponAllValueSet(WEAPON_HAVE *, WEAPON_HAVE *, int): a weapon's values (its attack, endurance and
@@ -3265,7 +3264,7 @@ namespace dc::game
     DC_FUNCTION(0x20f7f0, "WeaponOptionStatusDraw__FP11WEAPON_HAVEiii", void, WeaponOptionStatusDraw, (Pointer<WeaponHave> weaponHave, int a1, int a2, int alpha))
     {
         Frame<0xc0> frame;
-        Pointer<IntRect> intRect(frame + 0xa0);
+        Pointer<IntRect> source(frame + 0xa0);
         int x = a1;
         int y = a2;
         int statusFlags = weaponHave->statusFlags;
@@ -3280,11 +3279,11 @@ namespace dc::game
         if (!texture)
             return;
         int i = 0;
-        *intRect = {236, 80, 20, 20};
+        *source = {236, 80, 20, 20};
         for (int i2 = 1; turn(i2 < 14); i2++)
         {
             if (i2 == 8)
-                intRect->x -= intRect->w;
+                source->x -= source->w;
             if (weaponOptionStatus & (1 << (i2 & 31)))
             {
                 int i3 = i2;
@@ -3294,14 +3293,14 @@ namespace dc::game
                     i3++;
                 if (i2 == 9 && i3 == 2)
                     i3--;
-                intRect->y = intRect->h * (i3 - 1) + 80;
-                DrawMenu2DSprite(texture, Rect(x, y, 20, 21), intRect, alpha);
-                x += intRect->w;
+                source->y = source->h * (i3 - 1) + 80;
+                DrawMenu2DSprite(texture, Rect(x, y, 20, 21), source, alpha);
+                x += source->w;
                 i++;
                 if (i == 5)
                 {
                     x = a1;
-                    y += intRect->h;
+                    y += source->h;
                 }
             }
         }
@@ -3311,7 +3310,7 @@ namespace dc::game
     DC_FUNCTION(0x20fa20, "WeaponStarDraw__FiiP11WEAPON_HAVEi", void, WeaponStarDraw, (int a0, int y, Pointer<WeaponHave> weaponHave, int alpha))
     {
         Frame<0xe0> frame;
-        Pointer<IntRect> intRect(frame + 0xa0);
+        Pointer<IntRect> source(frame + 0xa0);
         if (!weaponHave)
             return;
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29e1d8 /* "wepstatus" */, -1);
@@ -3319,13 +3318,13 @@ namespace dc::game
         if (starTotal >= 50)
             starTotal = 49;
         int x = a0 + 76;
-        *intRect = {264, 374, 24, 24};
+        *source = {264, 374, 24, 24};
         int i = 0;
         while (turn(i < starTotal / 10))
         {
-            DrawMenu2DSprite(texture, Rect(x, y, intRect->w, intRect->h), intRect, alpha);
+            DrawMenu2DSprite(texture, Rect(x, y, source->w, source->h), source, alpha);
             i++;
-            x += intRect->w;
+            x += source->w;
         }
         x = a0 - 6;
         for (int i2 = 0; turn(i2 < starTotal % 10); i2++, x += 20)

@@ -33,9 +33,9 @@ namespace dc::game
         Pointer<char> editDataDir(frame + 0x40);
         Pointer<char> editDataDir2(frame + 0xc0);
         Pointer<uint8_t> bytes(frame + 0x140);
-        Pointer<FVector> vector(frame + 0x190);
-        Pointer<FVector> vector2(frame + 0x1a0);
-        Pointer<FVector> vector3(frame + 0x1b0);
+        Pointer<FVector> position(frame + 0x190);
+        Pointer<FVector> vector(frame + 0x1a0);
+        Pointer<FVector> vector2(frame + 0x1b0);
         Pointer<char> editDataDir3(frame + 0x1c0);
         Pointer<char> editDataDir4(frame + 0x200);
         Pointer<char> languageName(frame + 0x240);
@@ -287,21 +287,21 @@ namespace dc::game
         EdInitVillagerControl();
         EdInitVillagerTable(w.editNowTime, w.editMapList);
         EdLoadMainChara("chara/c01d.chr", "info.cfg", CharaBuffer);
-        copyBytes(vector, 0x2693a0, 32);
+        copyBytes(position, 0x2693a0, 32);
         w.gameMode = 1;
-        EdGetFadeColor(vector3);
-        Float r = Float(fptosi(vector3->x));
-        Float g = Float(fptosi(vector3->y));
-        EdFadeIn(128, r, g, Float(fptosi(vector3->z)));
+        EdGetFadeColor(vector2);
+        Float r = Float(fptosi(vector2->x));
+        Float g = Float(fptosi(vector2->y));
+        EdFadeIn(128, r, g, Float(fptosi(vector2->z)));
         Pointer<CMainChara> edChara = w.edChara;
-        edChara->vtable->setPositionPtr(edChara, vector);
+        edChara->vtable->setPositionPtr(edChara, position);
         edChara = w.edChara;
-        edChara->vtable->setRotationPtr(edChara, vector2);
-        Float angle = vector2->y - 3.141592f;
+        edChara->vtable->setRotationPtr(edChara, vector);
+        Float angle = vector->y - 3.141592f;
         if (angle < 3.141592f)
             angle -= 6.2831855f;
         CCameraFollow_SetAngleSoon(MainCamera, angle);
-        CCameraFollow_SetFollow(MainCamera, vector->x, 14.0f + vector->y, vector->z);
+        CCameraFollow_SetFollow(MainCamera, position->x, 14.0f + position->y, position->z);
         CCameraFollow_Step(MainCamera, -1);
         w.edEffectBuffer = CDataAlloc2_1_Alloc(EtcDataBuffer, 2048);
         CEffectGroup_Initialize(EdEffectGroup, w.edEffectBuffer, 128);
@@ -430,17 +430,17 @@ namespace dc::game
         Pointer<char> editDataDir(frame + 0xd0);
         Pointer<uint32_t> values(frame + 0x110);
         Pointer<FrameAttributes> frameAttributes(frame + 0x120);
-        Pointer<FMatrix> matrix(frame + 0x180);
+        Pointer<FMatrix> transform(frame + 0x180);
         Pointer<FrameAttributes> frameAttributes2(frame + 0x1c0);
         Pointer<FrameAttributes> frameAttributes3(frame + 0x220);
         Pointer<char> editDataDir2(frame + 0x280);
         Pointer<FrameAttributes> frameAttributes4(frame + 0xbc0);
-        Pointer<FVector> vector(frame + 0xc20);
-        Pointer<FVector> vector2(frame + 0xc30);
-        Pointer<FVector> vector3(frame + 0xc40);
-        Pointer<FVector> vector4(frame + 0xc50);
-        Pointer<FVector> vector5(frame + 0xc60);
-        Pointer<FVector> vector6(frame + 0xc70);
+        Pointer<FVector> position(frame + 0xc20);
+        Pointer<FVector> position2(frame + 0xc30);
+        Pointer<FVector> vector(frame + 0xc40);
+        Pointer<FVector> vector2(frame + 0xc50);
+        Pointer<FVector> vector3(frame + 0xc60);
+        Pointer<FVector> vector4(frame + 0xc70);
         Pointer<FileSize> fileSize(frame + 0xc8c);
         World &w = world();
         w.edGroundPack = w.readBuffer;
@@ -482,8 +482,8 @@ namespace dc::game
             }
             if (Element(EdSkyFrames, suns, (SunFrame + sky).address))
             {
-                sceVu0UnitMatrix(matrix);
-                CFrame_SetTransMatrix(Element(EdSkyFrames, suns, (SunFrame + sky).address), matrix);
+                sceVu0UnitMatrix(transform);
+                CFrame_SetTransMatrix(Element(EdSkyFrames, suns, (SunFrame + sky).address), transform);
                 CFrame_SetRotation(Element(EdSkyFrames, suns, (SunFrame + sky).address), 0.5f, 0.0f, 0.0f);
                 Element(EdSkyFrames, suns, (SunFrame + sky).address) = CFrame_SearchFrame(Element(EdSkyFrames, suns, (SunFrame + sky).address), values[sky]);
             }
@@ -589,11 +589,11 @@ namespace dc::game
             if (!pTS)
             {
                 LoadPTS2(AddressOf(editGround, moreParts[model]), AddressOf(editMapList, models[model]), objAnimeSeq, loadGroundDataFrame->effects, loadGroundDataFrame->timers, loadGroundDataFrame->eventPoints);
-                *vector2 = {0.0f, 0.0f, 0.0f, 1.0f};
-                vector2->x = editMapList->models[model].pos[0];
-                vector2->y = editMapList->models[model].pos[1];
-                vector2->z = editMapList->models[model].pos[2];
-                editGround->moreParts[model].vtable->setPositionPtr(AddressOf(editGround, moreParts[model]), vector2);
+                *position2 = {0.0f, 0.0f, 0.0f, 1.0f};
+                position2->x = editMapList->models[model].pos[0];
+                position2->y = editMapList->models[model].pos[1];
+                position2->z = editMapList->models[model].pos[2];
+                editGround->moreParts[model].vtable->setPositionPtr(AddressOf(editGround, moreParts[model]), position2);
                 editGround->moreParts[model].vtable->setRotationXyz(AddressOf(editGround, moreParts[model]), editMapList->models[model].rot[0], editMapList->models[model].rot[1], editMapList->models[model].rot[2]);
             }
             else
@@ -630,11 +630,11 @@ namespace dc::game
                     if (subFrame)
                         CFrame_SetAttr(subFrame, frameAttributes4, 1, 64);
                 }
-                *vector = {0.0f, 0.0f, 0.0f, 1.0f};
-                vector->x = editMapList->models[model].pos[0];
-                vector->y = editMapList->models[model].pos[1];
-                vector->z = editMapList->models[model].pos[2];
-                editGround->moreParts[model].vtable->setPositionPtr(AddressOf(editGround, moreParts[model]), vector);
+                *position = {0.0f, 0.0f, 0.0f, 1.0f};
+                position->x = editMapList->models[model].pos[0];
+                position->y = editMapList->models[model].pos[1];
+                position->z = editMapList->models[model].pos[2];
+                editGround->moreParts[model].vtable->setPositionPtr(AddressOf(editGround, moreParts[model]), position);
                 editGround->moreParts[model].vtable->setRotationXyz(AddressOf(editGround, moreParts[model]), editMapList->models[model].rot[0], editMapList->models[model].rot[1], editMapList->models[model].rot[2]);
                 if (!parts)
                 {
@@ -655,22 +655,22 @@ namespace dc::game
                 return;
             Pointer<CEditGround> editGround = w.editGround;
             Pointer<CWater> water2 = AddressOf(editGround, waters[water].water);
+            *vector = {0.0f, 0.0f, 0.0f, 1.0f};
+            vector->x = editMapList->waters[water].corner0.x;
+            vector->y = editMapList->waters[water].corner0.y;
+            vector->z = editMapList->waters[water].corner0.z;
+            *vector2 = {0.0f, 0.0f, 0.0f, 1.0f};
+            vector2->x = editMapList->waters[water].corner1.x;
+            vector2->y = editMapList->waters[water].corner0.y;
+            vector2->z = editMapList->waters[water].corner0.z;
             *vector3 = {0.0f, 0.0f, 0.0f, 1.0f};
             vector3->x = editMapList->waters[water].corner0.x;
             vector3->y = editMapList->waters[water].corner0.y;
-            vector3->z = editMapList->waters[water].corner0.z;
+            vector3->z = editMapList->waters[water].corner1.z;
             *vector4 = {0.0f, 0.0f, 0.0f, 1.0f};
             vector4->x = editMapList->waters[water].corner1.x;
             vector4->y = editMapList->waters[water].corner0.y;
-            vector4->z = editMapList->waters[water].corner0.z;
-            *vector5 = {0.0f, 0.0f, 0.0f, 1.0f};
-            vector5->x = editMapList->waters[water].corner0.x;
-            vector5->y = editMapList->waters[water].corner0.y;
-            vector5->z = editMapList->waters[water].corner1.z;
-            *vector6 = {0.0f, 0.0f, 0.0f, 1.0f};
-            vector6->x = editMapList->waters[water].corner1.x;
-            vector6->y = editMapList->waters[water].corner0.y;
-            vector6->z = editMapList->waters[water].corner1.z;
+            vector4->z = editMapList->waters[water].corner1.z;
             editGround->waters[water].on = 1;
             strcpy(AddressOf(editGround, waters[water]), AddressOf(editMapList, waters[water]));
             editGround->waters[water].partsNo = editMapList->waters[water].partsNo;
@@ -682,7 +682,7 @@ namespace dc::game
                 int n = i2 << 4;
                 sceVu0CopyVector(editGround.address + water * 944 + 0x15040 + n + 80, editMapList.address + water * 192 + 0x17cd0 + n + 128);
             }
-            CWater_SetVertex(water2, vector3, vector4, vector5, vector6);
+            CWater_SetVertex(water2, vector, vector2, vector3, vector4);
             CFrame_SetPosition(AddressOf(water2, frame), AddressOf(editMapList, waters[water].pos));
             CWater_SetSize(water2, editMapList->waters[water].sizeX, editMapList->waters[water].sizeZ, DataBuffer_2);
             CWater_SetParam(water2, editMapList->waters[water].params[0], editMapList->waters[water].params[1], editMapList->waters[water].params[2], editMapList->waters[water].params[3]);
@@ -940,8 +940,8 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x60);
         Pointer<char> text(frame + 0x80);
         Pointer<FrameAttributes> frameAttributes(frame + 0xa0);
-        Pointer<FVector> vector(frame + 0x100);
-        Pointer<FVector> vector2(frame + 0x110);
+        Pointer<FVector> position(frame + 0x100);
+        Pointer<FVector> vector(frame + 0x110);
         int textureGroup = nPCharacter->textureGroup;
         strcpy(bytes, a1);
         nPCharacter->textureGroup = textureGroup;
@@ -966,9 +966,9 @@ namespace dc::game
             nPCharacter->homeReady = 1;
             nPCharacter->talkVariants = 0;
             nPCharacter->ambientAlpha = 128.0f;
-            copyBytes(vector, 0x2699d0, 32);
-            nPCharacter->vtable->setPositionPtr(nPCharacter, vector);
-            nPCharacter->vtable->setRotationPtr(nPCharacter, vector2);
+            copyBytes(position, 0x2699d0, 32);
+            nPCharacter->vtable->setPositionPtr(nPCharacter, position);
+            nPCharacter->vtable->setRotationPtr(nPCharacter, vector);
             nPCharacter->motionNo = 0;
             nPCharacter->motionFlags = 0;
             nPCharacter->motionOverride = -1.0f;
@@ -999,14 +999,14 @@ namespace dc::game
         Frame<0x210> frame;
         Pointer<EdInitVilagerPositionFrame> edInitVilagerPositionFrame(frame + 0x0);
         Pointer<uint8_t> bytes(frame + 0x0);
-        Pointer<FVector> vector(frame + 0xe0);
-        Pointer<FVector> vector2(frame + 0xf0);
+        Pointer<FVector> position(frame + 0xe0);
+        Pointer<FVector> rot(frame + 0xf0);
         Pointer<FVector> local(frame + 0x100);
         Pointer<FMatrix> r(frame + 0x110);
         Pointer<FVector> r2(frame + 0x1c0);
         Pointer<FVector> r3(frame + 0x1d0);
-        Pointer<FVector> vector3(frame + 0x1e0);
-        Pointer<FVector> vector4(frame + 0x1f0);
+        Pointer<FVector> pos(frame + 0x1e0);
+        Pointer<FVector> rot2(frame + 0x1f0);
         Pointer<FVector> local2(frame + 0x200);
         if (world().mapNo >= 11)
         {
@@ -1019,22 +1019,22 @@ namespace dc::game
                 {
                     if (CEditGround_GetPeoplePos(editGround, number, local).address)
                     {
-                        vector2->z = 0.0f;
-                        vector2->x = 0.0f;
-                        vector2->y = edInitVilagerPositionFrame->peoplePos.w;
+                        rot->z = 0.0f;
+                        rot->x = 0.0f;
+                        rot->y = edInitVilagerPositionFrame->peoplePos.w;
                         edInitVilagerPositionFrame->peoplePos.w = 1.0f;
                         villagerInfo[i].placed = 1;
-                        sceVu0CopyVector(vector, local);
-                        sceVu0CopyVector(AddressOf(villagerInfo + i, pos), vector);
-                        sceVu0CopyVector(AddressOf(villagerInfo + i, rot), vector2);
+                        sceVu0CopyVector(position, local);
+                        sceVu0CopyVector(AddressOf(villagerInfo + i, pos), position);
+                        sceVu0CopyVector(AddressOf(villagerInfo + i, rot), rot);
                     }
                     else
                         homeReady = 0;
                     CNPCharacter_ClearSeq(nPCharacter + i);
                     nPCharacter[i].talkVariants = 0;
                     nPCharacter[i].talkInfo = villagerInfo[i].number;
-                    nPCharacter[i].vtable->setPositionPtr(nPCharacter + i, vector);
-                    nPCharacter[i].vtable->setRotationXyz(nPCharacter + i, vector2->x, vector2->y, vector2->z);
+                    nPCharacter[i].vtable->setPositionPtr(nPCharacter + i, position);
+                    nPCharacter[i].vtable->setRotationXyz(nPCharacter + i, rot->x, rot->y, rot->z);
                     nPCharacter[i].homeReady = homeReady;
                 }
             }
@@ -1134,8 +1134,8 @@ namespace dc::game
         {
             if (villagerInfo[i3].placed)
             {
-                sceVu0CopyVector(vector3, AddressOf(villagerInfo + i3, pos));
-                sceVu0CopyVector(vector4, AddressOf(villagerInfo + i3, rot));
+                sceVu0CopyVector(pos, AddressOf(villagerInfo + i3, pos));
+                sceVu0CopyVector(rot2, AddressOf(villagerInfo + i3, rot));
                 int homeReady = 0;
                 if (villagerInfo[i3].partsNo < 0)
                 {
@@ -1158,13 +1158,13 @@ namespace dc::game
                 {
                     if (CEditGround_GetPeoplePos(editGround, villagerInfo[i3].number, local2).address)
                     {
-                        vector4->z = 0.0f;
-                        vector4->x = 0.0f;
-                        vector4->y = local2->w;
+                        rot2->z = 0.0f;
+                        rot2->x = 0.0f;
+                        rot2->y = local2->w;
                         local2->w = 1.0f;
-                        sceVu0CopyVector(vector3, local2);
-                        sceVu0CopyVector(AddressOf(villagerInfo + i3, pos), vector3);
-                        sceVu0CopyVector(AddressOf(villagerInfo + i3, rot), vector4);
+                        sceVu0CopyVector(pos, local2);
+                        sceVu0CopyVector(AddressOf(villagerInfo + i3, pos), pos);
+                        sceVu0CopyVector(AddressOf(villagerInfo + i3, rot), rot2);
                     }
                     else
                         homeReady = 0;
@@ -1172,8 +1172,8 @@ namespace dc::game
                 CNPCharacter_ClearSeq(nPCharacter + i3);
                 nPCharacter[i3].talkVariants = villagerInfo[i3].walks;
                 nPCharacter[i3].talkInfo = villagerInfo[i3].number;
-                nPCharacter[i3].vtable->setPositionPtr(nPCharacter + i3, vector3);
-                nPCharacter[i3].vtable->setRotationXyz(nPCharacter + i3, vector4->x, vector4->y, vector4->z);
+                nPCharacter[i3].vtable->setPositionPtr(nPCharacter + i3, pos);
+                nPCharacter[i3].vtable->setRotationXyz(nPCharacter + i3, rot2->x, rot2->y, rot2->z);
                 nPCharacter[i3].homeReady = homeReady;
                 nPCharacter[i3].motionNo = 0;
                 nPCharacter[i3].motionFlags = 0;

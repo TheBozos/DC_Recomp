@@ -40,7 +40,7 @@ namespace dc::game
     {
         Frame<0x100> frame;
         Pointer<uint32_t> values(frame + 0xa4);
-        Pointer<FMatrix> matrix(frame + 0xb0);
+        Pointer<FMatrix> transform(frame + 0xb0);
         Pointer<uint32_t> values2(frame + 0xf8);
         World &w = world();
         int attr2 = attr;
@@ -86,10 +86,10 @@ namespace dc::game
                 for (int i2 = 0; turn(i2 < 4); i2++)
                 {
                     for (int i3 = 0; turn(i3 < 4); i3++)
-                        matrix.as<Float>()[i2 + i3 * 4] = mdsFrameEntry->matrix[i2 + i3 * 4];
+                        transform.as<Float>()[i2 + i3 * 4] = mdsFrameEntry->matrix[i2 + i3 * 4];
                 }
                 strcpy(AddressOf(frames + index, name), AddressOf(mdsFrameEntry, name));
-                CFrame_SetTransMatrix(frames + index, matrix);
+                CFrame_SetTransMatrix(frames + index, transform);
                 SetFrameAttr(frames + index, 0);
                 int parent = mdsFrameEntry->parent;
                 if (parent < 0)
@@ -341,7 +341,7 @@ namespace dc::game
     {
         Frame<0xd0> frame;
         Pointer<LoadCollisionFileFrame> loadCollisionFileFrame(frame + 0x0);
-        Pointer<FMatrix> matrix(frame + 0x80);
+        Pointer<FMatrix> transform(frame + 0x80);
         Pointer<MdsHeader> mdsHeader2 = mdsHeader + 1;
         int frameCount = mdsHeader->frameCount;
         if (!frameCount)
@@ -357,10 +357,10 @@ namespace dc::game
             for (int i = 0; turn(i < 4); i++)
             {
                 for (int i2 = 0; turn(i2 < 4); i2++)
-                    matrix.as<Float>()[i + i2 * 4] = mdsFrameEntry->matrix[i + i2 * 4];
+                    transform.as<Float>()[i + i2 * 4] = mdsFrameEntry->matrix[i + i2 * 4];
             }
             strcpy(AddressOf(frames + index, name), AddressOf(mdsFrameEntry, name));
-            CFrame_SetTransMatrix(frames + index, matrix);
+            CFrame_SetTransMatrix(frames + index, transform);
             int parent = mdsFrameEntry->parent;
             if (parent < 0)
                 CFrame_SetParent(frames + index, 0);

@@ -249,8 +249,8 @@ namespace dc::game
     DC_FUNCTION(0x1ec370, "DrawItemShopBoard2__Fiii", void, DrawItemShopBoard2, (int x, int y, int alpha))
     {
         Frame<0xd0> frame;
-        Pointer<IntRect> intRect(frame + 0xb0);
-        Pointer<IntRect> intRect2(frame + 0xc0);
+        Pointer<IntRect> dest(frame + 0xb0);
+        Pointer<IntRect> source(frame + 0xc0);
         World &w = world();
         uint32_t z = y + 9;
         int alpha2 = y + 169;
@@ -279,13 +279,13 @@ namespace dc::game
             }
         }
         DrawSellTicket_2(n + 2, bagScrollY + 6, z, alpha2, 128);
-        *intRect = {x, y - 19, 128, 20};
-        *intRect2 = {256, 124, 128, 20};
-        DrawMenu2DSprite(w.shopTexture, intRect, intRect2, alpha);
-        intRect->x += 128;
-        intRect2->x += 128;
-        intRect2->y = 28;
-        DrawMenu2DSprite(w.shopTexture, intRect, intRect2, alpha);
+        *dest = {x, y - 19, 128, 20};
+        *source = {256, 124, 128, 20};
+        DrawMenu2DSprite(w.shopTexture, dest, source, alpha);
+        dest->x += 128;
+        source->x += 128;
+        source->y = 28;
+        DrawMenu2DSprite(w.shopTexture, dest, source, alpha);
         PersonalBoardDrawWaku(x, y, w.shopTexture, 128);
         PersonalBoardScrlBarDraw(30, x, y, AddressOf(g_ShopMenu, scrollBarPos), shopMenu().goodsFirstRow, w.shopTexture, 128);
         DrawCheckButton(x + 168, y + 170, 128);

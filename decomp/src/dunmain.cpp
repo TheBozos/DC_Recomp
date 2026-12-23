@@ -44,7 +44,7 @@ namespace dc::game
         Pointer<FVector> local(frame + 0x140);
         Pointer<FVector> vector(frame + 0x150);
         Pointer<FVector> direction(frame + 0x160);
-        Pointer<FVector> out(frame + 0x170);
+        Pointer<FVector> worldPos(frame + 0x170);
         Pointer<FMatrix> matrix3(frame + 0x180);
         Pointer<FVector> color2(frame + 0x1c0);
         Pointer<FVector> color3(frame + 0x1d0);
@@ -62,7 +62,7 @@ namespace dc::game
             local->x = drawMainUnitFrame->unitMatrix.m30;
             local->y = drawMainUnitFrame->unitMatrix.m31;
             local->z = drawMainUnitFrame->unitMatrix.m32;
-            CFrame_GetWorldPosition(frame2, out, local);
+            CFrame_GetWorldPosition(frame2, worldPos, local);
             sceVu0CopyVector(vector, w.dunMainChara + 544);
             drawMainUnitFrame->toUnit.x = drawMainUnitFrame->unitPos.x - drawMainUnitFrame->cameraPos.x;
             direction->y = drawMainUnitFrame->unitPos.y - drawMainUnitFrame->cameraPos.y - 12.0f;
@@ -646,8 +646,8 @@ namespace dc::game
         Pointer<DunMainDrawFrame> dunMainDrawFrame(frame + 0x0);
         Pointer<FMatrix> cameraMatrix(frame + 0x50);
         Pointer<FVector> pos(frame + 0x90);
-        Pointer<FMatrix> matrix(frame + 0xa0);
-        Pointer<FMatrix> matrix2(frame + 0xe0);
+        Pointer<FMatrix> viewMatrix(frame + 0xa0);
+        Pointer<FMatrix> matrix(frame + 0xe0);
         Pointer<FVector> vector(frame + 0x120);
         Pointer<FVector> vector2(frame + 0x130);
         Pointer<FVector> vector3(frame + 0x140);
@@ -663,10 +663,10 @@ namespace dc::game
         Pointer<FVector> rotation(frame + 0x1e0);
         Pointer<FVector> position5(frame + 0x1f0);
         Pointer<FVector> vector6(frame + 0x200);
-        Pointer<FVector> out(frame + 0x210);
-        Pointer<FVector> vector7(frame + 0x220);
+        Pointer<FVector> rotation2(frame + 0x210);
+        Pointer<FVector> filter(frame + 0x220);
         Pointer<int> value(frame + 0x230);
-        Pointer<IntRect> intRect2(frame + 0x630);
+        Pointer<IntRect> box(frame + 0x630);
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0x680);
         Pointer<GsTex0Reg> gsTex0Reg2(frame + 0x688);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x690);
@@ -675,9 +675,9 @@ namespace dc::game
         edEventInfo().playerTexAnime = 0;
         CCamera_GetPos(world().dunCamera, pos);
         CCamera_GetCameraMatrix(world().dunCamera, cameraMatrix);
-        sceVu0UnitMatrix(matrix2);
-        sceVu0MulMatrix(matrix, matrix2, cameraMatrix);
-        MGSetViewMatrix2(matrix, pos);
+        sceVu0UnitMatrix(matrix);
+        sceVu0MulMatrix(viewMatrix, matrix, cameraMatrix);
+        MGSetViewMatrix2(viewMatrix, pos);
         SndSetCamera(world().dunCamera);
         if (!world().dunAllDraw)
         {
@@ -1200,8 +1200,8 @@ namespace dc::game
             {
                 CTextureManager_ReloadTexture(TexManager, 0, 31);
                 sceVu0CopyVector(vector6, world().dunMainChara + 544);
-                CFrame_GetRotation(world().dunMainChara, out);
-                CDungeonMap_DrawMiniMap(world().nowDngMap, vector6, out->y);
+                CFrame_GetRotation(world().dunMainChara, rotation2);
+                CDungeonMap_DrawMiniMap(world().nowDngMap, vector6, rotation2->y);
                 CMonstorUnit_DrawMapSymbol.from(0x1db0348)(world().nowMonstorUnit, vector6);
                 CRandomItem_MapSymbolDraw(world().dunRandomItem);
             }
@@ -1221,12 +1221,12 @@ namespace dc::game
         SetMonsterNameDrawFlag(0);
         if (edEventInfo().screenFilter)
         {
-            sceVu0CopyVector(vector7, AddressOf(g_EdEventInfo, filter));
-            *intRect2 = {0, 0, 10240, 3584};
-            int x = fptosi(vector7->x) & 255;
-            int y = fptosi(vector7->y) & 255;
-            int z = fptosi(vector7->z) & 255;
-            MGFillBox(intRect2, x, y, z, fptosi(vector7->w) & 255);
+            sceVu0CopyVector(filter, AddressOf(g_EdEventInfo, filter));
+            *box = {0, 0, 10240, 3584};
+            int x = fptosi(filter->x) & 255;
+            int y = fptosi(filter->y) & 255;
+            int z = fptosi(filter->z) & 255;
+            MGFillBox(box, x, y, z, fptosi(filter->w) & 255);
         }
         if (world().dunEventMode)
         {

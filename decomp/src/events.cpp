@@ -280,7 +280,7 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<FVector> position(frame + 0x40);
-        Pointer<FVector> out(frame + 0x50);
+        Pointer<FVector> rotation(frame + 0x50);
         if (!mapObject)
             return 0;
         Pointer<CFrame> frame2 = mapObject->frames[0];
@@ -290,9 +290,9 @@ namespace dc::game
         CFrame_SetPosition(frame2, position);
         local[3] = 1.0f;
         CFrame_GetWorldPosition(frame2, local, local);
-        CFrame_GetRotation(frame2, out);
+        CFrame_GetRotation(frame2, rotation);
         vector->x = 0.0f;
-        vector->y = out->y + vector->y;
+        vector->y = rotation->y + vector->y;
         vector->z = 0.0f;
         if (vector->y > 3.141592f)
             vector->y -= 6.283184f;
@@ -351,8 +351,8 @@ namespace dc::game
     DC_FUNCTION(0x183d50, "EdInitEventPoint__FP9CMapPartsPsP16EPARTS_FUNC_DATAiP14ED_EVENT_POINTi", int, EdInitEventPoint, (Pointer<CMapParts> object, Pointer<int16_t> a1, Pointer<EditPartFunction> editPartFunction, int functionCount, Pointer<EdEventPoint> edEventPoint, int a5))
     {
         Frame<0x130> frame;
-        Pointer<FVector> vector(frame + 0xe0);
-        Pointer<FMatrix> matrix(frame + 0xf0);
+        Pointer<FVector> transformed(frame + 0xe0);
+        Pointer<FMatrix> rotation(frame + 0xf0);
         for (int i = 0; turn(i < 8 && a1); i++)
         {
             int n = a1[i];
@@ -389,11 +389,11 @@ namespace dc::game
                             edEventPoint[n].mapFlag = editPartFunction2->mapFlag;
                             if (!n2)
                             {
-                                *vector = {40.0f, 50.0f, -80.0f, 1.0f};
-                                sceVu0UnitMatrix(matrix);
-                                sceVu0RotMatrixY(matrix, matrix, edEventPoint[n].turn.y);
-                                sceVu0ApplyMatrix(vector, matrix, vector);
-                                sceVu0AddVector(AddressOf(edEventPoint + n, camera), vector, AddressOf(edEventPoint + n, point));
+                                *transformed = {40.0f, 50.0f, -80.0f, 1.0f};
+                                sceVu0UnitMatrix(rotation);
+                                sceVu0RotMatrixY(rotation, rotation, edEventPoint[n].turn.y);
+                                sceVu0ApplyMatrix(transformed, rotation, transformed);
+                                sceVu0AddVector(AddressOf(edEventPoint + n, camera), transformed, AddressOf(edEventPoint + n, point));
                             }
                         }
                         if (editPartFunction2->kind == 16)
@@ -505,15 +505,15 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<ArgSpills> argSpills(frame + 0xd8);
         Pointer<FVector> xyz(frame + 0xe0);
-        Pointer<FVector> out(frame + 0xf0);
-        Pointer<FVector> vector(frame + 0x2d0);
+        Pointer<FVector> position(frame + 0xf0);
+        Pointer<FVector> sum(frame + 0x2d0);
         Pointer<BoxCorners> boxCorners(frame + 0x2e0);
         Pointer<FVector> seq(frame + 0x300);
         argSpills->r5 = r5;
         if (CNPCharacter_CheckSeq(nPCharacter))
             return;
         copyBlock(AddressOf(edSetVillagerNextPosFrame, dirs[0]), 0x2699f0, 64, 16);
-        nPCharacter->vtable->getPositionPtr(nPCharacter, out);
+        nPCharacter->vtable->getPositionPtr(nPCharacter, position);
         nPCharacter->vtable->getRotationPtr(nPCharacter, xyz);
         int distance = 0;
         for (int i = 0; turn(i < 10); i++)
@@ -524,10 +524,10 @@ namespace dc::game
                 if (n & 255 && EdVillager[i].talkVariants)
                 {
                     n = distance << 4;
-                    int out2 = n + bytes.address + 256;
-                    EdVillager[i].vtable->getPositionPtr(EdVillager + i, out2);
+                    int out = n + bytes.address + 256;
+                    EdVillager[i].vtable->getPositionPtr(EdVillager + i, out);
                     int delta = n + bytes.address + 416;
-                    sceVu0SubVector(delta, out2, out);
+                    sceVu0SubVector(delta, out, position);
                     Float distVector = DistVector(delta);
                     edSetVillagerNextPosFrame->distances[distance] = distVector;
                     if (distVector <= 210.0f)
@@ -549,14 +549,14 @@ namespace dc::game
         edSetVillagerNextPosFrame->weights[3] = 20;
         edSetVillagerNextPosFrame->weights[4] = 15;
         int weights = edSetVillagerNextPosFrame->weights[4];
-        edSetVillagerNextPosFrame->partsHere = CEditGround_GetParts(editGround, out->x, out->y, out->z);
+        edSetVillagerNextPosFrame->partsHere = CEditGround_GetParts(editGround, position->x, position->y, position->z);
         for (int weight = 0; turn(weight < 4); weight++)
         {
             int i = weight + n;
             if (i >= 4)
                 i -= 4;
             edSetVillagerNextPosFrame->dirAddr = int(AddressOf(edSetVillagerNextPosFrame, dirs[i]).address);
-            sceVu0AddVector(vector, out, edSetVillagerNextPosFrame->dirAddr);
+            sceVu0AddVector(sum, position, edSetVillagerNextPosFrame->dirAddr);
             int weights2 = edSetVillagerNextPosFrame->weights[weight];
             edSetVillagerNextPosFrame->weights[weight] = 0;
             edSetVillagerNextPosFrame->facing = 0;
@@ -570,19 +570,19 @@ namespace dc::game
             }
             if (!edSetVillagerNextPosFrame->facing)
             {
-                CEditGround_GetPartsBox(editGround, boxCorners, vector->x, vector->y, vector->z);
+                CEditGround_GetPartsBox(editGround, boxCorners, sum->x, sum->y, sum->z);
                 boxCorners->maxX += 200.0f;
                 boxCorners->maxZ += 200.0f;
                 boxCorners->minX -= 200.0f;
                 boxCorners->minZ -= 200.0f;
-                Float x = vector->x;
+                Float x = sum->x;
                 if (x <= boxCorners->maxX && x >= boxCorners->minX)
                 {
-                    Float z = vector->z;
+                    Float z = sum->z;
                     if (z <= boxCorners->maxZ && z >= boxCorners->minZ)
                     {
-                        Pointer<CMapParts> parts = CEditGround_GetParts(editGround, x, vector->y, z);
-                        if (!parts && CEditGround_GetAreaCode(editGround, vector->x, vector->y, vector->z) >= 0)
+                        Pointer<CMapParts> parts = CEditGround_GetParts(editGround, x, sum->y, z);
+                        if (!parts && CEditGround_GetAreaCode(editGround, sum->x, sum->y, sum->z) >= 0)
                         {
                             weights2 /= 5;
                             if (weights2 <= 0)
@@ -636,7 +636,7 @@ namespace dc::game
         int i = weight + n;
         if (i >= 4)
             i -= 4;
-        sceVu0AddVector(seq, out, AddressOf(edSetVillagerNextPosFrame, dirs[i]));
+        sceVu0AddVector(seq, position, AddressOf(edSetVillagerNextPosFrame, dirs[i]));
         CNPCharacter_SetSeq(nPCharacter, seq, argSpills->r5->walkSpeed);
     }
 
@@ -911,26 +911,26 @@ namespace dc::game
     DC_FUNCTION(0x12e290, "MGRotTransPers__FPiPfi", int, MGRotTransPers, (Pointer<int> out, Pointer<Float> a1, int a2))
     {
         Frame<0x80> frame;
-        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> transformed(frame + 0x70);
         int flag = 1;
-        sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, viewMatrix), a1);
-        if (vector->z < 1.0f)
+        sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, viewMatrix), a1);
+        if (transformed->z < 1.0f)
         {
             flag = 0;
-            vector->z = 1.0f;
+            transformed->z = 1.0f;
         }
-        Float z = 1.0f / vector->z;
-        vector->x *= z;
-        vector->y *= z;
-        vector->x *= mgRenderInfo().projScaleX;
-        vector->y *= mgRenderInfo().projScaleY;
-        vector->z = z * mgRenderInfo().depthScale;
-        vector->x += mgRenderInfo().screenCenterX;
-        vector->y += mgRenderInfo().screenCenterY;
-        vector->z += mgRenderInfo().depthOffset;
-        *out = fptosi(16.0f * vector->x);
-        out[1] = fptosi(16.0f * vector->y);
-        out[2] = fptosi(vector->z);
+        Float z = 1.0f / transformed->z;
+        transformed->x *= z;
+        transformed->y *= z;
+        transformed->x *= mgRenderInfo().projScaleX;
+        transformed->y *= mgRenderInfo().projScaleY;
+        transformed->z = z * mgRenderInfo().depthScale;
+        transformed->x += mgRenderInfo().screenCenterX;
+        transformed->y += mgRenderInfo().screenCenterY;
+        transformed->z += mgRenderInfo().depthOffset;
+        *out = fptosi(16.0f * transformed->x);
+        out[1] = fptosi(16.0f * transformed->y);
+        out[2] = fptosi(transformed->z);
         if (a2)
         {
             Float f = mgRenderInfo().fogOffset + mgRenderInfo().fogScale * z;
@@ -942,9 +942,9 @@ namespace dc::game
                 f = fogMax;
             out[3] = fptosi(f);
         }
-        if (vector->x >= 0.0f)
+        if (transformed->x >= 0.0f)
         {
-            if (vector->y >= 0.0f && vector->x <= Float(4095) && vector->y <= Float(4095))
+            if (transformed->y >= 0.0f && transformed->x <= Float(4095) && transformed->y <= Float(4095))
                 return flag;
         }
         return 0;
@@ -954,26 +954,26 @@ namespace dc::game
     DC_FUNCTION(0x12e4e0, "MGRotTransPers2D__FPiPfi", int, MGRotTransPers2D, (Pointer<int> a0, Pointer<Float> a1, int a2))
     {
         Frame<0x80> frame;
-        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> transformed(frame + 0x70);
         int flag = 1;
-        sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, viewMatrix), a1);
-        if (vector->z < 1.0f)
+        sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, viewMatrix), a1);
+        if (transformed->z < 1.0f)
         {
             flag = 0;
-            vector->z = 1.0f;
+            transformed->z = 1.0f;
         }
-        Float z = 1.0f / vector->z;
-        vector->x *= z;
-        vector->y *= 2.0f * z;
-        vector->x *= mgRenderInfo().projScaleX;
-        vector->y *= mgRenderInfo().projScaleY;
-        vector->z = z * mgRenderInfo().depthScale;
-        vector->x += mgRenderInfo().screenCenterX;
-        vector->y += mgRenderInfo().screenCenterY;
-        vector->z += mgRenderInfo().depthOffset;
-        *a0 = fptosi(vector->x);
-        a0[1] = fptosi(vector->y);
-        a0[2] = fptosi(vector->z);
+        Float z = 1.0f / transformed->z;
+        transformed->x *= z;
+        transformed->y *= 2.0f * z;
+        transformed->x *= mgRenderInfo().projScaleX;
+        transformed->y *= mgRenderInfo().projScaleY;
+        transformed->z = z * mgRenderInfo().depthScale;
+        transformed->x += mgRenderInfo().screenCenterX;
+        transformed->y += mgRenderInfo().screenCenterY;
+        transformed->z += mgRenderInfo().depthOffset;
+        *a0 = fptosi(transformed->x);
+        a0[1] = fptosi(transformed->y);
+        a0[2] = fptosi(transformed->z);
         if (a2)
         {
             Float f = mgRenderInfo().fogOffset + mgRenderInfo().fogScale * z;
@@ -985,9 +985,9 @@ namespace dc::game
                 f = fogMax;
             a0[3] = fptosi(f);
         }
-        if (vector->x >= 0.0f)
+        if (transformed->x >= 0.0f)
         {
-            if (vector->y < 0.0f || vector->x > Float(4095) || vector->y > Float(4095))
+            if (transformed->y < 0.0f || transformed->x > Float(4095) || transformed->y > Float(4095))
                 flag = 0;
         }
         else
@@ -1350,39 +1350,39 @@ namespace dc::game
     DC_FUNCTION(0x12ea40, "MGClipVertex__FPf", int, MGClipVertex, (Pointer<Float> a0))
     {
         Frame<0x30> frame;
-        Pointer<FVector> vector(frame + 0x20);
+        Pointer<FVector> transformed(frame + 0x20);
         int n = 0;
-        sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, worldToScreen), a0);
-        if (0.0f == vector->w)
-            vector->w = 1.0f;
-        Float w = 1.0f / vector->w;
-        vector->x *= w;
-        vector->y *= w;
-        w = vector->w;
+        sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, worldToScreen), a0);
+        if (0.0f == transformed->w)
+            transformed->w = 1.0f;
+        Float w = 1.0f / transformed->w;
+        transformed->x *= w;
+        transformed->y *= w;
+        w = transformed->w;
         if (w < mgRenderInfo().nearDist)
             n = 32;
         if (w > mgRenderInfo().farDist)
             n |= 16;
         if (w <= 0.0f)
         {
-            Float f = vector->y - mgRenderInfo().screenCenterY;
+            Float f = transformed->y - mgRenderInfo().screenCenterY;
             if (f > -112.0f)
                 n |= 8;
             if (f < 112.0f)
                 n |= 4;
-            f = vector->x - mgRenderInfo().screenCenterX;
+            f = transformed->x - mgRenderInfo().screenCenterX;
             if (f > -320.0f)
                 n |= 2;
             if (f < 320.0f)
                 return n | 1;
             return n;
         }
-        Float f = vector->y - mgRenderInfo().screenCenterY;
+        Float f = transformed->y - mgRenderInfo().screenCenterY;
         if (f < -112.0f)
             n |= 8;
         if (f > 112.0f)
             n |= 4;
-        f = vector->x - mgRenderInfo().screenCenterX;
+        f = transformed->x - mgRenderInfo().screenCenterX;
         if (f < -320.0f)
             n |= 2;
         if (f <= 320.0f)

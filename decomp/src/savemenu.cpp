@@ -120,7 +120,7 @@ namespace dc::game
         Frame<0x360> frame;
         Pointer<uint32_t> values(frame + 0x170);
         Pointer<uint32_t> values2(frame + 0x180);
-        Pointer<IntRect> intRect(frame + 0x190);
+        Pointer<IntRect> source(frame + 0x190);
         Pointer<int16_t> values3(frame + 0x1a0);
         Pointer<uint32_t> values4(frame + 0x328);
         Pointer<SpriteRgba> spriteRgba(frame + 0x338);
@@ -197,13 +197,13 @@ namespace dc::game
             DrawMenu2DSprite3(world().saveTexture, Rect(x2, y2, w, h), Rect(values2[0] + w * (time / 10), v, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
             DrawMenu2DSprite3(world().saveTexture, Rect(x2 + w, y2, w, h), Rect(values2[0] + w * (time % 10), v, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
         }
-        *intRect = {256, 184, 12, 18};
+        *source = {256, 184, 12, 18};
         GetSaveBoardAlphaInfo(y2, 18, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
         spriteRgba2->alpha = uint8_t(*out2);
         x2 = timeX + 2;
-        DrawMenu2DSprite3(world().saveTexture, Rect(x2, y2, 12, 18), intRect, spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
-        DrawMenu2DSprite3(world().saveTexture, Rect(x2 - 30, y2, 12, 18), intRect, spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+        DrawMenu2DSprite3(world().saveTexture, Rect(x2, y2, 12, 18), source, spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+        DrawMenu2DSprite3(world().saveTexture, Rect(x2 - 30, y2, 12, 18), source, spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
         x2 = x + 136;
         y2 = y + 82;
         GetSaveBoardAlphaInfo(y2, 18, out, out2, alpha);
@@ -274,7 +274,7 @@ namespace dc::game
     {
         Frame<0x100> frame;
         Pointer<uint32_t> values(frame + 0x70);
-        Pointer<IntRect> intRect(frame + 0x80);
+        Pointer<IntRect> source(frame + 0x80);
         Pointer<Float> values2(frame + 0xf8);
         if (!world().saveMenu.on)
             return;
@@ -438,11 +438,11 @@ namespace dc::game
             setAll(values, {352, 214, 32, 32});
             Float x2 = Float(n) + 7.0f * cosf(0.08055366f * Float(world().saveBlink));
             y = Float(n2) + 5.0f * sinf(0.116355285f * Float(world().saveBlink));
-            *intRect = {352, 214, 32, 32};
+            *source = {352, 214, 32, 32};
             int h = values[3];
             int w = values[2];
-            DrawMenu2DSprite2(world().saveTexture, Rect(fptosi(5.0f + x2), fptosi(3.0f + y), w, h), intRect, 0, 0, 0, alpha);
-            DrawMenu2DSprite(world().saveTexture, Rect(fptosi(x2), fptosi(y), w, h), intRect, alpha);
+            DrawMenu2DSprite2(world().saveTexture, Rect(fptosi(5.0f + x2), fptosi(3.0f + y), w, h), source, 0, 0, 0, alpha);
+            DrawMenu2DSprite(world().saveTexture, Rect(fptosi(x2), fptosi(y), w, h), source, alpha);
             world().saveBlink++;
             if (Float(world().saveBlink) >= Float(105299))
                 world().saveBlink = 0;

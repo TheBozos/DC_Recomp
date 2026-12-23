@@ -266,8 +266,8 @@ namespace dc::game
         Pointer<EdSetSoundSrcVolFrame> edSetSoundSrcVolFrame(frame + 0x0);
         Pointer<FVector> position(frame + 0xa0);
         Pointer<FVector> xyz(frame + 0xb0);
-        Pointer<FVector> out(frame + 0xc0);
-        Pointer<FVector> out2(frame + 0xd0);
+        Pointer<FVector> worldPos(frame + 0xc0);
+        Pointer<FVector> worldPos2(frame + 0xd0);
         Pointer<FVector> vector(frame + 0xe0);
         Float now = x;
         SndSetCamera2(a3, a4);
@@ -297,15 +297,15 @@ namespace dc::game
                             int kind = effects->kind;
                             if ((kind == 7 || kind == 1 || kind == 2) && effects->frame && CheckEditEffect(effects, now))
                             {
-                                CFrame_GetWorldPosition(effects->frame, out, AddressOf(effects, position));
+                                CFrame_GetWorldPosition(effects->frame, worldPos, AddressOf(effects, position));
                                 if (1.0f == effects->scale.w)
                                 {
-                                    CFrame_GetWorldPosition(effects->frame, out2, AddressOf(effects, scale));
-                                    sceVu0CopyVector(vector, out);
-                                    distLine = GetDistLine(a3, vector, out2, out);
+                                    CFrame_GetWorldPosition(effects->frame, worldPos2, AddressOf(effects, scale));
+                                    sceVu0CopyVector(vector, worldPos);
+                                    distLine = GetDistLine(a3, vector, worldPos2, worldPos);
                                 }
                                 else
-                                    distLine = DistVector2(a3, out);
+                                    distLine = DistVector2(a3, worldPos);
                                 Float soundFar = effects->params.z;
                                 Float soundNear = effects->params.y;
                                 x = effects->params.x;
@@ -323,7 +323,7 @@ namespace dc::game
                                     if (_sound_src)
                                     {
                                         x = soundNear;
-                                        SndGetVolPan(AddressOf(edSetSoundSrcVolFrame, volume), AddressOf(edSetSoundSrcVolFrame, pan), out, x, soundFar);
+                                        SndGetVolPan(AddressOf(edSetSoundSrcVolFrame, volume), AddressOf(edSetSoundSrcVolFrame, pan), worldPos, x, soundFar);
                                         _sound_src->sound = sound;
                                         int count = _sound_src->count;
                                         if (count < 16)

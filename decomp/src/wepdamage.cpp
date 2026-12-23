@@ -95,9 +95,9 @@ namespace dc::game
     DC_FUNCTION(0x1fc220, "DrawWeaponSelectDialog__Fiii", void, DrawWeaponSelectDialog, (int x, int y, int alpha))
     {
         Frame<0x160> frame;
-        Pointer<IntRect> intRect(frame + 0xb0);
-        Pointer<IntRect> intRect2(frame + 0xc0);
-        Pointer<IntRect> intRect3(frame + 0x120);
+        Pointer<IntRect> source(frame + 0xb0);
+        Pointer<IntRect> dest(frame + 0xc0);
+        Pointer<IntRect> dest2(frame + 0x120);
         Pointer<int> value(frame + 0x15c);
         World &w = world();
         int n = 0;
@@ -112,9 +112,9 @@ namespace dc::game
         if (wepMenu().step == 5)
             y2 = 264;
         DrawMenu2DSprite(w.wepStatusTexture, Rect(x2, words.address + 1, 96, 31), Rect(288, y2, 96, 32), alpha);
-        *intRect = {288, 136, 96, 32};
-        DrawMenu2DSprite(w.wepStatusTexture, Rect(x2, words.address + 27, 96, 31), intRect, alpha);
-        intRect->y += 32;
+        *source = {288, 136, 96, 32};
+        DrawMenu2DSprite(w.wepStatusTexture, Rect(x2, words.address + 27, 96, 31), source, alpha);
+        source->y += 32;
         int x3 = x2;
         if (wepMenu().screen == 2)
             x3 = x2 + 40;
@@ -135,10 +135,10 @@ namespace dc::game
             if (w.weaponSelectRepairFrame >= 0xf4241)
                 w.weaponSelectRepairFrame = 0;
         }
-        *intRect3 = {x2, words.address + 79, 96, 31};
+        *dest2 = {x2, words.address + 79, 96, 31};
         n &= 255;
-        DrawMenu2DSprite2(w.wepStatusTexture, intRect3, intRect, n, n, n, alpha);
-        intRect->y += 32;
+        DrawMenu2DSprite2(w.wepStatusTexture, dest2, source, n, n, n, alpha);
+        source->y += 32;
         if (!w.weaponSelectBuildStarted)
         {
             w.weaponSelectBuildFrame = 0;
@@ -149,20 +149,20 @@ namespace dc::game
         if (w.weaponSelectBuildFrame >= 0xf4241)
             w.weaponSelectBuildFrame = 0;
         y2 = words.address + 105;
-        words = AddressOf(intRect2, y);
-        *intRect2 = {x2, y2, 96, 31};
+        words = AddressOf(dest, y);
+        *dest = {x2, y2, 96, 31};
         for (x2 = 1; turn(x2 < 4); x2++)
         {
             if (nowWeaponStatusValue & (1 << (x2 & 31)))
             {
                 n = i & 255;
-                DrawMenu2DSprite2(w.wepStatusTexture, intRect2, intRect, n, n, n, alpha);
+                DrawMenu2DSprite2(w.wepStatusTexture, dest, source, n, n, n, alpha);
                 *words += 26;
             }
-            intRect->y += 32;
+            source->y += 32;
             if (x2 == 2)
             {
-                intRect->y += 32;
+                source->y += 32;
                 *value = 0;
                 WeaponStatusBuildUp(nowSelectWeapon, value);
                 int nowWeaponAttachNum = GetNowWeaponAttachNum(nowSelectWeapon);

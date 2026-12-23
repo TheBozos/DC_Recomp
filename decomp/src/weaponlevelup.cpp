@@ -43,7 +43,7 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x50);
         Pointer<uint8_t> bytes2(frame + 0xe0);
         Pointer<char> packFile(frame + 0x100);
-        Pointer<Float> values2(frame + 0x120);
+        Pointer<Float> position(frame + 0x120);
         Pointer<int> packFile2(frame + 0x14c);
         World &w = world();
         // The model (this + 0x120)'s virtual call at slot.
@@ -121,7 +121,7 @@ namespace dc::game
             self->scene++;
             self->timer = 0.0f;
             self->busy = 1;
-            setAll(values2, {0.0f, 0.0f, 1.0f, 1.0f});
+            setAll(position, {0.0f, 0.0f, 1.0f, 1.0f});
             int kind = self->kind - 4;
             if (uint32_t(kind) < 10)
             {
@@ -131,12 +131,12 @@ namespace dc::game
                 case 3:
                     break;
                 default:
-                    values2[0] = self->cureX;
-                    values2[1] = self->cureY;
+                    position[0] = self->cureX;
+                    position[1] = self->cureY;
                     break;
                 }
             }
-            self->model.vtable->setPositionPtr(AddressOf(self, model), values2);
+            self->model.vtable->setPositionPtr(AddressOf(self, model), position);
             copyBytes(AddressOf(weaponLevelUpStepFrame, scale[0]), 0x295990, 12);
             kind = self->kind;
             if (kind == 2)

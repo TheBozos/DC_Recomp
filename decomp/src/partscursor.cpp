@@ -227,7 +227,7 @@ namespace dc::game
     {
         Frame<0x70> frame;
         Pointer<FVector> position(frame + 0x50);
-        Pointer<FVector> out(frame + 0x60);
+        Pointer<FVector> rotation(frame + 0x60);
         int peoplePoint = 0;
         Pointer<EdEventPoint> peoplePoints;
         for (;;)
@@ -255,8 +255,8 @@ namespace dc::game
         CFrame_SetRotation(frame2, position->x, position->y, position->z);
         local[3] = 1.0f;
         CFrame_GetWorldPosition(frame2, local, local);
-        CFrame_GetRotation(frame2, out);
-        local[3] = AngleLimit(out->y + peoplePoints->point.y);
+        CFrame_GetRotation(frame2, rotation);
+        local[3] = AngleLimit(rotation->y + peoplePoints->point.y);
         return peoplePoints;
     }
 
@@ -277,7 +277,7 @@ namespace dc::game
     {
         Frame<0xd0> frame;
         Pointer<FVector> vector(frame + 0x90);
-        Pointer<FVector> out(frame + 0xa0);
+        Pointer<FVector> partPos(frame + 0xa0);
         Pointer<FVector> color(frame + 0xb0);
         Pointer<FVector> color2(frame + 0xc0);
         *vector = {50.0f, 300.0f, 500.0f, 800.0f};
@@ -295,8 +295,8 @@ namespace dc::game
                 {
                     if (self->clipDist > 0.0f)
                     {
-                        CMapParts_GetPosition(mapParts, out);
-                        Float distVector = DistVector2(out, AddressOf(self, clipX));
+                        CMapParts_GetPosition(mapParts, partPos);
+                        Float distVector = DistVector2(partPos, AddressOf(self, clipX));
                         if (distVector > self->clipDist && !CMapParts_ChangeDigData(mapParts))
                             continue;
                     }
@@ -346,7 +346,7 @@ namespace dc::game
         Pointer<FVector> pos(frame + 0x60);
         Pointer<FVector> position(frame + 0x70);
         Pointer<FVector> dir(frame + 0x80);
-        Pointer<FVector> out(frame + 0x90);
+        Pointer<FVector> partPos(frame + 0x90);
         Pointer<CGroundWater> groundWater = AddressOf(self, waters[0]);
         CCamera_GetPos(camera2, pos);
         CCamera_GetDir(camera2, dir);
@@ -382,17 +382,17 @@ namespace dc::game
                             if (frame2 && !(frame2->attr.drawFlags & 1))
                                 continue;
                         }
-                        CMapParts_GetPosition(partsObject, out);
+                        CMapParts_GetPosition(partsObject, partPos);
                         if (self->clipDist > 0.0f)
                         {
-                            Float distVector = DistVector2(out, AddressOf(self, clipX));
+                            Float distVector = DistVector2(partPos, AddressOf(self, clipX));
                             if (distVector > self->clipDist && !CMapParts_ChangeDigData(partsObject))
                                 continue;
                         }
-                        sceVu0AddVector(position, position, out);
+                        sceVu0AddVector(position, position, partPos);
                         CFrame_SetPosition(AddressOf(water, frame), position);
-                        partsObject->vtable->getRotationPtr(partsObject, out);
-                        CFrame_SetRotation(AddressOf(water, frame), out->x, out->y, out->z);
+                        partsObject->vtable->getRotationPtr(partsObject, partPos);
+                        CFrame_SetRotation(AddressOf(water, frame), partPos->x, partPos->y, partPos->z);
                         CWater_DrawVu1(water, g_mgRenderInfo, GetVif1Packet(), 0);
                     }
                 }
@@ -405,8 +405,8 @@ namespace dc::game
     DC_FUNCTION(0x1a3620, "DrawWater__11CEditGroundFi", void, CEditGround_DrawWater, (Pointer<CEditGround> self, int category))
     {
         Frame<0xa0> frame;
-        Pointer<FVector> out(frame + 0x80);
-        Pointer<FVector> vector(frame + 0x90);
+        Pointer<FVector> position(frame + 0x80);
+        Pointer<FVector> position2(frame + 0x90);
         Pointer<CMapParts> mapParts = AddressOf(self, parts[0]);
         for (int i = 0; turn(i < 128); i++, mapParts++)
         {
@@ -417,13 +417,13 @@ namespace dc::game
                 if (mapParts->areaNo < 0 || self->areaShown[mapParts->areaNo])
                 {
                     Pointer<CMapParts> riverParts = self->riverParts;
-                    CMapParts_GetPosition(mapParts, out);
+                    CMapParts_GetPosition(mapParts, position);
                     int partsKind = mapParts->partsKind;
                     if (partsKind != 4)
                     {
                         if (partsKind == 3 || partsKind == 5 || partsKind == 2)
                         {
-                            Member(CMapParts, vtable, riverParts.address + 4864)->setPositionPtr(riverParts + 7, out);
+                            Member(CMapParts, vtable, riverParts.address + 4864)->setPositionPtr(riverParts + 7, position);
                             Member(CMapParts, vtable, riverParts.address + 4864)->draw(riverParts + 7);
                         }
                     }
@@ -431,19 +431,19 @@ namespace dc::game
                     {
                         Float unitSize = CEditArea_GetUnitSize(self->areas[mapParts->areaNo]);
                         Float f = 0.5f * unitSize;
-                        out->x += f;
-                        out->z += f;
-                        Member(CMapParts, vtable, riverParts.address + 4864)->setPositionPtr(riverParts + 7, out);
+                        position->x += f;
+                        position->z += f;
+                        Member(CMapParts, vtable, riverParts.address + 4864)->setPositionPtr(riverParts + 7, position);
                         Member(CMapParts, vtable, riverParts.address + 4864)->draw(riverParts + 7);
-                        sceVu0CopyVector(vector, out);
-                        vector->x = out->x - unitSize;
-                        Member(CMapParts, vtable, riverParts.address + 4864)->setPositionPtr(riverParts + 7, vector);
+                        sceVu0CopyVector(position2, position);
+                        position2->x = position->x - unitSize;
+                        Member(CMapParts, vtable, riverParts.address + 4864)->setPositionPtr(riverParts + 7, position2);
                         Member(CMapParts, vtable, riverParts.address + 4864)->draw(riverParts + 7);
-                        vector->z = out->z - unitSize;
-                        Member(CMapParts, vtable, riverParts.address + 4864)->setPositionPtr(riverParts + 7, vector);
+                        position2->z = position->z - unitSize;
+                        Member(CMapParts, vtable, riverParts.address + 4864)->setPositionPtr(riverParts + 7, position2);
                         Member(CMapParts, vtable, riverParts.address + 4864)->draw(riverParts + 7);
-                        vector->x = out->x;
-                        Member(CMapParts, vtable, riverParts.address + 4864)->setPositionPtr(riverParts + 7, vector);
+                        position2->x = position->x;
+                        Member(CMapParts, vtable, riverParts.address + 4864)->setPositionPtr(riverParts + 7, position2);
                         Member(CMapParts, vtable, riverParts.address + 4864)->draw(riverParts + 7);
                     }
                 }
@@ -462,7 +462,7 @@ namespace dc::game
     {
         Frame<0x80> frame;
         Pointer<FVector> position(frame + 0x60);
-        Pointer<FVector> out(frame + 0x70);
+        Pointer<FVector> partPos(frame + 0x70);
         Pointer<CMapParts> mapParts = AddressOf(self, parts[0]);
         for (int i = 0; turn(i < 128); i++, mapParts++)
         {
@@ -474,8 +474,8 @@ namespace dc::game
                 {
                     if (self->clipDist > 0.0f)
                     {
-                        CMapParts_GetPosition(mapParts, out);
-                        Float distVector = DistVector2(out, AddressOf(self, clipX));
+                        CMapParts_GetPosition(mapParts, partPos);
+                        Float distVector = DistVector2(partPos, AddressOf(self, clipX));
                         if (distVector > self->clipDist && !CMapParts_ChangeDigData(mapParts))
                             continue;
                     }
@@ -509,9 +509,9 @@ namespace dc::game
     DC_FUNCTION(0x1a3be0, "DrawShadow__11CEditGroundFiff", void, CEditGround_DrawShadow, (Pointer<CEditGround> self, int a1, Float shadowDepths, Float shadowDepths2))
     {
         Frame<0xa0> frame;
-        Pointer<FVector> out(frame + 0x70);
-        Pointer<FVector> vector(frame + 0x80);
-        Pointer<FVector> out2(frame + 0x90);
+        Pointer<FVector> position(frame + 0x70);
+        Pointer<FVector> transformed(frame + 0x80);
+        Pointer<FVector> partPos(frame + 0x90);
         Float f = shadowDepths;
         if (f < 1.0f)
             f = Float(-10000000);
@@ -524,27 +524,27 @@ namespace dc::game
                 {
                     if (self->clipDist > 0.0f)
                     {
-                        CMapParts_GetPosition(mapParts, out2);
-                        Float distVector = DistVector2(out2, AddressOf(self, clipX));
+                        CMapParts_GetPosition(mapParts, partPos);
+                        Float distVector = DistVector2(partPos, AddressOf(self, clipX));
                         if (distVector > self->clipDist && !CMapParts_ChangeDigData(mapParts))
                             continue;
                     }
-                    CMapParts_GetPosition(mapParts, out);
-                    out->w = 1.0f;
-                    sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, viewMatrix), out);
+                    CMapParts_GetPosition(mapParts, position);
+                    position->w = 1.0f;
+                    sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, viewMatrix), position);
                     if (mapParts->word120 > 0.0f && !a1)
                     {
-                        Float distVector = DistVector(vector);
+                        Float distVector = DistVector(transformed);
                         if (mapParts->word120 < distVector)
                             continue;
                     }
-                    if (vector->z > f && vector->z < shadowDepths2)
+                    if (transformed->z > f && transformed->z < shadowDepths2)
                     {
                         CMapObject_DrawShade(mapParts);
                         if (mapParts->extraModelA)
                         {
                             int n = a1 != 0;
-                            if (vector->z > 300.0f)
+                            if (transformed->z > 300.0f)
                                 n = 1;
                             CMapObject_DrawShadow(mapParts, n);
                         }
@@ -556,16 +556,16 @@ namespace dc::game
         {
             if (AddressOf(self, moreParts[i]).as<CMapObject>()->category >= 0 && AddressOf(self, moreParts[i]).as<CMapObject>()->index >= 0)
             {
-                sceVu0CopyVector(out, AddressOf(self, moreParts[i].positionX));
-                out->w = 1.0f;
-                sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, viewMatrix), out);
-                if (vector->z > f && vector->z < shadowDepths2)
+                sceVu0CopyVector(position, AddressOf(self, moreParts[i].positionX));
+                position->w = 1.0f;
+                sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, viewMatrix), position);
+                if (transformed->z > f && transformed->z < shadowDepths2)
                 {
                     CMapObject_DrawShade(AddressOf(self, moreParts[i]));
                     if (AddressOf(self, moreParts[i]).as<CMapObject>()->shadowFrame)
                     {
                         int n = a1 != 0;
-                        if (vector->z > 300.0f)
+                        if (transformed->z > 300.0f)
                             n = 1;
                         CMapObject_DrawShadow(AddressOf(self, moreParts[i]), n);
                     }
@@ -579,7 +579,7 @@ namespace dc::game
     DC_FUNCTION(0x1a4610, "DrawEffect__11CEditGroundFP13CCameraFollowfP12CEffectGroup", void, CEditGround_DrawEffect, (Pointer<CEditGround> self, Pointer<CCameraFollow> cameraFollow, Float editNowTime, Pointer<CEffectGroup> effectGroup))
     {
         Frame<0x80> frame;
-        Pointer<FVector> out(frame + 0x70);
+        Pointer<FVector> partPos(frame + 0x70);
         Pointer<CMapParts> mapParts = AddressOf(self, parts[0]);
         for (int i = 0; turn(i < 128); i++, mapParts++)
         {
@@ -588,8 +588,8 @@ namespace dc::game
             {
                 if (self->clipDist > 0.0f)
                 {
-                    CMapParts_GetPosition(mapParts, out);
-                    Float distVector = DistVector2(out, AddressOf(self, clipX));
+                    CMapParts_GetPosition(mapParts, partPos);
+                    Float distVector = DistVector2(partPos, AddressOf(self, clipX));
                     if (distVector <= self->clipDist)
                         CMapParts_DrawEffect(mapParts, cameraFollow, editNowTime, effectGroup);
                 }
@@ -608,7 +608,7 @@ namespace dc::game
     {
         Frame<0x1020> frame;
         Pointer<TownPartsFile> townPartsFile(frame + 0x70);
-        Pointer<FVector> out(frame + 0x1010);
+        Pointer<FVector> partPos(frame + 0x1010);
         Pointer<TownPartsRecord> townPartsRecord(townPartsFile.address + 8);
         townPartsFile->recordsOffset = 8;
         townPartsFile->count = 0;
@@ -629,12 +629,12 @@ namespace dc::game
                         }
                     }
                 }
-                CMapParts_GetPosition(AddressOf(self, parts[part]), out);
+                CMapParts_GetPosition(AddressOf(self, parts[part]), partPos);
                 townPartsRecord->partsNo = index;
                 townPartsRecord->turns = self->parts[part].turns;
-                townPartsRecord->x = out->x;
-                townPartsRecord->y = out->y;
-                townPartsRecord->z = out->z;
+                townPartsRecord->x = partPos->x;
+                townPartsRecord->y = partPos->y;
+                townPartsRecord->z = partPos->z;
                 townPartsRecord++;
                 townPartsFile->count++;
             }
@@ -716,7 +716,7 @@ namespace dc::game
     DC_FUNCTION(0x1a4c90, "Save__11CEditGroundFiP9CSaveData", void, CEditGround_Save2, (Pointer<CEditGround> self, int edNowMap, Pointer<CSaveData> saveData))
     {
         Frame<0x80> frame;
-        Pointer<FVector> out(frame + 0x60);
+        Pointer<FVector> partPos(frame + 0x60);
         Pointer<int> parts(frame + 0x7c);
         Pointer<TownPartsRecord> parts2 = CSaveData_GetParts(saveData, edNowMap, parts);
         if (!parts2)
@@ -738,12 +738,12 @@ namespace dc::game
                         }
                     }
                 }
-                CMapParts_GetPosition(AddressOf(self, parts[part]), out);
+                CMapParts_GetPosition(AddressOf(self, parts[part]), partPos);
                 parts2->partsNo = index;
                 parts2->turns = *AddressOf(self, parts[part].turns).as<uint16_t>();
-                parts2->x = out->x;
-                parts2->y = out->y;
-                parts2->z = out->z;
+                parts2->x = partPos->x;
+                parts2->y = partPos->y;
+                parts2->z = partPos->z;
                 parts2++;
             }
         }

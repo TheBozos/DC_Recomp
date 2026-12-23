@@ -38,7 +38,7 @@ namespace dc::game
     DC_FUNCTION(0x17dea0, "MainEditMode__Fv", void, MainEditMode, ())
     {
         Frame<0xa0> frame;
-        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> wind(frame + 0x60);
         Pointer<FVector> dir(frame + 0x70);
         Pointer<char> name(frame + 0x80);
         Pointer<char> name2(frame + 0x90);
@@ -51,22 +51,22 @@ namespace dc::game
             MGSetAmbient(AddressOf(g_EdEventInfo, lights.ambient));
         }
         CEditGround_StepWater(w.editGround);
-        sceVu0CopyVector(vector, AddressOf(w.editMapList, wind));
+        sceVu0CopyVector(wind, AddressOf(w.editMapList, wind));
         if (edEventInfo().wind.w > 0.0f)
-            sceVu0CopyVector(vector, AddressOf(g_EdEventInfo, wind));
+            sceVu0CopyVector(wind, AddressOf(g_EdEventInfo, wind));
         Float lXf = CGamePad_GetLXf2(GamePad);
         Float lYf = CGamePad_GetLYf2(GamePad);
         Float angle = CCameraFollow_GetAngle(MainCamera);
         Float cosf2 = lXf * cosf(angle);
         Float sinf2 = cosf2 + lYf * sinf(angle);
-        dir->x = vector->x + sinf2;
+        dir->x = wind->x + sinf2;
         cosf2 = lYf * cosf(angle);
         sinf2 = cosf2 - lXf * sinf(angle);
-        dir->z = vector->z + sinf2;
-        dir->y = vector->y;
+        dir->z = wind->z + sinf2;
+        dir->y = wind->y;
         dir->w = 0.0f;
         CWind_SetDir(EdWind, dir);
-        CWind_SetVelocity(EdWind, vector->w);
+        CWind_SetVelocity(EdWind, wind->w);
         CWind_Step(EdWind);
         w.edChara->clothWind = kWind;
         for (int i = 0; turn(i < 4); i++)
@@ -391,31 +391,31 @@ namespace dc::game
         Frame<0x270> frame;
         Pointer<uint32_t> values(frame + 0x0);
         Pointer<uint32_t> values2(frame + 0x9c);
-        Pointer<IntRect> intRect(frame + 0xb0);
-        Pointer<IntRect> intRect2(frame + 0xc0);
-        Pointer<IntRect> intRect3(frame + 0xd0);
-        Pointer<IntRect> intRect4(frame + 0xe0);
-        Pointer<IntRect> intRect5(frame + 0xf0);
-        Pointer<IntRect> intRect6(frame + 0x100);
-        Pointer<IntRect> intRect7(frame + 0x110);
-        Pointer<IntRect> intRect8(frame + 0x120);
-        Pointer<IntRect> intRect9(frame + 0x130);
+        Pointer<IntRect> source(frame + 0xb0);
+        Pointer<IntRect> source2(frame + 0xc0);
+        Pointer<IntRect> source3(frame + 0xd0);
+        Pointer<IntRect> intRect(frame + 0xe0);
+        Pointer<IntRect> intRect2(frame + 0xf0);
+        Pointer<IntRect> intRect3(frame + 0x100);
+        Pointer<IntRect> intRect4(frame + 0x110);
+        Pointer<IntRect> intRect5(frame + 0x120);
+        Pointer<IntRect> intRect6(frame + 0x130);
         Pointer<uint32_t> values3(frame + 0x140);
-        Pointer<IntRect> intRect10(frame + 0x180);
+        Pointer<IntRect> intRect7(frame + 0x180);
         Pointer<uint32_t> values4(frame + 0x190);
-        Pointer<IntRect> intRect11(frame + 0x1a0);
-        Pointer<IntRect> intRect12(frame + 0x1b0);
-        Pointer<IntRect> intRect13(frame + 0x1c0);
-        Pointer<IntRect> intRect14(frame + 0x1d0);
-        Pointer<IntRect> intRect15(frame + 0x1e0);
-        Pointer<IntRect> intRect16(frame + 0x1f0);
-        Pointer<IntRect> intRect17(frame + 0x200);
-        Pointer<IntRect> intRect18(frame + 0x210);
-        Pointer<IntRect> intRect19(frame + 0x220);
-        Pointer<IntRect> intRect20(frame + 0x230);
-        Pointer<IntRect> intRect21(frame + 0x240);
-        Pointer<IntRect> intRect22(frame + 0x250);
-        Pointer<IntRect> intRect23(frame + 0x260);
+        Pointer<IntRect> intRect8(frame + 0x1a0);
+        Pointer<IntRect> dest(frame + 0x1b0);
+        Pointer<IntRect> dest2(frame + 0x1c0);
+        Pointer<IntRect> dest3(frame + 0x1d0);
+        Pointer<IntRect> intRect9(frame + 0x1e0);
+        Pointer<IntRect> intRect10(frame + 0x1f0);
+        Pointer<IntRect> intRect11(frame + 0x200);
+        Pointer<IntRect> intRect12(frame + 0x210);
+        Pointer<IntRect> intRect13(frame + 0x220);
+        Pointer<IntRect> intRect14(frame + 0x230);
+        Pointer<IntRect> intRect15(frame + 0x240);
+        Pointer<IntRect> intRect16(frame + 0x250);
+        Pointer<IntRect> intRect17(frame + 0x260);
         if (!world().edDayShown)
             return;
         Float edDayTimer = world().edDayTimer - 0.02f;
@@ -465,15 +465,15 @@ namespace dc::game
         setbilinear(0);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "whatsday", -1);
         // The texture's strips (u, v, w, h each).
-        *intRect = {48, 88, 48, 24};
-        *intRect2 = {100, 64, 16, 24};
-        *intRect3 = {0, 64, 24, 24};
-        *intRect4 = {0, 88, 48, 24};
-        *intRect5 = {0, 112, 16, 16};
-        *intRect6 = {16, 112, 16, 16};
-        *intRect7 = {32, 112, 16, 16};
-        *intRect8 = {120, 98, 101, 32};
-        *intRect9 = {221, 98, 34, 32};
+        *source = {48, 88, 48, 24};
+        *source2 = {100, 64, 16, 24};
+        *source3 = {0, 64, 24, 24};
+        *intRect = {0, 88, 48, 24};
+        *intRect2 = {0, 112, 16, 16};
+        *intRect3 = {16, 112, 16, 16};
+        *intRect4 = {32, 112, 16, 16};
+        *intRect5 = {120, 98, 101, 32};
+        *intRect6 = {221, 98, 34, 32};
         for (uint32_t n4 = 320; n4 < 384; n4 += 4)
             *Pointer<uint32_t>(values.address + n4) = 0;
         values3[0] = 120;
@@ -492,20 +492,20 @@ namespace dc::game
         values3[13] = 66;
         values3[14] = 56;
         values3[15] = 32;
-        intRect10->h = 0;
-        intRect10->w = 0;
-        intRect10->y = 0;
-        intRect10->x = 0;
-        *intRect10 = *Pointer<IntRect>(n2 * 16 + values.address + 320);
+        intRect7->h = 0;
+        intRect7->w = 0;
+        intRect7->y = 0;
+        intRect7->x = 0;
+        *intRect7 = *Pointer<IntRect>(n2 * 16 + values.address + 320);
         // The digits' strip.
         values4[0] = 0;
         values4[1] = 0;
         values4[2] = 24;
         values4[3] = 32;
-        intRect11->h = 0;
-        intRect11->w = 0;
-        intRect11->y = 0;
-        intRect11->x = 0;
+        intRect8->h = 0;
+        intRect8->w = 0;
+        intRect8->y = 0;
+        intRect8->x = 0;
         if (!texture)
             return;
         int languageCode = world().languageCode;
@@ -514,79 +514,79 @@ namespace dc::game
             if (!languageCode)
             {
                 // "DAY", then the digits.
-                *intRect12 = {x, 212, intRect->w, intRect->h};
-                set2DSprite3(GetVif1Packet(), texture, intRect12, intRect, n3 & 255);
+                *dest = {x, 212, source->w, source->h};
+                set2DSprite3(GetVif1Packet(), texture, dest, source, n3 & 255);
                 x += 48;
             }
         }
         else
         {
-            int w = intRect8->w;
-            i2 = intRect10->w + (intRect9->w + (w + ((i - 1) << 5)) + 72);
+            int w = intRect5->w;
+            i2 = intRect7->w + (intRect6->w + (w + ((i - 1) << 5)) + 72);
             int x2 = 320 - (i2 >> 1);
-            *intRect13 = {x2, 212, w, intRect8->h};
-            set2DSprite3(GetVif1Packet(), texture, intRect13, intRect8, n3 & 255);
-            x2 = x2 + (intRect8->w + 12);
-            *intRect14 = {x2, 212, intRect9->w, intRect9->h};
-            set2DSprite3(GetVif1Packet(), texture, intRect14, intRect9, n3 & 255);
-            x = x2 + (intRect9->w + 12);
+            *dest2 = {x2, 212, w, intRect5->h};
+            set2DSprite3(GetVif1Packet(), texture, dest2, intRect5, n3 & 255);
+            x2 = x2 + (intRect5->w + 12);
+            *dest3 = {x2, 212, intRect6->w, intRect6->h};
+            set2DSprite3(GetVif1Packet(), texture, dest3, intRect6, n3 & 255);
+            x = x2 + (intRect6->w + 12);
         }
         for (; turn(i > 0); i--)
         {
-            *intRect11 = *values4.as<IntRect>();
+            *intRect8 = *values4.as<IntRect>();
             n = values2[i];
-            intRect11->x += intRect11->w * (n % 5);
-            intRect11->y += intRect11->h * (n / 5);
-            *intRect15 = {x, 210, intRect11->w, intRect11->h};
-            set2DSprite3(GetVif1Packet(), texture, intRect15, intRect11, n3 & 255);
-            x += intRect11->w;
+            intRect8->x += intRect8->w * (n % 5);
+            intRect8->y += intRect8->h * (n / 5);
+            *intRect9 = {x, 210, intRect8->w, intRect8->h};
+            set2DSprite3(GetVif1Packet(), texture, intRect9, intRect8, n3 & 255);
+            x += intRect8->w;
         }
         languageCode = world().languageCode;
         if (languageCode != 1)
         {
             if (!languageCode)
             {
-                *intRect16 = {x, 212, intRect4->w, intRect4->h};
-                set2DSprite3(GetVif1Packet(), texture, intRect16, intRect4, n3 & 255);
-                int x2 = x + intRect4->w;
-                *intRect17 = {x2, 212, intRect2->w, intRect2->h};
-                set2DSprite3(GetVif1Packet(), texture, intRect17, intRect2, n3 & 255);
-                intRect3->x += n2 * 24;
-                *intRect18 = {x2 + intRect2->w, 212, intRect3->w, intRect3->h};
-                set2DSprite3(GetVif1Packet(), texture, intRect18, intRect3, n3 & 255);
+                *intRect10 = {x, 212, intRect->w, intRect->h};
+                set2DSprite3(GetVif1Packet(), texture, intRect10, intRect, n3 & 255);
+                int x2 = x + intRect->w;
+                *intRect11 = {x2, 212, source2->w, source2->h};
+                set2DSprite3(GetVif1Packet(), texture, intRect11, source2, n3 & 255);
+                source3->x += n2 * 24;
+                *intRect12 = {x2 + source2->w, 212, source3->w, source3->h};
+                set2DSprite3(GetVif1Packet(), texture, intRect12, source3, n3 & 255);
             }
         }
         else
         {
-            *intRect19 = {x, 212, intRect2->w, intRect2->h};
-            set2DSprite3(GetVif1Packet(), texture, intRect19, intRect2, n3 & 255);
-            *intRect20 = {x + intRect2->w, 212, intRect10->w, intRect10->h};
-            set2DSprite3(GetVif1Packet(), texture, intRect20, intRect10, n3 & 255);
+            *intRect13 = {x, 212, source2->w, source2->h};
+            set2DSprite3(GetVif1Packet(), texture, intRect13, source2, n3 & 255);
+            *intRect14 = {x + source2->w, 212, intRect7->w, intRect7->h};
+            set2DSprite3(GetVif1Packet(), texture, intRect14, intRect7, n3 & 255);
         }
         // The second line: the bar's start, its middle repeated to the first line's width, its end.
         x = 316 - (i2 >> 1);
-        *intRect21 = {x, 236, intRect5->w, intRect5->h};
-        set2DSprite3(GetVif1Packet(), texture, intRect21, intRect5, n3 & 255);
-        i = intRect5->w;
-        x = x + intRect5->w;
-        int w = i2 - intRect7->w;
+        *intRect15 = {x, 236, intRect2->w, intRect2->h};
+        set2DSprite3(GetVif1Packet(), texture, intRect15, intRect2, n3 & 255);
+        i = intRect2->w;
+        x = x + intRect2->w;
+        int w = i2 - intRect4->w;
         int w2;
         for (;;)
         {
-            w2 = intRect7->w;
+            w2 = intRect4->w;
             if (i >= i2 - w2)
                 break;
             loopTurned();
-            *intRect22 = {x, 236, intRect6->w, intRect6->h};
-            set2DSprite3(GetVif1Packet(), texture, intRect22, intRect6, n3 & 255);
-            x += intRect6->w;
-            w -= intRect6->w;
-            i += intRect6->w;
+            *intRect16 = {x, 236, intRect3->w, intRect3->h};
+            set2DSprite3(GetVif1Packet(), texture, intRect16, intRect3, n3 & 255);
+            x += intRect3->w;
+            w -= intRect3->w;
+            i += intRect3->w;
         }
-        intRect7->x += w2 - w;
-        intRect7->w = w;
-        *intRect23 = {x, 236, intRect7->w, intRect7->h};
-        set2DSprite3(GetVif1Packet(), texture, intRect23, intRect7, n3 & 255);
+        intRect4->x += w2 - w;
+        intRect4->w = w;
+        *intRect17 = {x, 236, intRect4->w, intRect4->h};
+        set2DSprite3(GetVif1Packet(), texture, intRect17, intRect4, n3 & 255);
     }
 
     // void MoveEditCursor(): the town editor's cursor. The left stick (or the d-pad by a part's unit) moves it turned
@@ -864,14 +864,14 @@ namespace dc::game
     DC_FUNCTION(0x17f460, "MoveChara__Fv", void, MoveChara, ())
     {
         Frame<0x100> frame;
-        Pointer<FVector> out(frame + 0x30);
+        Pointer<FVector> position(frame + 0x30);
         Pointer<FVector> xyz(frame + 0x40);
-        Pointer<FVector> out2(frame + 0x50);
-        Pointer<FMatrix> matrix(frame + 0x60);
+        Pointer<FVector> partPos(frame + 0x50);
+        Pointer<FMatrix> rotation(frame + 0x60);
         Pointer<FVector> vector(frame + 0x90);
-        Pointer<FMatrix> matrix2(frame + 0xa0);
-        Pointer<FVector> out3(frame + 0xe0);
-        Pointer<FVector> out4(frame + 0xf0);
+        Pointer<FMatrix> matrix(frame + 0xa0);
+        Pointer<FVector> position2(frame + 0xe0);
+        Pointer<FVector> position3(frame + 0xf0);
         World &w = world();
         edMoveCharaInfo().scale = w.editNowTime;
         edMoveCharaInfo().camera = MainCamera.as<CCamera>();
@@ -916,8 +916,8 @@ namespace dc::game
                 if (w.edFrames >= 61)
                 {
                     Pointer<CMainChara> edChara = w.edChara;
-                    edChara->vtable->getPositionPtr(edChara, out);
-                    Pointer<CMapParts> parts = CEditGround_GetParts(w.editGround, out->x, out->y, out->z);
+                    edChara->vtable->getPositionPtr(edChara, position);
+                    Pointer<CMapParts> parts = CEditGround_GetParts(w.editGround, position->x, position->y, position->z);
                     if (parts)
                     {
                         int partsNo = parts->partsNo;
@@ -929,33 +929,33 @@ namespace dc::game
                 if (CGamePad_Down(GamePad, 64))
                 {
                     Pointer<CMainChara> edChara = w.edChara;
-                    edChara->vtable->getPositionPtr(edChara, out);
-                    Pointer<CMapParts> parts = CEditGround_GetParts(w.editGround, out->x, out->y, out->z);
+                    edChara->vtable->getPositionPtr(edChara, position);
+                    Pointer<CMapParts> parts = CEditGround_GetParts(w.editGround, position->x, position->y, position->z);
                     if (parts)
                     {
-                        CMapParts_GetPosition(parts, out2);
+                        CMapParts_GetPosition(parts, partPos);
                         parts->vtable->getRotationPtr(parts, xyz);
-                        sceVu0UnitMatrix(matrix);
-                        sceVu0RotMatrixY(matrix, matrix, xyz->y);
-                        sceVu0CopyVector(vector, out2);
-                        matrix->m33 = 1.0f;
-                        sceVu0InversMatrix(matrix2, matrix);
-                        out->w = 1.0f;
-                        sceVu0ApplyMatrix(out, matrix2, out);
+                        sceVu0UnitMatrix(rotation);
+                        sceVu0RotMatrixY(rotation, rotation, xyz->y);
+                        sceVu0CopyVector(vector, partPos);
+                        rotation->m33 = 1.0f;
+                        sceVu0InversMatrix(matrix, rotation);
+                        position->w = 1.0f;
+                        sceVu0ApplyMatrix(position, matrix, position);
                         edChara = w.edChara;
-                        edChara->vtable->getRotationPtr(edChara, out);
-                        Float y = out->y - xyz->y;
-                        out->y = y;
+                        edChara->vtable->getRotationPtr(edChara, position);
+                        Float y = position->y - xyz->y;
+                        position->y = y;
                         if (y > 3.141592f)
-                            out->y -= 6.283184f;
-                        y = out->y;
+                            position->y -= 6.283184f;
+                        y = position->y;
                         if (y < -3.141592f)
-                            out->y = y + 6.283184f;
+                            position->y = y + 6.283184f;
                     }
                     else
                     {
                         edChara = w.edChara;
-                        edChara->vtable->getRotationPtr(edChara, out);
+                        edChara->vtable->getRotationPtr(edChara, position);
                     }
                 }
             }
@@ -963,14 +963,14 @@ namespace dc::game
         if (CheckMotionTime(edMoveCharaInfo().motionTimeA, edMoveCharaInfo().motionTimeB, 74.0f))
         {
             Pointer<CMainChara> edChara = w.edChara;
-            edChara->vtable->getPositionPtr(edChara, out3);
-            CRunEffect_Set(RunEffect, out3);
+            edChara->vtable->getPositionPtr(edChara, position2);
+            CRunEffect_Set(RunEffect, position2);
         }
         if (CheckMotionTime(edMoveCharaInfo().motionTimeA, edMoveCharaInfo().motionTimeB, 84.0f))
         {
             Pointer<CMainChara> edChara = w.edChara;
-            edChara->vtable->getPositionPtr(edChara, out4);
-            CRunEffect_Set(RunEffect, out4);
+            edChara->vtable->getPositionPtr(edChara, position3);
+            CRunEffect_Set(RunEffect, position3);
         }
         if (w.gameMode != 1)
             return;
@@ -993,10 +993,10 @@ namespace dc::game
         Pointer<FVector> vector2(frame + 0x70);
         Pointer<FVector> vector3(frame + 0x80);
         Pointer<FVector> dir(frame + 0xb0);
-        Pointer<FVector> out(frame + 0xc0);
+        Pointer<FVector> position(frame + 0xc0);
         Pointer<FMatrix> matrix(frame + 0xd0);
         Pointer<FVector> pos(frame + 0x110);
-        Pointer<FVector> out2(frame + 0x120);
+        Pointer<FVector> position2(frame + 0x120);
         Pointer<FMatrix> pos2(frame + 0x130);
         Pointer<FVector> pos3(frame + 0x140);
         Pointer<FVector> dir2(frame + 0x150);
@@ -1374,8 +1374,8 @@ namespace dc::game
                 if (w.edFadeFrames == 100 && int(*EdInteriorDoorSound) >= 0)
                 {
                     Pointer<CMainChara> edChara = w.edChara;
-                    edChara->vtable->getPositionPtr(edChara, out);
-                    EdDoorOpenSe(*EdInteriorDoorSound, out);
+                    edChara->vtable->getPositionPtr(edChara, position);
+                    EdDoorOpenSe(*EdInteriorDoorSound, position);
                 }
                 if (w.edFadeFrames < 150 && EdFadeOutCheck())
                     w.edFadeFrames = -1;
@@ -1499,10 +1499,10 @@ namespace dc::game
         if (w.gameMode == 1)
         {
             Pointer<CMainChara> edChara = w.edChara;
-            edChara->vtable->getPositionPtr(edChara, out2);
+            edChara->vtable->getPositionPtr(edChara, position2);
         }
         else
-            sceVu0CopyVector(out2, *ECursorFrame + 544);
+            sceVu0CopyVector(position2, *ECursorFrame + 544);
         if ((w.edDebugMove > 0 || w.mapNo < 5) && EdPadDown(256, 2) && !EdCheckViewMode() && !w.edStopDay)
         {
             int gameMode2 = w.gameMode;
@@ -1788,7 +1788,7 @@ namespace dc::game
     DC_FUNCTION(0x17e770, "TalkMode__Fv", void, TalkMode, ())
     {
         Frame<0x50> frame;
-        Pointer<FVector3> vector(frame + 0x30);
+        Pointer<FVector3> velocity(frame + 0x30);
         Pointer<int> value(frame + 0x4c);
         World &w = world();
         if (*talk_villager < 0 || *talk_villager >= 10)
@@ -1800,9 +1800,9 @@ namespace dc::game
         edChara->motionNo = 0;
         edChara->motionFlags = 0;
         edChara->motionOverride = -1.0f;
-        *vector = {0.0f, 0.0f, 0.0f};
+        *velocity = {0.0f, 0.0f, 0.0f};
         edChara = w.edChara;
-        edChara->vtable->setVelocity(edChara, vector);
+        edChara->vtable->setVelocity(edChara, velocity);
         edChara = w.edChara;
         edChara->vtable->step(edChara);
         edChara = w.edChara;
@@ -1917,11 +1917,11 @@ namespace dc::game
     DC_FUNCTION(0x17e650, "OpenDoorMode__Fv", void, OpenDoorMode, ())
     {
         Frame<0x20> frame;
-        Pointer<FVector3> vector(frame + 0x10);
+        Pointer<FVector3> velocity(frame + 0x10);
         World &w = world();
-        *vector = {0.0f, 0.0f, 0.0f};
+        *velocity = {0.0f, 0.0f, 0.0f};
         Pointer<CMainChara> edChara = w.edChara;
-        edChara->vtable->setVelocity(edChara, vector);
+        edChara->vtable->setVelocity(edChara, velocity);
         edChara = w.edChara;
         edChara->vtable->step(edChara);
         edChara = w.edChara;
@@ -2046,7 +2046,7 @@ namespace dc::game
     DC_FUNCTION(0x17f9a0, "VillagerCollision__Fv", void, VillagerCollision, ())
     {
         Frame<0x120> frame;
-        Pointer<FVector> out(frame + 0x90);
+        Pointer<FVector> position(frame + 0x90);
         Pointer<BoxCorners> boxCorners(frame + 0xa0);
         Pointer<FVector> vector(frame + 0xc0);
         Pointer<uint16_t> collisionPoly(frame + 0xd0);
@@ -2065,25 +2065,25 @@ namespace dc::game
                 npcCollisionOf = g_EdEventInfo->npcCollisionOf[i];
                 if (!CNPCharacter_CheckDraw(nPCharacter))
                     goto L1;
-                nPCharacter->vtable->getPositionPtr(nPCharacter, out);
+                nPCharacter->vtable->getPositionPtr(nPCharacter, position);
                 npcFootSoundOf = g_EdEventInfo->npcFootSoundOf[i];
             }
             else
             {
                 npcCollisionOf = edEventInfo().npcCollision;
                 Pointer<CMainChara> edChara2 = w.edChara;
-                edChara2->vtable->getPositionPtr(edChara2, out);
+                edChara2->vtable->getPositionPtr(edChara2, position);
                 npcFootSoundOf = edEventInfo().npcFootSound;
             }
             w.workBuffer->used = 0;
             n1_Alloc = CDataAlloc2_1_Alloc(w.workBuffer, 2000);
-            x = out->x;
+            x = position->x;
             boxCorners->maxX = 1.0f + x;
             boxCorners->minX = x - 1.0f;
-            z = out->z;
+            z = position->z;
             boxCorners->maxZ = 1.0f + z;
             boxCorners->minZ = z - 1.0f;
-            y = out->y;
+            y = position->y;
             boxCorners->maxY = 10.0f + (1000.0f + y);
             boxCorners->minY = 10.0f + (y - 1000.0f);
             if (i >= 0)
@@ -2097,10 +2097,10 @@ namespace dc::game
                 printf("cpoly over!!!! %d\n", collision);
             if (collision > 0)
             {
-                out->y += 20.0f;
-                if (GetFootPoly(out, 1000.0f, collisionPoly, vector, n1_Alloc, collision, 0))
+                position->y += 20.0f;
+                if (GetFootPoly(position, 1000.0f, collisionPoly, vector, n1_Alloc, collision, 0))
                 {
-                    sceVu0CopyVector(out, vector);
+                    sceVu0CopyVector(position, vector);
                     CCharacter_FootSoundEnable(edChara, npcFootSoundOf);
                     if (npcFootSoundOf == 1)
                         CCharacter_SetFootSoundID(edChara, int16_t(collisionPoly[33]));
@@ -2118,18 +2118,18 @@ namespace dc::game
                         edChara->tintTarget = n - 3;
                 }
                 else
-                    out->y = 0.0f;
+                    position->y = 0.0f;
             }
             else
-                out->y = 0.0f;
+                position->y = 0.0f;
             if (npcCollisionOf)
             {
                 if (i >= 0)
-                    nPCharacter->vtable->setPositionPtr(nPCharacter, out);
+                    nPCharacter->vtable->setPositionPtr(nPCharacter, position);
                 else
                 {
                     Pointer<CMainChara> edChara2 = w.edChara;
-                    edChara2->vtable->setPositionPtr(edChara2, out);
+                    edChara2->vtable->setPositionPtr(edChara2, position);
                 }
             }
         L1:
@@ -2143,8 +2143,8 @@ namespace dc::game
         Frame<0x110> frame;
         Pointer<FVector> vector(frame + 0xb0);
         Pointer<BoxCorners> boxCorners(frame + 0xc0);
-        Pointer<FVector> vector2(frame + 0xe0);
-        Pointer<FVector> vector3(frame + 0xf0);
+        Pointer<FVector> hitPoint(frame + 0xe0);
+        Pointer<FVector> vector2(frame + 0xf0);
         Pointer<FVector> q(frame + 0x100);
         World &w = world();
         sceVu0CopyVector(vector, *ECursorFrame + 544);
@@ -2164,43 +2164,43 @@ namespace dc::game
         int flag = 1;
         for (int i = 0; turn(i < 4); i++)
         {
-            sceVu0CopyVector(vector3, vector);
+            sceVu0CopyVector(vector2, vector);
             if (i == 1)
-                vector3->x += 0.1f;
+                vector2->x += 0.1f;
             if (i == 1)
-                vector3->z += 0.5976f;
+                vector2->z += 0.5976f;
             if (i == 2)
-                vector3->x -= 0.581f;
+                vector2->x -= 0.581f;
             if (i == 2)
-                vector3->z -= 0.2976f;
+                vector2->z -= 0.2976f;
             if (i == 3)
-                vector3->x += 0.351f;
+                vector2->x += 0.351f;
             if (i == 3)
-                vector3->z -= 2.6776f;
-            sceVu0CopyVector(q, vector3);
+                vector2->z -= 2.6776f;
+            sceVu0CopyVector(q, vector2);
             q->y -= 1000.0f;
-            if (CheckHit(n1_Alloc, pickUpPoly, vector3, q, vector2, 1, 0) < 0)
+            if (CheckHit(n1_Alloc, pickUpPoly, vector2, q, hitPoint, 1, 0) < 0)
                 flag = 0;
             else if (w.edDebugMove > 0)
             {
-                vector->y = 1.0f + vector2->y;
+                vector->y = 1.0f + hitPoint->y;
                 flag = 1;
             }
             else
             {
-                Float alt = CEditGround_GetAlt(w.editGround, vector3->x, vector3->y, vector3->z);
-                int areaCode = CEditGround_GetAreaCode(w.editGround, vector3->x, vector3->y, vector3->z);
-                Float f = vector2->y - alt;
+                Float alt = CEditGround_GetAlt(w.editGround, vector2->x, vector2->y, vector2->z);
+                int areaCode = CEditGround_GetAreaCode(w.editGround, vector2->x, vector2->y, vector2->z);
+                Float f = hitPoint->y - alt;
                 if (f < 0.0f)
                     f = -f;
                 if (f < 0.1f && areaCode >= 0)
-                    vector->y = 1.0f + vector2->y;
+                    vector->y = 1.0f + hitPoint->y;
                 else
                     flag = 0;
                 Pointer<CMapParts> parts = CEditGround_GetParts(w.editGround, vector->x, vector->y, vector->z);
                 if (parts && parts->partsKind == 1)
                 {
-                    vector->y = 1.0f + vector2->y;
+                    vector->y = 1.0f + hitPoint->y;
                     flag = 1;
                 }
             }
@@ -2265,17 +2265,17 @@ namespace dc::game
         Frame<0xc0> frame;
         Pointer<char> editDataDir(frame + 0x20);
         Pointer<char> editDataDir2(frame + 0x60);
-        Pointer<uint8_t> bytes(frame + 0xa0);
+        Pointer<uint8_t> text(frame + 0xa0);
         Pointer<FileSize> fileSize(frame + 0xbc);
         World &w = world();
         edScriptBuffer().used = 0;
         w.edEventData = edScriptBuffer().base + (edScriptBuffer().used << 4);
-        sprintf(bytes, "_%d.mes", w.languageCode);
+        sprintf(text, "_%d.mes", w.languageCode);
         GetEditDataDir(editDataDir);
         GetEditDataDir(editDataDir2);
         strcat(editDataDir, "event.stb");
         strcat(editDataDir2, EditMapName);
-        strcat(editDataDir2, bytes);
+        strcat(editDataDir2, text);
         if (LoadFile2(editDataDir, w.edEventData, fileSize, 0))
         {
             CDataAlloc2_1_Alloc(EdScriptBuffer, (fileSize->size >> 4) + 1);

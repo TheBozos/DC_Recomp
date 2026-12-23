@@ -44,8 +44,8 @@ namespace dc::game
         Frame<0xfac0> frame;
         Pointer<int> value(frame + 0x3c);
         Pointer<uint8_t> bytes(frame + 0x40);
-        Pointer<uint8_t> bytes2(frame + 0xfa40);
-        Pointer<char> text(frame + 0xfa80);
+        Pointer<uint8_t> text(frame + 0xfa40);
+        Pointer<char> text2(frame + 0xfa80);
         World &w = world();
         w.loadingEnd = 1;
         if (w.nowLoadingOff)
@@ -61,7 +61,7 @@ namespace dc::game
             tim2Header += 64 - i;
         w.nowLoadingWord = 0;
         i = 0x254030; // the loading picture, an IMG file in the program
-        int i2 = bytes2.address;
+        int i2 = text.address;
         int i3 = 4;
         uint32_t n = 0x154040;
         for (;;)
@@ -78,32 +78,32 @@ namespace dc::game
                 if (n == 0x154094)
                     break;
                 if (w.languageCode > 0)
-                    sprintf(bytes2, "img_%d", w.languageCode);
+                    sprintf(text, "img_%d", w.languageCode);
                 i = 0x254070;
-                i2 = text.address;
+                i2 = text2.address;
                 i3 = 4;
                 n = 0x154094;
             }
         }
         if (scene < 5)
-            sprintf(text, "%s/mt0%d.tm2", bytes2, scene + 1);
+            sprintf(text2, "%s/mt0%d.tm2", text, scene + 1);
         else if (scene < 100)
-            sprintf(text, "%s/mt%d.tm2", bytes2, scene);
+            sprintf(text2, "%s/mt%d.tm2", text, scene);
         else
-            sprintf(text, "%s/mt%d.tm2", bytes2, scene - 99);
+            sprintf(text2, "%s/mt%d.tm2", text, scene - 99);
         if (scene == 801)
         {
-            sprintf(text, "%s/title.img", bytes2);
-            if (!LoadFile2(text, tim2Header, value, 0))
+            sprintf(text2, "%s/title.img", text);
+            if (!LoadFile2(text2, tim2Header, value, 0))
                 return;
             LoadTexture4("SCElogo", tim2Header, nl_tex, 6720, 10000);
             LoadTexture4("L5logo", tim2Header, nl_tex2, 8000, 10100);
         }
         else
         {
-            if (!text[0])
+            if (!text2[0])
                 return;
-            if (!LoadFile2(text, tim2Header, value, 0))
+            if (!LoadFile2(text2, tim2Header, value, 0))
                 return;
             LoadTexture3(tim2Header, nl_tex, 6720, 8000);
         }
@@ -178,14 +178,14 @@ namespace dc::game
     DC_FUNCTION(0x154c70, "SyncChara__10CActionSeqFP10CCharacter", void, CActionSeq_SyncChara, (Pointer<CActionSeq> self, Pointer<CCharacter> chara2))
     {
         Frame<0x50> frame;
-        Pointer<FVector> out(frame + 0x30);
+        Pointer<FVector> position(frame + 0x30);
         Pointer<FVector> rot(frame + 0x40);
         self->chara = chara2;
         if (!chara2)
             return;
-        chara2->vtable->getPositionPtr(chara2, out);
+        chara2->vtable->getPositionPtr(chara2, position);
         chara2->vtable->getRotationPtr(chara2, rot);
-        CActionSeq_SetPos(self, out);
+        CActionSeq_SetPos(self, position);
         CActionSeq_SetRot(self, rot);
     }
 

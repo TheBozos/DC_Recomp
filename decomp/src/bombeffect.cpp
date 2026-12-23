@@ -74,7 +74,7 @@ namespace dc::game
         Pointer<IntVector> intVector2(frame + 0xe0);
         Pointer<IntVector> intVector3(frame + 0xf0);
         Pointer<IntVector> intVector4(frame + 0x100);
-        Pointer<IntRect> intRect(frame + 0x110);
+        Pointer<IntRect> source(frame + 0x110);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x120);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x128);
         Pointer<uint8_t> gsZbufReg(frame + 0x128);
@@ -112,9 +112,9 @@ namespace dc::game
                     intVector3.as<IntVector4>()->w = intVector.as<IntVector4>()->w;
                     *intVector4 = {intVector->x, intVector2->y, intVector2->z};
                     intVector4.as<IntVector4>()->w = intVector2.as<IntVector4>()->w;
-                    *intRect = {x, y, 64, 64};
+                    *source = {x, y, 64, 64};
                     Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "bomb_ex", -1);
-                    set3DSprite2(0, texture, intRect, intVector, intVector3, intVector4, intVector2, fptoui(self->puffAlpha[i]));
+                    set3DSprite2(0, texture, source, intVector, intVector3, intVector4, intVector2, fptoui(self->puffAlpha[i]));
                 }
             }
         }
@@ -223,7 +223,7 @@ namespace dc::game
         Pointer<int> intVector4(frame + 0xa0);
         Pointer<FVector> pos(frame + 0xb0);
         Pointer<FVector> direction(frame + 0xc0);
-        Pointer<IntRect> intRect(frame + 0xd0);
+        Pointer<IntRect> source(frame + 0xd0);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0xe0);
         Pointer<GsZbufFields> gsZbufFields(frame + 0xe8);
         Pointer<uint8_t> gsZbufReg(frame + 0xe8);
@@ -265,9 +265,9 @@ namespace dc::game
         gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         MGSetGsZBUF(gsZbufReg);
-        *intRect = {128, 0, 64, 64};
+        *source = {128, 0, 64, 64};
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "bomb_ex", -1);
-        set3DSprite2(0, texture, intRect, intVector, intVector2, intVector3, intVector4, fptoui(self->alpha));
+        set3DSprite2(0, texture, source, intVector, intVector2, intVector3, intVector4, fptoui(self->alpha));
         MGSetGsALPHA(0);
         MGSetGsZBUF(0);
     }

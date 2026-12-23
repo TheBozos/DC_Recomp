@@ -535,7 +535,7 @@ namespace dc::game
         Pointer<FVector> rotation(frame + 0xc0);
         Pointer<FVector> pos(frame + 0xd0);
         Pointer<FVector> ref(frame + 0xe0);
-        Pointer<uint8_t> bytes(frame + 0x110);
+        Pointer<uint8_t> text(frame + 0x110);
         World &w = world();
         if (w.debugStatus.page != 1)
         {
@@ -659,8 +659,8 @@ namespace dc::game
                     }
                     else
                     {
-                        sprintf(bytes, "%d", w.debugStatus.setting24 + 1);
-                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], bytes);
+                        sprintf(text, "%d", w.debugStatus.setting24 + 1);
+                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], text);
                         dbgMsg().textLen += sprintf2;
                     }
                     break;

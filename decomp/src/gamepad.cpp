@@ -888,8 +888,8 @@ namespace dc::game
     DC_FUNCTION(0x12c800, "StoreImage__Fv", void, StoreImage, ())
     {
         Frame<0x140> frame;
-        Pointer<uint8_t> bytes(frame + 0x40);
-        Pointer<uint8_t> bytes2(frame + 0xc0);
+        Pointer<uint8_t> text(frame + 0x40);
+        Pointer<uint8_t> bytes(frame + 0xc0);
         if (!*init_4)
         {
             *image_num = 0;
@@ -905,22 +905,22 @@ namespace dc::game
         int sceOpen2 = 0;
         if (i)
         {
-            strcpy(bytes2, "host0:y:/ps2/capture/");
+            strcpy(bytes, "host0:y:/ps2/capture/");
             n2 = *image_num;
             *image_num = n2 + 1;
-            sprintf(bytes, "%si%5d.tga", bytes2, n2);
-            bytes2 = bytes.as<uint8_t>();
+            sprintf(text, "%si%5d.tga", bytes, n2);
+            bytes = text.as<uint8_t>();
             for (;;)
             {
-                n2 = int8_t(*bytes2);
+                n2 = int8_t(*bytes);
                 if (!n2)
                     break;
                 loopTurned();
                 if (int8_t(n2) == 32)
-                    *bytes2 = 48;
-                bytes2++;
+                    *bytes = 48;
+                bytes++;
             }
-            sceOpen2 = sceOpen(bytes, 1538);
+            sceOpen2 = sceOpen(text, 1538);
         }
         sceGsSetHalfOffset(AddressOf(g_mgDBuff, drawEnv0), 2048, 2048, 0);
         sceGsSetHalfOffset(AddressOf(g_mgDBuff, drawEnv1), 2048, 2048, 0);
@@ -928,8 +928,8 @@ namespace dc::game
         sceGsSwapDBuff(g_mgDBuff, *DBuffID);
         FlushCache();
         sceGsSyncPath(0);
-        bytes = Pointer<uint8_t>(*DmaCH1);
-        *bytes = (*bytes & -65) | 64;
+        text = Pointer<uint8_t>(*DmaCH1);
+        *text = (*text & -65) | 64;
         sceDmaSend(*DmaCH1, *(vifpacket + (n * 32 + 4)).as<uint32_t>());
         sceGsSyncPath(0);
         sceGsSetDefStoreImage(gs_simage, int16_t(!*DBuffID * 7 * 320), 10, 0, 0, 0, 640, 224);
@@ -950,8 +950,8 @@ namespace dc::game
         sceGsSwapDBuff(g_mgDBuff, *DBuffID);
         FlushCache();
         sceGsSyncPath(0);
-        bytes = Pointer<uint8_t>(*DmaCH1);
-        *bytes = (*bytes & -65) | 64;
+        text = Pointer<uint8_t>(*DmaCH1);
+        *text = (*text & -65) | 64;
         sceDmaSend(*DmaCH1, *(vifpacket + (n * 32 + 4)).as<uint32_t>());
         sceGsSyncPath(0);
         sceGsSetDefStoreImage(gs_simage, int16_t(!*DBuffID * 7 * 320), 10, 0, 0, 0, 640, 224);

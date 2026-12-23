@@ -33,15 +33,15 @@ namespace dc::game
         Frame<0xb0> frame;
         Pointer<FVector> r(frame + 0x50);
         Pointer<FVector> vector(frame + 0x60);
-        Pointer<FVector> out(frame + 0x70);
-        Pointer<FVector> out2(frame + 0x80);
-        Pointer<FVector> out3(frame + 0x90);
-        Pointer<FVector> out4(frame + 0xa0);
-        CFrame_GetWorldPosition(AddressOf(self, frame), out, AddressOf(self, corners));
-        CFrame_GetWorldPosition(AddressOf(self, frame), out2, AddressOf(self, corners[1]));
-        CFrame_GetWorldPosition(AddressOf(self, frame), out3, AddressOf(self, corners[2]));
-        CFrame_GetWorldPosition(AddressOf(self, frame), out4, AddressOf(self, corners[3]));
-        VectorMaxMin3(r, vector, out, out2, out3, out4);
+        Pointer<FVector> worldPos(frame + 0x70);
+        Pointer<FVector> worldPos2(frame + 0x80);
+        Pointer<FVector> worldPos3(frame + 0x90);
+        Pointer<FVector> out(frame + 0xa0);
+        CFrame_GetWorldPosition(AddressOf(self, frame), worldPos, AddressOf(self, corners));
+        CFrame_GetWorldPosition(AddressOf(self, frame), worldPos2, AddressOf(self, corners[1]));
+        CFrame_GetWorldPosition(AddressOf(self, frame), worldPos3, AddressOf(self, corners[2]));
+        CFrame_GetWorldPosition(AddressOf(self, frame), out, AddressOf(self, corners[3]));
+        VectorMaxMin3(r, vector, worldPos, worldPos2, worldPos3, out);
         return MGClipBox(r);
     }
 

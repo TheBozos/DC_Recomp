@@ -335,7 +335,7 @@ namespace dc::game
         Pointer<uint32_t> values3(frame + 0xd0);
         Pointer<FVector> vector(frame + 0xe0);
         Pointer<FMatrix> lWMatrix(frame + 0xf0);
-        Pointer<FMatrix> matrix(frame + 0x130);
+        Pointer<FMatrix> product(frame + 0x130);
         Pointer<FVector> vector2(frame + 0x20170);
         Float f;
         if (self->red >= 0)
@@ -373,7 +373,7 @@ namespace dc::game
         copyBytes(values2, 0x2668c0, 80);
         self->visual.vuData = visualVuData;
         CFrame_GetLWMatrix(AddressOf(self, frame), lWMatrix);
-        sceVu0MulMatrix(matrix, a2 + 208, lWMatrix);
+        sceVu0MulMatrix(product, a2 + 208, lWMatrix);
         for (int i = 0; turn(i < 3); i++)
         {
             f = AddressOf(self, corners[0]).as<Float>()[i];
@@ -384,7 +384,7 @@ namespace dc::game
         values3[3] = 0;
         vector->y = 0.0f;
         values3[1] = 0;
-        pretest(matrix, vector);
+        pretest(product, vector);
         int flag = 0;
         vector2->w = 1.0f;
         int rows = 0;

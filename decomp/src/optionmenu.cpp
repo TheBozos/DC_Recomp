@@ -32,8 +32,8 @@ namespace dc::game
         Frame<0x1d0> frame;
         Pointer<OptionMenuDrawFrame> optionMenuDrawFrame(frame + 0x0);
         Pointer<uint32_t> values(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0x110);
-        Pointer<IntRect> intRect2(frame + 0x120);
+        Pointer<IntRect> dest(frame + 0x110);
+        Pointer<IntRect> source(frame + 0x120);
         World &w = world();
         values[43] = y;
         values[42] = helpX;
@@ -44,22 +44,22 @@ namespace dc::game
         int i = values[43];
         for (int rowKind = 0; turn(rowKind < 12); rowKind++)
         {
-            *intRect = {0, 0, 210, 24};
-            *intRect2 = {0, 0, 210, 24};
+            *dest = {0, 0, 210, 24};
+            *source = {0, 0, 210, 24};
             int rowName = optionMenuDrawFrame->rowNames[rowKind];
             if (rowName < 7)
             {
-                intRect2->x = 0;
-                intRect2->y = rowName * 24;
+                source->x = 0;
+                source->y = rowName * 24;
             }
             else
             {
-                intRect2->x = intRect2->w;
-                intRect2->y = (rowName - 7) * 24;
+                source->x = source->w;
+                source->y = (rowName - 7) * 24;
             }
-            intRect->x = x2;
-            intRect->y = i + 1;
-            DrawMenu2DSprite(w.optionTexture, intRect, intRect2, alpha);
+            dest->x = x2;
+            dest->y = i + 1;
+            DrawMenu2DSprite(w.optionTexture, dest, source, alpha);
             int rowKinds = optionMenuDrawFrame->rowKinds[rowKind];
             if (rowKinds != 3)
             {
@@ -276,8 +276,8 @@ namespace dc::game
     {
         Frame<0x1b0> frame;
         Pointer<uint32_t> values(frame + 0xb0);
-        Pointer<IntRect> intRect(frame + 0xc0);
-        Pointer<IntRect> intRect2(frame + 0x150);
+        Pointer<IntRect> source(frame + 0xc0);
+        Pointer<IntRect> dest(frame + 0x150);
         Pointer<Float> out(frame + 0x198);
         Pointer<Float> out2(frame + 0x19c);
         Pointer<Float> out3(frame + 0x1a0);
@@ -394,11 +394,11 @@ namespace dc::game
             Float x4 = g_OptionMenu->cursorX + f;
             f = 5.0f * sinf(0.116355285f * Float(world().optionSpin));
             Float y4 = g_OptionMenu->cursorY + f;
-            *intRect = {210, 248, 32, 32};
-            *intRect2 = {fptosi(5.0f + x4), fptosi(3.0f + y4), 32, 32};
+            *source = {210, 248, 32, 32};
+            *dest = {fptosi(5.0f + x4), fptosi(3.0f + y4), 32, 32};
             // Its shadow, black at alpha * 100 / 128.
-            DrawMenu2DSprite2(world().optionTexture, intRect2, intRect, 0, 0, 0, (alpha * 5 * 20) >> 7);
-            DrawMenu2DSprite(world().optionTexture, Rect(fptosi(x4), fptosi(y4), 32, 32), intRect, alpha);
+            DrawMenu2DSprite2(world().optionTexture, dest, source, 0, 0, 0, (alpha * 5 * 20) >> 7);
+            DrawMenu2DSprite(world().optionTexture, Rect(fptosi(x4), fptosi(y4), 32, 32), source, alpha);
             world().optionSpin++;
             int optionSpin = world().optionSpin;
             if (optionSpin >= 0x107ac1 || optionSpin < 0)

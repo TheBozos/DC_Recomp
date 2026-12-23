@@ -82,12 +82,12 @@ namespace dc::game
         Frame<0xb0> frame;
         Pointer<IntRect> intRect(frame + 0x20);
         Pointer<IntRect> intRect2(frame + 0x30);
-        Pointer<IntRect> intRect3(frame + 0x40);
-        Pointer<IntRect> intRect4(frame + 0x50);
-        Pointer<IntRect> intRect5(frame + 0x60);
-        Pointer<IntRect> intRect6(frame + 0x70);
-        Pointer<IntRect> intRect7(frame + 0x80);
-        Pointer<IntRect> intRect8(frame + 0x90);
+        Pointer<IntRect> dest(frame + 0x40);
+        Pointer<IntRect> source(frame + 0x50);
+        Pointer<IntRect> dest2(frame + 0x60);
+        Pointer<IntRect> source2(frame + 0x70);
+        Pointer<IntRect> dest3(frame + 0x80);
+        Pointer<IntRect> source3(frame + 0x90);
         Pointer<FVector> vector(frame + 0xa0);
         World &w = world();
         CTextureManager_ReloadTexture(TexManager, 0, 1);
@@ -97,19 +97,19 @@ namespace dc::game
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "bg01", -1);
         set2DSprite5(vif1Packet, texture, intRect, intRect2, 384, 384, w.titleSpin);
         w.titleSpin -= 0.0005f;
-        *intRect4 = {0, 0, 288, 160};
-        *intRect3 = {0, 80, 288, 160};
+        *source = {0, 0, 288, 160};
+        *dest = {0, 80, 288, 160};
         vif1Packet = GetVif1Packet();
-        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, "dc01", -1), intRect3, intRect4, 128);
-        *intRect6 = {288, 49, 352, 160};
-        *intRect5 = {288, 129, 352, 160};
+        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, "dc01", -1), dest, source, 128);
+        *source2 = {288, 49, 352, 160};
+        *dest2 = {288, 129, 352, 160};
         vif1Packet = GetVif1Packet();
-        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, "dc01", -1), intRect5, intRect6, 128);
-        *intRect8 = {0, 208, 640, 48};
-        *intRect7 = {0, 366, 640, 48};
+        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, "dc01", -1), dest2, source2, 128);
+        *source3 = {0, 208, 640, 48};
+        *dest3 = {0, 366, 640, 48};
         vif1Packet = GetVif1Packet();
         texture = CTextureManager_GetTexture2(TexManager, "dc01", -1);
-        set2DSprite3(vif1Packet, texture, intRect7, intRect8, uint8_t(w.titleStartAlpha));
+        set2DSprite3(vif1Packet, texture, dest3, source3, uint8_t(w.titleStartAlpha));
         w.titleStartWait++;
         if (w.titleStartWait >= 60)
         {
@@ -135,11 +135,11 @@ namespace dc::game
         Frame<0x190> frame;
         Pointer<FVector> pos(frame + 0x20);
         Pointer<FMatrix> cameraMatrix(frame + 0x30);
-        Pointer<FMatrix> matrix(frame + 0x70);
-        Pointer<FMatrix> matrix2(frame + 0xb0);
+        Pointer<FMatrix> viewMatrix(frame + 0x70);
+        Pointer<FMatrix> matrix(frame + 0xb0);
         Pointer<CTexture> texture(frame + 0xf0);
-        Pointer<IntRect> intRect(frame + 0x140);
-        Pointer<IntRect> intRect2(frame + 0x150);
+        Pointer<IntRect> dest(frame + 0x140);
+        Pointer<IntRect> source(frame + 0x150);
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0x188);
         World &w = world();
         static constexpr int kDraws[] = {0x1dcbd90, 0x1dccd20, 0x1dcdae0, 0x1dce480, 0x1dcebe0, 0x1dcf4a0,
@@ -150,9 +150,9 @@ namespace dc::game
         SndSetCamera(MainCamera_4);
         CCamera_GetCameraMatrix(MainCamera_4, cameraMatrix);
         CCameraFollow_Step(MainCamera_4, 1);
-        sceVu0UnitMatrix(matrix2);
-        sceVu0MulMatrix(matrix, matrix2, cameraMatrix);
-        MGSetViewMatrix2(matrix, pos);
+        sceVu0UnitMatrix(matrix);
+        sceVu0MulMatrix(viewMatrix, matrix, cameraMatrix);
+        MGSetViewMatrix2(viewMatrix, pos);
         int act = titleScript().act;
         if (uint32_t(act) < 10)
         {
@@ -169,11 +169,11 @@ namespace dc::game
             if (w.titleMenuShown)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, 20);
-                *intRect2 = {0, 0, 256, 32};
-                *intRect = {192, 360, 256, 32};
+                *source = {0, 0, 256, 32};
+                *dest = {192, 360, 256, 32};
                 int vif1Packet = GetVif1Packet();
                 Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "start2", -1);
-                set2DSprite3(vif1Packet, texture2, intRect, intRect2, uint8_t(w.titleBlink));
+                set2DSprite3(vif1Packet, texture2, dest, source, uint8_t(w.titleBlink));
                 w.titleBlink = (w.titleBlink + 2) & 127;
             }
             if (CGamePad_Down(GamePad, 240))
@@ -275,7 +275,7 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x60);
         Pointer<FVector> color(frame + 0x70);
         Pointer<FVector> vector2(frame + 0x80);
-        Pointer<FMatrix> matrix2(frame + 0x90);
+        Pointer<FMatrix> rotation(frame + 0x90);
         Pointer<FVector> vector3(frame + 0xd0);
         Pointer<GsAlphaReg> gsAlphaReg(frame + 0xe8);
         World &w = world();
@@ -319,9 +319,9 @@ namespace dc::game
             if (opScript().step == 112)
             {
                 sceVu0CopyVector(vector2, vector);
-                sceVu0UnitMatrix(matrix2);
-                sceVu0RotMatrixY(matrix2, matrix2, w.prizumAngle1);
-                sceVu0MulMatrix(matrix, matrix, matrix2);
+                sceVu0UnitMatrix(rotation);
+                sceVu0RotMatrixY(rotation, rotation, w.prizumAngle1);
+                sceVu0MulMatrix(matrix, matrix, rotation);
                 sceVu0CopyVector(vector, vector2);
                 CFrame_SetTransMatrix(titleEffect().rootFrame, matrix);
                 titleEffect().motionNo = 0;
@@ -332,9 +332,9 @@ namespace dc::game
                 CCharacter_Draw(Effect);
                 CFrame_GetLWMatrix(frame2, matrix);
                 sceVu0CopyVector(vector2, vector);
-                sceVu0UnitMatrix(matrix2);
-                sceVu0RotMatrixY(matrix2, matrix2, w.prizumAngle2);
-                sceVu0MulMatrix(matrix, matrix, matrix2);
+                sceVu0UnitMatrix(rotation);
+                sceVu0RotMatrixY(rotation, rotation, w.prizumAngle2);
+                sceVu0MulMatrix(matrix, matrix, rotation);
                 sceVu0CopyVector(vector, vector2);
                 CFrame_SetTransMatrix(titleEffect().rootFrame, matrix);
                 MGDraw(titleEffect().rootFrame);

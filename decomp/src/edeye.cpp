@@ -77,22 +77,22 @@ namespace dc::game
     DC_FUNCTION(0x169ff0, "EdEyeCamera__FP7CCameraP10CCharacter", void, EdEyeCamera, (Pointer<CCamera> camera2, Pointer<CCharacter> chara2))
     {
         Frame<0xf0> frame;
-        Pointer<FVector> out(frame + 0x50);
+        Pointer<FVector> position(frame + 0x50);
         Pointer<FVector> ref(frame + 0x60);
-        Pointer<FMatrix> matrix(frame + 0x70);
-        Pointer<FMatrix> matrix2(frame + 0xb0);
+        Pointer<FMatrix> rotation(frame + 0x70);
+        Pointer<FMatrix> matrix(frame + 0xb0);
         World &w = world();
         *ref = {0.0f, 0.0f, 10.0f, 0.0f};
-        sceVu0UnitMatrix(matrix2);
-        sceVu0RotMatrixX(matrix, matrix2, w.edEyePitch);
-        sceVu0RotMatrixY(matrix, matrix, w.edEyeYaw);
-        sceVu0ApplyMatrix(ref, matrix, ref);
-        chara2->vtable->getPositionPtr(chara2, out);
-        out->y += 14.0f;
-        ref->x += out->x;
-        ref->y += out->y;
-        ref->z += out->z;
-        CCamera_SetPos(camera2, out);
+        sceVu0UnitMatrix(matrix);
+        sceVu0RotMatrixX(rotation, matrix, w.edEyePitch);
+        sceVu0RotMatrixY(rotation, rotation, w.edEyeYaw);
+        sceVu0ApplyMatrix(ref, rotation, ref);
+        chara2->vtable->getPositionPtr(chara2, position);
+        position->y += 14.0f;
+        ref->x += position->x;
+        ref->y += position->y;
+        ref->z += position->z;
+        CCamera_SetPos(camera2, position);
         CCamera_SetRef(camera2, ref);
     }
 

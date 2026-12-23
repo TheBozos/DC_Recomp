@@ -398,8 +398,8 @@ namespace dc::game
         Frame<0x160> frame;
         Pointer<ScreenRect> screenRect(frame + 0x80);
         Pointer<ScreenRect> screenRect2(frame + 0x90);
-        Pointer<IntRect> intRect(frame + 0xa0);
-        Pointer<IntRect> intRect2(frame + 0xb0);
+        Pointer<IntRect> dest(frame + 0xa0);
+        Pointer<IntRect> source(frame + 0xb0);
         World &w = world();
         setbilinear(0);
         FrameImageDraw(100, 128);
@@ -462,10 +462,10 @@ namespace dc::game
                 }
                 if (w.ccStatus && w.ccStatus->hp[charCount2] <= 0)
                     n = 64;
-                *intRect2 = {x2, y2, 48, 48};
-                *intRect = {fptosi(x), fptosi(y), 48, 48};
+                *source = {x2, y2, 48, 48};
+                *dest = {fptosi(x), fptosi(y), 48, 48};
                 n &= 255;
-                DrawMenu2DSprite2(ccTexture, intRect, intRect2, n, n, n, alpha);
+                DrawMenu2DSprite2(ccTexture, dest, source, n, n, n, alpha);
             }
             step = changeMenu().step;
             if (step != 6 && step != 5 && step != 3 && step != 4)

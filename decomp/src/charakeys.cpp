@@ -23,17 +23,17 @@ namespace dc::game
         Pointer<UngagaKeyPlayFrame> ungagaKeyPlayFrame(frame + 0x0);
         Pointer<FVector> pos(frame + 0x30);
         Pointer<FVector> pos2(frame + 0x40);
-        Pointer<FVector> vector(frame + 0x50);
-        Pointer<FVector> vector2(frame + 0x60);
-        Pointer<FVector> out(frame + 0x70);
-        Pointer<FMatrix> matrix(frame + 0x80);
-        Pointer<FVector> out2(frame + 0xc0);
-        Pointer<FVector> out3(frame + 0xd0);
+        Pointer<FVector> position(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> rotation(frame + 0x70);
+        Pointer<FMatrix> rotation2(frame + 0x80);
+        Pointer<FVector> framePos(frame + 0xc0);
+        Pointer<FVector> out(frame + 0xd0);
         World &w = world();
         Float motionFrame = charaMain().motion.state.time;
         getFramePos(w.dunPlayerChara->rootFrame, "dcol0", pos);
         getFramePos(w.dunPlayerChara->rootFrame, "dcol1", pos2);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
+        sceVu0CopyVector(position, AddressOf(CharaMain, position));
         int attack = w.nowWeaponHave->attack;
         if (StatusErrCheck(8))
             attack = attack << 1;
@@ -41,28 +41,28 @@ namespace dc::game
         {
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 6.0f, 0.0f, 2, 2, 0, 0);
             basic_damage(0, 4);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 1.2f, 0.1f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 1.2f, 0.1f, 2);
             CCollisionData_Set(w.dunCollision, pos2, attack, 1, 6.0f, 0.0f, 2, 2, 0, 0);
             basic_damage(0, 4);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 1.2f, 0.1f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 1.2f, 0.1f, 2);
         }
         if (motionFrame >= Float(686) && motionFrame <= 692.0f)
         {
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 6.0f, 0.0f, 2, 2, 0, 0);
             basic_damage(0, 4);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 1.5f, 0.1f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 1.5f, 0.1f, 2);
             CCollisionData_Set(w.dunCollision, pos2, attack, 1, 6.0f, 0.0f, 2, 2, 0, 0);
             basic_damage(0, 4);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 1.5f, 0.1f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 1.5f, 0.1f, 2);
         }
         if (motionFrame >= 700.0f && motionFrame <= 704.0f)
         {
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 6.0f, 0.0f, 2, 2, 0, 0);
             basic_damage(0, 4);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 2.0f, 0.1f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 2.0f, 0.1f, 2);
             CCollisionData_Set(w.dunCollision, pos2, attack, 1, 6.0f, 0.0f, 2, 2, 0, 0);
             basic_damage(0, 4);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 2.0f, 0.1f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 2.0f, 0.1f, 2);
         }
         Float key = asFloat(ungagaKeyTable().key2);
         copyBytes(AddressOf(ungagaKeyPlayFrame, keys[0]), "%", 8);
@@ -82,11 +82,11 @@ namespace dc::game
         sound_play(Float(675), 675.3f, motionFrame, 420);
         sound_play(Float(687), 687.3f, motionFrame, 421);
         sound_play(700.0f, 700.3f, motionFrame, 421);
-        *vector2 = {0.0f, 0.0f, 1.0f, 1.0f};
-        CFrame_GetRotation(charaMain().rootFrame, out);
-        sceVu0UnitMatrix(matrix);
-        sceVu0RotMatrixY(matrix, matrix, out->y);
-        sceVu0ApplyMatrix(AddressOf(g_BtActStatus, lungeX), matrix, vector2);
+        *vector = {0.0f, 0.0f, 1.0f, 1.0f};
+        CFrame_GetRotation(charaMain().rootFrame, rotation);
+        sceVu0UnitMatrix(rotation2);
+        sceVu0RotMatrixY(rotation2, rotation2, rotation->y);
+        sceVu0ApplyMatrix(AddressOf(g_BtActStatus, lungeX), rotation2, vector);
         if (btActStatus().attackKind == 37)
         {
             if (!CGamePad_On(GamePad, w.dunActionButton))
@@ -228,12 +228,12 @@ namespace dc::game
             {
                 SndSeSeqPlayStop(402, 30, 1);
                 w.ungagaState = 0;
-                getFramePos(charaMain().rootFrame, "weapon", out2);
-                getCharacterVector(out3, 0.0f);
-                out3->x += out2->x;
-                out3->y += out2->y;
-                out3->z += out2->z;
-                CSHOT_EFFECT_Set(w.dunShotEffect, out2, out3, 4, 2, 0, 0, -1);
+                getFramePos(charaMain().rootFrame, "weapon", framePos);
+                getCharacterVector(out, 0.0f);
+                out->x += framePos->x;
+                out->y += framePos->y;
+                out->z += framePos->z;
+                CSHOT_EFFECT_Set(w.dunShotEffect, framePos, out, 4, 2, 0, 0, -1);
                 CSHOT_EFFECT_SetVsMonster(w.dunShotEffect, AddressOf(w.nowWeaponHave, vsValues[0]));
                 CSHOT_EFFECT_SetWepStatus(w.dunShotEffect, w.nowWeaponHave->statusFlags);
                 int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
@@ -320,65 +320,65 @@ namespace dc::game
         Frame<0x110> frame;
         Pointer<ToanKeyPlayFrame> toanKeyPlayFrame(frame + 0x0);
         Pointer<FVector> pos(frame + 0x40);
-        Pointer<FVector> vector(frame + 0x50);
-        Pointer<FVector> vector2(frame + 0x70);
-        Pointer<FVector> out(frame + 0x80);
-        Pointer<FMatrix> matrix(frame + 0x90);
-        Pointer<FVector> out2(frame + 0xd0);
-        Pointer<FVector> out3(frame + 0xe0);
-        Pointer<FVector> vector3(frame + 0xf0);
-        Pointer<FVector> vector4(frame + 0x100);
+        Pointer<FVector> position(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> rotation(frame + 0x80);
+        Pointer<FMatrix> rotation2(frame + 0x90);
+        Pointer<FVector> position2(frame + 0xd0);
+        Pointer<FVector> out(frame + 0xe0);
+        Pointer<FVector> vector2(frame + 0xf0);
+        Pointer<FVector> vector3(frame + 0x100);
         World &w = world();
         Float motionFrame = charaMain().motion.state.time;
         int attack = w.nowWeaponHave->attack;
         if (StatusErrCheck(8))
             attack = attack << 1;
         getFramePos(w.dunPlayerChara->rootFrame, "dcol1", pos);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
+        sceVu0CopyVector(position, AddressOf(CharaMain, position));
         if (motionFrame >= Float(825) && motionFrame <= 828.0f)
         {
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 2.8f, 0.0f, 2, 2, 0, 0);
             basic_damage(0, 0);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 1.2f, 0.2f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 1.2f, 0.2f, 2);
         }
         if (motionFrame >= Float(833) && motionFrame <= Float(835))
         {
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 5.3f, 0.0f, 2, 2, 0, 0);
             basic_damage(0, 0);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 1.2f, 0.2f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 1.2f, 0.2f, 2);
         }
         if (motionFrame >= Float(842) && motionFrame <= 844.0f)
         {
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 6.2f, 0.0f, 2, 2, 0, 0);
             basic_damage(0, 0);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 1.5f, 0.3f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 1.5f, 0.3f, 2);
         }
         if (motionFrame >= Float(851) && motionFrame <= Float(854))
         {
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 6.2f, 0.0f, 2, 2, 0, 0);
             basic_damage(0, 0);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 2.0f, 0.4f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 2.0f, 0.4f, 2);
         }
         if (motionFrame >= Float(862) && motionFrame <= Float(866))
         {
             attack = fptosi(Float(attack) * 1.8f);
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 6.2f, 0.0f, 2, 2, 0, 0);
             basic_damage(0, 0);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 3.0f, 0.3f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 3.0f, 0.3f, 2);
         }
         if (motionFrame >= 193.0f && motionFrame <= 196.0f)
         {
             attack = int(Double(attack) * 1.5);
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 6.0f, 0.0f, 2, 2, 0, 0);
             basic_damage(2, 0);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 3.0f, 0.3f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 3.0f, 0.3f, 2);
         }
         if (motionFrame >= 720.0f && motionFrame <= Float(722))
         {
             attack = int(Double(attack) * 1.5);
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 12.0f, 0.0f, 2, 2, 0, 0);
             basic_damage(3, 0);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 3.0f, 0.3f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position, 3.0f, 0.3f, 2);
         }
         copyBytes(AddressOf(toanKeyPlayFrame, keys[0]), 0x2965c0 /* "%" */, 16);
         for (int key = 0; turn(key < 4); key++)
@@ -399,11 +399,11 @@ namespace dc::game
         sound_play(Float(842), 842.3f, motionFrame, 421);
         sound_play(852.0f, 852.3f, motionFrame, 420);
         sound_play(864.0f, 864.3f, motionFrame, 422);
-        *vector2 = {0.0f, 0.0f, 1.0f, 1.0f};
-        CFrame_GetRotation(charaMain().rootFrame, out);
-        sceVu0UnitMatrix(matrix);
-        sceVu0RotMatrixY(matrix, matrix, out->y);
-        sceVu0ApplyMatrix(AddressOf(g_BtActStatus, lungeX), matrix, vector2);
+        *vector = {0.0f, 0.0f, 1.0f, 1.0f};
+        CFrame_GetRotation(charaMain().rootFrame, rotation);
+        sceVu0UnitMatrix(rotation2);
+        sceVu0RotMatrixY(rotation2, rotation2, rotation->y);
+        sceVu0ApplyMatrix(AddressOf(g_BtActStatus, lungeX), rotation2, vector);
         if (btActStatus().attackKind == 36)
         {
             if (motionFrame >= 820.0f && motionFrame <= 820.5f)
@@ -645,9 +645,9 @@ namespace dc::game
                     }
                     if (flag)
                     {
-                        *out3 = {0.0001f, 0.9998f, 0.0001f, 1.0f};
-                        sceVu0CopyVector(out2, AddressOf(CharaMain, position));
-                        CSHOT_EFFECT_Set(w.dunShotEffect, out2, out3, 0, -1, 0, 0, -1);
+                        *out = {0.0001f, 0.9998f, 0.0001f, 1.0f};
+                        sceVu0CopyVector(position2, AddressOf(CharaMain, position));
+                        CSHOT_EFFECT_Set(w.dunShotEffect, position2, out, 0, -1, 0, 0, -1);
                         CSHOT_EFFECT_SetVsMonster(w.dunShotEffect, AddressOf(w.nowWeaponHave, vsValues[0]));
                         CSHOT_EFFECT_SetWepStatus(w.dunShotEffect, w.nowWeaponHave->statusFlags);
                         int damages = fptosi(1.5f * Float(attack));
@@ -693,14 +693,14 @@ namespace dc::game
             btActStatus().padOn = 0;
             if (motionFrame >= 187.0f && motionFrame < 188.0f)
             {
-                sceVu0CopyVector(vector3, AddressOf(CharaMain, position));
-                getCharacterVector(vector4, 0.0f);
-                sceVu0ScaleVectorXYZ(vector4, vector4, 16.0f);
-                vector4->x += vector3->x;
-                vector4->y = vector3->y;
-                vector4->z += vector3->z;
+                sceVu0CopyVector(vector2, AddressOf(CharaMain, position));
+                getCharacterVector(vector3, 0.0f);
+                sceVu0ScaleVectorXYZ(vector3, vector3, 16.0f);
+                vector3->x += vector2->x;
+                vector3->y = vector2->y;
+                vector3->z += vector2->z;
                 btActStatus().jumping = 1;
-                ParabolicInitialVector(AddressOf(g_BtActStatus, jumpVelX), vector3, vector4, 0.1f, 40.0f);
+                ParabolicInitialVector(AddressOf(g_BtActStatus, jumpVelX), vector2, vector3, 0.1f, 40.0f);
                 btActStatus().jumpVelZ = 0.0f;
                 btActStatus().jumpVelX = 0.0f;
             }
@@ -837,30 +837,30 @@ namespace dc::game
     {
         Frame<0xe0> frame;
         Pointer<FVector> out(frame + 0x40);
-        Pointer<FVector> out2(frame + 0x50);
-        Pointer<FVector> vector(frame + 0x60);
-        Pointer<FVector> vector2(frame + 0x70);
-        Pointer<FVector> out3(frame + 0x80);
-        Pointer<FMatrix> matrix(frame + 0x90);
-        Pointer<FVector> rotation(frame + 0xd0);
+        Pointer<FVector> position(frame + 0x50);
+        Pointer<FVector> position2(frame + 0x60);
+        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> rotation(frame + 0x80);
+        Pointer<FMatrix> rotation2(frame + 0x90);
+        Pointer<FVector> rotation3(frame + 0xd0);
         World &w = world();
         Float motionFrame = charaMain().motion.state.time;
         int attack = w.nowWeaponHave->attack;
         if (StatusErrCheck(8))
             attack = attack << 1;
         *out = {0.001f, 1.0f, 0.001f, 1.0f};
-        getFramePos(w.dunPlayerChara->rootFrame, "dcol0", out2);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
+        getFramePos(w.dunPlayerChara->rootFrame, "dcol0", position);
+        sceVu0CopyVector(position2, AddressOf(CharaMain, position));
         if (motionFrame >= 99.0f && motionFrame <= 102.0f)
         {
-            CCollisionData_Set(w.dunCollision, out2, attack, 1, 5.0f, 0.0f, 2, 2, 0, 0);
+            CCollisionData_Set(w.dunCollision, position, attack, 1, 5.0f, 0.0f, 2, 2, 0, 0);
             basic_damage(0, 2);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 2.5f, 0.1f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position2, 2.5f, 0.1f, 2);
         }
         if (motionFrame >= 462.0f && motionFrame <= 482.0f)
         {
             attack = int(Double(attack) * 1.5);
-            CCollisionData_Set(w.dunCollision, out2, attack, 1, 5.0f, 0.0f, 2, 2, 0, 0);
+            CCollisionData_Set(w.dunCollision, position, attack, 1, 5.0f, 0.0f, 2, 2, 0, 0);
             w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
             w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
             Pointer<CCollisionData> dunCollision = w.dunCollision;
@@ -872,7 +872,7 @@ namespace dc::game
         }
         if (motionFrame >= 482.0f && motionFrame < 482.4f)
         {
-            CSHOT_EFFECT_Set(w.dunShotEffect, out2, out, 2, -1, 0, 0, -1);
+            CSHOT_EFFECT_Set(w.dunShotEffect, position, out, 2, -1, 0, 0, -1);
             CSHOT_EFFECT_SetWepStatus(w.dunShotEffect, w.nowWeaponHave->statusFlags);
             CSHOT_EFFECT_SetVsMonster(w.dunShotEffect, AddressOf(w.nowWeaponHave, vsValues[0]));
             int damages = fptosi(1.2f * Float(attack));
@@ -880,7 +880,7 @@ namespace dc::game
             CSHOT_EFFECT_SetWait(w.dunShotEffect, 45);
             int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
             CSHOT_EFFECT_SetAttribute(w.dunShotEffect, weaponElementAttr);
-            CCollisionData_SetKickBack(w.dunCollision, vector, 2.5f, 0.1f, 2);
+            CCollisionData_SetKickBack(w.dunCollision, position2, 2.5f, 0.1f, 2);
             btActStatus().shakeAmount = 8.0f;
             btActStatus().shakeDecay = 0.1f;
             btActStatus().shakeFrames = 30;
@@ -901,11 +901,11 @@ namespace dc::game
             SndSePlay(402, -1, 0);
         if (motionFrame >= Float(481) && motionFrame < 481.4f)
             SndSePlay(403, -1, 0);
-        *vector2 = {0.0f, 0.0f, 1.0f, 1.0f};
-        CFrame_GetRotation(charaMain().rootFrame, out3);
-        sceVu0UnitMatrix(matrix);
-        sceVu0RotMatrixY(matrix, matrix, out3->y);
-        sceVu0ApplyMatrix(AddressOf(g_BtActStatus, lungeX), matrix, vector2);
+        *vector = {0.0f, 0.0f, 1.0f, 1.0f};
+        CFrame_GetRotation(charaMain().rootFrame, rotation);
+        sceVu0UnitMatrix(rotation2);
+        sceVu0RotMatrixY(rotation2, rotation2, rotation->y);
+        sceVu0ApplyMatrix(AddressOf(g_BtActStatus, lungeX), rotation2, vector);
         if (btActStatus().attackKind == 36)
         {
             if (motionFrame >= 94.5f && motionFrame <= 95.0f)
@@ -963,8 +963,8 @@ namespace dc::game
                     btActStatus().comboWindow = 0;
                     btActStatus().comboQueued = 0;
                     btActStatus().sinceAttack = 0;
-                    CObject_GetRotation2(CharaMain, rotation);
-                    btActStatus().attackFacing = rotation->y;
+                    CObject_GetRotation2(CharaMain, rotation3);
+                    btActStatus().attackFacing = rotation3->y;
                     btActStatus().attackKind = 36;
                 }
                 else

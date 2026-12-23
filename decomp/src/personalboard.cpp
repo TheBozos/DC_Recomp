@@ -33,10 +33,10 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0xe0);
         Pointer<uint8_t> bytes2(frame + 0x100);
         Pointer<uint8_t> bytes3(frame + 0x120);
-        Pointer<IntRect> intRect(frame + 0x140);
-        Pointer<IntRect> intRect2(frame + 0x150);
-        Pointer<IntRect> intRect3(frame + 0x1c0);
-        Pointer<IntRect> intRect4(frame + 0x1d0);
+        Pointer<IntRect> dest(frame + 0x140);
+        Pointer<IntRect> source(frame + 0x150);
+        Pointer<IntRect> dest2(frame + 0x1c0);
+        Pointer<IntRect> source2(frame + 0x1d0);
         int shade = 128;
         int page = world().pbBoard->page;
         if (page != 2)
@@ -53,11 +53,11 @@ namespace dc::game
                 {
                     if (chosen != i)
                     {
-                        *intRect2 = {256, i * 48, 256, 48};
-                        *intRect = {x, y - 46, 256, 47};
+                        *source = {256, i * 48, 256, 48};
+                        *dest = {x, y - 46, 256, 47};
                         int vif1Packet = GetVif1Packet();
                         int cellValue = uint8_t(shade);
-                        set2DSprite6(vif1Packet, tex, intRect, intRect2, cellValue, cellValue, cellValue, alpha & 255);
+                        set2DSprite6(vif1Packet, tex, dest, source, cellValue, cellValue, cellValue, alpha & 255);
                     }
                 }
                 DrawMenu2DSprite(tex, Rect(x, y - 46, 256, 47), Rect(256, chosen * 48, 256, 48), alpha);
@@ -121,11 +121,11 @@ namespace dc::game
             int i2 = n3 & 1;
             if (n3 < 0 && i2)
                 i2 -= 2;
-            *intRect4 = {i2 * 96, (n3 >> 1) * 48, 96, 48};
-            *intRect3 = {tagX, n2 + 2, 96, 47};
+            *source2 = {i2 * 96, (n3 >> 1) * 48, 96, 48};
+            *dest2 = {tagX, n2 + 2, 96, 47};
             int vif1Packet = GetVif1Packet();
             int cellValue = uint8_t(shade);
-            set2DSprite6(vif1Packet, world().atoraVilTag, intRect3, intRect4, cellValue, cellValue, cellValue, alpha & 255);
+            set2DSprite6(vif1Packet, world().atoraVilTag, dest2, source2, cellValue, cellValue, cellValue, alpha & 255);
             if (last)
                 break;
             drawn++;
@@ -809,28 +809,28 @@ namespace dc::game
     DC_FUNCTION(0x231060, "CommonTrushDraw__Fiii", void, CommonTrushDraw, (int x, int a1, int a2))
     {
         Frame<0x50> frame;
-        Pointer<IntRect> intRect(frame + 0x30);
-        Pointer<IntRect> intRect2(frame + 0x40);
+        Pointer<IntRect> source(frame + 0x30);
+        Pointer<IntRect> dest(frame + 0x40);
         World &w = world();
         Pointer<PersonalBoard> pbBoard = w.pbBoard;
-        *intRect = {400, 144, 48, 48};
-        *intRect2 = {x, a1 + 1, 48, 47};
+        *source = {400, 144, 48, 48};
+        *dest = {x, a1 + 1, 48, 47};
         if (pbBoard->half1C != 1)
         {
             if (pbBoard->keyMode == 2)
-                intRect->x = 304;
-            DrawMenu2DSprite(w.perBrdTexture, intRect2, intRect, a2);
+                source->x = 304;
+            DrawMenu2DSprite(w.perBrdTexture, dest, source, a2);
             return;
         }
         int word = pbBoard->word20;
         if (word >= 4 && word < 13)
         {
             if (word >= 7 && word < 10)
-                intRect->x += 48;
+                source->x += 48;
         }
         else
-            intRect->x -= 48;
-        DrawMenu2DSprite(w.perBrdTexture, intRect2, intRect, a2);
+            source->x -= 48;
+        DrawMenu2DSprite(w.perBrdTexture, dest, source, a2);
         pbBoard->word20++;
         if (word < 16)
             return;
@@ -1145,8 +1145,8 @@ namespace dc::game
     DC_FUNCTION(0x230720, "PersonalBoardScrlBarDraw__FiiiRfUcP8CTexturei", void, PersonalBoardScrlBarDraw, (int personalRetMax, int x, int y, Pointer<Float> a3, int goodsFirstRow, Pointer<CTexture> texture, int alpha))
     {
         Frame<0xf0> frame;
-        Pointer<IntRect> intRect(frame + 0xb0);
-        Pointer<IntRect> intRect2(frame + 0xd0);
+        Pointer<IntRect> source(frame + 0xb0);
+        Pointer<IntRect> dest(frame + 0xd0);
         int x2 = x + 232;
         int n = personalRetMax / 5;
         if (n <= 0)
@@ -1155,7 +1155,7 @@ namespace dc::game
         int n3 = n2;
         if (114.0f < Float(n2))
             n3 = 105;
-        *intRect = {174, 20, 8, 4};
+        *source = {174, 20, 8, 4};
         Float f;
         if (goodsFirstRow >= 0)
             f = Float(goodsFirstRow);
@@ -1167,16 +1167,16 @@ namespace dc::game
         Float f2 = *a3;
         Float y2 = f2 + (Float(y + 22) + 114.0f * f / Float(n) - f2) / 4.0f;
         *a3 = y2;
-        DrawMenu2DSprite(texture, Rect(x2, fptosi(y2), 8, 4), intRect, alpha);
-        intRect->y += 4;
-        intRect2->x = x2;
+        DrawMenu2DSprite(texture, Rect(x2, fptosi(y2), 8, 4), source, alpha);
+        source->y += 4;
+        dest->x = x2;
         y2 = 4.0f + y2;
-        intRect2->y = fptosi(y2);
-        intRect2->w = 8;
-        intRect2->h = n3 + 1;
-        DrawMenu2DSprite(texture, intRect2, intRect, alpha);
-        intRect->y += 4;
-        DrawMenu2DSprite(texture, Rect(x2, fptosi(y2 + Float(n3)), 8, 4), intRect, alpha);
+        dest->y = fptosi(y2);
+        dest->w = 8;
+        dest->h = n3 + 1;
+        DrawMenu2DSprite(texture, dest, source, alpha);
+        source->y += 4;
+        DrawMenu2DSprite(texture, Rect(x2, fptosi(y2 + Float(n3)), 8, 4), source, alpha);
     }
 
     // DrawPersonalBoardBase(int, int, int, int, int, CTexture *, int): it calls MenuTextureClip, GetVif1Packet,

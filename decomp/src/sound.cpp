@@ -574,10 +574,10 @@ namespace dc::game
     DC_FUNCTION(0x15a240, "GetSoundFile__FiPcPc", int, GetSoundFile, (int no, Pointer<char> a1, Pointer<char> a2))
     {
         Frame<0x40> frame;
-        Pointer<uint8_t> bytes(frame + 0x30);
-        sprintf(bytes, "snd%d", no);
-        sprintf(a1, "sound/set/%s.snd", bytes);
-        return sprintf(a2, "%s.txt", bytes);
+        Pointer<uint8_t> text(frame + 0x30);
+        sprintf(text, "snd%d", no);
+        sprintf(a1, "sound/set/%s.snd", text);
+        return sprintf(a2, "%s.txt", text);
     }
 
     // SndStopAllSe(): it calls CSound::Stop, SndAmbientInit, CSound::StopVoice.
@@ -819,10 +819,10 @@ namespace dc::game
     DC_FUNCTION(0x15b310, "GetVoiceFile__FiPcPc", int, GetVoiceFile, (int sndVoiceBgNo, Pointer<char> a1, Pointer<char> a2))
     {
         Frame<0x40> frame;
-        Pointer<uint8_t> bytes(frame + 0x30);
-        sprintf(bytes, "voice%d", sndVoiceBgNo);
-        sprintf(a1, "sound/voice/%s.snd", bytes);
-        return sprintf(a2, "%s.txt", bytes);
+        Pointer<uint8_t> text(frame + 0x30);
+        sprintf(text, "voice%d", sndVoiceBgNo);
+        sprintf(a1, "sound/voice/%s.snd", text);
+        return sprintf(a2, "%s.txt", text);
     }
 
     // GetSPInfo(int): a leaf (no calls).
@@ -837,10 +837,10 @@ namespace dc::game
     DC_FUNCTION(0x15b5f0, "GetSPSeFile__FiPcPc", int, GetSPSeFile, (int sndSPSeBgNo, Pointer<char> a1, Pointer<char> a2))
     {
         Frame<0x40> frame;
-        Pointer<uint8_t> bytes(frame + 0x30);
-        sprintf(bytes, "sp%d", sndSPSeBgNo);
-        sprintf(a1, "sound/special/%s.snd", bytes);
-        return sprintf(a2, "%s.txt", bytes);
+        Pointer<uint8_t> text(frame + 0x30);
+        sprintf(text, "sp%d", sndSPSeBgNo);
+        sprintf(a1, "sound/special/%s.snd", text);
+        return sprintf(a2, "%s.txt", text);
     }
 
     // SndSPSePlay(int, int): it calls GetSPInfo, CSound::SE_Play.

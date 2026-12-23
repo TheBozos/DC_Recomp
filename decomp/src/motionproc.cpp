@@ -428,16 +428,16 @@ namespace dc::game
         Pointer<FVector> vector2(frame + 0xe0);
         Pointer<FVector> vector3(frame + 0xf0);
         Pointer<FVector> vector4(frame + 0x100);
-        Pointer<FMatrix> matrix(frame + 0x110);
+        Pointer<FMatrix> transform(frame + 0x110);
         Pointer<FVector> vector5(frame + 0x120);
         Pointer<FVector> vector6(frame + 0x130);
-        Pointer<FMatrix> matrix2(frame + 0x150);
+        Pointer<FMatrix> matrix(frame + 0x150);
         sceVu0UnitMatrix(lWMatrix);
         CFrame_GetLWMatrix(frameVu1->parent, lWMatrix);
-        sceVu0UnitMatrix(matrix);
-        sceVu0CopyMatrix(matrix, AddressOf(frameVu1, gap144[140]));
+        sceVu0UnitMatrix(transform);
+        sceVu0CopyMatrix(transform, AddressOf(frameVu1, gap144[140]));
         if (lookConstraint == 2)
-            sceVu0Normalize(direction, matrix);
+            sceVu0Normalize(direction, transform);
         if (lookConstraint == 1)
             sceVu0Normalize(direction, vector5);
         if (!lookConstraint)
@@ -464,16 +464,16 @@ namespace dc::game
         Float sceVu0InnerProduct2 = sceVu0InnerProduct(direction3, direction4);
         if (sceVu0InnerProduct2 >= 0.99999f)
             return;
-        sceVu0UnitMatrix(matrix2);
+        sceVu0UnitMatrix(matrix);
         Float acosf2 = acosf(sceVu0InnerProduct2);
         if (acosf2 > 0.7853982f)
             acosf2 = 0.7853982f;
         if (acosf(sceVu0InnerProduct(direction2, direction3)) <= 1.5707964f)
-            SetRotationMatrixFromDir(matrix2, rotationMatrixFromDir, acosf2);
+            SetRotationMatrixFromDir(matrix, rotationMatrixFromDir, acosf2);
         else
-            SetRotationMatrixFromDir(matrix2, rotationMatrixFromDir, -acosf2);
-        MulMatrix(matrix, matrix2, matrix);
-        CFrame_SetTransMatrix(frameVu1, matrix);
+            SetRotationMatrixFromDir(matrix, rotationMatrixFromDir, -acosf2);
+        MulMatrix(transform, matrix, transform);
+        CFrame_SetTransMatrix(frameVu1, transform);
     }
 
     // LookAt(CFrameVu1 *, CFrameVu1 *, _FRAMECONSTRAINT): it calls CFrame::GetLWMatrix, LookAt.

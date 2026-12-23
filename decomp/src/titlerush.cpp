@@ -138,11 +138,11 @@ namespace dc::game
     {
         Frame<0x110> frame;
         Pointer<FMatrix> lWMatrix(frame + 0x20);
-        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> soundPos(frame + 0x60);
         Pointer<FMatrix> lWMatrix2(frame + 0x70);
-        Pointer<FVector> vector2(frame + 0xb0);
+        Pointer<FVector> soundPos2(frame + 0xb0);
         Pointer<FMatrix> lWMatrix3(frame + 0xc0);
-        Pointer<FVector> vector3(frame + 0x100);
+        Pointer<FVector> soundPos3(frame + 0x100);
         World &w = world();
         if (titleScript().musicFadeOut)
         {
@@ -191,10 +191,10 @@ namespace dc::game
                     if (frame2)
                     {
                         CFrame_GetLWMatrix(frame2, lWMatrix);
-                        vector->x = lWMatrix->m30;
-                        vector->y = lWMatrix->m31;
-                        vector->z = lWMatrix->m32;
-                        SndSePlay3(346, vector, 100.0f, 1000.0f);
+                        soundPos->x = lWMatrix->m30;
+                        soundPos->y = lWMatrix->m31;
+                        soundPos->z = lWMatrix->m32;
+                        SndSePlay3(346, soundPos, 100.0f, 1000.0f);
                     }
                 }
                 w.rushStepTimer++;
@@ -226,10 +226,10 @@ namespace dc::game
                         if (frame2)
                         {
                             CFrame_GetLWMatrix(frame2, lWMatrix2);
-                            vector2->x = lWMatrix2->m30;
-                            vector2->y = lWMatrix2->m31;
-                            vector2->z = lWMatrix2->m32;
-                            SndSePlay3(374, vector2, 500.0f, Float(3000));
+                            soundPos2->x = lWMatrix2->m30;
+                            soundPos2->y = lWMatrix2->m31;
+                            soundPos2->z = lWMatrix2->m32;
+                            SndSePlay3(374, soundPos2, 500.0f, Float(3000));
                         }
                         w.rushFootWait = 5;
                     }
@@ -249,10 +249,10 @@ namespace dc::game
                         if (frame2)
                         {
                             CFrame_GetLWMatrix(frame2, lWMatrix3);
-                            vector3->x = lWMatrix3->m30;
-                            vector3->y = lWMatrix3->m31;
-                            vector3->z = lWMatrix3->m32;
-                            SndSePlay3(374, vector3, 500.0f, Float(3000));
+                            soundPos3->x = lWMatrix3->m30;
+                            soundPos3->y = lWMatrix3->m31;
+                            soundPos3->z = lWMatrix3->m32;
+                            SndSePlay3(374, soundPos3, 500.0f, Float(3000));
                         }
                         w.rushFootWait = 5;
                     }
@@ -541,7 +541,7 @@ namespace dc::game
         Frame<0x100> frame;
         Pointer<RushMotionProcessFrame> rushMotionProcessFrame(frame + 0x0);
         Pointer<FVector> dir(frame + 0x50);
-        Pointer<FMatrix> matrix(frame + 0xc0);
+        Pointer<FMatrix> worldMatrix(frame + 0xc0);
         Pointer<FVector> direction(frame + 0xd0);
         Pointer<FVector> direction2(frame + 0xe0);
         World &w = world();
@@ -702,11 +702,11 @@ namespace dc::game
                         int step = titleScript().step;
                         if (step != 16 && (step != 17 || actor))
                         {
-                            CFrame_GetLWMatrix(frame2, matrix);
+                            CFrame_GetLWMatrix(frame2, worldMatrix);
                             Float atan2f2 = atan2f(direction2->x, direction2->z);
                             Pointer<CCharacter> character = OpChara + actor;
                             CCharacter_SetRotation3(character, 0.0f, atan2f2, 0.0f);
-                            CCharacter_SetPosition3(character, matrix->m30, matrix->m31, matrix->m32);
+                            CCharacter_SetPosition3(character, worldMatrix->m30, worldMatrix->m31, worldMatrix->m32);
                             goto L1;
                         }
                     }
@@ -728,13 +728,13 @@ namespace dc::game
                 frame2 = CFrame_SearchFrame(OpChara[1].rootFrame, "weapon");
             if (frame2)
             {
-                CFrame_GetLWMatrix(frame2, matrix);
-                sceVu0Normalize(matrix, matrix);
+                CFrame_GetLWMatrix(frame2, worldMatrix);
+                sceVu0Normalize(worldMatrix, worldMatrix);
                 sceVu0Normalize(direction, direction);
                 sceVu0Normalize(direction2, direction2);
                 CCharacter_SetPosition3(OpChara + 8, 0.0f, 0.0f, 0.0f);
                 CCharacter_SetRotation3(OpChara + 8, 0.0f, 0.0f, 0.0f);
-                CFrame_SetTransMatrix(OpChara[8].rootFrame, matrix);
+                CFrame_SetTransMatrix(OpChara[8].rootFrame, worldMatrix);
             }
         }
         if (act == 1)
@@ -746,13 +746,13 @@ namespace dc::game
                 frame2 = CFrame_SearchFrame(OpChara[0].rootFrame, "dcol");
                 if (frame2)
                 {
-                    CFrame_GetLWMatrix(frame2, matrix);
-                    sceVu0Normalize(matrix, matrix);
+                    CFrame_GetLWMatrix(frame2, worldMatrix);
+                    sceVu0Normalize(worldMatrix, worldMatrix);
                     sceVu0Normalize(direction, direction);
                     sceVu0Normalize(direction2, direction2);
                     CCharacter_SetPosition3(OpChara + 7, 0.0f, 0.0f, 0.0f);
                     CCharacter_SetRotation3(OpChara + 7, 0.0f, 0.0f, 0.0f);
-                    CFrame_SetTransMatrix(OpChara[7].rootFrame, matrix);
+                    CFrame_SetTransMatrix(OpChara[7].rootFrame, worldMatrix);
                 }
                 if (!w.rushMotionCueSet)
                 {

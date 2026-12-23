@@ -191,7 +191,7 @@ namespace dc::game
         Frame<0xa0> frame;
         Pointer<FVector> position(frame + 0x70);
         Pointer<int> values(frame + 0x80);
-        Pointer<FVector> out(frame + 0x90);
+        Pointer<FVector> position2(frame + 0x90);
         World &w = world();
         if (*EdDebugParamDrawOff)
             return;
@@ -244,19 +244,19 @@ namespace dc::game
             if (w.edPointCursorModel)
             {
                 Pointer<CMainChara> edChara = w.edChara;
-                edChara->vtable->getPositionPtr(edChara, out);
+                edChara->vtable->getPositionPtr(edChara, position2);
                 if (!w.edCursorSpinStarted)
                 {
                     w.edCursorSpin = 0.0f;
                     w.edCursorSpinStarted = 1;
                 }
                 Float f = 0.5f * sinf(w.edCursorSpin);
-                out->y += 3.0f + w.edChara->shopTalkScale + f;
+                position2->y += 3.0f + w.edChara->shopTalkScale + f;
                 Float edCursorSpin = w.edCursorSpin + 0.1f;
                 w.edCursorSpin = edCursorSpin;
                 if (edCursorSpin > 3.141592f)
                     w.edCursorSpin -= 6.2831855f;
-                CFrame_SetPosition(w.edPointCursorModel, out);
+                CFrame_SetPosition(w.edPointCursorModel, position2);
                 w.edPointCursorModel->attr.billboard = 2;
                 MGDraw(w.edPointCursorModel);
             }
@@ -296,10 +296,10 @@ namespace dc::game
         Pointer<char> s(frame + 0x80);
         Pointer<FVector> localPos(frame + 0x100);
         Pointer<FVector> localRot(frame + 0x110);
-        Pointer<FVector> out(frame + 0x120);
-        Pointer<FVector> out2(frame + 0x130);
-        Pointer<FVector> out3(frame + 0x140);
-        Pointer<FVector> out4(frame + 0x150);
+        Pointer<FVector> position(frame + 0x120);
+        Pointer<FVector> position2(frame + 0x130);
+        Pointer<FVector> sum(frame + 0x140);
+        Pointer<FVector> xyz(frame + 0x150);
         World &w = world();
         if (w.edEventDebugCamera)
         {
@@ -553,27 +553,27 @@ namespace dc::game
             Pointer<CCharacter> edFollowChara = w.edFollowChara;
             if (edFollowChara)
             {
-                edFollowChara->vtable->getPositionPtr(edFollowChara, out);
-                CCameraFollow_SetFollow(camera2, out->x, out->y + 0.8f * w.edFollowChara->shopTalkScale, out->z);
+                edFollowChara->vtable->getPositionPtr(edFollowChara, position);
+                CCameraFollow_SetFollow(camera2, position->x, position->y + 0.8f * w.edFollowChara->shopTalkScale, position->z);
             }
             Pointer<CCharacter> edCamRefChara = w.edCamRefChara;
             if (edCamRefChara)
             {
-                *out2 = {0.0f, 0.0f, 0.0f, 1.0f};
-                edCamRefChara->vtable->getPositionPtr(edCamRefChara, out2);
-                sceVu0AddVector(out2, out2, sync_camera_ref_offset);
-                CCamera_SetRef2(camera2, out2->x, out2->y + 0.8f * w.edCamRefChara->shopTalkScale, out2->z);
+                *position2 = {0.0f, 0.0f, 0.0f, 1.0f};
+                edCamRefChara->vtable->getPositionPtr(edCamRefChara, position2);
+                sceVu0AddVector(position2, position2, sync_camera_ref_offset);
+                CCamera_SetRef2(camera2, position2->x, position2->y + 0.8f * w.edCamRefChara->shopTalkScale, position2->z);
             }
             if (w.edCamRefObject)
             {
-                get_obj_world_pos(w.edCamRefObject, out3);
-                sceVu0AddVector(out3, out3, sync_camera_ref_offset);
-                CCamera_SetRef2(camera2, out3->x, out3->y, out3->z);
+                get_obj_world_pos(w.edCamRefObject, sum);
+                sceVu0AddVector(sum, sum, sync_camera_ref_offset);
+                CCamera_SetRef2(camera2, sum->x, sum->y, sum->z);
             }
             if (w.edCamPosObject)
             {
-                get_obj_world_pos(w.edCamPosObject, out4);
-                CCamera_SetPos(camera2, out4);
+                get_obj_world_pos(w.edCamPosObject, xyz);
+                CCamera_SetPos(camera2, xyz);
             }
         }
         if (!result && edEventScript().finished)
@@ -616,15 +616,15 @@ namespace dc::game
     DC_FUNCTION(0x199090, "EdTalkMode__FP10CCharacterP13CCameraFollowiPi", int, EdTalkMode, (Pointer<CCharacter> character2, Pointer<CCameraFollow> cameraFollow, int edCheckViewMode, Pointer<int> out))
     {
         Frame<0x190> frame;
-        Pointer<FVector> out2(frame + 0x80);
-        Pointer<FVector> out3(frame + 0x90);
+        Pointer<FVector> position(frame + 0x80);
+        Pointer<FVector> position2(frame + 0x90);
         Pointer<FVector> xyz(frame + 0xa0);
         Pointer<FVector> xyz2(frame + 0xb0);
         Pointer<FVector> delta(frame + 0xc0);
         Pointer<FVector> ref(frame + 0xd0);
         Pointer<FVector> pos(frame + 0xe0);
-        Pointer<FMatrix> matrix(frame + 0xf0);
-        Pointer<FMatrix> matrix2(frame + 0x130);
+        Pointer<FMatrix> rotation(frame + 0xf0);
+        Pointer<FMatrix> matrix(frame + 0x130);
         Pointer<FVector> pos2(frame + 0x170);
         Pointer<int> intVector(frame + 0x180);
         World &w = world();
@@ -635,11 +635,11 @@ namespace dc::game
         ClsMes_Step(EditMes1);
         Pointer<CNPCharacter> edTalkChara = w.edTalkChara;
         edTalkChara->shown = 1;
-        character2->vtable->getPositionPtr(character2, out2);
+        character2->vtable->getPositionPtr(character2, position);
         character2->vtable->getRotationPtr(character2, xyz);
-        edTalkChara->vtable->getPositionPtr(edTalkChara, out3);
+        edTalkChara->vtable->getPositionPtr(edTalkChara, position2);
         edTalkChara->vtable->getRotationPtr(edTalkChara, xyz2);
-        sceVu0SubVector(delta, out3, out2);
+        sceVu0SubVector(delta, position2, position);
         Float atan2f2 = atan2f(delta->x, delta->z);
         Float atan2f3 = atan2f(-delta->x, -delta->z);
         xyz->y = AngleInterpolate(xyz->y, atan2f2, 0.1f, 0);
@@ -647,7 +647,7 @@ namespace dc::game
         xyz2->y = AngleInterpolate(xyz2->y, atan2f3, 0.1f, 0);
         if (!w.edInterior || !edEventInfo().villagerInfo[w.edTalkInfo * 36 + 26])
             edTalkChara->vtable->setRotationPtr(edTalkChara, xyz2);
-        sceVu0AddVector(ref, out2, out3);
+        sceVu0AddVector(ref, position, position2);
         sceVu0ScaleVector(ref, ref, 0.5f);
         ref->y += 15.0f;
         if (cameraFollow)
@@ -655,17 +655,17 @@ namespace dc::game
             CCameraFollow_FollowOff(cameraFollow);
             CCamera_SetRef(cameraFollow, ref);
         }
-        sceVu0UnitMatrix(matrix);
-        sceVu0RotMatrixY(matrix, matrix, atan2f2);
-        sceVu0ApplyMatrix(pos, matrix, vv_2 + w.edTalkVariant * 16);
+        sceVu0UnitMatrix(rotation);
+        sceVu0RotMatrixY(rotation, rotation, atan2f2);
+        sceVu0ApplyMatrix(pos, rotation, vv_2 + w.edTalkVariant * 16);
         sceVu0AddVector(pos, ref, pos);
         if (cameraFollow)
             CCamera_SetPos(cameraFollow, pos);
         if (cameraFollow)
         {
-            CCamera_GetCameraMatrix(cameraFollow, matrix2);
+            CCamera_GetCameraMatrix(cameraFollow, matrix);
             CCamera_GetPos(cameraFollow, pos2);
-            MGSetViewMatrix2(matrix2, pos2);
+            MGSetViewMatrix2(matrix, pos2);
         }
         if (edEventInfo().talkSelect < 0)
         {
@@ -966,8 +966,8 @@ namespace dc::game
     DC_FUNCTION(0x1989d0, "EdEventSpriteDraw__Fv", void, EdEventSpriteDraw, ())
     {
         Frame<0xd0> frame;
-        Pointer<IntRect> intRect(frame + 0xb0);
-        Pointer<IntRect> intRect2(frame + 0xc0);
+        Pointer<IntRect> dest(frame + 0xb0);
+        Pointer<IntRect> source(frame + 0xc0);
         int block = 45;
         for (;;)
         {
@@ -986,20 +986,20 @@ namespace dc::game
                     break;
                 if (sprite->textured && sprite->shown)
                 {
-                    intRect->h = 0;
-                    intRect->w = 0;
-                    intRect->y = 0;
-                    intRect->x = 0;
-                    intRect2->h = 0;
-                    intRect2->w = 0;
-                    intRect2->y = 0;
-                    intRect2->x = 0;
-                    *intRect = {fptosi(sprite->x), fptosi(sprite->y), sprite->width, sprite->height};
-                    *intRect2 = {sprite->texU, sprite->texV, sprite->texWidth, sprite->texHeight};
-                    if (intRect->w < 0)
-                        intRect->w = intRect2->w;
-                    if (intRect->h < 0)
-                        intRect->h = intRect2->h;
+                    dest->h = 0;
+                    dest->w = 0;
+                    dest->y = 0;
+                    dest->x = 0;
+                    source->h = 0;
+                    source->w = 0;
+                    source->y = 0;
+                    source->x = 0;
+                    *dest = {fptosi(sprite->x), fptosi(sprite->y), sprite->width, sprite->height};
+                    *source = {sprite->texU, sprite->texV, sprite->texWidth, sprite->texHeight};
+                    if (dest->w < 0)
+                        dest->w = source->w;
+                    if (dest->h < 0)
+                        dest->h = source->h;
                     if (sprite->texture.group == block)
                     {
                         if (!flag)
@@ -1013,12 +1013,12 @@ namespace dc::game
                         if (!sprite->rotated)
                         {
                             int vif1Packet = GetVif1Packet();
-                            set2DSprite6(vif1Packet, AddressOf(sprite, texture), intRect, intRect2, uint8_t(sprite->red), uint8_t(sprite->green), uint8_t(sprite->blue), uint8_t(sprite->alpha));
+                            set2DSprite6(vif1Packet, AddressOf(sprite, texture), dest, source, uint8_t(sprite->red), uint8_t(sprite->green), uint8_t(sprite->blue), uint8_t(sprite->alpha));
                         }
                         else
                         {
                             int vif1Packet = GetVif1Packet();
-                            set2DSpriteRot2(vif1Packet, AddressOf(sprite, texture), intRect, intRect2, sprite->pivotX, sprite->pivotY, sprite->angle, uint8_t(sprite->red), uint8_t(sprite->green), uint8_t(sprite->blue), uint8_t(sprite->alpha));
+                            set2DSpriteRot2(vif1Packet, AddressOf(sprite, texture), dest, source, sprite->pivotX, sprite->pivotY, sprite->angle, uint8_t(sprite->red), uint8_t(sprite->green), uint8_t(sprite->blue), uint8_t(sprite->alpha));
                         }
                     }
                 }
@@ -1067,8 +1067,8 @@ namespace dc::game
         Pointer<FVector> local2(frame + 0xc0);
         Pointer<FVector> posRot2(frame + 0xd0);
         Pointer<FVector> delta(frame + 0xe0);
-        Pointer<FVector> vector(frame + 0xf0);
-        Pointer<FMatrix> matrix(frame + 0x100);
+        Pointer<FVector> front(frame + 0xf0);
+        Pointer<FMatrix> rotation(frame + 0x100);
         World &w = world();
         Pointer<CEditGround> word0C = w.edExchangeInfo.word0C;
         Pointer<EdEventPoint> point = edEventPoint;
@@ -1136,12 +1136,12 @@ namespace dc::game
                     sceVu0CopyVector(AddressOf(edEventParam, pointPos), local);
                     sceVu0CopyVector(AddressOf(edEventParam, cameraPos), local2);
                     sceVu0CopyVector(AddressOf(edEventParam, turn), posRot);
-                    *vector = {40.0f, 50.0f, -80.0f, 1.0f};
-                    sceVu0UnitMatrix(matrix);
-                    sceVu0RotMatrixY(matrix, matrix, posRot->y);
-                    sceVu0ApplyMatrix(vector, matrix, vector);
-                    sceVu0AddVector(vector, vector, local);
-                    sceVu0CopyVector(AddressOf(edEventParam, front), vector);
+                    *front = {40.0f, 50.0f, -80.0f, 1.0f};
+                    sceVu0UnitMatrix(rotation);
+                    sceVu0RotMatrixY(rotation, rotation, posRot->y);
+                    sceVu0ApplyMatrix(front, rotation, front);
+                    sceVu0AddVector(front, front, local);
+                    sceVu0CopyVector(AddressOf(edEventParam, front), front);
                     edEventParam->point = point;
                 }
             }

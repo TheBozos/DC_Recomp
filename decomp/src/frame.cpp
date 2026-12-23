@@ -281,32 +281,32 @@ namespace dc::game
         Pointer<FVector> vector2(frame + 0x70);
         Pointer<FVector> delta(frame + 0x80);
         Pointer<FVector> delta2(frame + 0x90);
-        Pointer<FVector> vector3(frame + 0xa0);
-        Pointer<FVector> vector4(frame + 0xb0);
-        vector3->x = self->boxA.x;
-        vector3->y = self->boxA.y;
-        vector3->z = self->boxA.z;
-        vector4->x = self->boxB.x;
-        vector4->y = self->boxB.y;
-        vector4->z = self->boxB.z;
-        sceVu0AddVector(vector2, vector3, vector4);
+        Pointer<FVector> sum(frame + 0xa0);
+        Pointer<FVector> sum2(frame + 0xb0);
+        sum->x = self->boxA.x;
+        sum->y = self->boxA.y;
+        sum->z = self->boxA.z;
+        sum2->x = self->boxB.x;
+        sum2->y = self->boxB.y;
+        sum2->z = self->boxB.z;
+        sceVu0AddVector(vector2, sum, sum2);
         sceVu0ScaleVector(vector2, vector2, 0.5f);
-        sceVu0SubVector(delta, vector3, vector2);
-        sceVu0SubVector(delta2, vector4, vector2);
+        sceVu0SubVector(delta, sum, vector2);
+        sceVu0SubVector(delta2, sum2, vector2);
         delta->x *= vector->x;
         delta->y *= vector->y;
         delta->z *= vector->z;
         delta2->x *= vector->x;
         delta2->y *= vector->y;
         delta2->z *= vector->z;
-        sceVu0AddVector(vector3, delta, vector2);
-        sceVu0AddVector(vector4, delta2, vector2);
-        self->boxA.x = vector3->x;
-        self->boxA.y = vector3->y;
-        self->boxA.z = vector3->z;
-        self->boxB.x = vector4->x;
-        self->boxB.y = vector4->y;
-        self->boxB.z = vector4->z;
+        sceVu0AddVector(sum, delta, vector2);
+        sceVu0AddVector(sum2, delta2, vector2);
+        self->boxA.x = sum->x;
+        self->boxA.y = sum->y;
+        self->boxA.z = sum->z;
+        self->boxB.x = sum2->x;
+        self->boxB.y = sum2->y;
+        self->boxB.z = sum2->z;
         scaleBoundBoxFrame->corners[0] = int(AddressOf(self, boxB).address);
         scaleBoundBoxFrame->corners[1] = int(AddressOf(self, boxA).address);
         for (int boxCorner = 0; turn(boxCorner < 8); boxCorner++)
@@ -500,9 +500,9 @@ namespace dc::game
     {
         Frame<0xc0> frame;
         Pointer<FMatrix> lWMatrix(frame + 0x30);
-        Pointer<FMatrix> matrix2(frame + 0x70);
-        Pointer<FVector> vector(frame + 0xa0);
-        Pointer<FVector> vector2(frame + 0xb0);
+        Pointer<FMatrix> rotation(frame + 0x70);
+        Pointer<FVector> sum(frame + 0xa0);
+        Pointer<FVector> vector(frame + 0xb0);
         R5900Context *ctx = g_machine.ctx;
         auto &vf = ctx->vu0_vf;
         auto &acc = ctx->vu0_acc;
@@ -556,40 +556,40 @@ namespace dc::game
             vu0::mul(ctx, vf[2], vf[2], vu0::bc(vf[10], 1), 15);
             vu0::mul(ctx, vf[3], vf[3], vu0::bc(vf[10], 2), 15);
             vu0::mul(ctx, vf[4], vf[4], vu0::bc(vf[0], 3), 15);
-            storeVector(vf[1], matrix2.address);
-            storeVector(vf[2], int(AddressOf(matrix2, m10).address));
-            storeVector(vf[3], int(AddressOf(matrix2, m20).address));
-            storeVector(vf[4], int(AddressOf(vector, x).address));
+            storeVector(vf[1], rotation.address);
+            storeVector(vf[2], int(AddressOf(rotation, m10).address));
+            storeVector(vf[3], int(AddressOf(rotation, m20).address));
+            storeVector(vf[4], int(AddressOf(sum, x).address));
             if (self->rotType & 2)
             {
-                sceVu0CopyVector(vector2, vector);
-                matrix2->m32 = 0.0f;
-                matrix2->m31 = 0.0f;
-                matrix2->m30 = 0.0f;
+                sceVu0CopyVector(vector, sum);
+                rotation->m32 = 0.0f;
+                rotation->m31 = 0.0f;
+                rotation->m30 = 0.0f;
             }
             if (self->rotType & 1)
             {
                 Float rotX = self->rotation.x;
                 if (0.0f != rotX)
-                    sceVu0RotMatrixX(matrix2, matrix2, rotX);
+                    sceVu0RotMatrixX(rotation, rotation, rotX);
                 Float rotY = self->rotation.y;
                 if (0.0f != rotY)
-                    sceVu0RotMatrixY(matrix2, matrix2, rotY);
+                    sceVu0RotMatrixY(rotation, rotation, rotY);
                 Float rotZ = self->rotation.z;
                 if (0.0f != rotZ)
-                    sceVu0RotMatrixZ(matrix2, matrix2, rotZ);
+                    sceVu0RotMatrixZ(rotation, rotation, rotZ);
             }
             touched = self->rotType & 2;
             if (touched)
-                sceVu0AddVector(vector, vector2, AddressOf(self, position));
+                sceVu0AddVector(sum, vector, AddressOf(self, position));
             else
-                sceVu0AddVector(vector, vector, AddressOf(self, position));
+                sceVu0AddVector(sum, sum, AddressOf(self, position));
         }
         else
-            sceVu0CopyMatrix(matrix2, AddressOf(self, restMatrix));
+            sceVu0CopyMatrix(rotation, AddressOf(self, restMatrix));
         if (!self->parent)
         {
-            sceVu0CopyMatrix(AddressOf(self, worldMatrix), matrix2);
+            sceVu0CopyMatrix(AddressOf(self, worldMatrix), rotation);
             sceVu0CopyMatrix(matrix, AddressOf(self, worldMatrix));
             self->matrixValid = 1;
             return touched;
@@ -599,7 +599,7 @@ namespace dc::game
         else
             CFrame_GetLWMatrix(self->parent, lWMatrix);
         int n = int(AddressOf(self, worldMatrix).address);
-        loadVector(vf[5], matrix2.address);
+        loadVector(vf[5], rotation.address);
         loadVector(vf[1], lWMatrix.address);
         loadVector(vf[2], int(AddressOf(lWMatrix, m10).address));
         loadVector(vf[3], int(AddressOf(lWMatrix, m20).address));
@@ -608,9 +608,9 @@ namespace dc::game
         vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[5], 1), 15);
         vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[5], 2), 15);
         vu0::madd(ctx, vf[20], acc, vf[4], vu0::bc(vf[5], 3), 15);
-        loadVector(vf[6], int(AddressOf(matrix2, m10).address));
-        loadVector(vf[7], int(AddressOf(matrix2, m20).address));
-        loadVector(vf[8], int(AddressOf(vector, x).address));
+        loadVector(vf[6], int(AddressOf(rotation, m10).address));
+        loadVector(vf[7], int(AddressOf(rotation, m20).address));
+        loadVector(vf[8], int(AddressOf(sum, x).address));
         vu0::mul(ctx, acc, vf[1], vu0::bc(vf[6], 0), 15);
         vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[6], 1), 15);
         vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[6], 2), 15);
@@ -629,7 +629,7 @@ namespace dc::game
         storeVector(vf[23], uint32_t(n + 48));
         sceVu0CopyMatrix(matrix, n);
         self->matrixValid = 1;
-        return matrix2.address;
+        return rotation.address;
     }
 
     // CFrame::GetBoundBox(CBoxVu0 *, int): it calls sceVu0CopyVector, sceVu0ApplyMatrix, VectorMaxMin,
@@ -639,9 +639,9 @@ namespace dc::game
         Frame<0xa0> frame;
         Pointer<FVector> vector(frame + 0x50);
         Pointer<FVector> vector2(frame + 0x60);
-        Pointer<FVector> vector3(frame + 0x70);
+        Pointer<FVector> transformed(frame + 0x70);
         Pointer<FVector> boundBox(frame + 0x80);
-        Pointer<FVector> vector4(frame + 0x90);
+        Pointer<FVector> vector3(frame + 0x90);
         *vector = {self->boxB.x, self->boxB.y, self->boxB.z, 1.0f};
         *vector2 = {self->boxA.x, self->boxA.y, self->boxA.z, 1.0f};
         if (!self->parent)
@@ -655,9 +655,9 @@ namespace dc::game
             sceVu0CopyVector(a1 + 16, a1);
             for (int i = 1; turn(i < 8); i++)
             {
-                sceVu0ApplyMatrix(vector3, AddressOf(self, restMatrix), AddressOf(self, boxCorners[i]));
+                sceVu0ApplyMatrix(transformed, AddressOf(self, restMatrix), AddressOf(self, boxCorners[i]));
                 int n = a1 + 16;
-                VectorMaxMin2(a1, n, vector3, a1, n);
+                VectorMaxMin2(a1, n, transformed, a1, n);
             }
         }
         if (a2)
@@ -666,7 +666,7 @@ namespace dc::game
             {
                 CFrame_GetBoundBox(child, boundBox, 1);
                 int n = a1 + 16;
-                VectorMaxMin3(a1, n, a1, n, boundBox, vector4);
+                VectorMaxMin3(a1, n, a1, n, boundBox, vector3);
             }
         }
     }
@@ -796,20 +796,20 @@ namespace dc::game
     {
         Frame<0x2f0> frame;
         Pointer<FrameDrawVu1Frame> frameDrawVu1Frame(frame + 0x0);
-        Pointer<FMatrix> matrix(frame + 0xa0);
-        Pointer<FVector> vector(frame + 0xb0);
+        Pointer<FMatrix> worldMatrix(frame + 0xa0);
+        Pointer<FVector> scaled(frame + 0xb0);
         Pointer<FVector> delta(frame + 0xc0);
-        Pointer<FMatrix> matrix2(frame + 0xe0);
-        Pointer<FMatrix> matrix3(frame + 0x120);
-        Pointer<FMatrix> matrix4(frame + 0x160);
+        Pointer<FMatrix> matrix(frame + 0xe0);
+        Pointer<FMatrix> matrix2(frame + 0x120);
+        Pointer<FMatrix> matrix3(frame + 0x160);
         Pointer<Quad> value(frame + 0x1a0);
         Pointer<FVector> delta2(frame + 0x1b0);
-        Pointer<FVector> out(frame + 0x1c0);
+        Pointer<FVector> worldPos(frame + 0x1c0);
         Pointer<FVector> local(frame + 0x1d0);
-        Pointer<FMatrix> matrix5(frame + 0x1e0);
+        Pointer<FMatrix> matrix4(frame + 0x1e0);
         Pointer<FMatrix> lWMatrix(frame + 0x260);
-        Pointer<FVector> vector2(frame + 0x270);
-        Pointer<FVector> vector3(frame + 0x280);
+        Pointer<FVector> vector(frame + 0x270);
+        Pointer<FVector> vector2(frame + 0x280);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x2e0);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x2e8);
         R5900Context *ctx = g_machine.ctx;
@@ -825,53 +825,53 @@ namespace dc::game
         if (self->attr.billboard)
         {
             self->matrixValid = 0;
-            CFrame_GetWorldPosition(self, out, local);
+            CFrame_GetWorldPosition(self, worldPos, local);
             CFrame_GetLWMatrix(self, lWMatrix);
             Float distVector = DistVector(lWMatrix);
-            Float distVector2 = DistVector(vector2);
-            Float distVector3 = DistVector(vector3);
+            Float distVector2 = DistVector(vector);
+            Float distVector3 = DistVector(vector2);
             if (self->attr.billboard & 2 && !(self->attr.billboard & 1))
             {
-                sceVu0CopyMatrix(matrix, mgUnitMatrix);
-                sceVu0SubVector(delta, AddressOf(mgRenderInfo2, viewPoint), out);
+                sceVu0CopyMatrix(worldMatrix, mgUnitMatrix);
+                sceVu0SubVector(delta, AddressOf(mgRenderInfo2, viewPoint), worldPos);
                 delta->y = 0.0f;
                 delta->w = 0.0f;
                 sceVu0Normalize(delta, delta);
-                matrix->m00 = delta->z;
-                matrix->m02 = -delta->x;
+                worldMatrix->m00 = delta->z;
+                worldMatrix->m02 = -delta->x;
             }
             if (self->attr.billboard & 2 && self->attr.billboard & 1)
             {
-                sceVu0UnitMatrix(matrix3);
-                sceVu0SubVector(delta2, AddressOf(mgRenderInfo2, viewPoint), out);
+                sceVu0UnitMatrix(matrix2);
+                sceVu0SubVector(delta2, AddressOf(mgRenderInfo2, viewPoint), worldPos);
                 sceVu0Normalize(delta2, delta2);
                 Float y = delta2->y;
                 delta2->y = 0.0f;
                 delta2->w = 0.0f;
                 Float distVector4 = DistVector(delta2);
-                matrix3->m11 = distVector4;
-                matrix3->m12 = -y;
-                matrix3->m21 = y;
-                matrix3->m22 = distVector4;
-                sceVu0CopyMatrix(matrix, mgUnitMatrix);
-                sceVu0SubVector(delta, AddressOf(mgRenderInfo2, viewPoint), out);
+                matrix2->m11 = distVector4;
+                matrix2->m12 = -y;
+                matrix2->m21 = y;
+                matrix2->m22 = distVector4;
+                sceVu0CopyMatrix(worldMatrix, mgUnitMatrix);
+                sceVu0SubVector(delta, AddressOf(mgRenderInfo2, viewPoint), worldPos);
                 delta->y = 0.0f;
                 delta->w = 0.0f;
                 sceVu0Normalize(delta, delta);
-                matrix->m00 = delta->z;
-                matrix->m02 = -delta->x;
-                loadVector(vf[5], matrix3.address);
-                loadVector(vf[1], matrix.address);
-                loadVector(vf[2], int(AddressOf(vector, x).address));
+                worldMatrix->m00 = delta->z;
+                worldMatrix->m02 = -delta->x;
+                loadVector(vf[5], matrix2.address);
+                loadVector(vf[1], worldMatrix.address);
+                loadVector(vf[2], int(AddressOf(scaled, x).address));
                 loadVector(vf[3], int(AddressOf(delta, x).address));
-                loadVector(vf[4], int(AddressOf(matrix, m30).address));
+                loadVector(vf[4], int(AddressOf(worldMatrix, m30).address));
                 vu0::mul(ctx, acc, vf[1], vu0::bc(vf[5], 0), 15);
                 vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[5], 1), 15);
                 vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[5], 2), 15);
                 vu0::madd(ctx, vf[20], acc, vf[4], vu0::bc(vf[5], 3), 15);
-                loadVector(vf[6], int(AddressOf(matrix3, m10).address));
-                loadVector(vf[7], int(AddressOf(matrix3, m20).address));
-                loadVector(vf[8], int(AddressOf(matrix3, m30).address));
+                loadVector(vf[6], int(AddressOf(matrix2, m10).address));
+                loadVector(vf[7], int(AddressOf(matrix2, m20).address));
+                loadVector(vf[8], int(AddressOf(matrix2, m30).address));
                 vu0::mul(ctx, acc, vf[1], vu0::bc(vf[6], 0), 15);
                 vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[6], 1), 15);
                 vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[6], 2), 15);
@@ -884,18 +884,18 @@ namespace dc::game
                 vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[8], 1), 15);
                 vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[8], 2), 15);
                 vu0::madd(ctx, vf[23], acc, vf[4], vu0::bc(vf[8], 3), 15);
-                storeVector(vf[20], matrix.address);
-                storeVector(vf[21], int(AddressOf(vector, x).address));
+                storeVector(vf[20], worldMatrix.address);
+                storeVector(vf[21], int(AddressOf(scaled, x).address));
                 storeVector(vf[22], int(AddressOf(delta, x).address));
-                storeVector(vf[23], int(AddressOf(matrix, m30).address));
+                storeVector(vf[23], int(AddressOf(worldMatrix, m30).address));
             }
-            sceVu0ScaleVector(matrix, matrix, distVector);
-            sceVu0ScaleVector(vector, vector, distVector2);
+            sceVu0ScaleVector(worldMatrix, worldMatrix, distVector);
+            sceVu0ScaleVector(scaled, scaled, distVector2);
             sceVu0ScaleVector(delta, delta, distVector3);
-            matrix->m30 = out->x;
-            matrix->m31 = out->y;
-            matrix->m32 = out->z;
-            copyBytes(AddressOf(self, worldMatrix), matrix, 64);
+            worldMatrix->m30 = worldPos->x;
+            worldMatrix->m31 = worldPos->y;
+            worldMatrix->m32 = worldPos->z;
+            copyBytes(AddressOf(self, worldMatrix), worldMatrix, 64);
             if (self->child)
             {
                 self->child->matrixValid = 0;
@@ -912,7 +912,7 @@ namespace dc::game
             self->matrixValid = 1;
         }
         else
-            CFrame_GetLWMatrix(self, matrix);
+            CFrame_GetLWMatrix(self, worldMatrix);
         int n4;
         if (!(self->attr.drawFlags & 1) && self->attr.drawFlags & 2)
             n4 = 0;
@@ -923,7 +923,7 @@ namespace dc::game
             if (self->visual && self->attr.drawFlags && self->attr.boxTest)
             {
                 int n5 = int(AddressOf(mgRenderInfo2, viewMatrix).address);
-                loadVector(vf[5], matrix.address);
+                loadVector(vf[5], worldMatrix.address);
                 loadVector(vf[1], uint32_t(n5));
                 loadVector(vf[2], uint32_t(n5 + 16));
                 loadVector(vf[3], uint32_t(n5 + 32));
@@ -932,9 +932,9 @@ namespace dc::game
                 vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[5], 1), 15);
                 vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[5], 2), 15);
                 vu0::madd(ctx, vf[20], acc, vf[4], vu0::bc(vf[5], 3), 15);
-                loadVector(vf[6], int(AddressOf(vector, x).address));
+                loadVector(vf[6], int(AddressOf(scaled, x).address));
                 loadVector(vf[7], int(AddressOf(delta, x).address));
-                loadVector(vf[8], int(AddressOf(matrix, m30).address));
+                loadVector(vf[8], int(AddressOf(worldMatrix, m30).address));
                 vu0::mul(ctx, acc, vf[1], vu0::bc(vf[6], 0), 15);
                 vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[6], 1), 15);
                 vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[6], 2), 15);
@@ -947,18 +947,18 @@ namespace dc::game
                 vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[8], 1), 15);
                 vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[8], 2), 15);
                 vu0::madd(ctx, vf[23], acc, vf[4], vu0::bc(vf[8], 3), 15);
-                storeVector(vf[20], matrix2.address);
-                storeVector(vf[21], int(AddressOf(matrix2, m10).address));
-                storeVector(vf[22], int(AddressOf(matrix2, m20).address));
-                storeVector(vf[23], int(AddressOf(matrix2, m30).address));
+                storeVector(vf[20], matrix.address);
+                storeVector(vf[21], int(AddressOf(matrix, m10).address));
+                storeVector(vf[22], int(AddressOf(matrix, m20).address));
+                storeVector(vf[23], int(AddressOf(matrix, m30).address));
                 Float projScaleX = 1.0f / mgRenderInfo2->projScaleX;
                 if (mgRenderInfo2->drawMode)
                 {
-                    ShadowClipBox(matrix5, AddressOf(self, boxCorners[0]), matrix, mgRenderInfo2);
-                    loadVector(vf[10], matrix5.address);
-                    loadVector(vf[11], int(AddressOf(matrix5, m10).address));
-                    loadVector(vf[12], int(AddressOf(matrix5, m20).address));
-                    loadVector(vf[13], int(AddressOf(matrix5, m30).address));
+                    ShadowClipBox(matrix4, AddressOf(self, boxCorners[0]), worldMatrix, mgRenderInfo2);
+                    loadVector(vf[10], matrix4.address);
+                    loadVector(vf[11], int(AddressOf(matrix4, m10).address));
+                    loadVector(vf[12], int(AddressOf(matrix4, m20).address));
+                    loadVector(vf[13], int(AddressOf(matrix4, m30).address));
                     vu0::abs(vf[20], vf[10], 2);
                     vu0::abs(vf[21], vf[11], 2);
                     vu0::abs(vf[22], vf[12], 2);
@@ -1006,11 +1006,11 @@ namespace dc::game
                 }
                 else
                 {
-                    ApplyMatrixN(matrix5, matrix2, AddressOf(self, boxCorners[0]), 8);
-                    loadVector(vf[10], matrix5.address);
-                    loadVector(vf[11], int(AddressOf(matrix5, m10).address));
-                    loadVector(vf[12], int(AddressOf(matrix5, m20).address));
-                    loadVector(vf[13], int(AddressOf(matrix5, m30).address));
+                    ApplyMatrixN(matrix4, matrix, AddressOf(self, boxCorners[0]), 8);
+                    loadVector(vf[10], matrix4.address);
+                    loadVector(vf[11], int(AddressOf(matrix4, m10).address));
+                    loadVector(vf[12], int(AddressOf(matrix4, m20).address));
+                    loadVector(vf[13], int(AddressOf(matrix4, m30).address));
                     vu0::abs(vf[20], vf[10], 2);
                     vu0::abs(vf[21], vf[11], 2);
                     vu0::abs(vf[22], vf[12], 2);
@@ -1138,7 +1138,7 @@ namespace dc::game
                         frameDrawVu1Frame->lightR = mgRenderInfo2->lightColors.m00;
                         frameDrawVu1Frame->lightG = mgRenderInfo2->lightColors.m01;
                         frameDrawVu1Frame->lightB = mgRenderInfo2->lightColors.m02;
-                        sceVu0CopyMatrix(matrix4, AddressOf(mgRenderInfo2, lightDirs));
+                        sceVu0CopyMatrix(matrix3, AddressOf(mgRenderInfo2, lightDirs));
                         n2 = int(AddressOf(mgRenderInfo2, lightDirs).address);
                         vu0::sub(ctx, vf[15], vf[15], vf[15], 15);
                         storeVector(vf[15], uint32_t(n2));
@@ -1152,7 +1152,7 @@ namespace dc::game
                     }
                     else
                     {
-                        sceVu0CopyMatrix(matrix4, AddressOf(mgRenderInfo2, lightDirs));
+                        sceVu0CopyMatrix(matrix3, AddressOf(mgRenderInfo2, lightDirs));
                         n2 = int(AddressOf(mgRenderInfo2, lightDirs).address);
                         vu0::sub(ctx, vf[15], vf[15], vf[15], 15);
                         storeVector(vf[15], uint32_t(n2));
@@ -1172,10 +1172,10 @@ namespace dc::game
                 }
                 self->attr.visualDirty = 0;
                 Pointer<CVisualVu1> visual = self->visual;
-                i += visual->vtable->drawVu1(visual, i, matrix, mgRenderInfo2, 6, 0, 0, 0) << 2;
+                i += visual->vtable->drawVu1(visual, i, worldMatrix, mgRenderInfo2, 6, 0, 0, 0) << 2;
                 if (self->attr.ownLight || self->attr.lightsToAmbient)
                 {
-                    sceVu0CopyMatrix(AddressOf(mgRenderInfo2, lightDirs), matrix4);
+                    sceVu0CopyMatrix(AddressOf(mgRenderInfo2, lightDirs), matrix3);
                     *AddressOf(mgRenderInfo2, ambient).as<Quad>() = *value;
                 }
                 if (!mgRenderInfo2->drawMode)
@@ -1414,27 +1414,27 @@ namespace dc::game
     DC_FUNCTION(0x135000, "DrawVu1__10CVisualVu1FPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualVu1_DrawVu12, (Pointer<CVisualVu1> self, Pointer<int> current, Pointer<FMatrix> matrix, Pointer<MgRenderInfo> mgRenderInfo2, int a4, int a5, int a6, int a7))
     {
         Frame<0x230> frame;
-        Pointer<FVector> vector(frame + 0xc0);
-        Pointer<FVector> vector2(frame + 0xd0);
-        Pointer<FMatrix> matrix2(frame + 0xe0);
-        Pointer<FMatrix> matrix3(frame + 0x120);
-        Pointer<FVector> vector3(frame + 0x160);
-        Pointer<FVector> vector4(frame + 0x170);
-        Pointer<FVector> vector5(frame + 0x180);
+        Pointer<FVector> shadowPoint(frame + 0xc0);
+        Pointer<FVector> shadowNormal(frame + 0xd0);
+        Pointer<FMatrix> product(frame + 0xe0);
+        Pointer<FMatrix> product2(frame + 0x120);
+        Pointer<FVector> scaled(frame + 0x160);
+        Pointer<FVector> scaled2(frame + 0x170);
+        Pointer<FVector> scaled3(frame + 0x180);
         Pointer<Quad> value(frame + 0x190);
-        Pointer<FVector> vector6(frame + 0x1a0);
-        Pointer<FMatrix> matrix4(frame + 0x1b0);
-        Pointer<FMatrix> matrix5(frame + 0x1f0);
+        Pointer<FVector> transformed(frame + 0x1a0);
+        Pointer<FMatrix> matrix2(frame + 0x1b0);
+        Pointer<FMatrix> product3(frame + 0x1f0);
         R5900Context *ctx = g_machine.ctx;
         auto &vf = ctx->vu0_vf;
         if (!self->vuData || !self->vuDataSize)
             return 0;
-        sceVu0CopyVector(vector, AddressOf(mgRenderInfo2, shadowPoint));
-        sceVu0CopyVector(vector2, AddressOf(mgRenderInfo2, shadowNormal));
+        sceVu0CopyVector(shadowPoint, AddressOf(mgRenderInfo2, shadowPoint));
+        sceVu0CopyVector(shadowNormal, AddressOf(mgRenderInfo2, shadowNormal));
         if (a4 != 6 && a4 != 4 && a4)
-            MulMatrix(matrix3, AddressOf(mgRenderInfo2, viewMatrix), matrix);
+            MulMatrix(product2, AddressOf(mgRenderInfo2, viewMatrix), matrix);
         else
-            MulMatrix(matrix3, AddressOf(mgRenderInfo2, worldToScreen), matrix);
+            MulMatrix(product2, AddressOf(mgRenderInfo2, worldToScreen), matrix);
         *current = 0x10000000;
         current[1] = 0;
         current[2] = 0;
@@ -1469,7 +1469,7 @@ namespace dc::game
         current[29] = mgRenderInfo2->frameAttrM;
         current[30] = mgRenderInfo2->drawFlags;
         current[31] = 0;
-        *(current + 32).as<Quad>() = *matrix3.as<Quad>();
+        *(current + 32).as<Quad>() = *product2.as<Quad>();
         *(current + 36).as<Quad>() = *Pointer<Quad>(frame + 0x130);
         *(current + 40).as<Quad>() = *Pointer<Quad>(frame + 0x140);
         *(current + 44).as<Quad>() = *Pointer<Quad>(frame + 0x150);
@@ -1499,22 +1499,22 @@ namespace dc::game
         Float f3 = Float::raw(vu0::readControl(ctx, g_machine.rt, 22));
         if (mgRenderInfo2->drawMode)
         {
-            sceVu0ScaleVector(vector3, matrix, f * f);
-            sceVu0ScaleVector(vector4, AddressOf(matrix, m10), f2 * f2);
-            sceVu0ScaleVector(vector5, AddressOf(matrix, m20), f3 * f3);
+            sceVu0ScaleVector(scaled, matrix, f * f);
+            sceVu0ScaleVector(scaled2, AddressOf(matrix, m10), f2 * f2);
+            sceVu0ScaleVector(scaled3, AddressOf(matrix, m20), f3 * f3);
         }
         else
         {
-            sceVu0ScaleVector(vector3, matrix, f);
-            sceVu0ScaleVector(vector4, AddressOf(matrix, m10), f2);
-            sceVu0ScaleVector(vector5, AddressOf(matrix, m20), f3);
+            sceVu0ScaleVector(scaled, matrix, f);
+            sceVu0ScaleVector(scaled2, AddressOf(matrix, m10), f2);
+            sceVu0ScaleVector(scaled3, AddressOf(matrix, m20), f3);
         }
-        vector3->w = 0.0f;
-        vector4->w = 0.0f;
-        vector5->w = 0.0f;
-        *(current + 48).as<Quad>() = *vector3.as<Quad>();
-        *(current + 52).as<Quad>() = *vector4.as<Quad>();
-        *(current + 56).as<Quad>() = *vector5.as<Quad>();
+        scaled->w = 0.0f;
+        scaled2->w = 0.0f;
+        scaled3->w = 0.0f;
+        *(current + 48).as<Quad>() = *scaled.as<Quad>();
+        *(current + 52).as<Quad>() = *scaled2.as<Quad>();
+        *(current + 56).as<Quad>() = *scaled3.as<Quad>();
         *(current + 60).as<Quad>() = *value;
         Pointer<int> out = current + 64;
         if (!a7)
@@ -1539,18 +1539,18 @@ namespace dc::game
             Pointer<int> words;
             if (mgRenderInfo2->frameAttrM)
             {
-                *vector6 = {mgRenderInfo2->eye.x, mgRenderInfo2->eye.y, mgRenderInfo2->eye.z, 1.0f};
-                sceVu0CopyMatrix(matrix4, matrix);
-                sceVu0InversMatrix(matrix4, matrix4);
-                sceVu0ApplyMatrix(vector6, matrix4, vector6);
-                *(out + 56).as<Quad>() = *vector6.as<Quad>();
+                *transformed = {mgRenderInfo2->eye.x, mgRenderInfo2->eye.y, mgRenderInfo2->eye.z, 1.0f};
+                sceVu0CopyMatrix(matrix2, matrix);
+                sceVu0InversMatrix(matrix2, matrix2);
+                sceVu0ApplyMatrix(transformed, matrix2, transformed);
+                *(out + 56).as<Quad>() = *transformed.as<Quad>();
                 words = out + 60;
             }
             else
                 words = out + 60;
-            MulMatrix(matrix5, AddressOf(mgRenderInfo2, clipMatrix), AddressOf(mgRenderInfo2, viewMatrix));
-            MulMatrix(matrix5, matrix5, matrix);
-            *words.as<Quad>() = *matrix5.as<Quad>();
+            MulMatrix(product3, AddressOf(mgRenderInfo2, clipMatrix), AddressOf(mgRenderInfo2, viewMatrix));
+            MulMatrix(product3, product3, matrix);
+            *words.as<Quad>() = *product3.as<Quad>();
             *(words + 4).as<Quad>() = *Pointer<Quad>(frame + 0x200);
             *(words + 8).as<Quad>() = *Pointer<Quad>(frame + 0x210);
             *(words + 12).as<Quad>() = *Pointer<Quad>(frame + 0x220);
@@ -1560,9 +1560,9 @@ namespace dc::game
             *(words + 28).as<Quad>() = *AddressOf(mgRenderInfo2, screenMatrix.m30).as<Quad>();
             if (mgRenderInfo2->drawMode)
             {
-                MulMatrix(matrix2, AddressOf(mgRenderInfo2, shadowMatrix), matrix);
-                MulMatrix(matrix2, AddressOf(mgRenderInfo2, viewMatrix), matrix2);
-                MulMatrix(matrix2, AddressOf(mgRenderInfo2, clipMatrix), matrix2);
+                MulMatrix(product, AddressOf(mgRenderInfo2, shadowMatrix), matrix);
+                MulMatrix(product, AddressOf(mgRenderInfo2, viewMatrix), product);
+                MulMatrix(product, AddressOf(mgRenderInfo2, clipMatrix), product);
             }
             Pointer<int> words2;
             if (!mgRenderInfo2->drawMode)
@@ -1593,7 +1593,7 @@ namespace dc::game
         }
         current[27] = (((int(out.address - int((current + 28).address))) >> 2 >> 2) << 16) | 0x6c000000;
         if (mgRenderInfo2->drawMode)
-            out = out + SetShadowData(out, matrix2);
+            out = out + SetShadowData(out, product);
         *current |= (int(out.address - int((current + 4).address))) >> 2 >> 2;
         *out = self->vuDataSize | 0x30000000;
         out[1] = self->vuData.address;

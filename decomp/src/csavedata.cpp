@@ -585,7 +585,7 @@ namespace dc::game
     {
         Frame<0x140> frame;
         Pointer<LensFlareFrame> lensFlareFrame(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0x130);
+        Pointer<IntRect> box(frame + 0x130);
         lensFlareFrame->red = red;
         lensFlareFrame->green = green;
         lensFlareFrame->blue = blue;
@@ -631,9 +631,9 @@ namespace dc::game
             n2 = y;
         Float f = Float((n + n2) >> 1) / 2.7f;
         fptosi(f);
-        *intRect = {0, 0, 10240, 3584};
+        *box = {0, 0, 10240, 3584};
         n = fptosi(f) & 255;
-        MGFillBox(intRect, lensFlareFrame->red, lensFlareFrame->green, lensFlareFrame->blue, n);
+        MGFillBox(box, lensFlareFrame->red, lensFlareFrame->green, lensFlareFrame->blue, n);
     }
 
     // CObjectFrame::SetRotAcceleration(CVector3<f>): a leaf (no calls).

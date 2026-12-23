@@ -41,7 +41,7 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x20);
-        Pointer<IntVector> intVector(frame + 0x40);
+        Pointer<IntVector> textures(frame + 0x40);
         Pointer<uint32_t> values(frame + 0x4c);
         World &w = world();
         w.menuMode = mode;
@@ -59,11 +59,11 @@ namespace dc::game
             copyBytes(textureFileEntry, 0x292f20, 24);
             int battleMenuReadBlock = w.battleMenuReadBlock;
             textureFileEntry->slot = battleMenuReadBlock;
-            copyBytes(intVector, 0x292f40, 24);
-            *intVector = {battleMenuReadBlock, w.menuWeaponModel, w.itemMenuTexBlock};
+            copyBytes(textures, 0x292f40, 24);
+            *textures = {battleMenuReadBlock, w.menuWeaponModel, w.itemMenuTexBlock};
             values[0] = w.mainMenuTexBlock3;
             values[1] = w.menuTexBlock;
-            MenuTextureDelete(intVector);
+            MenuTextureDelete(textures);
             CTextureManager_CleanUpBuffer(TexManager);
             CTextureManager_CleanUpTextureList(TexManager);
             CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
@@ -151,7 +151,7 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<uint32_t> values(frame + 0x20);
-        Pointer<int> values2(frame + 0x58);
+        Pointer<int> textures(frame + 0x58);
         World &w = world();
         copyBlock(values, 0x292eb0, 48, 16);
         int battleMenuReadBlock = w.battleMenuReadBlock;
@@ -160,9 +160,9 @@ namespace dc::game
         values[7] = battleMenuReadBlock;
         Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
         values[6] = GetPackFile2(readBGFile->data, "btlmenu.img", 0);
-        setAll(values2, {0, -1});
-        values2[0] = w.battleMenuReadBlock;
-        MenuTextureDelete(values2);
+        setAll(textures, {0, -1});
+        textures[0] = w.battleMenuReadBlock;
+        MenuTextureDelete(textures);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
         BtlMenuTexBlockEnter();
@@ -183,7 +183,7 @@ namespace dc::game
     DC_FUNCTION(0x1f5b00, "ExitBattleMenu__Fi", void, ExitBattleMenu, (int a0))
     {
         Frame<0x50> frame;
-        Pointer<IntVector> intVector(frame + 0x10);
+        Pointer<IntVector> textures(frame + 0x10);
         Pointer<uint32_t> values(frame + 0x1c);
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x30);
         World &w = world();
@@ -216,11 +216,11 @@ namespace dc::game
             }
         }
         w.menuItems->byte01 = i;
-        copyBytes(intVector, 0x292ee0, 24);
-        *intVector = {w.battleMenuReadBlock, w.menuWeaponModel, w.itemMenuTexBlock};
+        copyBytes(textures, 0x292ee0, 24);
+        *textures = {w.battleMenuReadBlock, w.menuWeaponModel, w.itemMenuTexBlock};
         values[0] = w.mainMenuTexBlock3;
         values[1] = w.menuTexBlock;
-        MenuTextureDelete(intVector);
+        MenuTextureDelete(textures);
         CTextureManager_CleanUpBuffer(TexManager);
         CTextureManager_CleanUpTextureList(TexManager);
         CMenuItemStep_Initialize(ItemVolumeStep);
@@ -857,8 +857,8 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<uint32_t> values(frame + 0x20);
-        Pointer<int> values2(frame + 0x50);
-        Pointer<int> values3(frame + 0x58);
+        Pointer<int> textures(frame + 0x50);
+        Pointer<int> textures2(frame + 0x58);
         World &w = world();
         int state = int8_t(uint8_t(w.menuCharaRing.state));
         if (uint32_t(state) < 7)
@@ -974,9 +974,9 @@ namespace dc::game
                     values[3] = readBGFile->data;
                     w.battleMenuCharaBuffer = readBGFile->data + ((readBGFile->size >> 4) << 4) + 16;
                     w.battleMenuCharaBuffer = MenuCalcBufAlignment(w.battleMenuCharaBuffer);
-                    setAll(values2, {0, -1});
-                    values2[0] = w.itemMenuTexBlock;
-                    MenuTextureDelete(values2);
+                    setAll(textures, {0, -1});
+                    textures[0] = w.itemMenuTexBlock;
+                    MenuTextureDelete(textures);
                     CTextureManager_CleanUpTextureList(TexManager);
                     CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
                     BtlMenuTexBlockEnter();
@@ -1011,9 +1011,9 @@ namespace dc::game
                 if (frame2 > 20.0f && toFromSelect == 1)
                 {
                     ForBackMenu();
-                    setAll(values3, {0, -1});
-                    values3[0] = w.itemMenuTexBlock;
-                    MenuTextureDelete(values3);
+                    setAll(textures2, {0, -1});
+                    textures2[0] = w.itemMenuTexBlock;
+                    MenuTextureDelete(textures2);
                     CTextureManager_CleanUpTextureList(TexManager);
                     BtlMenuTexBlockEnter();
                     w.charaFaceTexture = CTextureManager_GetTexture2(TexManager, "charaface", w.battleMenuReadBlock);
@@ -1208,10 +1208,10 @@ namespace dc::game
     DC_FUNCTION(0x1f7e30, "DrawCharaSelect__Fv", void, DrawCharaSelect, ())
     {
         Frame<0x110> frame;
-        Pointer<IntRect> intRect(frame + 0xc0);
-        Pointer<IntRect> intRect2(frame + 0xd0);
-        Pointer<IntRect> intRect3(frame + 0xe0);
-        Pointer<IntRect> intRect4(frame + 0xf0);
+        Pointer<IntRect> dest(frame + 0xc0);
+        Pointer<IntRect> source(frame + 0xd0);
+        Pointer<IntRect> dest2(frame + 0xe0);
+        Pointer<IntRect> source2(frame + 0xf0);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x108);
         Pointer<CTexture> charaFaceTexture;
         int x, h, y, n, state;
@@ -1252,10 +1252,10 @@ namespace dc::game
             gsAlphaFields->blend &= -49;
             gsAlphaFields->blend = (gsAlphaFields->blend & -193) | 64;
             MGSetGsALPHA(gsAlphaFields);
-            *intRect2 = {0, 0, 128, 128};
-            *intRect = {298, 50, 280, 280};
+            *source = {0, 0, 128, 128};
+            *dest = {298, 50, 280, 280};
             Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "dgring", -1);
-            DrawMenu2DSprite(texture, intRect, intRect2, (n3 * 7 * 20) >> 7);
+            DrawMenu2DSprite(texture, dest, source, (n3 * 7 * 20) >> 7);
             MGSetGsALPHA(0);
             switch (world().menuCharaRing.state)
             {
@@ -1408,10 +1408,10 @@ namespace dc::game
                 }
                 if (0.0f < x3 && x3 < 640.0f && 0.0f < y2 && y2 < 448.0f)
                 {
-                    *intRect4 = {x, y, h, h};
-                    *intRect3 = {fptosi(x3), fptosi(y2), fptosi(h2), fptosi(h2)};
+                    *source2 = {x, y, h, h};
+                    *dest2 = {fptosi(x3), fptosi(y2), fptosi(h2), fptosi(h2)};
                     int n5 = n & 255;
-                    DrawMenu2DSprite2(charaFaceTexture, intRect3, intRect4, n5, n5, n5, wait);
+                    DrawMenu2DSprite2(charaFaceTexture, dest2, source2, n5, n5, n5, wait);
                 }
             }
             commonMenuMes1().anchorMode = -1;
@@ -1715,10 +1715,10 @@ namespace dc::game
     {
         Frame<0x140> frame;
         Pointer<Float> values(frame + 0xa0);
-        Pointer<IntRect> intRect(frame + 0xb0);
-        Pointer<IntRect> intRect2(frame + 0xd0);
-        Pointer<IntRect> intRect3(frame + 0xf0);
-        Pointer<IntRect> intRect4(frame + 0x120);
+        Pointer<IntRect> box(frame + 0xb0);
+        Pointer<IntRect> box2(frame + 0xd0);
+        Pointer<IntRect> box3(frame + 0xf0);
+        Pointer<IntRect> intRect(frame + 0x120);
         int n = a0 - 5;
         int i = a1 + 3;
         if (i >= 221)
@@ -1744,13 +1744,13 @@ namespace dc::game
             MGFillBox(Rect((n - 3) << 4, ((i - 2) >> 1) << 4, 928, 48), 20, 20, 20, a3 & 255);
             int n2 = fptosi(52.0f * hp / hpMax);
             int x = n << 4;
-            intRect2->x = x;
+            box2->x = x;
             int y = (i >> 1) << 4;
-            intRect2->y = y;
-            intRect2->w = 832;
-            intRect2->h = 32;
-            MGFillBox(intRect2, 79, 79, 79, a3 & 255);
-            *intRect = {x, y, n2 << 4, 32};
+            box2->y = y;
+            box2->w = 832;
+            box2->h = 32;
+            MGFillBox(box2, 79, 79, 79, a3 & 255);
+            *box = {x, y, n2 << 4, 32};
             int n3 = 77;
             int n4 = 231;
             int n5 = 165;
@@ -1760,26 +1760,26 @@ namespace dc::game
                 n4 = 118;
                 n5 = 234;
             }
-            MGFillBox(intRect, n3 & 255, n4 & 255, n5 & 255, a3 & 255);
+            MGFillBox(box, n3 & 255, n4 & 255, n5 & 255, a3 & 255);
             MGFillBox(Rect((n + 1) << 4, ((i + 4) >> 1) << 4, 928, 48), 20, 20, 20, a3 & 255);
             Float f = 52.0f * whp / maxWhp;
             fptosi(f);
             x = (n + 4) << 4;
-            intRect3->x = x;
+            box3->x = x;
             y = ((i + 6) >> 1) << 4;
-            intRect3->y = y;
-            intRect3->w = 832;
-            intRect3->h = 32;
-            MGFillBox(intRect3, 79, 79, 79, a3 & 255);
+            box3->y = y;
+            box3->w = 832;
+            box3->h = 32;
+            MGFillBox(box3, 79, 79, 79, a3 & 255);
             MGFillBox(Rect(x, y, fptosi(f) << 4, 32), 255, 177, 73, a3 & 255);
             MGFillBox(Rect((n + 5) << 4, ((i + 10) >> 1) << 4, 928, 64), 20, 20, 20, a3 & 255);
             x = (n + 8) << 4;
-            intRect4->x = x;
+            intRect->x = x;
             y = ((i + 12) >> 1) << 4;
-            intRect4->y = y;
-            intRect4->w = 832;
-            intRect4->h = 32;
-            MGFillBox(intRect4, 79, 79, 79, a3 & 255);
+            intRect->y = y;
+            intRect->w = 832;
+            intRect->h = 32;
+            MGFillBox(intRect, 79, 79, 79, a3 & 255);
             MGFillBox(Rect(x, y, (water * 52 / waterMax) << 4, 32), 200, 239, 242, a3 & 255);
         }
     }
@@ -1944,23 +1944,23 @@ namespace dc::game
     DC_FUNCTION(0x1f9f10, "DrawBtlMenuLRCursor__Fiiii", void, DrawBtlMenuLRCursor, (int x, int a1, int a2, int alpha))
     {
         Frame<0xa0> frame;
-        Pointer<IntRect> intRect(frame + 0x70);
+        Pointer<IntRect> source(frame + 0x70);
         World &w = world();
         int y = fptosi(Float(a1) + 4.0f * sinf(Float(3.1415927410125732 * (Double(w.cursorVibeCnt % 79) - 40.0) / 40.0)));
-        *intRect = {98, 20, 26, 24};
-        DrawMenu2DSprite(w.perBrdTexture, Rect(x, y, intRect->w, intRect->h), intRect, alpha);
-        intRect->x += intRect->w;
-        DrawMenu2DSprite(w.perBrdTexture, Rect(x + a2, y, intRect->w, intRect->h), intRect, alpha);
+        *source = {98, 20, 26, 24};
+        DrawMenu2DSprite(w.perBrdTexture, Rect(x, y, source->w, source->h), source, alpha);
+        source->x += source->w;
+        DrawMenu2DSprite(w.perBrdTexture, Rect(x + a2, y, source->w, source->h), source, alpha);
     }
 
     // void MenuClsMes::Draw1(int, int, int): a menu message drawn.
     DC_FUNCTION(0x20b9e0, "Draw1__10MenuClsMesFiii", void, MenuClsMes_Draw1, (Pointer<MenuClsMes> self, int x, int y, int alpha))
     {
         Frame<0x170> frame;
-        Pointer<IntRect> intRect(frame + 0xb0);
-        Pointer<IntRect> intRect2(frame + 0xc0);
-        Pointer<IntRect> intRect3(frame + 0xd0);
-        Pointer<IntRect> intRect4(frame + 0xe0);
+        Pointer<IntRect> source(frame + 0xb0);
+        Pointer<IntRect> source2(frame + 0xc0);
+        Pointer<IntRect> source3(frame + 0xd0);
+        Pointer<IntRect> intRect(frame + 0xe0);
         World &w = world();
         if (!self->clsMes)
             return;
@@ -1976,28 +1976,28 @@ namespace dc::game
         int y2 = y - self->statusCount * 10;
         DrawMenu2DSprite(w.perBrdTexture, Rect(x + 30, y2 - 23, 82, 23), Rect(128, 104, 82, 24), self->alpha);
         DrawMenu2DSprite(w.perBrdTexture, Rect(x - 36, y - 10, 32, 32), Rect(128, 128, 32, 32), self->alpha);
-        *intRect = {32, 128, 32, 24};
-        *intRect2 = {64, 128, 20, 24};
-        *intRect3 = {120, 128, 8, 24};
-        *intRect4 = {236, 80, 20, 20};
+        *source = {32, 128, 32, 24};
+        *source2 = {64, 128, 20, 24};
+        *source3 = {120, 128, 8, 24};
+        *intRect = {236, 80, 20, 20};
         uint32_t texture = CTextureManager_GetTexture2(TexManager, "charaface", -1).address;
         for (int i = 1; turn(i < 14); i++)
         {
             if (i == 8)
-                intRect4->x -= intRect4->w;
+                intRect->x -= intRect->w;
             if (self->statusFlags & (1 << (i & 31)))
             {
                 if (IsWeaponOptionGoodOrBad(i))
                 {
-                    intRect3->y = 128;
-                    intRect2->y = 128;
-                    intRect->y = 128;
+                    source3->y = 128;
+                    source2->y = 128;
+                    source->y = 128;
                 }
                 else
                 {
-                    intRect3->y = 104;
-                    intRect2->y = 104;
-                    intRect->y = 104;
+                    source3->y = 104;
+                    source2->y = 104;
+                    source->y = 104;
                 }
                 int i2 = i;
                 if (i >= 8)
@@ -2006,12 +2006,12 @@ namespace dc::game
                     i2++;
                 if (i == 9 && i2 == 2)
                     i2--;
-                intRect4->y = intRect4->h * (i2 - 1) + 80;
-                DrawMenu2DSprite(w.perBrdTexture, Rect(x, y2, intRect->w, intRect->h), intRect, self->alpha);
-                DrawMenu2DSprite(w.perBrdTexture, Rect(x + intRect->w, y2, 100, intRect2->h), intRect2, self->alpha);
-                DrawMenu2DSprite(w.perBrdTexture, Rect(x + intRect->w + 100, y2, intRect3->w, intRect3->h), intRect3, self->alpha);
-                DrawMenu2DSprite(texture, Rect(x + 2, y2 + 2, 20, 21), intRect4, self->alpha);
-                y2 += intRect->h;
+                intRect->y = intRect->h * (i2 - 1) + 80;
+                DrawMenu2DSprite(w.perBrdTexture, Rect(x, y2, source->w, source->h), source, self->alpha);
+                DrawMenu2DSprite(w.perBrdTexture, Rect(x + source->w, y2, 100, source2->h), source2, self->alpha);
+                DrawMenu2DSprite(w.perBrdTexture, Rect(x + source->w + 100, y2, source3->w, source3->h), source3, self->alpha);
+                DrawMenu2DSprite(texture, Rect(x + 2, y2 + 2, 20, 21), intRect, self->alpha);
+                y2 += source->h;
             }
         }
         MenuTextureReload(self->clsMes->fontTexture);
@@ -2036,7 +2036,7 @@ namespace dc::game
                 clsMes->lines[line].y = y2;
             }
             line++;
-            y2 += intRect->h;
+            y2 += source->h;
         }
     }
 
@@ -2380,11 +2380,11 @@ namespace dc::game
     DC_FUNCTION(0x22cf20, "DrawMenu2DSprite__FP8CTexture8CRect<i>8CRect<i>i", void, DrawMenu2DSprite, (Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, int alpha))
     {
         Frame<0x50> frame;
-        Pointer<IntRect> intRect3(frame + 0x30);
-        Pointer<IntRect> intRect4(frame + 0x40);
-        *intRect3 = *intRect;
-        *intRect4 = *intRect2;
-        set2DSprite3(GetVif1Packet(), texture, intRect3, intRect4, alpha & 255);
+        Pointer<IntRect> dest(frame + 0x30);
+        Pointer<IntRect> source(frame + 0x40);
+        *dest = *intRect;
+        *source = *intRect2;
+        set2DSprite3(GetVif1Packet(), texture, dest, source, alpha & 255);
     }
 
     // void DrawMenu2DSprite(CTexture *, CRect<int>, CRect<int>, unsigned char, unsigned char, unsigned char, int): a
@@ -2392,11 +2392,11 @@ namespace dc::game
     DC_FUNCTION(0x22cf90, "DrawMenu2DSprite__FP8CTexture8CRect<i>8CRect<i>UcUcUci", void, DrawMenu2DSprite2, (Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, int cellValue, int cellValue2, int blue, int alpha))
     {
         Frame<0x80> frame;
-        Pointer<IntRect> intRect3(frame + 0x60);
-        Pointer<IntRect> intRect4(frame + 0x70);
-        *intRect3 = *intRect;
-        *intRect4 = *intRect2;
-        set2DSprite6(GetVif1Packet(), texture, intRect3, intRect4, cellValue, cellValue2, blue, alpha & 255);
+        Pointer<IntRect> dest(frame + 0x60);
+        Pointer<IntRect> source(frame + 0x70);
+        *dest = *intRect;
+        *source = *intRect2;
+        set2DSprite6(GetVif1Packet(), texture, dest, source, cellValue, cellValue2, blue, alpha & 255);
     }
 
     // void DrawMenu2DSprite(CTexture *, CRect<int>, CRect<int>, spRGBA *, spRGBA *, spRGBA *, spRGBA *): a menu sprite
@@ -2484,10 +2484,10 @@ namespace dc::game
     {
         Frame<0xd0> frame;
         Pointer<DrawMainMenuIconFrame> drawMainMenuIconFrame(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0x80);
-        Pointer<IntRect> intRect2(frame + 0x90);
-        Pointer<IntRect> intRect3(frame + 0xa0);
-        Pointer<IntRect> intRect4(frame + 0xb0);
+        Pointer<IntRect> dest(frame + 0x80);
+        Pointer<IntRect> source(frame + 0x90);
+        Pointer<IntRect> dest2(frame + 0xa0);
+        Pointer<IntRect> source2(frame + 0xb0);
         if (!world().stayTexture)
         {
             world().stayTexture = CTextureManager_GetTexture2(TexManager, 0x29f1b0 /* "stayframe" */, -1).address;
@@ -2509,11 +2509,11 @@ namespace dc::game
             if (selectedIcon == menuIconInfo->selectedIcon)
                 w = 56;
         }
-        *intRect2 = {frameU, frameV, w, h};
-        *intRect = {x, y, w, h - 1};
+        *source = {frameU, frameV, w, h};
+        *dest = {x, y, w, h - 1};
         int vif1Packet = GetVif1Packet();
         int cellValue = a4 & 255;
-        set2DSprite6(vif1Packet, world().stayTexture, intRect, intRect2, cellValue, cellValue, cellValue, alpha & 255);
+        set2DSprite6(vif1Packet, world().stayTexture, dest, source, cellValue, cellValue, cellValue, alpha & 255);
         int x2;
         int y2;
         if (iconSize)
@@ -2527,13 +2527,13 @@ namespace dc::game
             y2 = y - 1;
         }
         int iconWidth = menuIconInfo->iconWidth;
-        *intRect4 = {menuIconInfo->iconU, menuIconInfo->iconV, iconWidth, menuIconInfo->iconHeight};
+        *source2 = {menuIconInfo->iconU, menuIconInfo->iconV, iconWidth, menuIconInfo->iconHeight};
         h = menuIconInfo->iconHeight - 1;
         iconWidth = menuIconInfo->iconWidth;
-        *intRect3 = {x2, y2, iconWidth, h};
+        *dest2 = {x2, y2, iconWidth, h};
         vif1Packet = GetVif1Packet();
         cellValue = a4 & 255;
-        set2DSprite6(vif1Packet, world().stayTexture, intRect3, intRect4, cellValue, cellValue, cellValue, alpha & 255);
+        set2DSprite6(vif1Packet, world().stayTexture, dest2, source2, cellValue, cellValue, cellValue, alpha & 255);
     }
 
     // void MyMenuHelpWinDraw(int, int, int, int, int, int, int, CTexture *): the menus' help window's frame drawn by
@@ -2541,11 +2541,11 @@ namespace dc::game
     DC_FUNCTION(0x152930, "MyMenuHelpWinDraw__FiiiiiiiP8CTexture", void, MyMenuHelpWinDraw, (int x, int y, int a2, int a3, int a4, int x2, int y2, Pointer<CTexture> texture))
     {
         Frame<0x1c0> frame;
-        Pointer<IntRect> intRect(frame + 0xa0);
-        Pointer<IntRect> intRect2(frame + 0xb0);
-        Pointer<IntRect> intRect3(frame + 0xe0);
-        Pointer<IntRect> intRect4(frame + 0xf0);
-        Pointer<IntRect> intRect5(frame + 0x170);
+        Pointer<IntRect> dest(frame + 0xa0);
+        Pointer<IntRect> source(frame + 0xb0);
+        Pointer<IntRect> dest2(frame + 0xe0);
+        Pointer<IntRect> source2(frame + 0xf0);
+        Pointer<IntRect> source3(frame + 0x170);
         int w = a2 - 32;
         if (a2 < 32)
             w = 0;
@@ -2553,25 +2553,25 @@ namespace dc::game
         if (a3 < 28)
             h = 0;
         setbilinear(0);
-        *intRect2 = {x2, y2, 16, 14};
-        *intRect = {x, y, 16, 14};
+        *source = {x2, y2, 16, 14};
+        *dest = {x, y, 16, 14};
         int n = a4 * 5;
         n = (n * 20) >> 7;
-        set2DSprite3(0, texture, intRect, intRect2, n & 255);
+        set2DSprite3(0, texture, dest, source, n & 255);
         set2DSprite3(0, texture, Rect(x, y + 14, 16, h), Rect(x2, y2 + 14, 16, 36), n & 255);
-        *intRect4 = {x2, y2 + 50, 16, 14};
-        intRect3->x = x;
+        *source2 = {x2, y2 + 50, 16, 14};
+        dest2->x = x;
         int y3 = h + (y + 14);
-        intRect3->y = y3;
-        intRect3->w = 16;
-        intRect3->h = 14;
-        set2DSprite3(0, texture, intRect3, intRect4, n & 255);
+        dest2->y = y3;
+        dest2->w = 16;
+        dest2->h = 14;
+        set2DSprite3(0, texture, dest2, source2, n & 255);
         set2DSprite3(0, texture, Rect(x + 16, y, w, 14), Rect(x2 + 16, y2, 32, 14), n & 255);
         set2DSprite3(0, texture, Rect(x + 16, y + 14, w, h), Rect(x2 + 16, y2 + 14, 32, 36), n & 255);
         set2DSprite3(0, texture, Rect(x + 16, y3, w, 14), Rect(x2 + 16, y2 + 50, 32, 14), n & 255);
-        *intRect5 = {x2 + 48, y2, 16, 14};
+        *source3 = {x2 + 48, y2, 16, 14};
         int x3 = w + (x + 16);
-        set2DSprite3(0, texture, Rect(x3, y, 16, 14), intRect5, n & 255);
+        set2DSprite3(0, texture, Rect(x3, y, 16, 14), source3, n & 255);
         set2DSprite3(0, texture, Rect(x3, y + 14, 16, h), Rect(x2 + 48, y2 + 14, 16, 36), n & 255);
         set2DSprite3(0, texture, Rect(x3, y3, 16, 14), Rect(x2 + 48, y2 + 50, 16, 14), n & 255);
     }
@@ -2984,12 +2984,12 @@ namespace dc::game
     DC_FUNCTION(0x22c020, "Get3DPosTo2DPos__FP6CFramePi", void, Get3DPosTo2DPos, (Pointer<CFrame> frame2, Pointer<IntVector> intVector))
     {
         Frame<0x50> frame;
-        Pointer<FVector> out(frame + 0x20);
+        Pointer<FVector> worldPos(frame + 0x20);
         Pointer<FVector> local(frame + 0x30);
         Pointer<int> values(frame + 0x40);
         *local = {0.0f, 0.0f, 0.0f, 1.0f};
-        CFrame_GetWorldPosition(frame2, out, local);
-        MGRotTransPers2D(values, out, 0);
+        CFrame_GetWorldPosition(frame2, worldPos, local);
+        MGRotTransPers2D(values, worldPos, 0);
         intVector->x = values[0];
         intVector->y = values[1];
     }
@@ -3039,8 +3039,8 @@ namespace dc::game
     DC_FUNCTION(0x22d780, "DrawAttachNumberOrWeapon__Fiiiiiiii", void, DrawAttachNumberOrWeapon, (int x, int y, int top, int bottom, int item, int item2, int alpha, int a7))
     {
         Frame<0xf0> frame;
-        Pointer<IntRect> intRect(frame + 0xa0);
-        Pointer<IntRect> intRect2(frame + 0xb0);
+        Pointer<IntRect> source(frame + 0xa0);
+        Pointer<IntRect> source2(frame + 0xb0);
         Pointer<MenuClipY> menuClipY(frame + 0xe0);
         Pointer<int> u(frame + 0xe4);
         Pointer<MenuClipV> menuClipV(frame + 0xe8);
@@ -3059,12 +3059,12 @@ namespace dc::game
             if (y2 < bottom)
             {
                 int height = menuClipHeight->height;
-                *intRect = {*u, menuClipV->v, 18, height};
+                *source = {*u, menuClipV->v, 18, height};
                 if (a7)
-                    DrawObjectVibe(x2, y2, w.stayTexture, intRect, 128, 128);
+                    DrawObjectVibe(x2, y2, w.stayTexture, source, 128, 128);
                 else
                 {
-                    DrawMenu2DSprite(w.stayTexture, Rect(x2, y2, 18, height), intRect, alpha);
+                    DrawMenu2DSprite(w.stayTexture, Rect(x2, y2, 18, height), source, alpha);
                 }
             }
         }
@@ -3077,14 +3077,14 @@ namespace dc::game
         menuClipY->y = y;
         MenuTextureClip(menuClipY, menuClipV, menuClipHeight, top, bottom);
         int height = menuClipHeight->height;
-        *intRect2 = {*u, menuClipV->v, 32, height};
+        *source2 = {*u, menuClipV->v, 32, height};
         if (a7)
         {
-            DrawObjectVibe(x, menuClipY->y, retCTex, intRect2, 128, 128);
+            DrawObjectVibe(x, menuClipY->y, retCTex, source2, 128, 128);
             return;
         }
         int y2 = menuClipY->y;
-        DrawMenu2DSprite(retCTex, Rect(x, y2, 32, height), intRect2, int64_t(uint64_t(alpha) << 39) >> 39);
+        DrawMenu2DSprite(retCTex, Rect(x, y2, 32, height), source2, int64_t(uint64_t(alpha) << 39) >> 39);
     }
 
     // SetspRGBA(spRGBA *, int, int, int, int): a leaf (no calls).

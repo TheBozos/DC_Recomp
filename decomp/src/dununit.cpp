@@ -163,26 +163,26 @@ namespace dc::game
     {
         Frame<0x360> frame;
         Pointer<SetNearLockOnTargetFrame> setNearLockOnTargetFrame(frame + 0x0);
-        Pointer<FVector> out(frame + 0xc0);
+        Pointer<FVector> position(frame + 0xc0);
         Pointer<FVector> direction(frame + 0xd0);
         Pointer<FVector> vector(frame + 0xe0);
         Pointer<FVector> direction2(frame + 0x260);
         Pointer<FMatrix> matrix(frame + 0x270);
-        Pointer<FMatrix> matrix2(frame + 0x2b0);
+        Pointer<FMatrix> rotation(frame + 0x2b0);
         World &w = world();
         int i = dunCursorTarget;
         uint64_t reachScale = lockOnReachTable().reachScale45;
         *Pointer<FVector>(frame + 0x340) = FVector{1.2f, 1.4f, 1.1f, 1.5f};
         *AddressOf(setNearLockOnTargetFrame, reach[4]).as<uint64_t>() = reachScale;
         Float reach = setNearLockOnTargetFrame->reach[w.dunStatus->chara];
-        CFrame_GetRotation(w.dunMainChara, out);
+        CFrame_GetRotation(w.dunMainChara, position);
         *direction2 = FVector{0.0f, 0.0f, 1.0f, 1.0f};
         sceVu0UnitMatrix(matrix);
-        sceVu0RotMatrixY(matrix2, matrix, out->y);
-        sceVu0ApplyMatrix(direction2, matrix2, direction2);
+        sceVu0RotMatrixY(rotation, matrix, position->y);
+        sceVu0ApplyMatrix(direction2, rotation, direction2);
         sceVu0Normalize(direction2, direction2);
         int candidate = 0;
-        sceVu0CopyVector(out, w.dunMainChara + 544);
+        sceVu0CopyVector(position, w.dunMainChara + 544);
         for (int candidate2 = 0; turn(candidate2 < 16); candidate2++)
             setNearLockOnTargetFrame->candidates[candidate2] = -1;
         for (int slot = 0; turn(slot < 16); slot++)
@@ -196,11 +196,11 @@ namespace dc::game
                 if (setNearLockOnTargetFrame->mimicState && nowMonstorUnit->slots[slot].lockOnSw)
                 {
                     nowMonstorUnit->units[slot].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[slot]), vector + slot);
-                    Float distVector = DistVector2(out, vector + slot);
+                    Float distVector = DistVector2(position, vector + slot);
                     if (distVector < w.nowMonstorUnit->slots[slot].lockOnDist * reach)
                     {
-                        direction->x = vector[slot].x - out->x;
-                        direction->z = setNearLockOnTargetFrame->monsterPos[slot].z - out->z;
+                        direction->x = vector[slot].x - position->x;
+                        direction->z = setNearLockOnTargetFrame->monsterPos[slot].z - position->z;
                         direction->y = 0.0f;
                         direction->w = 1.0f;
                         sceVu0Normalize(direction, direction);
@@ -274,13 +274,13 @@ namespace dc::game
         if (sorted != -1)
         {
             Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-            nowMonstorUnit->units[sorted].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[sorted]), out);
-            out->y += w.nowMonstorUnit->units[sorted].charas[0].shopTalkScale;
-            CFrame_SetPosition(w.dunLockOnFrame, out);
+            nowMonstorUnit->units[sorted].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[sorted]), position);
+            position->y += w.nowMonstorUnit->units[sorted].charas[0].shopTalkScale;
+            CFrame_SetPosition(w.dunLockOnFrame, position);
             w.dunLockOnSet = 1;
             w.dunCursorScale = 8.0f;
-            out->w = 1.0f;
-            if (MGRotTransPers(AddressOf(setNearLockOnTargetFrame, screen[0]), out, 0))
+            position->w = 1.0f;
+            if (MGRotTransPers(AddressOf(setNearLockOnTargetFrame, screen[0]), position, 0))
             {
                 SetMonsterNameDrawFlag(1);
                 MonsterNamePosSet(int(setNearLockOnTargetFrame->screen[0] - 27648) >> 4, int(setNearLockOnTargetFrame->screen[1] - 30976) >> 4);
@@ -306,7 +306,7 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dc07a0, "setTargetCursor__Fi", void, setTargetCursor, (int dunTarget))
     {
         Frame<0xc0> frame;
-        Pointer<FVector> out(frame + 0x50);
+        Pointer<FVector> lockOnPos2(frame + 0x50);
         Pointer<FVector> vector(frame + 0x60);
         Pointer<FVector> vector2(frame + 0x70);
         Pointer<FVector> vector3(frame + 0x80);
@@ -330,31 +330,31 @@ namespace dc::game
         sceVu0CopyVector(vector, w.dunMainChara + 544);
         Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
         int dunLockOnIndex2 = w.dunLockOnIndex;
-        nowMonstorUnit2->units[dunLockOnIndex2].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit2, units[dunLockOnIndex2]), out);
-        Float distVector = DistVector2(vector, out);
+        nowMonstorUnit2->units[dunLockOnIndex2].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit2, units[dunLockOnIndex2]), lockOnPos2);
+        Float distVector = DistVector2(vector, lockOnPos2);
         int dunLockOnIndex3 = w.dunLockOnIndex;
         if (distVector >= w.nowMonstorUnit->slots[dunLockOnIndex3].lockOnDist * f)
             flag = 0;
         if (w.nowMonstorUnit->slots[dunLockOnIndex3].half040 != 2)
         {
             sceVu0CopyVector(vector2, vector);
-            sceVu0CopyVector(vector3, out);
+            sceVu0CopyVector(vector3, lockOnPos2);
             vector3->y = 0.0f;
             vector2->y = 0.0f;
             Float distVector2 = DistVector2(vector2, vector3);
-            if (distVector2 <= 8.0f + w.nowMonstorUnit->slots[w.dunLockOnIndex].radius && vector->y > 10.0f + out->y)
+            if (distVector2 <= 8.0f + w.nowMonstorUnit->slots[w.dunLockOnIndex].radius && vector->y > 10.0f + lockOnPos2->y)
                 flag = 0;
-            Float y = vector->y - out->y;
+            Float y = vector->y - lockOnPos2->y;
             if (y < 0.0f)
                 y = -y;
             if (y >= 80.0f)
                 flag = 0;
         }
-        out->y += 8.0f;
-        out->w = 1.0f;
+        lockOnPos2->y += 8.0f;
+        lockOnPos2->w = 1.0f;
         if (w.nowMonstorUnit->slots[w.dunLockOnIndex].lockOnTrg)
-            sceVu0CopyVector(out, AddressOf(w.nowMonstorUnit, slots[w.dunLockOnIndex].lockOnPos));
-        sceVu0CopyVector(AddressOf(g_BtActStatus, tipX), out);
+            sceVu0CopyVector(lockOnPos2, AddressOf(w.nowMonstorUnit, slots[w.dunLockOnIndex].lockOnPos));
+        sceVu0CopyVector(AddressOf(g_BtActStatus, tipX), lockOnPos2);
         int dunLockOnIndex5 = w.dunLockOnIndex;
         Pointer<CMonstorUnit> nowMonstorUnit5 = w.nowMonstorUnit;
         Float x = (12.0f + w.dunCursorScale) * nowMonstorUnit5->slots[dunLockOnIndex5].lockOnWidth;
@@ -367,9 +367,9 @@ namespace dc::game
             enemyLifeGage().gaugeX = 640;
             enemyLifeGage().gaugeY = 0;
         }
-        out->y += 10.0f;
-        out->w = 1.0f;
-        if (MGRotTransPers(out2, out, 0))
+        lockOnPos2->y += 10.0f;
+        lockOnPos2->w = 1.0f;
+        if (MGRotTransPers(out2, lockOnPos2, 0))
         {
             MonsterNameMake(w.nowMonstorUnit->slots[w.dunLockOnIndex].half042);
             MonsterNamePosSet(out2[0] - 27648 >> 4, out2[1] - 30976 >> 4);
@@ -415,16 +415,16 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dc0e80, "unitBlowActionRot__FPf", void, unitBlowActionRot, (Pointer<FVector> vector))
     {
         Frame<0x30> frame;
-        Pointer<FVector> out(frame + 0x20);
+        Pointer<FVector> rotation(frame + 0x20);
         World &w = world();
-        CFrame_GetRotation(w.dunMainChara, out);
+        CFrame_GetRotation(w.dunMainChara, rotation);
         Float atan2f2 = atan2f(vector->x, vector->z);
-        out->y = atan2f2;
+        rotation->y = atan2f2;
         Float y = atan2f2 - 3.1415927f;
-        out->y = y;
+        rotation->y = y;
         if (y <= -3.1415927f)
-            out->y += 6.2831855f;
-        CFrame_SetRotation(w.dunMainChara, out->x, out->y, out->z);
+            rotation->y += 6.2831855f;
+        CFrame_SetRotation(w.dunMainChara, rotation->x, rotation->y, rotation->z);
     }
 
     // void DelActiveItem(int): an active item's model removed.

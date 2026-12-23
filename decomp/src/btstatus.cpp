@@ -29,7 +29,7 @@ namespace dc::game
     DC_FUNCTION(0x1af980, "HealingWater__Fv", void, HealingWater, ())
     {
         Frame<0x30> frame;
-        Pointer<FVector> vector(frame + 0x20);
+        Pointer<FVector> position(frame + 0x20);
         World &w = world();
         if (!CheckHealZone() && !CheckHealingWater())
             return;
@@ -53,8 +53,8 @@ namespace dc::game
         }
         if (w.dunStatus->hp[w.dunStatus->chara] == w.dunStatus->hpMax[w.dunStatus->chara])
             return;
-        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
-        CHealEffect_Set(g_HealEffect, vector);
+        sceVu0CopyVector(position, AddressOf(CharaMain, position));
+        CHealEffect_Set(g_HealEffect, position);
         SndSePlay(440, -1, 0);
         w.healWaterOn = 1;
     }
@@ -173,11 +173,11 @@ namespace dc::game
     DC_FUNCTION(0x1af3b0, "CheckHealingWater__Fv", int, CheckHealingWater, ())
     {
         Frame<0xa0> frame;
-        Pointer<FVector> vector(frame + 0x80);
-        Pointer<FVector> vector2(frame + 0x90);
+        Pointer<FVector> position(frame + 0x80);
+        Pointer<FVector> vector(frame + 0x90);
         World &w = world();
         Float f = 160.0f;
-        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
+        sceVu0CopyVector(position, AddressOf(CharaMain, position));
         int n = 0;
         Float x = 0;
         Float y = 0;
@@ -190,31 +190,31 @@ namespace dc::game
                 int part = nowDngMap->cells[i2 + i * 20].part;
                 if (part != -1 && nowDngMap->parts[part].waterSet)
                 {
-                    vector2->x = 160.0f * Float(i2);
-                    vector2->y = nowDngMap->parts[part].waterCorners[0].y;
-                    vector2->z = 160.0f * Float(i);
-                    Float distVector = DistVector2(vector, vector2);
+                    vector->x = 160.0f * Float(i2);
+                    vector->y = nowDngMap->parts[part].waterCorners[0].y;
+                    vector->z = 160.0f * Float(i);
+                    Float distVector = DistVector2(position, vector);
                     if (distVector < f)
                     {
                         n = int(AddressOf(nowDngMap, parts[part].waterSet).address);
                         f = distVector;
-                        x = vector2->x;
-                        y = vector2->y;
-                        z = vector2->z;
+                        x = vector->x;
+                        y = vector->y;
+                        z = vector->z;
                     }
                 }
             }
         }
         if (f < 160.0f)
         {
-            Float x2 = vector->x;
+            Float x2 = position->x;
             if (x2 >= x + Member(CDungeonParts, waterCorners[0].x, uint32_t(n + 16)) && x2 < x + Member(CDungeonParts, waterCorners[3].x, uint32_t(n + 64)))
             {
-                Float z2 = vector->z;
-                if (z2 >= z + Member(CDungeonParts, waterCorners[0].z, uint32_t(n + 24)) && z2 < z + Member(CDungeonParts, waterCorners[3].z, uint32_t(n + 72)) && vector->y < y)
+                Float z2 = position->z;
+                if (z2 >= z + Member(CDungeonParts, waterCorners[0].z, uint32_t(n + 24)) && z2 < z + Member(CDungeonParts, waterCorners[3].z, uint32_t(n + 72)) && position->y < y)
                 {
-                    vector->y = y;
-                    sceVu0CopyVector(AddressOf(g_CheckWaterInfo, waterPos), vector);
+                    position->y = y;
+                    sceVu0CopyVector(AddressOf(g_CheckWaterInfo, waterPos), position);
                     btActStatus().inHealZone = 1;
                     if (!w.btWaterSplashed && !checkWaterInfo().inWater && checkWaterInfo().dryPos.y - checkWaterInfo().waterPos.y > 0.5f)
                     {
@@ -231,7 +231,7 @@ namespace dc::game
                 }
             }
         }
-        sceVu0CopyVector(g_CheckWaterInfo, vector);
+        sceVu0CopyVector(g_CheckWaterInfo, position);
         checkWaterInfo().inWater = 0;
         return 0;
     }
@@ -241,11 +241,11 @@ namespace dc::game
     {
         Frame<0x90> frame;
         Pointer<SetBattleStyleFrame> setBattleStyleFrame(frame + 0x0);
-        Pointer<FVector> out(frame + 0x60);
-        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> position(frame + 0x60);
+        Pointer<FVector> position2(frame + 0x70);
         World &w = world();
         Float nearest = Float(10000);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
+        sceVu0CopyVector(position2, AddressOf(CharaMain, position));
         int mimicState = 0;
         for (int slot = 0; turn(slot < 16); slot++)
         {
@@ -256,8 +256,8 @@ namespace dc::game
                     mimicState = nowMonstorUnit->slots[slot].mimicState;
                 if (mimicState)
                 {
-                    nowMonstorUnit->units[slot].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[slot]), out);
-                    Float distVector = DistVector2(vector, out);
+                    nowMonstorUnit->units[slot].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[slot]), position);
+                    Float distVector = DistVector2(position2, position);
                     if (distVector < nearest)
                         nearest = distVector;
                 }
@@ -381,10 +381,10 @@ namespace dc::game
     DC_FUNCTION(0x1b04f0, "topStatusInfo__Fiii", void, topStatusInfo, (int dunFloorTitleStep, int dunItemSlot, int floor2))
     {
         Frame<0x520> frame;
-        Pointer<IntRect> intRect(frame + 0x110);
-        Pointer<IntRect> intRect2(frame + 0x1c0);
-        Pointer<IntRect> intRect3(frame + 0x1e0);
-        Pointer<IntRect> intRect4(frame + 0x2f0);
+        Pointer<IntRect> source(frame + 0x110);
+        Pointer<IntRect> source2(frame + 0x1c0);
+        Pointer<IntRect> box(frame + 0x1e0);
+        Pointer<IntRect> intRect(frame + 0x2f0);
         World &w = world();
         uint32_t n = floor2;
         int y = dunFloorTitleStep - 10 + btActStatus().hurtShake;
@@ -410,9 +410,9 @@ namespace dc::game
         {
             set2DSprite3(0, texture, Rect((i << 2) + 52, y, 4, 16), Rect(108, 112, 4, 16), btAlarmAlpha & 255);
         }
-        *intRect = {112, 112, 4, 16};
+        *source = {112, 112, 4, 16};
         int n4 = (n3 - 1) << 2;
-        set2DSprite3(0, texture, Rect(n4 + 48, y, 4, 16), intRect, btAlarmAlpha & 255);
+        set2DSprite3(0, texture, Rect(n4 + 48, y, 4, 16), source, btAlarmAlpha & 255);
         if (hp > 0.0f)
         {
             int n5 = fptosi(0.74f * hp);
@@ -446,9 +446,9 @@ namespace dc::game
         {
             set2DSprite3(0, texture, Rect((i << 2) + 52, y + 17, 4, 16), Rect(108, 112, 4, 16), btAlarmAlpha2 & 255);
         }
-        *intRect2 = {112, 112, 4, 16};
+        *source2 = {112, 112, 4, 16};
         int n8 = (n7 - 1) << 2;
-        set2DSprite3(0, texture, Rect(n8 + 48, y + 17, 4, 16), intRect2, btAlarmAlpha2 & 255);
+        set2DSprite3(0, texture, Rect(n8 + 48, y + 17, 4, 16), source2, btAlarmAlpha2 & 255);
         if (whp > 0.0f)
         {
             int n9 = fptosi(1.4949495f * whp);
@@ -459,12 +459,12 @@ namespace dc::game
         int weaponSlots = dunStatus3->weaponSlots[chara3];
         uint32_t weaponMaxExp = GetWeaponMaxExp(AddressOf(dunStatus3, charaWeapons[chara3].weapons[weaponSlots]));
         int n9 = fptosi(f);
-        intRect3->x = 832;
+        box->x = 832;
         int y2 = ((y + 31) >> 1) << 4;
-        intRect3->y = y2;
-        intRect3->w = (n9 - 1) << 4;
-        intRect3->h = 16;
-        MGFillBox(intRect3, 64, 64, 64, btAlarmAlpha2 & 255);
+        box->y = y2;
+        box->w = (n9 - 1) << 4;
+        box->h = 16;
+        MGFillBox(box, 64, 64, 64, btAlarmAlpha2 & 255);
         int held = dunStatus3->charaWeapons[chara3].weapons[weaponSlots].abs;
         if (held > 0)
         {
@@ -531,9 +531,9 @@ namespace dc::game
             int n14 = 0;
             if (w.dunPulseOn && dunStatus5->slotItems[slotCount] == 156)
                 n14 = fptosi(64.0f * sinf(w.statusPulseB)) + 63;
-            *intRect4 = {36, 92, 36, 36};
+            *intRect = {36, 92, 36, 36};
             int n15 = slotCount * 40;
-            set2DSprite3.from(0x1b11e0)(0, texture, Rect(n15 + 294, y + 2, 36, 36), intRect4, (n14 + 128) & 255);
+            set2DSprite3.from(0x1b11e0)(0, texture, Rect(n15 + 294, y + 2, 36, 36), intRect, (n14 + 128) & 255);
             if (dunStatus5->slotItems[slotCount] != -1)
             {
                 set2DSprite.from(0x1b1248)(0, texture, Rect(n15 + 296, y + 4, 31, 31), Rect((slotCount << 5) + 32, 0, 31, 31));
@@ -612,32 +612,32 @@ namespace dc::game
     DC_FUNCTION(0x1af6e0, "CheckHealZone__Fv", int, CheckHealZone, ())
     {
         Frame<0x90> frame;
-        Pointer<FVector> vector(frame + 0x50);
-        Pointer<FVector> vector2(frame + 0x60);
-        Pointer<FVector> vector3(frame + 0x70);
-        Pointer<FVector> vector4(frame + 0x80);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
+        Pointer<FVector> position(frame + 0x50);
+        Pointer<FVector> healZonePos(frame + 0x60);
+        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> vector2(frame + 0x80);
+        sceVu0CopyVector(position, AddressOf(CharaMain, position));
         btActStatus().inHealZone = 0;
-        int x = fptosi((80.0f + vector->x) / 160.0f);
-        int z = fptosi((80.0f + vector->z) / 160.0f);
+        int x = fptosi((80.0f + position->x) / 160.0f);
+        int z = fptosi((80.0f + position->z) / 160.0f);
         Pointer<DngMap> nowDngMap = world().nowDngMap;
         int part = nowDngMap->cells[x + z * 20].part;
         if (part == -1)
             return 0;
         if (!nowDngMap->parts[part].hasHealZone)
             return 0;
-        sceVu0CopyVector(vector2, AddressOf(nowDngMap, parts[part].healZonePos));
-        vector2->x += 160.0f * Float(x);
-        vector2->z += 160.0f * Float(z);
-        sceVu0CopyVector(vector3, vector2);
-        sceVu0CopyVector(vector4, vector2);
-        vector3->x -= nowDngMap->parts[part].healZoneWidth / 2.0f;
-        vector3->z -= nowDngMap->parts[part].healZoneDepth / 2.0f;
-        vector4->x += nowDngMap->parts[part].healZoneWidth / 2.0f;
-        vector4->z += nowDngMap->parts[part].healZoneDepth / 2.0f;
-        if (vector->x >= vector3->x && vector->x <= vector4->x)
+        sceVu0CopyVector(healZonePos, AddressOf(nowDngMap, parts[part].healZonePos));
+        healZonePos->x += 160.0f * Float(x);
+        healZonePos->z += 160.0f * Float(z);
+        sceVu0CopyVector(vector, healZonePos);
+        sceVu0CopyVector(vector2, healZonePos);
+        vector->x -= nowDngMap->parts[part].healZoneWidth / 2.0f;
+        vector->z -= nowDngMap->parts[part].healZoneDepth / 2.0f;
+        vector2->x += nowDngMap->parts[part].healZoneWidth / 2.0f;
+        vector2->z += nowDngMap->parts[part].healZoneDepth / 2.0f;
+        if (position->x >= vector->x && position->x <= vector2->x)
         {
-            if (vector->z >= vector3->z && vector->z < vector4->z && vector->y < vector2->y)
+            if (position->z >= vector->z && position->z < vector2->z && position->y < healZonePos->y)
             {
                 btActStatus().inHealZone = 1;
                 return 1;

@@ -99,7 +99,7 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<uint32_t> values(frame + 0xb0);
-        Pointer<IntRect> intRect(frame + 0xd0);
+        Pointer<IntRect> source(frame + 0xd0);
         Pointer<MenuClipY> menuClipY(frame + 0xe4);
         Pointer<MenuClipV> menuClipV(frame + 0xe8);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xec);
@@ -124,8 +124,8 @@ namespace dc::game
             menuClipHeight->height = values[3];
             MenuTextureClip(menuClipY, menuClipV, menuClipHeight, top, bottom);
             int height2 = menuClipHeight->height;
-            *intRect = {x2, menuClipV->v, w, height2};
-            DrawMenu2DSprite(texture, Rect(x, menuClipY->y, w, height2 - 1), intRect, alpha);
+            *source = {x2, menuClipV->v, w, height2};
+            DrawMenu2DSprite(texture, Rect(x, menuClipY->y, w, height2 - 1), source, alpha);
             n /= 10;
         }
         return x;
@@ -155,7 +155,7 @@ namespace dc::game
     {
         Frame<0xb0> frame;
         Pointer<ArgSpills> argSpills(frame + 0x68);
-        Pointer<IntRect> intRect(frame + 0x70);
+        Pointer<IntRect> source(frame + 0x70);
         Pointer<int> u(frame + 0xa4);
         Pointer<MenuClipV> menuClipV(frame + 0xa8);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xac);
@@ -181,10 +181,10 @@ namespace dc::game
         menuClipHeight->height = 36;
         MenuTextureClip(AddressOf(argSpills, r5), menuClipV, menuClipHeight, top, bottom);
         int height = menuClipHeight->height;
-        *intRect = {*u, menuClipV->v, 36, height};
+        *source = {*u, menuClipV->v, 36, height};
         int y = AddressOf(argSpills->r5, name[1]).address;
-        DrawMenu2DSprite2(retCTexAtora, Rect(x + 2, y, 36, height), intRect, 0, 0, 0, (scale * 80) >> 7);
-        DrawMenu2DSprite(retCTexAtora, Rect(x, argSpills->r5.address, 36, menuClipHeight->height), intRect, scale);
+        DrawMenu2DSprite2(retCTexAtora, Rect(x + 2, y, 36, height), source, 0, 0, 0, (scale * 80) >> 7);
+        DrawMenu2DSprite(retCTexAtora, Rect(x, argSpills->r5.address, 36, menuClipHeight->height), source, scale);
     }
 
     // AtoraTipGetTexPos(int, int &, int &): it calls GetEditAtraChipData.
@@ -210,11 +210,11 @@ namespace dc::game
     DC_FUNCTION(0x2190e0, "AtoraTipObjectOrPerson__Fiiiii", void, AtoraTipObjectOrPerson, (int x, int y, int chip, int atoraAllTipGet, int alpha))
     {
         Frame<0x80> frame;
-        Pointer<IntRect> intRect(frame + 0x50);
+        Pointer<IntRect> source(frame + 0x50);
         Pointer<int> u(frame + 0x78);
         Pointer<int> value(frame + 0x7c);
         Pointer<CTexture> retCTexAtora = RetCTexAtora(chip, u, value);
-        *intRect = {*u, *value, 36, 36};
+        *source = {*u, *value, 36, 36};
         int n = 128;
         int n2 = 128;
         if (atoraAllTipGet)
@@ -222,6 +222,6 @@ namespace dc::game
             n = 68;
             n2 = 0;
         }
-        DrawMenu2DSprite2(retCTexAtora, Rect(x, y, intRect->w, intRect->h - 1), intRect, 128, n & 255, n2 & 255, alpha);
+        DrawMenu2DSprite2(retCTexAtora, Rect(x, y, source->w, source->h - 1), source, 128, n & 255, n2 & 255, alpha);
     }
 }

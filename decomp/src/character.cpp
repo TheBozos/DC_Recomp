@@ -339,10 +339,10 @@ namespace dc::game
     DC_FUNCTION(0x138e50, "ClothStep__10CCharacterFi", void, CCharacter_ClothStep, (Pointer<CCharacter> self, int a1))
     {
         Frame<0x50> frame;
-        Pointer<FVector> out(frame + 0x40);
+        Pointer<FVector> position(frame + 0x40);
         if (world().charaStepHold)
             return;
-        sceVu0CopyVector(out, AddressOf(self, position));
+        sceVu0CopyVector(position, AddressOf(self, position));
         if (self->rootFrame)
         {
             CFrame_SetPosition2(self->rootFrame, self->position.x, self->position.y, self->position.z);
@@ -351,7 +351,7 @@ namespace dc::game
             if (parent)
             {
                 self->position.w = 1.0f;
-                CFrame_GetWorldPosition(parent, out, AddressOf(self, position));
+                CFrame_GetWorldPosition(parent, position, AddressOf(self, position));
             }
         }
         for (int i = 0; turn(i < 4); i++)
@@ -360,7 +360,7 @@ namespace dc::game
             if (clothSlots)
             {
                 clothSlots->wind = Pointer<CWind>(self->clothWind);
-                Element(CCharacter, clothSlots, int((self->cloths + i).address))->floorY = out->y;
+                Element(CCharacter, clothSlots, int((self->cloths + i).address))->floorY = position->y;
                 CCloth_Step(self->cloths[i], a1);
             }
         }
@@ -385,7 +385,7 @@ namespace dc::game
     DC_FUNCTION(0x1399d0, "Initialize__10CCharacterFv", int, CCharacter_Initialize, (Pointer<CCharacter> self))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> tint(frame + 0x40);
         CObject_Initialize(self, 1.0f);
         self->rootFrame = nullptr;
         self->motionNo = 0;
@@ -430,10 +430,10 @@ namespace dc::game
         self->ambientAddG = 0.0f;
         self->ambientAddB = 0.0f;
         self->ambientAlpha = -1.0f;
-        *vector = {0.0f, 0.0f, 0.0f, 0.0f};
+        *tint = {0.0f, 0.0f, 0.0f, 0.0f};
         for (int i = 0; turn(i < 2); i++)
-            sceVu0CopyVector(self.address + (i << 4) + 3248, vector);
-        sceVu0CopyVector(AddressOf(self, tint[0]), vector);
+            sceVu0CopyVector(self.address + (i << 4) + 3248, tint);
+        sceVu0CopyVector(AddressOf(self, tint[0]), tint);
         self->motionTypes[0] = AddressOf(self, motion);
         self->shadowMotionTypes[0] = AddressOf(self, shadowMotion);
         self->motionKeyStart[0] = 0;
@@ -471,7 +471,7 @@ namespace dc::game
         Pointer<FMatrix> color3(frame + 0xf0);
         Pointer<FMatrix> color4(frame + 0x130);
         Pointer<FMatrix> light2(frame + 0x170);
-        Pointer<FVector> out(frame + 0x1b0);
+        Pointer<FVector> position(frame + 0x1b0);
         Pointer<FVector> delta(frame + 0x1c0);
         if (self->rootFrame)
         {
@@ -495,8 +495,8 @@ namespace dc::game
                 break;
             if (self->pointLights[pointLight].active)
             {
-                self->vtable->getPositionPtr(self, out);
-                sceVu0SubVector(delta, AddressOf(self, pointLights[pointLight]), out);
+                self->vtable->getPositionPtr(self, position);
+                sceVu0SubVector(delta, AddressOf(self, pointLights[pointLight]), position);
                 Float distVector = DistVector(delta);
                 if (distVector <= self->pointLights[pointLight].farDist)
                 {
@@ -1123,18 +1123,18 @@ namespace dc::game
     DC_FUNCTION(0x139700, "DrawShadow__10CCharacterFv", void, CCharacter_DrawShadow, (Pointer<CCharacter> self))
     {
         Frame<0x50> frame;
-        Pointer<FVector> out(frame + 0x30);
+        Pointer<FVector> position(frame + 0x30);
         Pointer<FVector> vector(frame + 0x40);
         if (!self->partFrame)
             return;
         *vector = {0.0f, 1.0f, 0.0f, 0.0f};
         CFrame_SetScale2(self->partFrame, self->scale.x, self->scale.y, self->scale.z);
-        self->vtable->getRotationPtr(self, out);
-        CFrame_SetRotation(self->partFrame, out->x, out->y, out->z);
-        self->vtable->getPositionPtr(self, out);
-        CFrame_SetPosition(self->partFrame, out);
-        out->y -= 12.8f;
-        MGDrawShadowFast(self->partFrame, out, vector);
+        self->vtable->getRotationPtr(self, position);
+        CFrame_SetRotation(self->partFrame, position->x, position->y, position->z);
+        self->vtable->getPositionPtr(self, position);
+        CFrame_SetPosition(self->partFrame, position);
+        position->y -= 12.8f;
+        MGDrawShadowFast(self->partFrame, position, vector);
     }
 
     // CCharacter::DeleteExtendTexture(int): it calls CTextureAnime::LoadCFGFile, CTextureManager::DeleteTextureBlock,
@@ -1362,16 +1362,16 @@ namespace dc::game
     DC_FUNCTION(0x156140, "PlaySeq__12CNPCharacterFv", void, CNPCharacter_PlaySeq, (Pointer<CNPCharacter> self))
     {
         Frame<0x70> frame;
-        Pointer<FVector> out(frame + 0x30);
+        Pointer<FVector> position(frame + 0x30);
         Pointer<FVector> delta(frame + 0x40);
-        Pointer<FVector> vector(frame + 0x50);
-        Pointer<FVector> vector2(frame + 0x60);
+        Pointer<FVector> target(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x60);
         if (!CNPCharacter_CheckSeq(self))
             return;
         if (!self->seqOn)
             return;
         Pointer<NpcSeq> nowSeq = CNPCharacter_GetNowSeq(self);
-        self->vtable->getPositionPtr(self, out);
+        self->vtable->getPositionPtr(self, position);
         if (nowSeq->kind == 2)
         {
             nowSeq->waitFrames--;
@@ -1384,27 +1384,27 @@ namespace dc::game
         }
         if (nowSeq->kind != 1)
             return;
-        sceVu0SubVector(delta, AddressOf(nowSeq, target), out);
+        sceVu0SubVector(delta, AddressOf(nowSeq, target), position);
         delta->y = 0.0f;
         sceVu0Normalize(delta, delta);
         sceVu0ScaleVector(delta, delta, nowSeq->speed);
-        sceVu0CopyVector(vector2, out);
-        vector2->y = nowSeq->target.y;
-        Float distVector = DistVector2(AddressOf(nowSeq, target), vector2);
+        sceVu0CopyVector(vector, position);
+        vector->y = nowSeq->target.y;
+        Float distVector = DistVector2(AddressOf(nowSeq, target), vector);
         if (distVector <= nowSeq->speed)
         {
-            sceVu0CopyVector(vector, AddressOf(nowSeq, target));
+            sceVu0CopyVector(target, AddressOf(nowSeq, target));
             CNPCharacter_NextSeq(self);
             self->motionNo = 0;
             self->motionFlags = 0;
             self->motionOverride = -1.0f;
         }
         else
-            sceVu0AddVector(vector, out, delta);
+            sceVu0AddVector(target, position, delta);
         Float atan2f2 = atan2f(delta->x, delta->z);
         Float angleInterpolate = AngleInterpolate(self->rotation.y, atan2f2, 0.1f, 0);
         self->vtable->setRotationXyz(self, 0.0f, angleInterpolate, 0.0f);
-        self->vtable->setPositionPtr(self, vector);
+        self->vtable->setPositionPtr(self, target);
         self->motionNo = 1;
         self->motionFlags = 0;
         self->motionOverride = -1.0f;
@@ -1446,51 +1446,51 @@ namespace dc::game
     DC_FUNCTION(0x156710, "PickUpPoly__10CCharacterFPfP6CCPoly", int, CCharacter_PickUpPoly, (Pointer<CCharacter> self, Pointer<Float> pos, int poly))
     {
         Frame<0xc0> frame;
-        Pointer<FVector> out(frame + 0x50);
+        Pointer<FVector> position(frame + 0x50);
         Pointer<FVector> delta(frame + 0x60);
         Pointer<FVector> vector(frame + 0x70);
-        Pointer<FVector> vector2(frame + 0x80);
-        Pointer<FVector> vector3(frame + 0x90);
-        Pointer<FVector> vector4(frame + 0xa0);
-        Pointer<FVector> vector5(frame + 0xb0);
-        self->vtable->getPositionPtr(self, out);
+        Pointer<FVector> sum(frame + 0x80);
+        Pointer<FVector> sum2(frame + 0x90);
+        Pointer<FVector> sum3(frame + 0xa0);
+        Pointer<FVector> vector2(frame + 0xb0);
+        self->vtable->getPositionPtr(self, position);
         Float bodyRadius = self->bodyRadius;
         if (bodyRadius < 2.0f)
             bodyRadius = 2.0f;
-        sceVu0SubVector(delta, pos, out);
+        sceVu0SubVector(delta, pos, position);
         delta->y = 0.0f;
         Float distVector = DistVector(delta);
         if (distVector > 4.0f * bodyRadius || distVector < bodyRadius)
             return 0;
         Float shopTalkScale = self->shopTalkScale;
-        Float y = out->y;
+        Float y = position->y;
         Float f = pos[1];
         if (y + shopTalkScale < f)
             return 0;
         if (y - shopTalkScale > f)
             return 0;
         sceVu0Normalize(delta, delta);
-        *vector2 = {20.0f * -delta->z, 30.0f, 20.0f * delta->x, 1.0f};
-        sceVu0CopyVector(vector3, vector2);
-        vector3->x = -vector2->x;
-        vector3->z = -vector2->z;
-        sceVu0CopyVector(vector4, vector2);
-        vector4->y = -30.0f;
-        sceVu0CopyVector(vector5, vector3);
-        vector5->y = -30.0f;
+        *sum = {20.0f * -delta->z, 30.0f, 20.0f * delta->x, 1.0f};
+        sceVu0CopyVector(sum2, sum);
+        sum2->x = -sum->x;
+        sum2->z = -sum->z;
+        sceVu0CopyVector(sum3, sum);
+        sum3->y = -30.0f;
+        sceVu0CopyVector(vector2, sum2);
+        vector2->y = -30.0f;
         sceVu0ScaleVector(vector, delta, bodyRadius);
-        sceVu0AddVector(vector, vector, out);
+        sceVu0AddVector(vector, vector, position);
+        sceVu0AddVector(sum, sum, vector);
+        sceVu0AddVector(sum2, sum2, vector);
+        sceVu0AddVector(sum3, sum3, vector);
         sceVu0AddVector(vector2, vector2, vector);
-        sceVu0AddVector(vector3, vector3, vector);
-        sceVu0AddVector(vector4, vector4, vector);
-        sceVu0AddVector(vector5, vector5, vector);
-        sceVu0CopyVector(poly, vector2);
-        sceVu0CopyVector(poly + 16, vector3);
-        sceVu0CopyVector(poly + 32, vector4);
+        sceVu0CopyVector(poly, sum);
+        sceVu0CopyVector(poly + 16, sum2);
+        sceVu0CopyVector(poly + 32, sum3);
         sceVu0CopyVector(poly + 48, delta);
-        sceVu0CopyVector(poly + 80, vector4);
-        sceVu0CopyVector(poly + 96, vector3);
-        sceVu0CopyVector(poly + 112, vector5);
+        sceVu0CopyVector(poly + 80, sum3);
+        sceVu0CopyVector(poly + 96, sum2);
+        sceVu0CopyVector(poly + 112, vector2);
         sceVu0CopyVector(poly + 128, delta);
         return 2;
     }

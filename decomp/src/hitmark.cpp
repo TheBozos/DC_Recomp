@@ -19,8 +19,8 @@ namespace dc::game
     DC_FUNCTION(0x1b3490, "Step__8CHitMarkFv", void, CHitMark_Step, (Pointer<CHitMark> self))
     {
         Frame<0x30> frame;
-        Pointer<FVector> vector(frame + 0x20);
-        sceVu0CopyVector(vector, AddressOf(self, position));
+        Pointer<FVector> position(frame + 0x20);
+        sceVu0CopyVector(position, AddressOf(self, position));
         if (!self->sparkCount)
             return;
         for (int sparkCount = 0; turn(sparkCount < self->sparkCount); sparkCount++)
@@ -31,7 +31,7 @@ namespace dc::game
                 self->sparkPos[sparkCount].y += self->sparkVel[sparkCount].y;
                 self->sparkPos[sparkCount].z += self->sparkVel[sparkCount].z;
                 self->sparkVel[sparkCount].y -= self->fallAccel;
-                if (vector->y + self->sparkPos[sparkCount].y <= self->floorY)
+                if (position->y + self->sparkPos[sparkCount].y <= self->floorY)
                     self->sparkVel[sparkCount].y *= -0.7f;
                 Float sparkLife = self->sparkLife[sparkCount] - self->fadeStep;
                 self->sparkLife[sparkCount] = sparkLife;
@@ -121,12 +121,12 @@ namespace dc::game
     DC_FUNCTION(0x1b2b00, "Step__11CHealEffectFv", void, CHealEffect_Step, (Pointer<CHealEffect> self))
     {
         Frame<0x110> frame;
-        Pointer<FVector> vector(frame + 0x80);
+        Pointer<FVector> offsets(frame + 0x80);
         Pointer<FMatrix> matrix(frame + 0x90);
-        Pointer<FMatrix> matrix2(frame + 0xd0);
+        Pointer<FMatrix> rotation(frame + 0xd0);
         if (!self->active)
             return;
-        *vector = {0.0f, 0.0f, 1.0f, 1.0f};
+        *offsets = {0.0f, 0.0f, 1.0f, 1.0f};
         int i = 0;
         for (int angle = 0; turn(angle < 32); angle++)
         {
@@ -145,14 +145,14 @@ namespace dc::game
                 Float angles2 = self->angles[angle];
                 if (angles2 < -3.1415927f)
                     self->angles[angle] = angles2 + 6.2831855f;
-                vector->x = 0.0f;
+                offsets->x = 0.0f;
                 int n = rand();
-                vector->y = self->offsets[angle].y + 0.3f * Float(n) / 2.1474836e+09f;
-                vector->z = sinf2 * self->radii[angle];
+                offsets->y = self->offsets[angle].y + 0.3f * Float(n) / 2.1474836e+09f;
+                offsets->z = sinf2 * self->radii[angle];
                 sceVu0UnitMatrix(matrix);
-                sceVu0RotMatrixY(matrix2, matrix, self->angles[angle]);
-                sceVu0ApplyMatrix(vector, matrix2, vector);
-                sceVu0CopyVector(AddressOf(self, offsets[angle]), vector);
+                sceVu0RotMatrixY(rotation, matrix, self->angles[angle]);
+                sceVu0ApplyMatrix(offsets, rotation, offsets);
+                sceVu0CopyVector(AddressOf(self, offsets[angle]), offsets);
             }
             else
             {
@@ -170,7 +170,7 @@ namespace dc::game
     DC_FUNCTION(0x1b2d50, "Draw__11CHealEffectFv", void, CHealEffect_Draw, (Pointer<CHealEffect> self))
     {
         Frame<0x70> frame;
-        Pointer<FVector> out(frame + 0x50);
+        Pointer<FVector> position(frame + 0x50);
         Pointer<uint32_t> values(frame + 0x60);
         if (!self->active)
             return;
@@ -181,11 +181,11 @@ namespace dc::game
         {
             if (self->phases[offset] < 3.1415927f)
             {
-                out->x = self->posX + self->offsets[offset].x;
-                out->y = self->posY + self->offsets[offset].y;
-                out->z = self->posZ + self->offsets[offset].z;
+                position->x = self->posX + self->offsets[offset].x;
+                position->y = self->posY + self->offsets[offset].y;
+                position->z = self->posZ + self->offsets[offset].z;
                 int alphas = fptosi(self->alphas[offset]);
-                BtSet3DCellModel(out, texture, self->sizes[offset], 16, 0, 32, 32, alphas);
+                BtSet3DCellModel(position, texture, self->sizes[offset], 16, 0, 32, 32, alphas);
             }
         }
     }
@@ -233,17 +233,17 @@ namespace dc::game
         Pointer<IntVector> intVector2(frame + 0x50);
         Pointer<IntVector> intVector3(frame + 0x60);
         Pointer<IntVector> intVector4(frame + 0x70);
-        Pointer<FVector> vector(frame + 0x80);
+        Pointer<FVector> position(frame + 0x80);
         Pointer<FVector> pos(frame + 0x90);
         if (!self->sparkCount)
             return;
-        sceVu0CopyVector(vector, AddressOf(self, position));
+        sceVu0CopyVector(position, AddressOf(self, position));
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "basefx00", -1);
         for (int sparkCount = 0; turn(sparkCount < self->sparkCount); sparkCount++)
         {
             if (self->sparkOn[sparkCount])
             {
-                *pos = {vector->x + self->sparkPos[sparkCount].x, vector->y + self->sparkPos[sparkCount].y, vector->z + self->sparkPos[sparkCount].z, 1.0f};
+                *pos = {position->x + self->sparkPos[sparkCount].x, position->y + self->sparkPos[sparkCount].y, position->z + self->sparkPos[sparkCount].z, 1.0f};
                 Float sparkLife = self->sparkLife[sparkCount];
                 if (MGRotTransPers3DSprite(intVector, intVector4, pos, sparkLife, sparkLife / 2.0f, 0) == 1)
                 {

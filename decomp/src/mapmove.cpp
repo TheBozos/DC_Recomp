@@ -183,7 +183,7 @@ namespace dc::game
     {
         Frame<0xd0> frame;
         Pointer<MenuMoveKeyFrame> menuMoveKeyFrame(frame + 0x0);
-        Pointer<FVector> out(frame + 0x60);
+        Pointer<FVector> worldPos(frame + 0x60);
         Pointer<FVector> local(frame + 0x70);
         Pointer<uint16_t> values(frame + 0xc8);
         World &w = world();
@@ -299,9 +299,9 @@ namespace dc::game
                             ComMenuSePlay(1);
                             w.menuMove.step = 3;
                             *local = {0.0f, 0.0f, 0.0f, 1.0f};
-                            CFrame_GetWorldPosition(w.worldMapFrame, out, local);
-                            mapMoveStep().x = -out->x / 15.0f;
-                            mapMoveStep().y = -out->y / 15.0f;
+                            CFrame_GetWorldPosition(w.worldMapFrame, worldPos, local);
+                            mapMoveStep().x = -worldPos->x / 15.0f;
+                            mapMoveStep().y = -worldPos->y / 15.0f;
                             mapMoveStep().z = 2.4f;
                         }
                     }
@@ -748,7 +748,7 @@ namespace dc::game
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0xbc);
         Pointer<TextureFileEntry> textureFileEntry3(frame + 0xc8);
         Pointer<TextureFileEntry> textureFileEntry4(frame + 0xd4);
-        Pointer<int> values2(frame + 0xf8);
+        Pointer<int> textures(frame + 0xf8);
         World &w = world();
         if (ReadBGSync())
             return 0;
@@ -766,9 +766,9 @@ namespace dc::game
         textureFileEntry3->name = GetPackFile2(readBGFile->data, packFile, 0);
         textureFileEntry4->name = GetPackFile2(readBGFile->data, "menumove.img", 0);
         CTextureManager_DeleteTextureBlock(TexManager, w.menuMove.argument);
-        setAll(values2, {0, -1});
-        values2[0] = w.menuMove.argument;
-        MenuTextureDelete(values2);
+        setAll(textures, {0, -1});
+        textures[0] = w.menuMove.argument;
+        MenuTextureDelete(textures);
         CTextureManager_CleanUpTextureList(TexManager);
         BtlMenuTexBlockEnter();
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
@@ -826,12 +826,12 @@ namespace dc::game
     {
         Frame<0xa0> frame;
         Pointer<DrawMapCheckFrame> drawMapCheckFrame(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0x70);
-        Pointer<IntRect> intRect2(frame + 0x80);
+        Pointer<IntRect> dest(frame + 0x70);
+        Pointer<IntRect> source(frame + 0x80);
         World &w = world();
         copyBlock(AddressOf(drawMapCheckFrame, markOffsets[0]), 0x293860, 64, 16);
-        *intRect = {0, 0, 16, 15};
-        *intRect2 = {0, 104, 21, 21};
+        *dest = {0, 0, 16, 15};
+        *source = {0, 104, 21, 21};
         for (int markOffset = 0; turn(markOffset < 16); markOffset++)
         {
             if ((TownOrDngPos + markOffset).address && TownOrDngPos[markOffset].open > 0)
@@ -840,12 +840,12 @@ namespace dc::game
                 if (frame2)
                 {
                     Get3DPosTo2DPos(frame2, AddressOf(drawMapCheckFrame, screenPos));
-                    intRect->x = drawMapCheckFrame->screenPos.x + drawMapCheckFrame->markOffsets[markOffset].x;
-                    intRect->y = drawMapCheckFrame->screenPos.y + drawMapCheckFrame->markOffsets[markOffset].y;
-                    intRect2->x = 0;
+                    dest->x = drawMapCheckFrame->screenPos.x + drawMapCheckFrame->markOffsets[markOffset].x;
+                    dest->y = drawMapCheckFrame->screenPos.y + drawMapCheckFrame->markOffsets[markOffset].y;
+                    source->x = 0;
                     if (w.menuMove.mapHalf == markOffset)
-                        intRect2->x += 20;
-                    DrawMenu2DSprite(w.worldMapTexture, intRect, intRect2, 128);
+                        source->x += 20;
+                    DrawMenu2DSprite(w.worldMapTexture, dest, source, 128);
                 }
             }
         }

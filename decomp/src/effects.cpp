@@ -41,7 +41,7 @@ namespace dc::game
         Frame<0x170> frame;
         Pointer<CEffectParam> effectParam(frame + 0x50);
         Pointer<FVector> vector(frame + 0x70);
-        Pointer<FVector> vector2(frame + 0x80);
+        Pointer<FVector> scaled(frame + 0x80);
         Pointer<uint32_t> values(frame + 0x130);
         World &w = world();
         if (w.effectFrame % every)
@@ -69,9 +69,9 @@ namespace dc::game
         effectParam->fadeMode = 2;
         effectParam->blend = 1;
         effectParam->alpha = 0.1f;
-        sceVu0ScaleVector(vector2, vector2, 0.4f);
+        sceVu0ScaleVector(scaled, scaled, 0.4f);
         Float f = Float(rand());
-        vector2->y += 0.2f + 0.2f * f / 2.1474836e+09f;
+        scaled->y += 0.2f + 0.2f * f / 2.1474836e+09f;
         effectParam->scaleVelX = 0.02f;
         effectParam->scaleVelY = 0.02f;
         effectParam->sizeX = size;

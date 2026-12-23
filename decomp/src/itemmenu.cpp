@@ -1968,14 +1968,14 @@ namespace dc::game
         Pointer<ItemMenuCharaStatusFrame> itemMenuCharaStatusFrame(frame + 0x0);
         Pointer<uint64_t> value(frame + 0x0);
         Pointer<ScreenRect> screenRect(frame + 0x120);
-        Pointer<IntRect> intRect(frame + 0x130);
+        Pointer<IntRect> source(frame + 0x130);
         Pointer<SpriteRgba> spriteRgba(frame + 0x140);
         Pointer<SpriteRgba> spriteRgba2(frame + 0x144);
         Pointer<SpriteRgba> spriteRgba3(frame + 0x148);
         Pointer<SpriteRgba> spriteRgba4(frame + 0x14c);
         Pointer<WeaponHave> weaponHave(frame + 0x150);
-        Pointer<IntRect> intRect2(frame + 0x280);
-        Pointer<IntRect> intRect3(frame + 0x290);
+        Pointer<IntRect> intRect(frame + 0x280);
+        Pointer<IntRect> intRect2(frame + 0x290);
         Pointer<SpriteRgba> spriteRgba5(frame + 0x460);
         Pointer<SpriteRgba> spriteRgba6(frame + 0x464);
         if (world().statusTexture)
@@ -2001,11 +2001,11 @@ namespace dc::game
                 spriteRgba5->alpha = 0;
                 spriteRgba6->alpha = alpha;
                 MenuTextureReload(world().menuTexture);
-                *intRect3 = {126, 190, 126, 24};
-                *intRect2 = {x + 126, a1 + 111, 126, 23};
+                *intRect2 = {126, 190, 126, 24};
+                *intRect = {x + 126, a1 + 111, 126, 23};
                 int vif1Packet = GetVif1Packet();
                 itemMenuCharaStatusFrame.as<StackArgs>()->arg9 = 1;
-                set2DSprite7(vif1Packet, world().statusTexture, intRect2, intRect3, spriteRgba5, spriteRgba5, spriteRgba6, spriteRgba6, *value);
+                set2DSprite7(vif1Packet, world().statusTexture, intRect, intRect2, spriteRgba5, spriteRgba5, spriteRgba6, spriteRgba6, *value);
             }
             MenuTextureReload(world().battleMenuReadBlock);
             CharaStatusMsgDraw(x + 110, a1 + 20, chara2, 0, alpha);
@@ -2032,12 +2032,12 @@ namespace dc::game
             int n = hpMax * 17;
             itemMenuCharaStatusFrame->hpBarLen = n * 9 / 200;
             itemMenuCharaStatusFrame->whpBarLen = fptosi(153.0f * nowMax / 99.0f);
-            *intRect = {340, 0, 4, 16};
+            *source = {340, 0, 4, 16};
             int y = a1 + 65;
-            DrawMenu2DSprite(world().statusTexture, Rect(x + 34, y, itemMenuCharaStatusFrame->hpBarLen, 16), intRect, alpha);
+            DrawMenu2DSprite(world().statusTexture, Rect(x + 34, y, itemMenuCharaStatusFrame->hpBarLen, 16), source, alpha);
             DrawMenu2DSprite(world().statusTexture, Rect(x + 26 + itemMenuCharaStatusFrame->hpBarLen, y, 10, 16), Rect(340, 0, 10, 16), alpha);
             y = a1 + 81;
-            DrawMenu2DSprite(world().statusTexture, Rect(x + 34, y, itemMenuCharaStatusFrame->whpBarLen, 16), intRect, alpha);
+            DrawMenu2DSprite(world().statusTexture, Rect(x + 34, y, itemMenuCharaStatusFrame->whpBarLen, 16), source, alpha);
             DrawMenu2DSprite(world().statusTexture, Rect(x + 26 + itemMenuCharaStatusFrame->whpBarLen, y, 10, 16), Rect(344, 0, 10, 16), alpha);
             itemMenuCharaStatusFrame->waterCells = fptosi(Pointer<CDngStatusData>(itemMenuCharaStatusFrame->charaOffset + world().menuUserStatus.address)->waterMax[0] / 10.0f);
             int x2 = x + 30;
@@ -2232,14 +2232,14 @@ namespace dc::game
     DC_FUNCTION(0x202c90, "ExistItemMenu__Fv", void, ExistItemMenu, ())
     {
         Frame<0x30> frame;
-        Pointer<int> values(frame + 0x20);
+        Pointer<int> textures(frame + 0x20);
         World &w = world();
         Float endMark = asFloat(existItemList().endMark);
-        setAll(values, {0, 0});
-        values[2] = endMark.bits;
-        values[0] = w.menuWeaponModel;
-        values[1] = w.menuTexture;
-        MenuTextureDelete(values);
+        setAll(textures, {0, 0});
+        textures[2] = endMark.bits;
+        textures[0] = w.menuWeaponModel;
+        textures[1] = w.menuTexture;
+        MenuTextureDelete(textures);
         CTextureManager_CleanUpTextureList(TexManager);
         BtlMenuTexBlockEnter();
         for (int weaponSlot = 0; turn(weaponSlot < 6); weaponSlot++)
@@ -2480,7 +2480,7 @@ namespace dc::game
     DC_FUNCTION(0x22d4c0, "DrawDontSetItemMark__Fiiiii", void, DrawDontSetItemMark, (int x, int y, int top, int bottom, int scale))
     {
         Frame<0x60> frame;
-        Pointer<IntRect> intRect(frame + 0x40);
+        Pointer<IntRect> source(frame + 0x40);
         Pointer<MenuClipY> menuClipY(frame + 0x54);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0x58);
         Pointer<MenuClipV> menuClipV(frame + 0x5c);
@@ -2494,8 +2494,8 @@ namespace dc::game
         MenuTextureClip(menuClipY, menuClipV, menuClipHeight, top, bottom);
         int height = menuClipHeight->height;
         int v = menuClipV->v;
-        *intRect = {316, v, 32, height};
-        DrawMenu2DSprite(world().perBrdTexture, Rect(x, menuClipY->y, 32, height), intRect, scale);
+        *source = {316, v, 32, height};
+        DrawMenu2DSprite(world().perBrdTexture, Rect(x, menuClipY->y, 32, height), source, scale);
     }
 
     // int DngActiveItemTextureCopy(): the active items' textures copied to the menu.
@@ -2718,7 +2718,7 @@ namespace dc::game
     DC_FUNCTION(0x22d5a0, "DrawIconParts__Fiiiiiii", void, DrawIconParts, (int item, int x, int y, int top, int bottom, int alpha, int item2))
     {
         Frame<0xd0> frame;
-        Pointer<IntRect> intRect(frame + 0x90);
+        Pointer<IntRect> source(frame + 0x90);
         Pointer<MenuClipY> menuClipY(frame + 0xc0);
         Pointer<int> u(frame + 0xc4);
         Pointer<MenuClipV> menuClipV(frame + 0xc8);
@@ -2739,11 +2739,11 @@ namespace dc::game
         menuClipHeight->height = 32;
         MenuTextureClip(menuClipY, menuClipV, menuClipHeight, top, bottom);
         int height = menuClipHeight->height;
-        *intRect = {*u, menuClipV->v, 32, height};
+        *source = {*u, menuClipV->v, 32, height};
         int y2 = menuClipY->y + 1;
-        set2DSprite6(GetVif1Packet(), retCTex, Rect(x + 2, y2, 32, height), intRect, 0, 0, 0, ((alpha * 80) >> 7) & 255);
+        set2DSprite6(GetVif1Packet(), retCTex, Rect(x + 2, y2, 32, height), source, 0, 0, 0, ((alpha * 80) >> 7) & 255);
         height = menuClipHeight->height;
-        DrawMenu2DSprite(retCTex, Rect(x, menuClipY->y, 32, height), intRect, alpha);
+        DrawMenu2DSprite(retCTex, Rect(x, menuClipY->y, 32, height), source, alpha);
         DrawAttachNumberOrWeapon(x, y, top, bottom, item, item2, alpha, 0);
     }
 

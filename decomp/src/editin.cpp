@@ -32,8 +32,8 @@ namespace dc::game
     DC_FUNCTION(0x19be30, "EditInInit__FfPc", void, EditInInit, (Float scale, Pointer<char> name))
     {
         Frame<0x60> frame;
-        Pointer<FVector> vector(frame + 0x40);
-        Pointer<FVector> vector2(frame + 0x50);
+        Pointer<FVector> position(frame + 0x40);
+        Pointer<FVector> vector(frame + 0x50);
         World &w = world();
         MGSetFogParm(Float(10000), Float(50000), 0, 0, 0, 255.0f, 255.0f);
         memset(w.interiorInfo, 0, 17600);
@@ -87,14 +87,14 @@ namespace dc::game
         interiorChara->vtable->clothStep(interiorChara, -1);
         if (int(*EdInteriorDoorSound) >= 0)
         {
-            *vector2 = {0.0f, 0.0f, 10.0f, 0.0f};
+            *vector = {0.0f, 0.0f, 10.0f, 0.0f};
             interiorChara = w.interiorChara;
-            interiorChara->vtable->getPositionPtr(interiorChara, vector);
-            vector->z -= 10.0f;
-            SndSetCamera2(vector, vector2);
+            interiorChara->vtable->getPositionPtr(interiorChara, position);
+            position->z -= 10.0f;
+            SndSetCamera2(position, vector);
             interiorChara = w.interiorChara;
-            interiorChara->vtable->getPositionPtr(interiorChara, vector);
-            EdDoorCloseSe(*EdInteriorDoorSound, vector);
+            interiorChara->vtable->getPositionPtr(interiorChara, position);
+            EdDoorCloseSe(*EdInteriorDoorSound, position);
         }
         EdMoveCharaInit();
         w.interiorCameraFrame = 0;
@@ -151,7 +151,7 @@ namespace dc::game
     {
         Frame<0x150> frame;
         Pointer<uint32_t> values(frame + 0x70);
-        Pointer<uint8_t> bytes(frame + 0x90);
+        Pointer<uint8_t> text(frame + 0x90);
         Pointer<uint8_t> edEventParam(frame + 0xd0);
         Pointer<FVector> vector(frame + 0xe0);
         Pointer<FVector> vector2(frame + 0xf0);
@@ -163,8 +163,8 @@ namespace dc::game
         copyBytes(values, 0x269480, 20);
         int edGetTime = EdGetTime(w.editNowTime);
         strcpy(EdInteriorName, name);
-        sprintf(bytes, "%sin/%s/%s%s", EditDataDir, name, name, values[edGetTime]);
-        sprintf(interior_map_name, "%s", bytes);
+        sprintf(text, "%sin/%s/%s%s", EditDataDir, name, name, values[edGetTime]);
+        sprintf(interior_map_name, "%s", text);
         w.interiorEntrance = entrance;
         edNPCBuffer().used = 0;
         if (!event2)
@@ -259,14 +259,14 @@ namespace dc::game
     DC_FUNCTION(0x19d2d0, "MainDraw__Fv", void, MainDraw2, ())
     {
         Frame<0x120> frame;
-        Pointer<uint8_t> bytes(frame + 0x50);
+        Pointer<uint8_t> position(frame + 0x50);
         Pointer<FVector> vector(frame + 0x60);
         Pointer<IntRect> intRect(frame + 0x70);
         Pointer<FVector> ref(frame + 0x80);
         Pointer<uint32_t> values(frame + 0x90);
         Pointer<FVector> pos(frame + 0xc0);
-        Pointer<IntRect> intRect2(frame + 0xe0);
-        Pointer<IntRect> intRect3(frame + 0xf0);
+        Pointer<IntRect> dest(frame + 0xe0);
+        Pointer<IntRect> source(frame + 0xf0);
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0x100);
         Pointer<GsTex0Reg> gsTex0Reg2(frame + 0x108);
         Pointer<GsZbufReg> gsZbufReg(frame + 0x110);
@@ -281,7 +281,7 @@ namespace dc::game
         w.edMapFlag[0] = edEventInfo().drawBack;
         w.edMapFlag[1] = edEventInfo().drawShadow;
         Pointer<CMainChara> interiorChara = w.interiorChara;
-        interiorChara->vtable->getPositionPtr(interiorChara, bytes);
+        interiorChara->vtable->getPositionPtr(interiorChara, position);
         fptosi(w.interiorScale / 3.0f);
         if (!w.edMapFlag[0])
         {
@@ -392,10 +392,10 @@ namespace dc::game
                 CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 20);
                 MGFillBox(Rect(0, 0, 10240, 3584), 0, 0, 0, 64);
                 setbilinear(0);
-                *intRect3 = {0, 0, 128, 40};
-                *intRect2 = {256, 204, 128, 40};
+                *source = {0, 0, 128, 40};
+                *dest = {256, 204, 128, 40};
                 int vif1Packet = GetVif1Packet();
-                set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, name, -1), intRect2, intRect3, 128);
+                set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, name, -1), dest, source, 128);
             }
         }
         EdFadeInOut();
@@ -582,7 +582,7 @@ namespace dc::game
     DC_FUNCTION(0x19dcf0, "MoveCharacter__Fv", void, MoveCharacter, ())
     {
         Frame<0x70> frame;
-        Pointer<FVector> out(frame + 0x20);
+        Pointer<FVector> position(frame + 0x20);
         Pointer<FVector> pos(frame + 0x30);
         Pointer<uint32_t> values(frame + 0x40);
         Pointer<FVector> dir(frame + 0x50);
@@ -611,8 +611,8 @@ namespace dc::game
         {
             CCameraFollow_FollowOn(MainCamera_2);
             Pointer<CMainChara> interiorChara = w.interiorChara;
-            interiorChara->vtable->getPositionPtr(interiorChara, out);
-            CCameraFollow_SetFollow(MainCamera_2, out->x, 14.0f + out->y, out->z);
+            interiorChara->vtable->getPositionPtr(interiorChara, position);
+            CCameraFollow_SetFollow(MainCamera_2, position->x, 14.0f + position->y, position->z);
             MoveCamera2(MainCamera_2);
         }
         if (edMoveCharaInfo().systemEvent > 0)
@@ -666,17 +666,17 @@ namespace dc::game
     {
         Frame<0x230> frame;
         Pointer<FMatrix> matrix(frame + 0x40);
-        Pointer<FVector> out(frame + 0x80);
+        Pointer<FVector> position(frame + 0x80);
         Pointer<FVector> pos(frame + 0x90);
         Pointer<FVector> ref(frame + 0xa0);
-        Pointer<FVector3> vector(frame + 0xb0);
-        Pointer<FVector> out2(frame + 0xc0);
+        Pointer<FVector3> velocity(frame + 0xb0);
+        Pointer<FVector> position2(frame + 0xc0);
         Pointer<FVector> delta(frame + 0xd0);
         Pointer<FVector> pos2(frame + 0xe0);
         Pointer<FVector> dir(frame + 0xf0);
         Pointer<uint32_t> values(frame + 0x100);
-        Pointer<FVector3> vector2(frame + 0x200);
-        Pointer<FVector3> vector3(frame + 0x210);
+        Pointer<FVector3> velocity2(frame + 0x200);
+        Pointer<FVector3> velocity3(frame + 0x210);
         Pointer<int> value(frame + 0x22c);
         World &w = world();
         if (!EdSystemMesCheck() && !EdCheckItemOver())
@@ -701,7 +701,7 @@ namespace dc::game
             }
         }
         Pointer<CMainChara> interiorChara = w.interiorChara;
-        interiorChara->vtable->getPositionPtr(interiorChara, out);
+        interiorChara->vtable->getPositionPtr(interiorChara, position);
         if (w.interiorGameMode != 5 && w.interiorGameMode != 7 && w.interiorGameMode != 6)
         {
             Pointer<ObjAnimeSeq> seq = AddressOf(w.interiorInfo, objAnimes[0]);
@@ -740,9 +740,9 @@ namespace dc::game
             case 1:
             {
                 w.interiorCamera = MainCamera_2.as<CCamera>();
-                *vector = {0.0f, 0.0f, 0.0f};
+                *velocity = {0.0f, 0.0f, 0.0f};
                 interiorChara = w.interiorChara;
-                interiorChara->vtable->setVelocity(interiorChara, vector);
+                interiorChara->vtable->setVelocity(interiorChara, velocity);
                 interiorChara = w.interiorChara;
                 interiorChara->vtable->step(interiorChara);
                 interiorChara = w.interiorChara;
@@ -764,8 +764,8 @@ namespace dc::game
                 if (w.interiorDoorWord == 100 && int(*EdInteriorDoorSound) >= 0)
                 {
                     interiorChara = w.interiorChara;
-                    interiorChara->vtable->getPositionPtr(interiorChara, out2);
-                    EdDoorOpenSe(*EdInteriorDoorSound, out2);
+                    interiorChara->vtable->getPositionPtr(interiorChara, position2);
+                    EdDoorOpenSe(*EdInteriorDoorSound, position2);
                 }
                 if (w.interiorDoorWord < 0)
                 {
@@ -791,9 +791,9 @@ namespace dc::game
                 interiorChara->motionNo = 0;
                 interiorChara->motionFlags = 0;
                 interiorChara->motionOverride = -1.0f;
-                *vector3 = {0.0f, 0.0f, 0.0f};
+                *velocity3 = {0.0f, 0.0f, 0.0f};
                 interiorChara = w.interiorChara;
-                interiorChara->vtable->setVelocity(interiorChara, vector3);
+                interiorChara->vtable->setVelocity(interiorChara, velocity3);
                 interiorChara = w.interiorChara;
                 interiorChara->vtable->step(interiorChara);
                 interiorChara = w.interiorChara;
@@ -853,9 +853,9 @@ namespace dc::game
             case 4:
             {
                 w.interiorCamera = EventCamera_2.as<CCamera>();
-                *vector2 = {0.0f, 0.0f, 0.0f};
+                *velocity2 = {0.0f, 0.0f, 0.0f};
                 interiorChara = w.interiorChara;
-                interiorChara->vtable->setVelocity(interiorChara, vector2);
+                interiorChara->vtable->setVelocity(interiorChara, velocity2);
                 edEventInfo().nowTime = w.interiorScale;
                 int edEventMode = EdEventMode(EventCamera_2, 0);
                 if (edEventMode)
@@ -1146,7 +1146,7 @@ namespace dc::game
     DC_FUNCTION(0x19e9e0, "VillagerCollision__Fv", void, VillagerCollision2, ())
     {
         Frame<0x120> frame;
-        Pointer<FVector> out(frame + 0x90);
+        Pointer<FVector> position(frame + 0x90);
         Pointer<BoxCorners> boxCorners(frame + 0xa0);
         Pointer<FVector> vector(frame + 0xc0);
         Pointer<uint16_t> collisionPoly(frame + 0xd0);
@@ -1165,22 +1165,22 @@ namespace dc::game
                 npcCollisionOf = g_EdEventInfo->npcCollisionOf[i];
                 if (!CNPCharacter_CheckDraw(nPCharacter))
                     goto L1;
-                nPCharacter->vtable->getPositionPtr(nPCharacter, out);
+                nPCharacter->vtable->getPositionPtr(nPCharacter, position);
                 npcFootSoundOf = g_EdEventInfo->npcFootSoundOf[i];
             }
             else
             {
                 npcCollisionOf = edEventInfo().npcCollision;
                 Pointer<CMainChara> interiorChara2 = w.interiorChara;
-                interiorChara2->vtable->getPositionPtr(interiorChara2, out);
+                interiorChara2->vtable->getPositionPtr(interiorChara2, position);
                 npcFootSoundOf = edEventInfo().npcFootSound;
             }
             w.workBuffer->used = 0;
             n1_Alloc = CDataAlloc2_1_Alloc(w.workBuffer, 2000);
-            x = out->x;
+            x = position->x;
             boxCorners->maxX = 1.0f + x;
             boxCorners->minX = x - 1.0f;
-            z = out->z;
+            z = position->z;
             boxCorners->maxZ = 1.0f + z;
             boxCorners->minZ = z - 1.0f;
             boxCorners->maxY = 1000.0f;
@@ -1194,15 +1194,15 @@ namespace dc::game
             if (collision >= 301)
                 printf("cpoly over!!!! %d\n", collision);
             if (collision <= 0)
-                out->y = 0.0f;
+                position->y = 0.0f;
             else
             {
-                out->y += 20.0f;
-                if (!GetFootPoly(out, 1000.0f, collisionPoly, vector, n1_Alloc, collision, 0))
-                    out->y = 0.0f;
+                position->y += 20.0f;
+                if (!GetFootPoly(position, 1000.0f, collisionPoly, vector, n1_Alloc, collision, 0))
+                    position->y = 0.0f;
                 else
                 {
-                    sceVu0CopyVector(out, vector);
+                    sceVu0CopyVector(position, vector);
                     CCharacter_FootSoundEnable(interiorChara, npcFootSoundOf);
                     if (npcFootSoundOf == 1)
                         CCharacter_SetFootSoundID(interiorChara, int16_t(collisionPoly[33]));
@@ -1211,11 +1211,11 @@ namespace dc::game
             if (npcCollisionOf)
             {
                 if (i >= 0)
-                    nPCharacter->vtable->setPositionPtr(nPCharacter, out);
+                    nPCharacter->vtable->setPositionPtr(nPCharacter, position);
                 else
                 {
                     Pointer<CMainChara> interiorChara2 = w.interiorChara;
-                    interiorChara2->vtable->setPositionPtr(interiorChara2, out);
+                    interiorChara2->vtable->setPositionPtr(interiorChara2, position);
                 }
             }
         L1:
@@ -1231,12 +1231,12 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0xa0);
         Pointer<uint8_t> bytes2(frame + 0xdf);
         Pointer<char> text2(frame + 0xe0);
-        Pointer<uint8_t> bytes3(frame + 0x120);
+        Pointer<uint8_t> text3(frame + 0x120);
         Pointer<FileSize> fileSize(frame + 0x13c);
         World &w = world();
         edScriptBuffer().used = 0;
         w.edEventData = edScriptBuffer().base + (edScriptBuffer().used << 4);
-        sprintf(bytes3, "_%d.mes", w.languageCode);
+        sprintf(text3, "_%d.mes", w.languageCode);
         strcpy(text2, w.interiorInfo);
         int strlen2 = strlen(text2);
         if (strlen2 > 0)
@@ -1245,11 +1245,11 @@ namespace dc::game
             if (n == 109 || n == 110 || n == 101)
                 bytes2[strlen2] = 0;
         }
-        strcat(text2, bytes3);
+        strcat(text2, text3);
         printf("mes = %s\n", text2);
         strcpy(bytes, w.interiorInfo);
         bytes2 = bytes.as<uint8_t>();
-        bytes3 = bytes2;
+        text3 = bytes2;
         for (;;)
         {
             int n = int8_t(*bytes2);
@@ -1257,10 +1257,10 @@ namespace dc::game
                 break;
             loopTurned();
             if (int8_t(n) == 47)
-                bytes3 = bytes2;
+                text3 = bytes2;
             bytes2++;
         }
-        *bytes3 = 0;
+        *text3 = 0;
         sprintf(text, "%s/event.stb", bytes);
         if (LoadFile2(text, w.edEventData, fileSize, 0))
         {

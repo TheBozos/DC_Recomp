@@ -135,22 +135,22 @@ namespace dc::game
         Frame<0x140> frame;
         Pointer<DungeonDrawFireFrame> dungeonDrawFireFrame(frame + 0x0);
         Pointer<FVector> vector(frame + 0xd0);
-        Pointer<FVector> vector2(frame + 0xe0);
+        Pointer<FVector> position(frame + 0xe0);
         Pointer<FVector> pos(frame + 0xf0);
         Pointer<FVector> pos2(frame + 0x100);
-        Pointer<FVector> vector3(frame + 0x110);
-        Pointer<FVector> vector4(frame + 0x120);
-        sceVu0CopyVector(vector2, AddressOf(frameVu1, position));
+        Pointer<FVector> vector2(frame + 0x110);
+        Pointer<FVector> position2(frame + 0x120);
+        sceVu0CopyVector(position, AddressOf(frameVu1, position));
         CCamera_GetPos(cameraFollow, pos2);
         CCamera_GetPos(cameraFollow, pos);
         sceVu0ScaleVectorXYZ(pos, pos, 0.1f);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "lightling", -1);
         CFireOmni_SetTexture(AddressOf(self, fire), texture, CTextureManager_GetTexture2(TexManager, "blender", -1));
         CFireOmni_FireCreate(AddressOf(self, fire));
-        sceVu0CopyVector(vector4, AddressOf(frameVu1, position));
-        vector4->x /= 10.0f;
-        vector4->y /= 10.0f;
-        vector4->z /= 10.0f;
+        sceVu0CopyVector(position2, AddressOf(frameVu1, position));
+        position2->x /= 10.0f;
+        position2->y /= 10.0f;
+        position2->z /= 10.0f;
         uint32_t x = fptosi(pos2->x / 160.0f);
         int z = fptosi(pos2->z / 160.0f);
         Float f = 16000.0f;
@@ -179,10 +179,10 @@ namespace dc::game
                             Float z3 = -vector->z * sinf2;
                             Float cosf2 = cosf(f2);
                             Float x3 = z3 - vector->x * cosf2;
-                            Float sinf3 = sinf(f2);
-                            Float x4 = -vector->x * sinf3;
-                            Float cosf3 = cosf(f2);
-                            z2 = x4 + vector->z * cosf3;
+                            sinf2 = sinf(f2);
+                            Float x4 = -vector->x * sinf2;
+                            cosf2 = cosf(f2);
+                            z2 = x4 + vector->z * cosf2;
                             x2 = x3 * -1.0f;
                         }
                         else
@@ -198,13 +198,13 @@ namespace dc::game
                         self->fire.position.y = 10.0f * y;
                         self->fire.position.z = 10.0f * z3;
                         self->fire.position.w = 1.0f;
-                        CFireOmni_DrawFire(AddressOf(self, fire), 1, 1, cameraFollow, vector2, 1.0f, pointKind, 15.0f);
+                        CFireOmni_DrawFire(AddressOf(self, fire), 1, 1, cameraFollow, position, 1.0f, pointKind, 15.0f);
                         Float distVector = DistVector2(pos, vector);
                         if (f >= distVector)
                         {
                             f = distVector;
-                            sceVu0CopyVector(vector3, vector);
-                            sceVu0ScaleVectorXYZ(vector3, vector3, 10.0f);
+                            sceVu0CopyVector(vector2, vector);
+                            sceVu0ScaleVectorXYZ(vector2, vector2, 10.0f);
                         }
                         point++;
                     }
@@ -213,7 +213,7 @@ namespace dc::game
         }
         if (f <= 30.0f)
         {
-            SndGetVolPan(AddressOf(dungeonDrawFireFrame, soundVolume), AddressOf(dungeonDrawFireFrame, soundPan), vector3, 10.0f, 500.0f);
+            SndGetVolPan(AddressOf(dungeonDrawFireFrame, soundVolume), AddressOf(dungeonDrawFireFrame, soundPan), vector2, 10.0f, 500.0f);
             SndSetSeVolf(53, dungeonDrawFireFrame->soundVolume, 0);
             SndSetSePanf(53, dungeonDrawFireFrame->soundPan, 0);
         }
@@ -225,10 +225,10 @@ namespace dc::game
     DC_FUNCTION(0x1c4610, "DrawRaster__11CDungeonMapFP9CFrameVu1", void, CDungeonMap_DrawRaster, (Pointer<DngMap> self, Pointer<CFrameVu1> frameVu1))
     {
         Frame<0xc0> frame;
-        Pointer<FVector> vector(frame + 0xb0);
-        sceVu0CopyVector(vector, AddressOf(frameVu1, position));
-        int x = fptosi(vector->x / 160.0f);
-        int z = fptosi(vector->z / 160.0f);
+        Pointer<FVector> position(frame + 0xb0);
+        sceVu0CopyVector(position, AddressOf(frameVu1, position));
+        int x = fptosi(position->x / 160.0f);
+        int z = fptosi(position->z / 160.0f);
         Float f;
         for (int i = z - 4; turn(i < z + 4); i++)
         {
@@ -358,14 +358,14 @@ namespace dc::game
     DC_FUNCTION(0x1c5270, "CreateCollision__11CDungeonMapFP6CCPoly7CBoxVu0i", int, CDungeonMap_CreateCollision, (Pointer<DngMap> self, int n1_Alloc, int a2, int dunMoveCount))
     {
         Frame<0xa0> frame;
-        Pointer<Quad> values(frame + 0x70);
-        Pointer<FVector> vector(frame + 0x90);
+        Pointer<Quad> boxCorners(frame + 0x70);
+        Pointer<FVector> position(frame + 0x90);
         int i = dunMoveCount;
         Quad quad = *Pointer<Quad>(a2 + 16);
-        values[0] = *Pointer<Quad>(a2);
-        values[1] = quad;
+        boxCorners[0] = *Pointer<Quad>(a2);
+        boxCorners[1] = quad;
         Pointer<CFrame> rootFrame = charaMain().rootFrame;
-        sceVu0CopyVector(vector, AddressOf(rootFrame, position));
+        sceVu0CopyVector(position, AddressOf(rootFrame, position));
         Pointer<CFrame> atlaBallCollision = self->atlaBallCollision;
         if (!atlaBallCollision)
             return rootFrame.address;
@@ -374,10 +374,10 @@ namespace dc::game
             if (self->atlaBalls[atlaBall].active)
             {
                 Pointer<DngAtlaBall> dngAtlaBall = AddressOf(self, atlaBalls[atlaBall]);
-                if (DistVector2(dngAtlaBall, vector) <= 400.0f)
+                if (DistVector2(dngAtlaBall, position) <= 400.0f)
                 {
                     CFrame_SetPosition(atlaBallCollision, dngAtlaBall);
-                    i += CFrame_PickUpNearPoly(atlaBallCollision, n1_Alloc + i * 80, values);
+                    i += CFrame_PickUpNearPoly(atlaBallCollision, n1_Alloc + i * 80, boxCorners);
                 }
             }
         }

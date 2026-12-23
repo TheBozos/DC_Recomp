@@ -364,16 +364,16 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     DC_FUNCTION(0x1e6200, "_GUARD_SEARCH__FP12RS_STACKDATAi", int, _GUARD_SEARCH, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x70> frame;
-        Pointer<FVector> vector(frame + 0x40);
-        Pointer<FVector> out(frame + 0x50);
+        Pointer<FVector> position(frame + 0x40);
+        Pointer<FVector> position2(frame + 0x50);
         Pointer<FVector> direction(frame + 0x60);
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
-        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
+        sceVu0CopyVector(position, AddressOf(CharaMain, position));
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
-        Float distVector = DistVector2(vector, out);
-        *direction = {out->x - vector->x, 0.0f, out->z - vector->z, 1.0f};
+        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position2);
+        Float distVector = DistVector2(position, position2);
+        *direction = {position2->x - position->x, 0.0f, position2->z - position->z, 1.0f};
         sceVu0Normalize(direction, direction);
         if (Double(sceVu0InnerProduct(AddressOf(g_BtActStatus, dirX), direction)) >= 0.35)
             btActStatus().sinceAttack = 3600;
@@ -693,7 +693,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<FVector> vector(frame + 0xe0);
         Pointer<FVector> pos(frame + 0xf0);
         Pointer<FMatrix> matrix(frame + 0x100);
-        Pointer<FMatrix> matrix2(frame + 0x140);
+        Pointer<FMatrix> rotation(frame + 0x140);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "element", -1);
         sceVu0CopyVector(vector, self->anchor);
         pos->w = 1.0f;
@@ -704,8 +704,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             {
                 Float f = self->sizeScale * (self->sizes[alpha] * self->scales[alpha]);
                 sceVu0UnitMatrix(matrix);
-                sceVu0RotMatrixY(matrix2, matrix, self->angles[alpha]);
-                sceVu0ApplyMatrix(pos, matrix2, AddressOf(self, offsets[alpha]));
+                sceVu0RotMatrixY(rotation, matrix, self->angles[alpha]);
+                sceVu0ApplyMatrix(pos, rotation, AddressOf(self, offsets[alpha]));
                 pos->x += vector->x;
                 pos->y += vector->y;
                 pos->z += vector->z;
@@ -845,10 +845,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<int> intVector2(frame + 0xa0);
         Pointer<int> intVector3(frame + 0xb0);
         Pointer<int> intVector4(frame + 0xc0);
-        Pointer<FVector> vector(frame + 0xd0);
+        Pointer<FVector> position(frame + 0xd0);
         Pointer<FVector> pos(frame + 0xe0);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "element", -1);
-        sceVu0CopyVector(vector, AddressOf(self, position));
+        sceVu0CopyVector(position, AddressOf(self, position));
         pos->w = 1.0f;
         for (int offset = 0; turn(offset < 32); offset++)
         {
@@ -856,9 +856,9 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             if (self->alphas[offset] > 0.0f)
             {
                 Float f = self->sizeScale * (self->sizes[offset] * self->scales[offset]);
-                pos->x = vector->x + self->offsets[offset].x;
-                pos->y = vector->y + self->offsets[offset].y;
-                pos->z = vector->z + self->offsets[offset].z;
+                pos->x = position->x + self->offsets[offset].x;
+                pos->y = position->y + self->offsets[offset].y;
+                pos->z = position->z + self->offsets[offset].z;
                 if (MGRotTransPers3DSprite(intVector, intVector4, pos, f, f / 2.0f, 0) == 1)
                 {
                     intVector2[0] = intVector4[0];
@@ -983,7 +983,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<int> intVector4(frame + 0xc0);
         Pointer<FVector> vector(frame + 0xd0);
         Pointer<FVector> vector2(frame + 0x100);
-        Pointer<IntRect> intRect(frame + 0x120);
+        Pointer<IntRect> source(frame + 0x120);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "element", -1);
         sceVu0CopyVector(vector, self->anchor);
         for (int alpha = 0; turn(alpha < self->count); alpha++)
@@ -1017,8 +1017,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             vector2->y -= 2.0f;
             MGRotTransPers(intVector4, vector2, 0);
             int y = drawThunderFrame->boltCells[self->boltFrames[boltCount]].y;
-            *intRect = {drawThunderFrame->boltCells[self->boltFrames[boltCount]].x, y, 24, 104};
-            set3DSprite2(0, texture, intRect, intVector, intVector2, intVector3, intVector4, fptoui(1.6f * self->alphas[self->boltFrom[boltCount]]));
+            *source = {drawThunderFrame->boltCells[self->boltFrames[boltCount]].x, y, 24, 104};
+            set3DSprite2(0, texture, source, intVector, intVector2, intVector3, intVector4, fptoui(1.6f * self->alphas[self->boltFrom[boltCount]]));
         }
     }
 

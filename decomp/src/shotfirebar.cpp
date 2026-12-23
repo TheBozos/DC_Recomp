@@ -109,8 +109,8 @@ namespace dc::game
     {
         Frame<0x170> frame;
         Pointer<FVector> pos(frame + 0x110);
-        Pointer<FVector> out(frame + 0x120);
-        Pointer<FVector> vector(frame + 0x130);
+        Pointer<FVector> position(frame + 0x120);
+        Pointer<FVector> position2(frame + 0x130);
         Pointer<FVector> direction(frame + 0x140);
         Pointer<FVector> direction2(frame + 0x150);
         Pointer<FVector> direction3(frame + 0x160);
@@ -149,13 +149,13 @@ namespace dc::game
                         self->charas[step].motionFlags = 4;
                         self->charas[step].motionOverride = -1.0f;
                     }
-                    self->charas[step].vtable->getPositionPtr(AddressOf(self, charas[step]), out);
+                    self->charas[step].vtable->getPositionPtr(AddressOf(self, charas[step]), position);
                     self->charas[step].vtable->getPositionPtr(AddressOf(self, charas[step]), pos);
                     uint32_t checkCollision2 = 0;
                     steps = self->steps[step];
                     if (steps < 2)
                     {
-                        checkCollision2 = checkCollision(pos, out, AddressOf(self, partVecs[step]), self->shotData->targetMask, self->shotData->radii[steps]);
+                        checkCollision2 = checkCollision(pos, position, AddressOf(self, partVecs[step]), self->shotData->targetMask, self->shotData->radii[steps]);
                     }
                     if (self->lifeTimes[step] > 0)
                         self->lifeTimes[step]--;
@@ -184,8 +184,8 @@ namespace dc::game
                                     self->partVecs[step].w = 1.0f;
                                     if (self->shotData->speeds[self->steps[step]] <= 0.0f)
                                     {
-                                        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
-                                        *direction = {vector->x - out->x, 0.0f, vector->z - out->z, 1.0f};
+                                        sceVu0CopyVector(position2, AddressOf(CharaMain, position));
+                                        *direction = {position2->x - position->x, 0.0f, position2->z - position->z, 1.0f};
                                         sceVu0Normalize(direction, direction);
                                         uint32_t dunCollision2 = w.dunCollision.address;
                                         sceVu0Normalize(direction2, direction);
@@ -235,10 +235,10 @@ namespace dc::game
                     }
                     else
                     {
-                        out->x += self->partVecs[step].x;
-                        out->y += self->partVecs[step].y;
-                        out->z += self->partVecs[step].z;
-                        self->charas[step].vtable->setPositionPtr(AddressOf(self, charas[step]), out);
+                        position->x += self->partVecs[step].x;
+                        position->y += self->partVecs[step].y;
+                        position->z += self->partVecs[step].z;
+                        self->charas[step].vtable->setPositionPtr(AddressOf(self, charas[step]), position);
                         if (self->steps[step] == 1)
                         {
                             if (self->recWord38[step] != -1)
@@ -337,7 +337,7 @@ namespace dc::game
         Frame<0x100> frame;
         Pointer<ShotCheckCollisionFrame> shotCheckCollisionFrame(frame + 0x0);
         Pointer<FVector> q(frame + 0xc0);
-        Pointer<FVector> vector2(frame + 0xd0);
+        Pointer<FVector> position(frame + 0xd0);
         Pointer<Float> values(frame + 0xe0);
         World &w = world();
         w.workBuffer->used = 0;
@@ -350,14 +350,14 @@ namespace dc::game
         q->z = vector->z + a2[2];
         if (targetMask != 2)
         {
-            sceVu0CopyVector(vector2, AddressOf(CharaMain, position));
+            sceVu0CopyVector(position, AddressOf(CharaMain, position));
             uint64_t heights = charaHitHeights().heights45;
             setAll(values, {16.0f, 14.0f, 16.0f, 16.0f});
             *Pointer<uint64_t>(values.address + 16) = heights;
-            vector2->y += values[w.dunStatus->chara];
-            if (DistVector2(vector2, q) <= 6.0f + radii)
+            position->y += values[w.dunStatus->chara];
+            if (DistVector2(position, q) <= 6.0f + radii)
             {
-                sceVu0CopyVector(a0, vector2);
+                sceVu0CopyVector(a0, position);
                 return 2;
             }
         }
@@ -487,7 +487,7 @@ namespace dc::game
     DC_FUNCTION(0x1add60, "Set__12CSHOT_EFFECTFPfPfiiiP6CFramei", int, CSHOT_EFFECT_Set, (Pointer<CShotEffect> self, Pointer<Float> out, Pointer<Float> out2, int userIds, int element, int a5, Pointer<CFrame> parent, int steps))
     {
         Frame<0xf0> frame;
-        Pointer<FMatrix> matrix(frame + 0xb0);
+        Pointer<FMatrix> transform(frame + 0xb0);
         int chara = -1;
         self->lastPart = -1;
         Pointer<BtShotEffect> shotData = self->shotData;
@@ -520,8 +520,8 @@ namespace dc::game
             {
                 if (self->shotData->faceShot)
                 {
-                    LookAtMatrixZ(matrix, delta);
-                    CFrame_SetTransMatrix(self->charas[chara].rootFrame, matrix);
+                    LookAtMatrixZ(transform, delta);
+                    CFrame_SetTransMatrix(self->charas[chara].rootFrame, transform);
                 }
                 CFrame_DeleteReference(self->charas[chara].rootFrame);
             }

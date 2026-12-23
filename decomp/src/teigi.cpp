@@ -130,18 +130,18 @@ namespace dc::game
         Pointer<char> file(frame + 0x1f0);
         Pointer<FVector> direction(frame + 0x270);
         Pointer<FVector> direction2(frame + 0x280);
-        Pointer<FVector> vector(frame + 0x290);
-        Pointer<FVector> vector2(frame + 0x2a0);
-        Pointer<FVector> vector3(frame + 0x2b0);
-        Pointer<FVector> vector4(frame + 0x2c0);
-        Pointer<FVector> vector5(frame + 0x2d0);
-        Pointer<FVector> vector6(frame + 0x2e0);
-        Pointer<FVector> vector7(frame + 0x2f0);
+        Pointer<FVector> start(frame + 0x290);
+        Pointer<FVector> end(frame + 0x2a0);
+        Pointer<FVector> vector(frame + 0x2b0);
+        Pointer<FVector> waterCorners(frame + 0x2c0);
+        Pointer<FVector> waterCorners2(frame + 0x2d0);
+        Pointer<FVector> vector2(frame + 0x2e0);
+        Pointer<FVector> vector3(frame + 0x2f0);
         Pointer<char> frame2(frame + 0x300);
         Pointer<char> frame3(frame + 0x320);
         Pointer<char> packFile(frame + 0x340);
-        Pointer<FVector> vector8(frame + 0x360);
-        Pointer<FVector> vector9(frame + 0x370);
+        Pointer<FVector> vector4(frame + 0x360);
+        Pointer<FVector> vector5(frame + 0x370);
         Pointer<int> packFile2(frame + 0x388);
         Pointer<int> packFile3(frame + 0x38c);
         World &w = world();
@@ -195,14 +195,14 @@ namespace dc::game
                 Member(TitleLightSet, colours[0].y, uint32_t((main_lightcolor + ((n - 1) * 16 + 4)).address)) = g_argValBuff[teigiEntry].values[5];
                 Member(TitleLightSet, colours[0].z, uint32_t((main_lightcolor + ((n - 1) * 16 + 8)).address)) = g_argValBuff[teigiEntry].values[6];
             }
-            Float values2 = g_argValBuff[teigiEntry].values[0];
-            if (dunTeigiAmbient().tagId == fptosi(values2))
+            values = g_argValBuff[teigiEntry].values[0];
+            if (dunTeigiAmbient().tagId == fptosi(values))
             {
                 mainAmbientLight().x = g_argValBuff[teigiEntry].values[1];
                 mainAmbientLight().y = g_argValBuff[teigiEntry].values[2];
                 mainAmbientLight().z = g_argValBuff[teigiEntry].values[3];
             }
-            if (dunTeigiUraLightC().tagId == fptosi(values2))
+            if (dunTeigiUraLightC().tagId == fptosi(values))
             {
                 int n = fptosi(g_argValBuff[teigiEntry].values[7]);
                 direction2->x = g_argValBuff[teigiEntry].values[1];
@@ -216,14 +216,14 @@ namespace dc::game
                 Member(TitleLightSet, colours[0].y, uint32_t((sub_lightcolor + ((n - 1) * 16 + 4)).address)) = g_argValBuff[teigiEntry].values[5];
                 Member(TitleLightSet, colours[0].z, uint32_t((sub_lightcolor + ((n - 1) * 16 + 8)).address)) = g_argValBuff[teigiEntry].values[6];
             }
-            Float values3 = g_argValBuff[teigiEntry].values[0];
-            if (dunTeigiUraAmbient().tagId == fptosi(values3))
+            values = g_argValBuff[teigiEntry].values[0];
+            if (dunTeigiUraAmbient().tagId == fptosi(values))
             {
                 subAmbientLight().x = g_argValBuff[teigiEntry].values[1];
                 subAmbientLight().y = g_argValBuff[teigiEntry].values[2];
                 subAmbientLight().z = g_argValBuff[teigiEntry].values[3];
             }
-            if (dunTeigiFog().tagId == fptosi(values3))
+            if (dunTeigiFog().tagId == fptosi(values))
             {
                 mainFogRate().fogNear = g_argValBuff[teigiEntry].values[1];
                 mainFogRate().fogFar = g_argValBuff[teigiEntry].values[2];
@@ -234,7 +234,7 @@ namespace dc::game
                 w.dunFogColour[2] = fptoui(g_argValBuff[teigiEntry].values[5]);
                 frameAttributes->renderByte = 1;
             }
-            if (dunTeigiBgCol().tagId == fptosi(values3))
+            if (dunTeigiBgCol().tagId == fptosi(values))
             {
                 w.dunBgColour[0] = fptoui(g_argValBuff[teigiEntry].values[1]);
                 w.dunBgColour[1] = fptoui(g_argValBuff[teigiEntry].values[2]);
@@ -254,24 +254,24 @@ namespace dc::game
                     Float f = Float(int((uint32_t(dunBgColour) >> 1) | (dunBgColour & 1)));
                     green = f + f;
                 }
-                int dunBgColour2 = w.dunBgColour[2];
-                if (dunBgColour2 >= 0)
-                    blue = Float(dunBgColour2);
+                dunBgColour = w.dunBgColour[2];
+                if (dunBgColour >= 0)
+                    blue = Float(dunBgColour);
                 else
                 {
-                    Float f = Float(int((uint32_t(dunBgColour2) >> 1) | (dunBgColour2 & 1)));
+                    Float f = Float(int((uint32_t(dunBgColour) >> 1) | (dunBgColour & 1)));
                     blue = f + f;
                 }
                 MGSetBGColor2(red, green, blue, 128.0f);
             }
-            Float values4 = g_argValBuff[teigiEntry].values[0];
-            if (dunTeigiUraBgCol().tagId == fptosi(values4))
+            values = g_argValBuff[teigiEntry].values[0];
+            if (dunTeigiUraBgCol().tagId == fptosi(values))
             {
                 w.dunBgColour2[0] = fptoui(g_argValBuff[teigiEntry].values[1]);
                 w.dunBgColour2[1] = fptoui(g_argValBuff[teigiEntry].values[2]);
                 w.dunBgColour2[2] = fptoui(g_argValBuff[teigiEntry].values[3]);
             }
-            if (dunTeigiUraFog().tagId == fptosi(values4))
+            if (dunTeigiUraFog().tagId == fptosi(values))
             {
                 subFogRate().fogNear = g_argValBuff[teigiEntry].values[1];
                 subFogRate().fogFar = g_argValBuff[teigiEntry].values[2];
@@ -282,7 +282,7 @@ namespace dc::game
                 w.dunFogColour2[2] = fptoui(g_argValBuff[teigiEntry].values[5]);
                 frameAttributes->renderByte = 1;
             }
-            if (dunTeigiSetPath().tagId == fptosi(values4))
+            if (dunTeigiSetPath().tagId == fptosi(values))
                 strcpy(pathName, argStrBuff + teigiEntry * 36);
             if (dunTeigiViewLevel().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
                 w.nowDngMap->viewLevel = g_argValBuff[teigiEntry].values[1];
@@ -310,10 +310,10 @@ namespace dc::game
                     for (;;)
                         loopTurned();
                 }
-                Float values5 = g_argValBuff[teigiEntry].values[2];
-                fptosi(values5);
+                values = g_argValBuff[teigiEntry].values[2];
+                fptosi(values);
                 int collisionFlags = 2;
-                if (fptosi(values5))
+                if (fptosi(values))
                     collisionFlags = 1;
                 frameSearch->attr.drawFlags = collisionFlags;
                 frameSearch->collisionFlags = Pointer<CFrame>(collisionFlags);
@@ -349,10 +349,10 @@ namespace dc::game
                     printf("ERR = %s\n", file);
                 CDranMapField_LoadCollision(w.nowDranMapField, packFile4, MapModelBuffer);
             }
-            Float values5 = g_argValBuff[teigiEntry].values[0];
-            if (*TEIGI_DEF_PATS == fptosi(values5))
+            values = g_argValBuff[teigiEntry].values[0];
+            if (*TEIGI_DEF_PATS == fptosi(values))
                 teigiMdsLoadFrame->slot = 0;
-            if (*TEIGI_DEF_ENDS == fptosi(values5))
+            if (*TEIGI_DEF_ENDS == fptosi(values))
             {
                 w.teigiPartsCount++;
                 if (w.teigiPartsCount >= 72)
@@ -362,7 +362,7 @@ namespace dc::game
                         loopTurned();
                 }
             }
-            if (dunTeigiPtBase().tagId == fptosi(values5))
+            if (dunTeigiPtBase().tagId == fptosi(values))
             {
                 if (teigiMdsLoadFrame->slot >= 6)
                 {
@@ -412,10 +412,10 @@ namespace dc::game
                     Element(TeigiLoads, files, (frameList + w.teigiFilePathCount).address) = files;
                     w.teigiFilePathCount++;
                 }
-                int n2 = fptosi(g_argValBuff[teigiEntry].values[6]);
-                Float values6 = g_argValBuff[teigiEntry].values[5];
-                Float values7 = g_argValBuff[teigiEntry].values[4];
-                Float values8 = g_argValBuff[teigiEntry].values[3];
+                n = fptosi(g_argValBuff[teigiEntry].values[6]);
+                values = g_argValBuff[teigiEntry].values[5];
+                Float values2 = g_argValBuff[teigiEntry].values[4];
+                Float values3 = g_argValBuff[teigiEntry].values[3];
                 int half = fptosi(g_argValBuff[teigiEntry].values[2]);
                 int teigiPartsCount = w.teigiPartsCount;
                 Pointer<DngMap> nowDngMap = w.nowDngMap;
@@ -424,11 +424,11 @@ namespace dc::game
                     int slot = teigiMdsLoadFrame->slot;
                     nowDngMap->parts[teigiPartsCount].subFrames[slot] = files.as<CFrame>();
                     int slot2 = teigiMdsLoadFrame->slot;
-                    nowDngMap->parts[teigiPartsCount].subOffsets[slot2].x = 10.0f * values8;
-                    nowDngMap->parts[teigiPartsCount].subOffsets[slot2].y = 10.0f * values7;
-                    nowDngMap->parts[teigiPartsCount].subOffsets[slot2].z = 10.0f * values6;
+                    nowDngMap->parts[teigiPartsCount].subOffsets[slot2].x = 10.0f * values3;
+                    nowDngMap->parts[teigiPartsCount].subOffsets[slot2].y = 10.0f * values2;
+                    nowDngMap->parts[teigiPartsCount].subOffsets[slot2].z = 10.0f * values;
                     nowDngMap->parts[teigiPartsCount].subOffsets[slot2].w = 1.0f;
-                    nowDngMap->parts[teigiPartsCount].subTurns[slot] = Float(n2);
+                    nowDngMap->parts[teigiPartsCount].subTurns[slot] = Float(n);
                     nowDngMap->parts[teigiPartsCount].half000 = half;
                 }
                 teigiMdsLoadFrame->slot++;
@@ -542,17 +542,17 @@ namespace dc::game
                     for (;;)
                         loopTurned();
                 }
-                Float values6 = g_argValBuff[teigiEntry].values[2];
-                fptosi(values6);
+                values = g_argValBuff[teigiEntry].values[2];
+                fptosi(values);
                 int collisionFlags = 2;
-                if (fptosi(values6))
+                if (fptosi(values))
                     collisionFlags = 1;
                 frame4->attr.drawFlags = collisionFlags;
                 frame4->collisionFlags = Pointer<CFrame>(collisionFlags);
             }
             if (dunTeigiPtGlight().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
-                copyBytes(vector, 0x27a6a0, 32);
+                copyBytes(start, 0x27a6a0, 32);
                 if (w.teigiFrameAnimCount >= 48)
                     printf("over frame anim!\n");
                 else
@@ -561,8 +561,8 @@ namespace dc::game
                     int teigiFrameAnimCount = w.teigiFrameAnimCount;
                     FrameObjAnim[teigiFrameAnimCount].type = 3;
                     FrameObjAnim[teigiFrameAnimCount].mode = 6;
-                    sceVu0CopyVector(AddressOf(FrameObjAnim + teigiFrameAnimCount, start[0]), vector);
-                    sceVu0CopyVector(AddressOf(FrameObjAnim + w.teigiFrameAnimCount, end[0]), vector2);
+                    sceVu0CopyVector(AddressOf(FrameObjAnim + teigiFrameAnimCount, start[0]), start);
+                    sceVu0CopyVector(AddressOf(FrameObjAnim + w.teigiFrameAnimCount, end[0]), end);
                     InitObjAnime(files, FrameObjAnim + w.teigiFrameAnimCount);
                     w.teigiFrameAnimCount++;
                 }
@@ -570,46 +570,46 @@ namespace dc::game
             if (dunTeigiPtLight().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
                 int teigiPartsCount = w.teigiPartsCount;
-                Float values6 = g_argValBuff[teigiEntry].values[3];
-                Float values7 = g_argValBuff[teigiEntry].values[2];
-                Float values8 = g_argValBuff[teigiEntry].values[1];
+                values = g_argValBuff[teigiEntry].values[3];
+                Float values2 = g_argValBuff[teigiEntry].values[2];
+                Float values3 = g_argValBuff[teigiEntry].values[1];
                 Pointer<DngMap> nowDngMap = w.nowDngMap;
                 if (nowDngMap->parts[teigiPartsCount].pointCount < 6)
                 {
-                    nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].x = values8;
-                    nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].y = values7;
-                    nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].z = values6;
+                    nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].x = values3;
+                    nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].y = values2;
+                    nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].z = values;
                     nowDngMap->parts[teigiPartsCount].pointKinds[nowDngMap->parts[teigiPartsCount].pointCount] = 2;
                     nowDngMap->parts[teigiPartsCount].pointCount++;
                 }
             }
             if (dunTeigiPtHealZone().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
-                vector3->x = 10.0f * g_argValBuff[teigiEntry].values[1];
-                vector3->y = 10.0f * g_argValBuff[teigiEntry].values[2];
-                vector3->z = 10.0f * g_argValBuff[teigiEntry].values[3];
+                vector->x = 10.0f * g_argValBuff[teigiEntry].values[1];
+                vector->y = 10.0f * g_argValBuff[teigiEntry].values[2];
+                vector->z = 10.0f * g_argValBuff[teigiEntry].values[3];
                 int teigiPartsCount = w.teigiPartsCount;
-                CDungeonParts_SetHealZone(AddressOf(w.nowDngMap, parts[teigiPartsCount]), vector3, 10.0f * g_argValBuff[teigiEntry].values[4], 10.0f * g_argValBuff[teigiEntry].values[5]);
+                CDungeonParts_SetHealZone(AddressOf(w.nowDngMap, parts[teigiPartsCount]), vector, 10.0f * g_argValBuff[teigiEntry].values[4], 10.0f * g_argValBuff[teigiEntry].values[5]);
             }
             if (dunTeigiPtWater().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
                 Float x = 10.0f * g_argValBuff[teigiEntry].values[1];
-                vector6->x = x;
-                vector4->x = x;
-                Float x2 = 10.0f * g_argValBuff[teigiEntry].values[4];
-                vector7->x = x2;
-                vector5->x = x2;
+                vector2->x = x;
+                waterCorners->x = x;
+                x = 10.0f * g_argValBuff[teigiEntry].values[4];
+                vector3->x = x;
+                waterCorners2->x = x;
                 Float y = 10.0f * g_argValBuff[teigiEntry].values[2];
-                vector7->y = y;
-                vector6->y = y;
-                vector5->y = y;
-                vector4->y = y;
+                vector3->y = y;
+                vector2->y = y;
+                waterCorners2->y = y;
+                waterCorners->y = y;
                 Float z = 10.0f * g_argValBuff[teigiEntry].values[3];
-                vector5->z = z;
-                vector4->z = z;
-                Float z2 = 10.0f * g_argValBuff[teigiEntry].values[6];
-                vector7->z = z2;
-                vector6->z = z2;
+                waterCorners2->z = z;
+                waterCorners->z = z;
+                z = 10.0f * g_argValBuff[teigiEntry].values[6];
+                vector3->z = z;
+                vector2->z = z;
                 teigiMdsLoadFrame->waterRed = fptoui(g_argValBuff[teigiEntry].values[7]);
                 teigiMdsLoadFrame->waterGreen = fptoui(g_argValBuff[teigiEntry].values[8]);
                 teigiMdsLoadFrame->waterBlue = fptoui(g_argValBuff[teigiEntry].values[9]);
@@ -617,10 +617,10 @@ namespace dc::game
                 Pointer<DngMap> nowDngMap = w.nowDngMap;
                 nowDngMap->parts[teigiPartsCount].waterSet = 1;
                 Pointer<CDungeonParts> dungeonParts = AddressOf(nowDngMap, parts[teigiPartsCount]);
-                sceVu0CopyVector(AddressOf(dungeonParts, waterCorners[0]), vector4);
-                sceVu0CopyVector(AddressOf(dungeonParts, waterCorners[1]), vector5);
-                sceVu0CopyVector(AddressOf(dungeonParts, waterCorners[2]), vector6);
-                sceVu0CopyVector(AddressOf(dungeonParts, waterCorners[3]), vector7);
+                sceVu0CopyVector(AddressOf(dungeonParts, waterCorners[0]), waterCorners);
+                sceVu0CopyVector(AddressOf(dungeonParts, waterCorners[1]), waterCorners2);
+                sceVu0CopyVector(AddressOf(dungeonParts, waterCorners[2]), vector2);
+                sceVu0CopyVector(AddressOf(dungeonParts, waterCorners[3]), vector3);
                 nowDngMap->parts[teigiPartsCount].waterR = teigiMdsLoadFrame->waterRed;
                 nowDngMap->parts[teigiPartsCount].waterG = teigiMdsLoadFrame->waterGreen;
                 nowDngMap->parts[teigiPartsCount].waterB = teigiMdsLoadFrame->waterBlue;
@@ -629,7 +629,7 @@ namespace dc::game
             if (dunTeigiPtMarker().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
                 strcpy(frame2, argStrBuff + teigiEntry * 36);
-                Float values6 = g_argValBuff[teigiEntry].values[2];
+                values = g_argValBuff[teigiEntry].values[2];
                 teigiMdsLoadFrame->event1Word20 = fptosi(g_argValBuff[teigiEntry].values[3]);
                 teigiMdsLoadFrame->event1Word28 = fptosi(g_argValBuff[teigiEntry].values[4]);
                 teigiMdsLoadFrame->event1Word24 = fptosi(g_argValBuff[teigiEntry].values[5]);
@@ -651,7 +651,7 @@ namespace dc::game
                     }
                     slot->partsId = teigiPartsCount;
                     strcpy(slot, frame2);
-                    slot->radius = values6;
+                    slot->radius = values;
                     slot->word20 = teigiMdsLoadFrame->event1Word20;
                     slot->word28 = teigiMdsLoadFrame->event1Word28;
                     slot->word24 = teigiMdsLoadFrame->event1Word24;
@@ -666,7 +666,7 @@ namespace dc::game
             if (dunTeigiPtHitMarker().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
                 strcpy(frame3, argStrBuff + teigiEntry * 36);
-                Float values6 = g_argValBuff[teigiEntry].values[2];
+                values = g_argValBuff[teigiEntry].values[2];
                 teigiMdsLoadFrame->event2Word20 = fptosi(g_argValBuff[teigiEntry].values[3]);
                 teigiMdsLoadFrame->event2HitKind = fptosi(g_argValBuff[teigiEntry].values[4]);
                 int element = fptosi(g_argValBuff[teigiEntry].values[5]);
@@ -690,7 +690,7 @@ namespace dc::game
                     }
                     slot->partsId = teigiPartsCount;
                     strcpy(slot, frame3);
-                    slot->radius = values6;
+                    slot->radius = values;
                     slot->word20 = teigiMdsLoadFrame->event2Word20;
                     slot->word28 = 0;
                     slot->word24 = 0;
@@ -751,38 +751,38 @@ namespace dc::game
             {
                 strcpy(packFile, argStrBuff + teigiEntry * 36);
                 int npc = fptosi(g_argValBuff[teigiEntry].values[2]);
-                *vector8 = {g_argValBuff[teigiEntry].values[3], g_argValBuff[teigiEntry].values[4], g_argValBuff[teigiEntry].values[5], 1.0f};
-                vector9->x = g_argValBuff[teigiEntry].values[6];
-                vector9->y = g_argValBuff[teigiEntry].values[7];
-                vector9->z = g_argValBuff[teigiEntry].values[8];
+                *vector4 = {g_argValBuff[teigiEntry].values[3], g_argValBuff[teigiEntry].values[4], g_argValBuff[teigiEntry].values[5], 1.0f};
+                vector5->x = g_argValBuff[teigiEntry].values[6];
+                vector5->y = g_argValBuff[teigiEntry].values[7];
+                vector5->z = g_argValBuff[teigiEntry].values[8];
                 for (int i = 0; turn(i < 3); i++)
                 {
                     Float f = 0.017453289f * asFloat(*Pointer<uint32_t>(i * 4 + value.address + 880));
                     *Pointer<uint32_t>(i * 4 + value.address + 880) = f.bits;
                     if (f > 3.141592f)
                         *Pointer<uint32_t>(i * 4 + value.address + 880) = (asFloat(*Pointer<uint32_t>(i * 4 + value.address + 880)) - 6.283184f).bits;
-                    Float f2 = asFloat(*Pointer<uint32_t>(i * 4 + value.address + 880));
-                    if (f2 < -3.141592f)
-                        *Pointer<uint32_t>(i * 4 + value.address + 880) = (f2 + 6.283184f).bits;
+                    f = asFloat(*Pointer<uint32_t>(i * 4 + value.address + 880));
+                    if (f < -3.141592f)
+                        *Pointer<uint32_t>(i * 4 + value.address + 880) = (f + 6.283184f).bits;
                 }
                 int n = fptosi(g_argValBuff[teigiEntry].values[9]);
                 int motionNo = fptosi(g_argValBuff[teigiEntry].values[10]);
                 int packFile4 = GetPackFile2(pack, packFile, packFile3);
                 teigiMdsLoadFrame.as<StackArgs>()->arg9 = 0x1f06650;
-                CDungeonMap_SetNPC(w.nowDngMap, npc, packFile4, w.teigiPartsCount, vector8, vector9, n, motionNo, int(*value));
+                CDungeonMap_SetNPC(w.nowDngMap, npc, packFile4, w.teigiPartsCount, vector4, vector5, n, motionNo, int(*value));
             }
             if (dunTeigiPtFire().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
                 int teigiPartsCount = w.teigiPartsCount;
-                Float values6 = g_argValBuff[teigiEntry].values[3];
-                Float values7 = g_argValBuff[teigiEntry].values[2];
-                Float values8 = g_argValBuff[teigiEntry].values[1];
+                values = g_argValBuff[teigiEntry].values[3];
+                Float values2 = g_argValBuff[teigiEntry].values[2];
+                Float values3 = g_argValBuff[teigiEntry].values[1];
                 Pointer<DngMap> nowDngMap = w.nowDngMap;
                 if (nowDngMap->parts[teigiPartsCount].pointCount < 6)
                 {
-                    nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].x = values8;
-                    nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].y = values7;
-                    nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].z = values6;
+                    nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].x = values3;
+                    nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].y = values2;
+                    nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].z = values;
                     nowDngMap->parts[teigiPartsCount].pointKinds[nowDngMap->parts[teigiPartsCount].pointCount] = 3;
                     nowDngMap->parts[teigiPartsCount].pointCount++;
                 }
@@ -1032,17 +1032,17 @@ namespace dc::game
     DC_FUNCTION(0x1cd510, "AddCollision__13CDranMapFieldFP6CCPolyi7CBoxVu0", int, CDranMapField_AddCollision, (Pointer<DranMapField> self, int n1_Alloc, int dunMoveCount, int a3))
     {
         Frame<0x70> frame;
-        Pointer<Quad> values(frame + 0x50);
+        Pointer<Quad> boxCorners(frame + 0x50);
         int i = dunMoveCount;
         Quad quad = *Pointer<Quad>(a3 + 16);
-        values[0] = *Pointer<Quad>(a3);
-        values[1] = quad;
+        boxCorners[0] = *Pointer<Quad>(a3);
+        boxCorners[1] = quad;
         if (!self->colCount)
             return i;
         for (int colCount = 0; turn(colCount < self->colCount); colCount++)
         {
             if (self->colFrames[colCount] && self->pieceStates[colCount] >= 2)
-                i += CFrame_PickUpNearPoly(self->colFrames[colCount], n1_Alloc + i * 80, values);
+                i += CFrame_PickUpNearPoly(self->colFrames[colCount], n1_Alloc + i * 80, boxCorners);
         }
         return i;
     }

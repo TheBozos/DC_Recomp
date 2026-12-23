@@ -490,17 +490,17 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<uint32_t> values(frame + 0x80);
-        Pointer<IntRect> intRect2(frame + 0xa0);
-        Pointer<IntRect> intRect3(frame + 0xc0);
+        Pointer<IntRect> source(frame + 0xa0);
+        Pointer<IntRect> source2(frame + 0xc0);
         *values.as<Quad>() = *intRect.as<Quad>();
         int y = values[1];
-        *intRect2 = {x, 0, w, 148};
+        *source = {x, 0, w, 148};
         int w2 = values[2];
-        DrawMenu2DSprite(texture, Rect(values[0], y, w2, 148), intRect2, alpha);
+        DrawMenu2DSprite(texture, Rect(values[0], y, w2, 148), source, alpha);
         y += 148;
-        *intRect3 = {x, 148, w, 20};
+        *source2 = {x, 148, w, 20};
         int h = values[3] + 50;
-        DrawMenu2DSprite(texture, Rect(values[0], y, w2, h), intRect3, alpha);
+        DrawMenu2DSprite(texture, Rect(values[0], y, w2, h), source2, alpha);
         DrawMenu2DSprite(texture, Rect(values[0], y + h, w2, 30), Rect(x, 198, w, 30), alpha);
     }
 }

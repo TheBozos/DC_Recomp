@@ -29,8 +29,8 @@ namespace dc::game
     {
         Frame<0xe0> frame;
         Pointer<DrawTrushItemFrame> drawTrushItemFrame(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0xa0);
-        Pointer<IntRect> intRect2(frame + 0xb0);
+        Pointer<IntRect> dest(frame + 0xa0);
+        Pointer<IntRect> source(frame + 0xb0);
         Pointer<uint32_t> values(frame + 0xc0);
         Pointer<uint32_t> values2(frame + 0xd0);
         World &w = world();
@@ -63,10 +63,10 @@ namespace dc::game
         {
             for (int categoryCounts = 0; turn(categoryCounts < g_ItemMenuMode->categoryCounts[categoryCount]); y += 46, categoryCounts++, count++)
             {
-                *intRect2 = {194, 214, 42, 42};
-                *intRect = {312, y, 42, 41};
+                *source = {194, 214, 42, 42};
+                *dest = {312, y, 42, 41};
                 int n2 = n & 255;
-                DrawMenu2DSprite2(w.statusTexture, intRect, intRect2, n2, n2, n2, 128);
+                DrawMenu2DSprite2(w.statusTexture, dest, source, n2, n2, n2, 128);
                 DrawIconParts(drawTrushItemFrame->items[count], 316, y + 6, 0, 640, 128, drawTrushItemFrame->counts[count]);
             }
         }
@@ -87,7 +87,7 @@ namespace dc::game
         Frame<0xb0> frame;
         Pointer<FVector> q(frame + 0x70);
         Pointer<FVector> direction(frame + 0x80);
-        Pointer<FVector> vector2(frame + 0x90);
+        Pointer<FVector> hitPoint(frame + 0x90);
         Pointer<FVector> direction2(frame + 0xa0);
         World &w = world();
         *q = {vector->x + delta->x, vector->y + delta->y, vector->z + delta->z, 1.0f};
@@ -107,7 +107,7 @@ namespace dc::game
         }
         w.workBuffer->used = 0;
         int n1_Alloc = CDataAlloc2_1_Alloc(w.workBuffer, 2000);
-        int hit = CheckHit(n1_Alloc, setCollisionData(w.nowDngMap, n1_Alloc, vector, 20.0f, 1.5f), vector, q, vector2, 1, 4);
+        int hit = CheckHit(n1_Alloc, setCollisionData(w.nowDngMap, n1_Alloc, vector, 20.0f, 1.5f), vector, q, hitPoint, 1, 4);
         if (hit < 0)
         {
             sceVu0CopyVector(vector, q);
@@ -115,8 +115,8 @@ namespace dc::game
         }
         sceVu0CopyVector(direction2, n1_Alloc + hit * 80 + 48);
         sceVu0Normalize(direction2, direction2);
-        ReflectionPlane(direction2, vector2, vector, delta);
-        sceVu0CopyVector(vector, vector2);
+        ReflectionPlane(direction2, hitPoint, vector, delta);
+        sceVu0CopyVector(vector, hitPoint);
         vector->x += 1.3f * direction2->x;
         vector->y += 1.3f * direction2->y;
         vector->z += 1.3f * direction2->z;
@@ -131,16 +131,16 @@ namespace dc::game
     DC_FUNCTION(0x1d4100, "setShotVector__FPffff", void, setShotVector, (Pointer<FVector> vector, Float z, Float dunEyeYaw, Float dunEyePitch))
     {
         Frame<0xb0> frame;
-        Pointer<FMatrix> matrix(frame + 0x30);
-        Pointer<FMatrix> matrix2(frame + 0x70);
+        Pointer<FMatrix> rotation(frame + 0x30);
+        Pointer<FMatrix> matrix(frame + 0x70);
         vector->x = 0.0f;
         vector->y = 0.0f;
         vector->z = z;
         vector->w = 1.0f;
-        sceVu0UnitMatrix(matrix2);
-        sceVu0RotMatrixX(matrix, matrix2, dunEyePitch);
-        sceVu0RotMatrixY(matrix, matrix, dunEyeYaw);
-        sceVu0ApplyMatrix(vector, matrix, vector);
+        sceVu0UnitMatrix(matrix);
+        sceVu0RotMatrixX(rotation, matrix, dunEyePitch);
+        sceVu0RotMatrixY(rotation, rotation, dunEyeYaw);
+        sceVu0ApplyMatrix(vector, rotation, vector);
     }
 
     // getCharacterVector(float *, float): it calls CFrame::GetRotation, sceVu0UnitMatrix, sceVu0RotMatrixY,
@@ -149,18 +149,18 @@ namespace dc::game
     {
         Frame<0x110> frame;
         Pointer<FVector> vector(frame + 0x30);
-        Pointer<FVector> out(frame + 0x40);
-        Pointer<FMatrix> matrix(frame + 0x50);
-        Pointer<FMatrix> matrix2(frame + 0x90);
-        Pointer<FMatrix> matrix3(frame + 0xd0);
+        Pointer<FVector> rotation(frame + 0x40);
+        Pointer<FMatrix> product(frame + 0x50);
+        Pointer<FMatrix> rotation2(frame + 0x90);
+        Pointer<FMatrix> rotation3(frame + 0xd0);
         *vector = {0.0f, 0.0f, 1.0f, 1.0f};
-        CFrame_GetRotation(charaMain().rootFrame, out);
-        sceVu0UnitMatrix(matrix2);
-        sceVu0RotMatrixY(matrix2, matrix2, out->y);
-        sceVu0UnitMatrix(matrix3);
-        sceVu0RotMatrixX(matrix3, matrix3, a1);
-        sceVu0MulMatrix(matrix, matrix2, matrix3);
-        sceVu0ApplyMatrix(a0, matrix, vector);
+        CFrame_GetRotation(charaMain().rootFrame, rotation);
+        sceVu0UnitMatrix(rotation2);
+        sceVu0RotMatrixY(rotation2, rotation2, rotation->y);
+        sceVu0UnitMatrix(rotation3);
+        sceVu0RotMatrixX(rotation3, rotation3, a1);
+        sceVu0MulMatrix(product, rotation2, rotation3);
+        sceVu0ApplyMatrix(a0, product, vector);
     }
 
     // CMainItemModel::GetFreeCashNo(): a leaf (no calls).

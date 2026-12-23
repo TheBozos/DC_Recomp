@@ -137,8 +137,8 @@ namespace dc::game
     DC_FUNCTION(0x212110, "AnalyzeBackDraw__Fii", void, AnalyzeBackDraw, (int a, int alpha))
     {
         Frame<0x90> frame;
-        Pointer<IntRect> intRect(frame + 0x70);
-        Pointer<IntRect> intRect2(frame + 0x80);
+        Pointer<IntRect> dest(frame + 0x70);
+        Pointer<IntRect> source(frame + 0x80);
         World &w = world();
         w.analyzeBackFrame++;
         if (w.analyzeBackFrame >= 270)
@@ -156,14 +156,14 @@ namespace dc::game
                     y = 80 - i;
                 if (i + 54 >= 285)
                     n = 284 - i;
-                intRect2->x = 54;
-                intRect2->y = y;
-                intRect2->w = 54;
+                source->x = 54;
+                source->y = y;
+                source->w = 54;
                 int h = n - y;
-                intRect2->h = h;
-                *intRect = {x, i + y, 54, h};
+                source->h = h;
+                *dest = {x, i + y, 54, h};
                 n = alpha & 255;
-                DrawMenu2DSprite2(w.editMenuAnalyzeBar, intRect, intRect2, n, n, n, a);
+                DrawMenu2DSprite2(w.editMenuAnalyzeBar, dest, source, n, n, n, a);
             }
             i2++;
             x += 54;
@@ -444,14 +444,14 @@ namespace dc::game
     DC_FUNCTION(0x210da0, "EditMenuExit__Fv", void, EditMenuExit, ())
     {
         Frame<0x30> frame;
-        Pointer<int> values(frame + 0x10);
-        Pointer<uint32_t> values2(frame + 0x14);
+        Pointer<int> textures(frame + 0x10);
+        Pointer<uint32_t> values(frame + 0x14);
         World &w = world();
-        setAll(values, {0, 0, 0, 0, -1});
-        values[0] = w.editMenuGroup;
+        setAll(textures, {0, 0, 0, 0, -1});
+        textures[0] = w.editMenuGroup;
         for (uint32_t n = 0; n < 3; n++)
-            values2[n] = w.editMenuRect[n];
-        MenuTextureDelete(values);
+            values[n] = w.editMenuRect[n];
+        MenuTextureDelete(textures);
         CTextureManager_CleanUpTextureList(TexManager);
         CGamePad_AutoRepeatOff(GamePad);
         CGamePad_MenuModeOff(GamePad);
@@ -469,13 +469,13 @@ namespace dc::game
         Frame<0xe0> frame;
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x80);
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0x8c);
-        Pointer<int> values(frame + 0xb0);
-        Pointer<uint32_t> values2(frame + 0xb4);
-        Pointer<uint32_t> values3(frame + 0xc8);
+        Pointer<int> textures(frame + 0xb0);
+        Pointer<uint32_t> values(frame + 0xb4);
+        Pointer<uint32_t> values2(frame + 0xc8);
         Pointer<uint8_t> bytes(frame + 0xd0);
         Pointer<uint8_t> bytes2(frame + 0xd8);
         World &w = world();
-        copyBytes(values3, 0x2a2120 /* 80, 96, 112, 128, 128, 112 */, 6);
+        copyBytes(values2, 0x2a2120 /* 80, 96, 112, 128, 128, 112 */, 6);
         int n = *Pointer<uint8_t>(0x2a212c);
         *bytes.as<uint32_t>() = *Pointer<uint32_t>(2761000);
         bytes[4] = n;
@@ -489,7 +489,7 @@ namespace dc::game
         if (editMenuMax == 6)
         {
             for (int i = 0; turn(i < editMenuMax); i++)
-                bytes2[i] = values3.as<uint8_t>()[i];
+                bytes2[i] = values2.as<uint8_t>()[i];
         }
         for (int place = 0; turn(place < editMenuMax); place++)
         {
@@ -525,11 +525,11 @@ namespace dc::game
             textureFileEntry2->slot = w.editMenuGroup;
             Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
             textureFileEntry2->name = GetPackFile2(readBGFile->data, "editmenu.img", 0);
-            setAll(values, {0, 0, 0, 0, -1});
-            values[0] = w.editMenuGroup;
+            setAll(textures, {0, 0, 0, 0, -1});
+            textures[0] = w.editMenuGroup;
             for (uint32_t n2 = 0; n2 < 3; n2++)
-                values2[n2] = w.editMenuRect[n2];
-            MenuTextureDelete(values);
+                values[n2] = w.editMenuRect[n2];
+            MenuTextureDelete(textures);
             CTextureManager_CleanUpTextureList(TexManager);
             CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
             w.editMenuAnalyzePanel = CTextureManager_GetTexture2(TexManager, "analyzeB", w.editMenuGroup).address;
@@ -889,7 +889,7 @@ namespace dc::game
     {
         Frame<0x160> frame;
         Pointer<AnalyzeBarDrawFrame> analyzeBarDrawFrame(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0xb0);
+        Pointer<IntRect> source(frame + 0xb0);
         World &w = world();
         Float f = 0.0f;
         Float f2 = 0.0f;
@@ -957,13 +957,13 @@ namespace dc::game
             if (8.0f < h2)
                 h2 = 8.0f;
             int y = fptosi(286.0f - h);
-            intRect->x = 0;
+            source->x = 0;
             int y2 = length << 4;
-            intRect->y = y2 + 8;
-            intRect->w = 54;
-            intRect->h = 7;
+            source->y = y2 + 8;
+            source->w = 54;
+            source->h = 7;
             fptosi(h);
-            DrawMenu2DSprite(w.editMenuAnalyzeBar, Rect(x, y, 54, fptosi(h)), intRect, 128);
+            DrawMenu2DSprite(w.editMenuAnalyzeBar, Rect(x, y, 54, fptosi(h)), source, 128);
             DrawMenu2DSprite(w.editMenuAnalyzeBar, Rect(x, y, 54, fptosi(h2)), Rect(0, y2, 54, 8), 128);
             Float f4 = asFloat(AnalyzeFill[length]);
             Float f5 = 0.1f * f4;

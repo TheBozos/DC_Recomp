@@ -40,7 +40,7 @@ namespace dc::game
     DC_FUNCTION(0x1e2120, "_CHK_MOVE__FP12RS_STACKDATAi", int, _CHK_MOVE, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x40> frame;
-        Pointer<FVector> out(frame + 0x30);
+        Pointer<FVector> position(frame + 0x30);
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int argCount2 = 0;
@@ -50,8 +50,8 @@ namespace dc::game
         if (argCount != 2)
             return 1;
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
-        SetStack6(args + 1, DistVector2(AddressOf(w.nowMonstorUnit, slots[currentUnit].dirX), out));
+        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
+        SetStack6(args + 1, DistVector2(AddressOf(w.nowMonstorUnit, slots[currentUnit].dirX), position));
         return 1;
     }
 
@@ -60,20 +60,20 @@ namespace dc::game
     {
         Frame<0x70> frame;
         Pointer<ChkMoveInfoScriptFrame> chkMoveInfoScriptFrame(frame + 0x0);
-        Pointer<FVector> out(frame + 0x40);
+        Pointer<FVector> position(frame + 0x40);
         Pointer<FVector> q(frame + 0x50);
-        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> hitPoint(frame + 0x60);
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
         int argCount2 = 1;
-        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
+        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
         q->x = GetStackFloat3(args);
         q->y = GetStackFloat3(args + 1);
         q->z = GetStackFloat3(args + 2);
         chkMoveInfoScriptFrame->pos.y += 5.0f;
         q->y += 5.0f;
-        if (CheckHit(w.nowMonstorUnit->slots[currentUnit].polys, w.nowMonstorUnit->slots[currentUnit].polyCount, out, q, vector, 0, 0) >= 0)
+        if (CheckHit(w.nowMonstorUnit->slots[currentUnit].polys, w.nowMonstorUnit->slots[currentUnit].polyCount, position, q, hitPoint, 0, 0) >= 0)
             argCount2 = 0;
         SetStack5(args + 3, argCount2);
         return 1;
@@ -94,13 +94,13 @@ namespace dc::game
     DC_FUNCTION(0x1e2220, "_CHK_USER_INNER_PRODUCT__FP12RS_STACKDATAi", int, _CHK_USER_INNER_PRODUCT, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x130> frame;
-        Pointer<FVector> out(frame + 0x60);
+        Pointer<FVector> position(frame + 0x60);
         Pointer<FVector> xyz(frame + 0x70);
-        Pointer<FVector> vector(frame + 0x80);
+        Pointer<FVector> position2(frame + 0x80);
         Pointer<FVector> direction(frame + 0x90);
         Pointer<FVector> direction2(frame + 0xa0);
         Pointer<FMatrix> matrix(frame + 0xb0);
-        Pointer<FMatrix> matrix2(frame + 0xf0);
+        Pointer<FMatrix> rotation(frame + 0xf0);
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int argCount2 = 0;
@@ -109,18 +109,18 @@ namespace dc::game
         Float stackFloat = Float(100000);
         if (argCount == 3)
             stackFloat = GetStackFloat3(arg++);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
+        sceVu0CopyVector(position2, AddressOf(CharaMain, position));
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
+        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
         nowMonstorUnit = w.nowMonstorUnit;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getRotationPtr(AddressOf(nowMonstorUnit, units[currentUnit]), xyz);
         *direction2 = {0.0f, 0.0f, 1.0f, 1.0f};
         sceVu0UnitMatrix(matrix);
-        sceVu0RotMatrixY(matrix2, matrix, xyz->y);
-        sceVu0ApplyMatrix(direction2, matrix2, direction2);
+        sceVu0RotMatrixY(rotation, matrix, xyz->y);
+        sceVu0ApplyMatrix(direction2, rotation, direction2);
         sceVu0Normalize(direction2, direction2);
-        direction->x = out->x - vector->x;
-        direction->z = out->z - vector->z;
+        direction->x = position->x - position2->x;
+        direction->z = position->z - position2->z;
         direction->y = 0.0f;
         direction->w = 1.0f;
         sceVu0Normalize(direction, direction);
@@ -128,7 +128,7 @@ namespace dc::game
         int n = sceVu0InnerProduct2.bits;
         if (sceVu0InnerProduct2 >= stackInt)
         {
-            Float distVector = DistVector2(out, vector);
+            Float distVector = DistVector2(position, position2);
             n = distVector.bits;
             if (distVector < stackFloat)
                 argCount2 = 1;
@@ -169,8 +169,8 @@ namespace dc::game
     {
         Frame<0xd0> frame;
         Pointer<FVector> xyz(frame + 0x30);
-        Pointer<FMatrix> matrix(frame + 0x40);
-        Pointer<FMatrix> matrix2(frame + 0x80);
+        Pointer<FMatrix> rotation(frame + 0x40);
+        Pointer<FMatrix> matrix(frame + 0x80);
         Pointer<FVector> direction(frame + 0xc0);
         Pointer<ScriptStackData> arg = args;
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
@@ -187,9 +187,9 @@ namespace dc::game
                 xyz->y += 6.2831855f;
         }
         *direction = {0.0f, 0.0f, 1.0f, 0.0f};
-        sceVu0UnitMatrix(matrix2);
-        sceVu0RotMatrixY(matrix, matrix2, xyz->y);
-        sceVu0ApplyMatrix(direction, matrix, direction);
+        sceVu0UnitMatrix(matrix);
+        sceVu0RotMatrixY(rotation, matrix, xyz->y);
+        sceVu0ApplyMatrix(direction, rotation, direction);
         direction->w = 1.0f;
         sceVu0Normalize(direction, direction);
         Pointer<ScriptStackData> arg2 = arg + 1;
@@ -203,21 +203,21 @@ namespace dc::game
     DC_FUNCTION(0x1e1d00, "_GET_DISTANCE__FP12RS_STACKDATAi", int, _GET_DISTANCE, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x50> frame;
-        Pointer<FVector> out(frame + 0x30);
-        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> position(frame + 0x30);
+        Pointer<FVector> position2(frame + 0x40);
         Pointer<ScriptStackData> arg = args;
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
-        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
+        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
         if (argCount == 1)
-            sceVu0CopyVector(vector, AddressOf(CharaMain, position));
+            sceVu0CopyVector(position2, AddressOf(CharaMain, position));
         else
         {
-            vector->x = GetStackFloat3(arg++);
-            vector->y = GetStackFloat3(arg++);
-            vector->z = GetStackFloat3(arg++);
+            position2->x = GetStackFloat3(arg++);
+            position2->y = GetStackFloat3(arg++);
+            position2->z = GetStackFloat3(arg++);
         }
-        SetStack6(arg, DistVector2(out, vector));
+        SetStack6(arg, DistVector2(position, position2));
         return 1;
     }
 
@@ -233,13 +233,13 @@ namespace dc::game
     DC_FUNCTION(0x1e4920, "_GET_MONSTOR_POS__FP12RS_STACKDATAi", int, _GET_MONSTOR_POS, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x30> frame;
-        Pointer<FVector> out(frame + 0x20);
+        Pointer<FVector> position(frame + 0x20);
         int stackInt = GetStackInt3(args) * 13584;
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        Member(MonsterModel, charas[0].vtable, nowMonstorUnit.address + stackInt + 0x1fd70)->getPositionPtr(nowMonstorUnit.address + stackInt + 0x1fcd0, out);
-        SetStack6(args + 1, out->x);
-        SetStack6(args + 2, out->y);
-        SetStack6(args + 3, out->z);
+        Member(MonsterModel, charas[0].vtable, nowMonstorUnit.address + stackInt + 0x1fd70)->getPositionPtr(nowMonstorUnit.address + stackInt + 0x1fcd0, position);
+        SetStack6(args + 1, position->x);
+        SetStack6(args + 2, position->y);
+        SetStack6(args + 3, position->z);
         return 1;
     }
 
@@ -248,13 +248,13 @@ namespace dc::game
     {
         Frame<0x100> frame;
         Pointer<FVector> direction(frame + 0x60);
-        Pointer<FVector> out(frame + 0x70);
-        Pointer<FMatrix> matrix(frame + 0x80);
-        Pointer<FMatrix> matrix2(frame + 0xc0);
+        Pointer<FVector> position(frame + 0x70);
+        Pointer<FMatrix> rotation(frame + 0x80);
+        Pointer<FMatrix> matrix(frame + 0xc0);
         int stackInt = GetStackInt3(args);
         Float f = 0.0f;
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        nowMonstorUnit->units[stackInt].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[stackInt]), out);
+        nowMonstorUnit->units[stackInt].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[stackInt]), position);
         direction->x = GetStackFloat3(args + 1);
         direction->y = GetStackFloat3(args + 2);
         Pointer<ScriptStackData> arg = args + 4;
@@ -271,15 +271,15 @@ namespace dc::game
             if (f < -3.1415927f)
                 f += 6.2831855f;
         }
-        direction->x -= out->x;
-        direction->y -= out->y;
-        direction->z -= out->z;
+        direction->x -= position->x;
+        direction->y -= position->y;
+        direction->z -= position->z;
         sceVu0Normalize(direction, direction);
         if (argCount == 8)
         {
-            sceVu0UnitMatrix(matrix2);
-            sceVu0RotMatrixY(matrix, matrix2, f);
-            sceVu0ApplyMatrix(direction, matrix, direction);
+            sceVu0UnitMatrix(matrix);
+            sceVu0RotMatrixY(rotation, matrix, f);
+            sceVu0ApplyMatrix(direction, rotation, direction);
         }
         Pointer<ScriptStackData> arg2 = arg + 1;
         SetStack6(arg, direction->x);
@@ -300,15 +300,15 @@ namespace dc::game
     DC_FUNCTION(0x1e5e20, "_GET_NEAR_MONSTER__FP12RS_STACKDATAi", int, _GET_NEAR_MONSTER, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x90> frame;
-        Pointer<FVector> vector(frame + 0x60);
-        Pointer<FVector> out(frame + 0x70);
-        Pointer<FVector> vector2(frame + 0x80);
+        Pointer<FVector> position(frame + 0x60);
+        Pointer<FVector> position2(frame + 0x70);
+        Pointer<FVector> vector(frame + 0x80);
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
         Float f = 240.0f;
         int nearest = -1;
-        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), vector);
+        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
         int n = 1; // what the original leaves here is never 0 (0 has the interpreter say the call was illegal)
         for (int slot = 0; turn(slot < 16); slot++)
         {
@@ -317,21 +317,21 @@ namespace dc::game
                 nowMonstorUnit = w.nowMonstorUnit;
                 if (nowMonstorUnit->slots[slot].state == 2)
                 {
-                    nowMonstorUnit->units[slot].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[slot]), out);
-                    Float distVector = DistVector2(vector, out);
+                    nowMonstorUnit->units[slot].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[slot]), position2);
+                    Float distVector = DistVector2(position, position2);
                     n = distVector.bits;
                     if (distVector < f)
                     {
-                        sceVu0CopyVector(vector2, out);
+                        sceVu0CopyVector(vector, position2);
                         f = distVector;
                         nearest = slot;
                     }
                 }
             }
         }
-        SetStack6(args, vector2->x);
-        SetStack6(args + 1, vector2->y);
-        SetStack6(args + 2, vector2->z);
+        SetStack6(args, vector->x);
+        SetStack6(args + 1, vector->y);
+        SetStack6(args + 2, vector->z);
         SetStack5(args + 3, nearest);
         return n;
     }
@@ -341,16 +341,16 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<FVector> local(frame + 0x30);
-        Pointer<FVector> out(frame + 0x40);
+        Pointer<FVector> worldPos(frame + 0x40);
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int stackString = GetStackString3(args);
         Pointer<CFrame> frame2 = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
         sceVu0CopyVector(local, AddressOf(frame2, position));
-        CFrame_GetWorldPosition(frame2, out, local);
-        SetStack6(args + 1, out->x);
-        SetStack6(args + 2, out->y);
-        SetStack6(args + 3, out->z);
+        CFrame_GetWorldPosition(frame2, worldPos, local);
+        SetStack6(args + 1, worldPos->x);
+        SetStack6(args + 2, worldPos->y);
+        SetStack6(args + 3, worldPos->z);
         return 1;
     }
 
@@ -358,20 +358,20 @@ namespace dc::game
     DC_FUNCTION(0x1e1df0, "_GET_POSITION__FP12RS_STACKDATAi", int, _GET_POSITION, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x50> frame;
-        Pointer<FVector> out(frame + 0x40);
+        Pointer<FVector> position(frame + 0x40);
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int stackFloat = fptosi(GetStackFloat3(args));
         if (stackFloat == -1)
         {
             Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-            nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
+            nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
         }
         if (stackFloat == -2)
-            sceVu0CopyVector(out, AddressOf(CharaMain, position));
-        SetStack6(args + 1, out->x);
-        SetStack6(args + 2, out->y);
-        SetStack6(args + 3, out->z);
+            sceVu0CopyVector(position, AddressOf(CharaMain, position));
+        SetStack6(args + 1, position->x);
+        SetStack6(args + 2, position->y);
+        SetStack6(args + 3, position->z);
         return 1;
     }
 
@@ -396,13 +396,13 @@ namespace dc::game
     {
         Frame<0x100> frame;
         Pointer<FVector> direction(frame + 0x60);
-        Pointer<FVector> out(frame + 0x70);
-        Pointer<FMatrix> matrix(frame + 0x80);
-        Pointer<FMatrix> matrix2(frame + 0xc0);
+        Pointer<FVector> position(frame + 0x70);
+        Pointer<FMatrix> rotation(frame + 0x80);
+        Pointer<FMatrix> matrix(frame + 0xc0);
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
         Float f = 0.0f;
         int currentUnit = nowMonstorUnit->currentUnit;
-        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
+        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
         direction->x = GetStackFloat3(args);
         direction->y = GetStackFloat3(args + 1);
         Pointer<ScriptStackData> arg = args + 3;
@@ -419,15 +419,15 @@ namespace dc::game
             if (f < -3.1415927f)
                 f += 6.2831855f;
         }
-        direction->x -= out->x;
-        direction->y -= out->y;
-        direction->z -= out->z;
+        direction->x -= position->x;
+        direction->y -= position->y;
+        direction->z -= position->z;
         sceVu0Normalize(direction, direction);
         if (argCount == 7)
         {
-            sceVu0UnitMatrix(matrix2);
-            sceVu0RotMatrixY(matrix, matrix2, f);
-            sceVu0ApplyMatrix(direction, matrix, direction);
+            sceVu0UnitMatrix(matrix);
+            sceVu0RotMatrixY(rotation, matrix, f);
+            sceVu0ApplyMatrix(direction, rotation, direction);
         }
         Pointer<ScriptStackData> arg2 = arg + 1;
         SetStack6(arg, direction->x);
@@ -440,9 +440,9 @@ namespace dc::game
     DC_FUNCTION(0x1e5480, "_LOOKAT__FP12RS_STACKDATAi", int, _LOOKAT, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0xe0> frame;
-        Pointer<FVector> out(frame + 0x40);
+        Pointer<FVector> position(frame + 0x40);
         Pointer<FVector> xyz(frame + 0x50);
-        Pointer<FMatrix> matrix(frame + 0x60);
+        Pointer<FMatrix> transform(frame + 0x60);
         Pointer<FVector> vector(frame + 0x70);
         Pointer<FVector> vector2(frame + 0x80);
         Pointer<FVector> delta(frame + 0xa0);
@@ -458,42 +458,42 @@ namespace dc::game
         stackFloat = GetStackFloat3(args + 2);
         w.nowMonstorUnit->slots[currentUnit].lookAtZ = stackFloat;
         int stackInt = GetStackInt3(args + 3);
-        sceVu0UnitMatrix(matrix);
+        sceVu0UnitMatrix(transform);
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
+        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
         nowMonstorUnit = w.nowMonstorUnit;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getRotationPtr(AddressOf(nowMonstorUnit, units[currentUnit]), xyz);
-        sceVu0CopyMatrix(matrix, AddressOf(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, restMatrix));
-        sceVu0SubVector(delta, AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX), out);
+        sceVu0CopyMatrix(transform, AddressOf(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, restMatrix));
+        sceVu0SubVector(delta, AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX), position);
         if (!stackInt)
         {
             sceVu0Normalize(normal, delta);
             sceVu0OuterProduct(normal3, normal, vector);
             sceVu0OuterProduct(normal2, normal, normal3);
-            sceVu0CopyVector(matrix, normal);
+            sceVu0CopyVector(transform, normal);
             sceVu0CopyVector(vector, normal2);
             sceVu0CopyVector(vector2, normal3);
-            CFrame_SetTransMatrix(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, matrix);
+            CFrame_SetTransMatrix(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, transform);
         }
         if (stackInt == 1)
         {
             sceVu0Normalize(normal2, delta);
             sceVu0OuterProduct(normal, normal2, vector2);
             sceVu0OuterProduct(normal3, normal, normal3);
-            sceVu0CopyVector(matrix, normal);
+            sceVu0CopyVector(transform, normal);
             sceVu0CopyVector(vector, normal2);
             sceVu0CopyVector(vector2, normal3);
-            CFrame_SetTransMatrix(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, matrix);
+            CFrame_SetTransMatrix(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, transform);
         }
         if (stackInt != 2)
             return 1;
         sceVu0Normalize(normal3, delta);
         sceVu0OuterProduct(normal, normal3, vector);
         sceVu0OuterProduct(normal2, normal, normal3);
-        sceVu0CopyVector(matrix, normal);
+        sceVu0CopyVector(transform, normal);
         sceVu0CopyVector(vector, normal2);
         sceVu0CopyVector(vector2, normal3);
-        CFrame_SetTransMatrix(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, matrix);
+        CFrame_SetTransMatrix(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, transform);
         return 1;
     }
 
@@ -827,17 +827,17 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<FVector> vector(frame + 0x30);
-        Pointer<FVector> out(frame + 0x40);
+        Pointer<FVector> position(frame + 0x40);
         World &w = world();
         int stackInt = GetStackInt3(args);
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        nowMonstorUnit->units[stackInt].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[stackInt]), out);
+        nowMonstorUnit->units[stackInt].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[stackInt]), position);
         vector->x = GetStackFloat3(args + 1);
         vector->y = GetStackFloat3(args + 2);
         vector->z = GetStackFloat3(args + 3);
-        vector->x -= out->x;
-        vector->y -= out->y;
-        vector->z -= out->z;
+        vector->x -= position->x;
+        vector->y -= position->y;
+        vector->z -= position->z;
         vector->w = 1.0f;
         sceVu0Normalize(AddressOf(w.nowMonstorUnit, slots[stackInt].dirX), vector);
         Float stackFloat = GetStackFloat3(args + 4);
@@ -857,13 +857,13 @@ namespace dc::game
     DC_FUNCTION(0x1e4a20, "_SET_MONSTOR_POS__FP12RS_STACKDATAi", int, _SET_MONSTOR_POS, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x30> frame;
-        Pointer<FVector> vector(frame + 0x20);
+        Pointer<FVector> position(frame + 0x20);
         int stackInt = GetStackInt3(args);
-        vector->x = GetStackFloat3(args + 1);
-        vector->y = GetStackFloat3(args + 2);
-        vector->z = GetStackFloat3(args + 3);
+        position->x = GetStackFloat3(args + 1);
+        position->y = GetStackFloat3(args + 2);
+        position->z = GetStackFloat3(args + 3);
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        nowMonstorUnit->units[stackInt].charas[0].vtable->setPositionPtr(AddressOf(nowMonstorUnit, units[stackInt]), vector);
+        nowMonstorUnit->units[stackInt].charas[0].vtable->setPositionPtr(AddressOf(nowMonstorUnit, units[stackInt]), position);
         return 1;
     }
 
@@ -997,17 +997,17 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<FVector> vector(frame + 0x30);
-        Pointer<FVector> out(frame + 0x40);
+        Pointer<FVector> position(frame + 0x40);
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
-        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
+        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
         vector->x = GetStackFloat3(args);
         vector->y = GetStackFloat3(args + 1);
         vector->z = GetStackFloat3(args + 2);
-        vector->x -= out->x;
-        vector->y -= out->y;
-        vector->z -= out->z;
+        vector->x -= position->x;
+        vector->y -= position->y;
+        vector->z -= position->z;
         vector->w = 1.0f;
         sceVu0Normalize(AddressOf(w.nowMonstorUnit, slots[currentUnit].dirX), vector);
         Float move = GetStackFloat3(args + 3);
@@ -1089,7 +1089,7 @@ namespace dc::game
     DC_FUNCTION(0x1e1ee0, "_SET_ROTATION__FP12RS_STACKDATAi", int, _SET_ROTATION, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x60> frame;
-        Pointer<FVector> out(frame + 0x30);
+        Pointer<FVector> position(frame + 0x30);
         Pointer<FVector> xyz(frame + 0x40);
         Pointer<FVector> delta(frame + 0x50);
         World &w = world();
@@ -1105,10 +1105,10 @@ namespace dc::game
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         if (nowMonstorUnit->slots[currentUnit].rotation >= 0.0f)
             return 1;
-        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
+        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
         nowMonstorUnit = w.nowMonstorUnit;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getRotationPtr(AddressOf(nowMonstorUnit, units[currentUnit]), xyz);
-        sceVu0SubVector(delta, AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX), out);
+        sceVu0SubVector(delta, AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX), position);
         xyz->y = atan2f(delta->x, delta->z);
         nowMonstorUnit = w.nowMonstorUnit;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->setRotationPtr(AddressOf(nowMonstorUnit, units[currentUnit]), xyz);
@@ -1120,7 +1120,7 @@ namespace dc::game
     DC_FUNCTION(0x1e5310, "_SET_ROTATION_X__FP12RS_STACKDATAi", int, _SET_ROTATION_X, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x60> frame;
-        Pointer<FVector> out(frame + 0x30);
+        Pointer<FVector> position(frame + 0x30);
         Pointer<FVector> xyz(frame + 0x40);
         Pointer<FVector> delta(frame + 0x50);
         World &w = world();
@@ -1132,10 +1132,10 @@ namespace dc::game
         stackFloat = GetStackFloat3(args + 2);
         w.nowMonstorUnit->slots[currentUnit].lookAtZ = stackFloat;
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
+        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
         nowMonstorUnit = w.nowMonstorUnit;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getRotationPtr(AddressOf(nowMonstorUnit, units[currentUnit]), xyz);
-        sceVu0SubVector(delta, AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX), out);
+        sceVu0SubVector(delta, AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX), position);
         xyz->x = -atan2f(delta->y, delta->z);
         nowMonstorUnit = w.nowMonstorUnit;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->setRotationPtr(AddressOf(nowMonstorUnit, units[currentUnit]), xyz);

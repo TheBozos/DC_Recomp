@@ -1208,7 +1208,7 @@ namespace dc::game
     {
         Frame<0x90> frame;
         Pointer<MakeWeaponNameFrame> makeWeaponNameFrame(frame + 0x0);
-        Pointer<uint8_t> bytes(frame + 0x80);
+        Pointer<uint8_t> text(frame + 0x80);
         uint64_t chara = weaponNamePrefix().chara45;
         copyBytes(AddressOf(makeWeaponNameFrame, namePrefixes[0]), 0x26b1f0, 16);
         *AddressOf(makeWeaponNameFrame, namePrefixes[4]).as<uint64_t>() = chara;
@@ -1233,10 +1233,10 @@ namespace dc::game
         strcat(a0, makeWeaponNameFrame->namePrefixes[firstWeapon]);
         int firstWeapons = transWepNo - makeWeaponNameFrame->firstWeapons[firstWeapon];
         if (firstWeapons < 10)
-            sprintf(bytes, "0%d", firstWeapons);
+            sprintf(text, "0%d", firstWeapons);
         else
-            sprintf(bytes, "%2d", firstWeapons);
-        strcat(a0, bytes);
+            sprintf(text, "%2d", firstWeapons);
+        strcat(a0, text);
     }
 
     // BtGetItemNamePath(char *, char *, int): it calls TransWepNo, makeWeaponName, strcpy, strcat, printf.
@@ -1264,7 +1264,7 @@ namespace dc::game
     {
         Frame<0x90> frame;
         Pointer<BtGetWeaponNamePath2Frame> btGetWeaponNamePath2Frame(frame + 0x0);
-        Pointer<uint8_t> bytes(frame + 0x70);
+        Pointer<uint8_t> text(frame + 0x70);
         uint64_t chara = weaponPathPrefix().chara45;
         copyBytes(AddressOf(btGetWeaponNamePath2Frame, pathPrefixes[0]), 0x26b230, 16);
         *AddressOf(btGetWeaponNamePath2Frame, pathPrefixes[4]).as<uint64_t>() = chara;
@@ -1272,12 +1272,12 @@ namespace dc::game
         strcpy(nameWepBuff_mds, pathPrefixes);
         strcpy(nameWepBuff_img, pathPrefixes);
         if (kind < 10)
-            sprintf(bytes, "0%d", kind);
+            sprintf(text, "0%d", kind);
         else
-            sprintf(bytes, "%2d", kind);
-        strcat(nameWepBuff_mds, bytes);
+            sprintf(text, "%2d", kind);
+        strcat(nameWepBuff_mds, text);
         strcat(nameWepBuff_mds, ".chr");
-        strcat(nameWepBuff_img, bytes);
+        strcat(nameWepBuff_img, text);
         strcat(nameWepBuff_img, ".cfg");
         strcpy(a0, nameWepBuff_mds);
         return strcpy(a1, nameWepBuff_img);
@@ -1317,7 +1317,7 @@ namespace dc::game
     {
         Frame<0x80> frame;
         Pointer<FVector> vector(frame + 0x60);
-        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<FVector> entries(frame + 0x70);
         sceVu0CopyVector(vector, a1);
         vector->y = 0.0f;
         Float f = a1[1];
@@ -1326,9 +1326,9 @@ namespace dc::game
         {
             if (self->used[entry] && a2 & self->entries[entry].targetMask && self->entries[entry].hitTimer == self->entries[entry].hitInterval)
             {
-                sceVu0CopyVector(vector2, AddressOf(self, entries[entry]));
-                vector2->y = 0.0f;
-                Float distVector = DistVector2(vector, vector2);
+                sceVu0CopyVector(entries, AddressOf(self, entries[entry]));
+                entries->y = 0.0f;
+                Float distVector = DistVector2(vector, entries);
                 Float radius = self->entries[entry].radius;
                 if (distVector <= radius)
                 {

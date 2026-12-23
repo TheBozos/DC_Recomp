@@ -28,7 +28,7 @@ namespace dc::game
     DC_FUNCTION(0x2078e0, "ItemNaviCursor__Fi", void, ItemNaviCursor, (int item))
     {
         Frame<0xa0> frame;
-        Pointer<IntRect> intRect(frame + 0x70);
+        Pointer<IntRect> source(frame + 0x70);
         Pointer<int16_t> values(frame + 0x90);
         Pointer<uint8_t> bytes(frame + 0x9c);
         World &w = world();
@@ -78,14 +78,14 @@ namespace dc::game
             {
                 int x = values[i * 2];
                 int y = values[i * 2 + 1];
-                *intRect = {216, 0, 40, 20};
+                *source = {216, 0, 40, 20};
                 int i2 = 0;
                 while (turn(i2 < 2))
                 {
-                    DrawMenu2DSprite(w.btStatus2Texture, Rect(x, y, intRect->w, intRect->h), intRect, 128);
+                    DrawMenu2DSprite(w.btStatus2Texture, Rect(x, y, source->w, source->h), source, 128);
                     i2++;
                     y -= 20;
-                    intRect->x -= 40;
+                    source->x -= 40;
                 }
             }
         }

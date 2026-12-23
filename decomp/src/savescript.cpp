@@ -541,15 +541,15 @@ namespace dc::game
     DC_FUNCTION(0x18f480, "_SET_NPC_AMBIENT__FP12RS_STACKDATAi", int, _SET_NPC_AMBIENT, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> ambientAddR(frame + 0x40);
         Pointer<ScriptStackData> arg = args + 1;
         Pointer<CCharacter> chara = GetChara(GetStackInt(args));
         if (!chara)
             return 0;
-        *vector = {0.0f, 0.0f, 0.0f, 128.0f};
+        *ambientAddR = {0.0f, 0.0f, 0.0f, 128.0f};
         if (argCount == 1)
         {
-            sceVu0CopyVector(AddressOf(chara, ambientAddR), vector);
+            sceVu0CopyVector(AddressOf(chara, ambientAddR), ambientAddR);
             return 1;
         }
         if (uint32_t(argCount - 2) < 2)

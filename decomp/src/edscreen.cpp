@@ -227,12 +227,12 @@ namespace dc::game
         Frame<0x2f0> frame;
         Pointer<EdSetLightParamFrame> edSetLightParamFrame(frame + 0x0);
         Pointer<uint8_t> bytes(frame + 0x0);
-        Pointer<FVector> vector(frame + 0xd0);
-        Pointer<FVector> vector2(frame + 0xe0);
-        Pointer<FVector> vector3(frame + 0xf0);
+        Pointer<FVector> sum(frame + 0xd0);
+        Pointer<FVector> bgColors(frame + 0xe0);
+        Pointer<FVector> bgColors2(frame + 0xf0);
         Pointer<FVector> color(frame + 0x100);
-        Pointer<FVector> vector4(frame + 0x110);
-        Pointer<FVector> vector5(frame + 0x120);
+        Pointer<FVector> scaled(frame + 0x110);
+        Pointer<FVector> scaled2(frame + 0x120);
         Pointer<FMatrix> light(frame + 0x130);
         Pointer<FVector> direction(frame + 0x140);
         Pointer<FVector> direction2(frame + 0x150);
@@ -242,10 +242,10 @@ namespace dc::game
         Pointer<FMatrix> color2(frame + 0x1f0);
         Pointer<FMatrix> matrix3(frame + 0x230);
         Pointer<FMatrix> matrix4(frame + 0x270);
-        Pointer<FVector> vector6(frame + 0x2b0);
-        Pointer<FVector> vector7(frame + 0x2c0);
-        Pointer<FVector> vector8(frame + 0x2d0);
-        Pointer<FVector> vector9(frame + 0x2e0);
+        Pointer<FVector> vector(frame + 0x2b0);
+        Pointer<FVector> sum2(frame + 0x2c0);
+        Pointer<FVector> scaled3(frame + 0x2d0);
+        Pointer<FVector> vector2(frame + 0x2e0);
         int n = fptosi(editNowTime);
         int n2 = fptosi(editNowTime) + 1;
         if (editMapInfo->timeStop)
@@ -269,12 +269,12 @@ namespace dc::game
         {
             editFog = AddressOf(editMapInfo, fogs[n]);
             editFog2 = AddressOf(editMapInfo, fogs[n2]);
-            sceVu0CopyVector(vector2, AddressOf(editMapInfo, bgColors[n]));
-            sceVu0CopyVector(vector3, AddressOf(editMapInfo, bgColors[n2]));
-            sceVu0ScaleVector(vector2, vector2, f);
-            sceVu0ScaleVector(vector3, vector3, f2);
-            sceVu0AddVector(vector, vector2, vector3);
-            MGSetBGColor2(vector->x, vector->y, vector->z, vector->w);
+            sceVu0CopyVector(bgColors, AddressOf(editMapInfo, bgColors[n]));
+            sceVu0CopyVector(bgColors2, AddressOf(editMapInfo, bgColors[n2]));
+            sceVu0ScaleVector(bgColors, bgColors, f);
+            sceVu0ScaleVector(bgColors2, bgColors2, f2);
+            sceVu0AddVector(sum, bgColors, bgColors2);
+            MGSetBGColor2(sum->x, sum->y, sum->z, sum->w);
         }
         Float fogNear = editFog->nearZ * f + editFog2->nearZ * f2;
         Float fogFar = editFog->farZ * f + editFog2->farZ * f2;
@@ -345,13 +345,13 @@ namespace dc::game
         int fptoui3 = fptoui(f4);
         MGSetFogParm(fogNear, fogFar, fptoui2, fptoui3, fptoui(f5), fogMin, fogMax);
         int n3 = editMapInfo.address + (n << 4);
-        sceVu0CopyVector(vector4, n3 + 112);
+        sceVu0CopyVector(scaled, n3 + 112);
         int n4 = editMapInfo.address + (n2 << 4);
-        sceVu0CopyVector(vector5, n4 + 112);
-        sceVu0ScaleVector(vector4, vector4, f);
+        sceVu0CopyVector(scaled2, n4 + 112);
+        sceVu0ScaleVector(scaled, scaled, f);
         f3 = f2;
-        sceVu0ScaleVector(vector5, vector5, f3);
-        sceVu0AddVector(color, vector4, vector5);
+        sceVu0ScaleVector(scaled2, scaled2, f3);
+        sceVu0AddVector(color, scaled, scaled2);
         MGSetAmbient(color);
         n = editMapInfo.address + (n << 6);
         sceVu0CopyMatrix(matrix3, n + 1072);
@@ -389,18 +389,18 @@ namespace dc::game
                 if (mDTDataAddress && mDTDataAddress->colourCount)
                 {
                     int colourOffset = mDTDataAddress->colourOffset;
-                    MGGetBGColor(vector6);
-                    sceVu0CopyVector(vector8, n3 + 2032);
-                    sceVu0CopyVector(vector9, n4 + 2032);
-                    sceVu0ScaleVector(vector8, vector8, f);
-                    sceVu0ScaleVector(vector9, vector9, f2);
-                    sceVu0AddVector(vector7, vector8, vector9);
-                    vector6->x /= 128.0f;
-                    vector6->y /= 128.0f;
-                    vector6->z /= 128.0f;
-                    vector7->x /= 128.0f;
-                    vector7->y /= 128.0f;
-                    vector7->z /= 128.0f;
+                    MGGetBGColor(vector);
+                    sceVu0CopyVector(scaled3, n3 + 2032);
+                    sceVu0CopyVector(vector2, n4 + 2032);
+                    sceVu0ScaleVector(scaled3, scaled3, f);
+                    sceVu0ScaleVector(vector2, vector2, f2);
+                    sceVu0AddVector(sum2, scaled3, vector2);
+                    vector->x /= 128.0f;
+                    vector->y /= 128.0f;
+                    vector->z /= 128.0f;
+                    sum2->x /= 128.0f;
+                    sum2->y /= 128.0f;
+                    sum2->z /= 128.0f;
                     for (int i = 0; turn(i < 32); i++)
                     {
                         int i2 = i & 3;
@@ -408,16 +408,16 @@ namespace dc::game
                             i2 -= 4;
                         if (i2 < 2)
                         {
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->x = vector6->x;
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->y = vector6->y;
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->z = vector6->z;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->x = vector->x;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->y = vector->y;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->z = vector->z;
                             Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->w = 1.0f;
                         }
                         else
                         {
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->x = vector7->x;
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->y = vector7->y;
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->z = vector7->z;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->x = sum2->x;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->y = sum2->y;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->z = sum2->z;
                             Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->w = 1.0f;
                         }
                     }
@@ -575,7 +575,7 @@ namespace dc::game
             vector->y = GetMaxHeightCursor(vector);
             return;
         }
-        int n2 = 0;
+        n = 0;
         Pointer<EditMapInfo> editMapList = w.editMapList;
         Float x = vector->x;
         Float x2 = x - editMapList->areaRects[0].max.x;
@@ -595,33 +595,33 @@ namespace dc::game
             z2 = z3;
         if (x2 >= x3)
             x2 = x3;
-        Float f2 = x2 + z2;
+        f = x2 + z2;
         for (int areaRect2 = 1; turn(areaRect2 < areaRect); areaRect2++)
         {
-            Float x4 = x - editMapList->areaRects[areaRect2].max.x;
-            if (x4 < 0.0f)
-                x4 = -x4;
-            Float x5 = x - editMapList->areaRects[areaRect2].min.x;
-            if (x5 < 0.0f)
-                x5 = -x5;
-            Float z4 = z - editMapList->areaRects[areaRect2].max.z;
-            if (z4 < 0.0f)
-                z4 = -z4;
-            Float z5 = z - editMapList->areaRects[areaRect2].min.z;
-            if (z5 < 0.0f)
-                z5 = -z5;
-            if (z4 >= z5)
-                z4 = z5;
-            if (x4 >= x5)
-                x4 = x5;
-            Float f3 = x4 + z4;
-            if (f3 < f2)
+            x2 = x - editMapList->areaRects[areaRect2].max.x;
+            if (x2 < 0.0f)
+                x2 = -x2;
+            x3 = x - editMapList->areaRects[areaRect2].min.x;
+            if (x3 < 0.0f)
+                x3 = -x3;
+            z2 = z - editMapList->areaRects[areaRect2].max.z;
+            if (z2 < 0.0f)
+                z2 = -z2;
+            z3 = z - editMapList->areaRects[areaRect2].min.z;
+            if (z3 < 0.0f)
+                z3 = -z3;
+            if (z2 >= z3)
+                z2 = z3;
+            if (x2 >= x3)
+                x2 = x3;
+            Float f2 = x2 + z2;
+            if (f2 < f)
             {
-                f2 = f3;
-                n2 = areaRect2;
+                f = f2;
+                n = areaRect2;
             }
         }
-        Pointer<EditAreaRect> editAreaRect = AddressOf(editMapList, areaRects[n2]);
+        Pointer<EditAreaRect> editAreaRect = AddressOf(editMapList, areaRects[n]);
         VectorMin(vector, vector, editAreaRect);
         VectorMax(vector, vector, AddressOf(editAreaRect, min));
         vector->y = GetMaxHeightCursor(vector);

@@ -180,7 +180,7 @@ namespace dc::game
     DC_FUNCTION(0x1e7320, "ChargeShopLRDraw__Fi", void, ChargeShopLRDraw, (int a0))
     {
         Frame<0xa0> frame;
-        Pointer<IntRect> intRect(frame + 0x70);
+        Pointer<IntRect> source(frame + 0x70);
         World &w = world();
         int x = -1;
         int n = -1;
@@ -200,11 +200,11 @@ namespace dc::game
         }
         if (x <= 0)
             return;
-        *intRect = {98, 20, 26, 24};
+        *source = {98, 20, 26, 24};
         int y = fptosi(66.0f + 4.0f * sinf(3.1415927f * Float(w.cursorVibeCnt % 79 - 40) / 40.0f));
-        DrawMenu2DSprite(w.perBrdTexture, Rect(x, y, intRect->w, intRect->h), intRect, a0);
-        intRect->x += intRect->w;
-        DrawMenu2DSprite(w.perBrdTexture, Rect(x + n, y, intRect->w, intRect->h), intRect, a0);
+        DrawMenu2DSprite(w.perBrdTexture, Rect(x, y, source->w, source->h), source, a0);
+        source->x += source->w;
+        DrawMenu2DSprite(w.perBrdTexture, Rect(x + n, y, source->w, source->h), source, a0);
     }
 
     // void ItemShopDraw2(): the item shop drawn.
@@ -3084,14 +3084,14 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<FVector> pos(frame + 0x20);
-        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> position(frame + 0x30);
         Pointer<FVector> rotation(frame + 0x40);
         Pointer<FVector> delta(frame + 0x50);
         if (a0 != 1 && !a0)
             CCamera_GetPos(MenuCamera, pos);
-        sceVu0CopyVector(vector, AddressOf(MenuCharaFrame, position));
+        sceVu0CopyVector(position, AddressOf(MenuCharaFrame, position));
         CObject_GetRotation2(MenuCharaFrame, rotation);
-        sceVu0SubVector(delta, vector, pos);
+        sceVu0SubVector(delta, position, pos);
         Float atan2f2 = atan2f(-delta->x, -delta->z);
         rotation->y = AngleInterpolate(rotation->y, atan2f2, 0.1f, 0);
         CCharacter_SetRotation(MenuCharaFrame, rotation);
@@ -3352,16 +3352,16 @@ namespace dc::game
     DC_FUNCTION(0x1ed9c0, "SetShopTalkMsgPos__Fv", void, SetShopTalkMsgPos, ())
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x10);
+        Pointer<FVector> position(frame + 0x10);
         Pointer<IntPoint> intPoint(frame + 0x20);
         Pointer<IntPoint> intPoint2(frame + 0x38);
         Pointer<FVector> scale(frame + 0x40);
-        sceVu0CopyVector(vector, AddressOf(MenuCharaFrame, position));
+        sceVu0CopyVector(position, AddressOf(MenuCharaFrame, position));
         CObject_GetScale(MenuCharaFrame, scale);
-        vector->x -= 2.0f;
-        vector->y += 0.85f * menuCharaFrame().shopTalkScale;
-        vector->w = 1.0f;
-        MGRotTransPers2D(intPoint, vector, 0);
+        position->x -= 2.0f;
+        position->y += 0.85f * menuCharaFrame().shopTalkScale;
+        position->w = 1.0f;
+        MGRotTransPers2D(intPoint, position, 0);
         *intPoint2 = {intPoint->x, intPoint->y};
         ClsMes_AutoSet(CommonMenuMes3, intPoint2);
     }

@@ -664,9 +664,9 @@ namespace dc::game
         Frame<0x19150> frame;
         Pointer<McSyncResult> mcSyncResult(frame + 0x48);
         Pointer<McSyncCommand> mcSyncCommand(frame + 0x4c);
-        Pointer<uint8_t> bytes(frame + 0x50);
-        Pointer<uint8_t> bytes2(frame + 0xd0);
-        Pointer<uint8_t> bytes3(frame + 0x150);
+        Pointer<uint8_t> text(frame + 0x50);
+        Pointer<uint8_t> text2(frame + 0xd0);
+        Pointer<uint8_t> bytes(frame + 0x150);
         sceMcChdir(self->port, 1, 0x29e640, 0x29e668);
         sceMcSync(0, mcSyncCommand, mcSyncResult);
         printf("move to dir\n");
@@ -676,34 +676,34 @@ namespace dc::game
         printf("create new dir\n");
         for (int i = 0; turn(i < 12); i++)
         {
-            strcpy(bytes, "BASCUS-97112dkcloud/");
-            strcat(bytes, AddressOf(self, fileName));
-            strcat(bytes, "%d");
-            sprintf(bytes, bytes, i);
-            strcpy(bytes2, "BASCUS-97111dkcloud/");
-            strcat(bytes2, AddressOf(self, fileName));
-            strcat(bytes2, "%d");
-            sprintf(bytes2, bytes2, i);
-            if (!sceMcOpen(self->port, 1, bytes, 1))
+            strcpy(text, "BASCUS-97112dkcloud/");
+            strcat(text, AddressOf(self, fileName));
+            strcat(text, "%d");
+            sprintf(text, text, i);
+            strcpy(text2, "BASCUS-97111dkcloud/");
+            strcat(text2, AddressOf(self, fileName));
+            strcat(text2, "%d");
+            sprintf(text2, text2, i);
+            if (!sceMcOpen(self->port, 1, text, 1))
             {
                 sceMcSync(0, mcSyncCommand, mcSyncResult);
                 if (mcSyncCommand->command == 2 && (mcSyncCommand->command != 2 || mcSyncResult->result >= 0))
                 {
                     int result = mcSyncResult->result;
-                    printf("fname = %s\n", bytes);
+                    printf("fname = %s\n", text);
                     memset(self->readBuffer, 0, 0x136e7);
                     sceMcRead(result, self->readBuffer.address, 0x136a7);
                     sceMcSync(0, mcSyncCommand, mcSyncResult);
                     sceMcClose(result);
                     sceMcSync(0, mcSyncCommand, mcSyncResult);
-                    if (!sceMcOpen(self->port, 1, bytes2, 514))
+                    if (!sceMcOpen(self->port, 1, text2, 514))
                     {
                         sceMcSync(0, mcSyncCommand, mcSyncResult);
                         if (mcSyncCommand->command == 2 && (mcSyncCommand->command != 2 || mcSyncResult->result >= 0))
                         {
                             result = mcSyncResult->result;
-                            printf("fname = %s\n", bytes2);
-                            memset(bytes3, 0, 0x136e7);
+                            printf("fname = %s\n", text2);
+                            memset(bytes, 0, 0x136e7);
                             sceMcWrite(result, self->readBuffer.address, 0x136a7);
                             sceMcSync(0, mcSyncCommand, mcSyncResult);
                             sceMcFlush(result);
@@ -724,7 +724,7 @@ namespace dc::game
     DC_FUNCTION(0x2154a0, "GetSaveFileInfoFromMc__17CMemoryCardAccessFi", int, CMemoryCardAccess_GetSaveFileInfoFromMc, (Pointer<CMemoryCardAccess> self, int errorFileNo))
     {
         Frame<0x90> frame;
-        Pointer<uint8_t> bytes(frame + 0x60);
+        Pointer<uint8_t> text(frame + 0x60);
         Pointer<McSyncCommand> mcSyncCommand(frame + 0x88);
         Pointer<McSyncResult> mcSyncResult(frame + 0x8c);
         int step = self->step - 1;
@@ -734,10 +734,10 @@ namespace dc::game
         switch (i)
         {
         case 0:
-            strcpy(bytes, AddressOf(self, fileName));
-            strcat(bytes, "%d");
-            sprintf(bytes, bytes, errorFileNo);
-            if (sceMcOpen(self->port, 1, bytes, 1))
+            strcpy(text, AddressOf(self, fileName));
+            strcat(text, "%d");
+            sprintf(text, text, errorFileNo);
+            if (sceMcOpen(self->port, 1, text, 1))
                 return -1;
             self->step++;
             break;
@@ -848,17 +848,17 @@ namespace dc::game
     DC_FUNCTION(0x216820, "DeleteFile__17CMemoryCardAccessFi", int, CMemoryCardAccess_DeleteFile, (Pointer<CMemoryCardAccess> self, int fileNo))
     {
         Frame<0x70> frame;
-        Pointer<uint8_t> bytes(frame + 0x20);
+        Pointer<uint8_t> text(frame + 0x20);
         Pointer<McSyncResult> mcSyncResult(frame + 0x68);
         Pointer<McSyncCommand> mcSyncCommand(frame + 0x6c);
         if (self->step != 1)
         {
             if (!self->step)
             {
-                copyBlock(bytes, "darkcloud%d", 64, 16);
-                sprintf(bytes, bytes, fileNo);
-                printf("delete:%s\n", bytes);
-                if (!sceMcDelete(self->port, 1, bytes.address))
+                copyBlock(text, "darkcloud%d", 64, 16);
+                sprintf(text, text, fileNo);
+                printf("delete:%s\n", text);
+                if (!sceMcDelete(self->port, 1, text.address))
                     self->step++;
                 else
                     sceMcSync(1, 0, 0);
@@ -1055,8 +1055,8 @@ namespace dc::game
     DC_FUNCTION(0x2173a0, "MenuHelpWinDraw__FiiffiiiP8CTexture", void, MenuHelpWinDraw2, (int x, int y, Float helpW, Float helpH, int alpha, int x2, int y2, Pointer<CTexture> texture))
     {
         Frame<0x1e0> frame;
-        Pointer<IntRect> intRect(frame + 0xc0);
-        Pointer<IntRect> intRect2(frame + 0xd0);
+        Pointer<IntRect> dest(frame + 0xc0);
+        Pointer<IntRect> source(frame + 0xd0);
         int w = fptosi(16.0f * helpW);
         int n = fptosi(22.0f * helpH);
         uint32_t h = n;
@@ -1064,10 +1064,10 @@ namespace dc::game
         int y4 = y3 + n;
         if (!texture)
             return;
-        *intRect2 = {x2, y2, 24, 22};
-        *intRect = {x, y, 24, 22};
+        *source = {x2, y2, 24, 22};
+        *dest = {x, y, 24, 22};
         n = (alpha * 5 * 20) >> 7;
-        DrawMenu2DSprite(texture, intRect, intRect2, n);
+        DrawMenu2DSprite(texture, dest, source, n);
         DrawMenu2DSprite(texture, Rect(x, y3, 24, h), Rect(x2, y2 + 22, 24, 20), n);
         DrawMenu2DSprite(texture, Rect(x, y4, 24, 22), Rect(x2, y2 + 42, 24, 22), n);
         int x3 = x + 24;
@@ -1085,12 +1085,12 @@ namespace dc::game
     DC_FUNCTION(0x216d90, "DrawObjectVibe__FiiP8CTexture8CRect<i>Uci", void, DrawObjectVibe, (int x, int y, Pointer<CTexture> texture, Pointer<IntRect> intRect, int a4, int alpha))
     {
         Frame<0x90> frame;
-        Pointer<IntRect> intRect2(frame + 0x70);
-        *intRect2 = *intRect;
+        Pointer<IntRect> source(frame + 0x70);
+        *source = *intRect;
         Float x2 = Float(x) + 7.0f * cosf(0.08055366f * Float(world().cursorVibeCnt));
         Float y2 = Float(y) + 5.0f * sinf(0.116355285f * Float(world().cursorVibeCnt));
-        int h = intRect2->h;
-        int w = intRect2->w;
-        DrawMenu2DSprite2(texture, Rect(fptosi(x2), fptosi(y2), w, h), intRect2, a4, a4, a4, alpha);
+        int h = source->h;
+        int w = source->w;
+        DrawMenu2DSprite2(texture, Rect(fptosi(x2), fptosi(y2), w, h), source, a4, a4, a4, alpha);
     }
 }

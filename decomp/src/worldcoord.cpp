@@ -249,12 +249,12 @@ namespace dc::game
     DC_FUNCTION(0x18b0e0, "turn_chara__FP10CCharacterPff", void, turn_chara, (Pointer<CCharacter> character2, Pointer<Float> a1, Float a2))
     {
         Frame<0x70> frame;
-        Pointer<FVector> out(frame + 0x40);
+        Pointer<FVector> position(frame + 0x40);
         Pointer<FVector> xyz(frame + 0x50);
         Pointer<FVector> delta(frame + 0x60);
-        character2->vtable->getPositionPtr(character2, out);
+        character2->vtable->getPositionPtr(character2, position);
         character2->vtable->getRotationPtr(character2, xyz);
-        sceVu0SubVector(delta, a1, out);
+        sceVu0SubVector(delta, a1, position);
         Float atan2f2 = atan2f(delta->x, delta->z);
         xyz->y = AngleInterpolate(xyz->y, atan2f2, a2, 0);
         character2->vtable->setRotationPtr(character2, xyz);

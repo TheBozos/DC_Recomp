@@ -267,6 +267,9 @@ same version of the port, and all Windows or all Linux.
 seconds. If the game stutters, host again with a higher **Input delay** (3 frames by default). Memory-card saves made
 online go to a separate `netplay` folder: your own are never touched.
 
+It has been tested with several copies on one PC, not yet between two real PCs. If joining times out just after
+starting the game, wait for the title screen and join again.
+
 ### Cheats
 
 Open **Options → Cheats** in the game, or **F2 → Cheats** in native settings.

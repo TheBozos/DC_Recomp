@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.10.0] - Unreleased
+## [0.10.0] - 2026-12-27
 
 ### Added
 - **Online co-op, experimental** (**F2 → Online co-op**): two to four players in the dungeons together, each on their own
@@ -9,6 +9,8 @@
   (**Select** changes it), life, weapon and camera; a player who falls gets up again when a teammate stands beside them
   for three seconds. In town, everyone watches player 1. Memory-card saves made online go to a separate `netplay`
   folder: your own are never touched. All players need the same version of the port, and all Windows or all Linux.
+  It was tested with two to four copies on one PC, never yet between two real PCs: please report what you see. Joining
+  within about 15 seconds of starting the game can time out: join again.
 
 ### Changed
 - Setup is much shorter: converting the game's textures takes seconds instead of about six minutes, with the same

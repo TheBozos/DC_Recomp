@@ -1,5 +1,7 @@
 // CStockItem, the save data's stock (save_data + 0x7FF8): items, weapons and attachments kept in town.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -13,2323 +15,707 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
-
     // void CStockItem::Initialize(): the stock cleared.
-    DC_ROUTINE(0x23f590, "Initialize__10CStockItemFv", calls, none)
+    DC_FUNCTION(0x23f590, "Initialize__10CStockItemFv", void, CStockItem_Initialize, (Pointer<CStockItem> self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x23f5b0: goto L23f5b0;
-        case 0x23f5c4: goto L23f5c4;
-        case 0x23f5d8: goto L23f5d8;
-        case 0x23f5ec: goto L23f5ec;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[5] = {};
-        r[6].ud[0] = 0x78;
-        if (call.callGuest(8, 0x103568, 0x23f5b0)) // memset
-            return;
-    L23f5b0:
-        r[4].ud[0] = sx(r[16].uw[0] + 0x78);
-        r[5] = {};
-        r[6].ud[0] = 0x78;
-        if (call.callGuest(8, 0x103568, 0x23f5c4)) // memset
-            return;
-    L23f5c4:
-        r[4].ud[0] = sx(r[16].uw[0] + 0xf0);
-        r[5] = {};
-        r[6].ud[0] = 0x1d10;
-        if (call.callGuest(8, 0x103568, 0x23f5d8)) // memset
-            return;
-    L23f5d8:
-        r[4].ud[0] = sx(r[16].uw[0] + 0x1e00);
-        r[5] = {};
-        r[6].ud[0] = 0x3c0;
-        if (call.callGuest(8, 0x103568, 0x23f5ec)) // memset
-            return;
-    L23f5ec:
-        call.close(0x20, saves);
+        memset(self, 0, 120);
+        memset(AddressOf(self, counts[0]), 0, 120);
+        memset(AddressOf(self, weapons[0]), 0, 7440);
+        memset(AddressOf(self, attachments[0]), 0, 960);
     }
-    DC_RESUMES(0x23f590, 0x23f5b0, 0x23f5c4, 0x23f5d8, 0x23f5ec);
 
     // int CStockItem::SearchSpace(int, int): a free place of a kind.
-    DC_ROUTINE(0x23f600, "SearchSpace__10CStockItemFii", leaf, v0)
+    DC_FUNCTION(0x23f600, "SearchSpace__10CStockItemFii", int, CStockItem_SearchSpace, (Pointer<CStockItem> self, int attachment, int bagTab))
     {
-        auto &r = call.ctx->r;
-        r[2] = {};
-        r[3].ud[0] = 2;
-        if (r[6].ud[0] == r[3].ud[0])
-            goto L23f690;
-        r[3].ud[0] = 1;
-        if (r[6].ud[0] != r[3].ud[0])
+        if (bagTab == 2)
         {
-            if (r[6].ud[0] != 0)
-            {
-                goto L23f6b4;
-            }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, items, call.ram, r[4].uw[0] + (r[5].uw[0] << 1))));
-            r[3].ud[0] = sd(r[2].ud[0]) < 132 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[2].ud[0]) < 256 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    goto L23f6b4;
-                }
-            }
-            r[2] = {};
+            int itemId = self->attachments[attachment].itemId;
+            if (itemId < 81)
+                return 0;
+            return itemId;
         }
-        else
+        if (bagTab == 1)
         {
-            r[3].ud[0] = sx((((r[5].uw[0] << 5) - r[5].uw[0]) << 3) + r[4].uw[0]);
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[3].uw[0] + 0xf0)));
-            r[3].ud[0] = sd(r[4].ud[0]) < 257 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-            {
-                r[2] = r[4];
-                goto L23f6b4;
-            L23f690:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, ((r[5].uw[0] << 5) + r[4].uw[0]) + 0x1e00)));
-                r[1].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[2] = {};
-                    goto L23f6b4;
-                }
-            }
+            int weaponId = self->weapons[attachment].weaponId;
+            if (weaponId >= 257)
+                return weaponId;
+            return 0;
         }
-    L23f6b4:
-        return;
+        if (bagTab)
+            return 0;
+        int items = self->items[attachment];
+        if (items >= 132 && items < 256)
+            return items;
+        return 0;
     }
 
     // int CStockItem::GetNowModeSpace(int): the free places of a kind (SearchSpace).
-    DC_ROUTINE(0x23ff90, "GetNowModeSpace__10CStockItemFi", calls, v0)
+    DC_FUNCTION(0x23ff90, "GetNowModeSpace__10CStockItemFi", int, CStockItem_GetNowModeSpace, (Pointer<CStockItem> self, int space))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0x60> frame;
+        Pointer<GetNowModeSpaceFrame> getNowModeSpaceFrame(frame + 0x0);
+        uint32_t mode2Places = stockModeSpaces().mode2Places;
+        copyBytes(AddressOf(getNowModeSpaceFrame, spaces[0]), 0x296038, 8);
+        getNowModeSpaceFrame->spaces[2] = mode2Places;
+        for (int spaces = 0; turn(spaces < getNowModeSpaceFrame->spaces[space]); spaces++)
         {
-        case 0x23fff0: goto L23fff0;
-        case 0x23ffdc: goto L23ffdc;
-        default: break;
+            if (!CStockItem_SearchSpace(self, spaces, space))
+                return spaces;
         }
-        call.open(0x60, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[16].ud[0] = sx(0xffffffff);
-        r[2].ud[0] = 0x290000;
-        r[4].ud[0] = 0x296038;
-        r[3].ud[0] = sx(call.sp() + 0x50);
-        r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = stockModeSpaces(call.ram).mode2Places;
-        dword(call, r[3].uw[0]) = r[2].ud[0];
-        DC_MEMBER(GetNowModeSpaceFrame, spaces[2], call.ram, r[3].uw[0] + 0x8) = f[0];
-        r[17] = {};
-        goto L240008;
-    L23ffdc:
-        r[4] = r[19];
-        r[5] = r[17];
-        r[6] = r[18];
-        if (call.callGuest(8, 0x23f600, 0x23fff0)) // CStockItem::SearchSpace
-            return;
-    L23fff0:
-        if (r[2].ud[0] == 0)
-        {
-            r[16] = r[17];
-        }
-        else
-        {
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L240008:
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_ELEMENT(GetNowModeSpaceFrame, spaces, call.ram, ((r[18].uw[0] << 2) + call.sp()) + 0x50))) ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x23ffdc))
-                    return;
-                goto L23ffdc;
-            }
-        }
-        r[2] = r[16];
-        call.close(0x60, saves);
+        return -1;
     }
-    DC_RESUMES(0x23ff90, 0x23fff0, 0x23ffdc);
 
     // void CStockItem::SetItemToPos(int, short *, short *): an item put at a place.
-    DC_ROUTINE(0x23f6c0, "SetItemToPos__10CStockItemFiPsPs", leaf, none)
+    DC_FUNCTION(0x23f6c0, "SetItemToPos__10CStockItemFiPsPs", void, CStockItem_SetItemToPos, (Pointer<CStockItem> self, int count2, Pointer<int16_t> itemNo, Pointer<int16_t> itemCount))
     {
-        auto &r = call.ctx->r;
-        r[5].ud[0] = sx(r[4].uw[0] + (r[5].uw[0] << 1));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, items, call.ram, r[5].uw[0])));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0])));
-        DC_ELEMENT(CStockItem, items, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        half(call, r[6].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, counts, call.ram, r[5].uw[0] + 0x78)));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0])));
-        DC_ELEMENT(CStockItem, counts, call.ram, r[5].uw[0] + 0x78) = static_cast<uint16_t>(r[3].uw[0]);
-        half(call, r[7].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-        return;
+        int items = self->items[count2];
+        self->items[count2] = uint16_t(*itemNo);
+        *itemNo = items;
+        int counts = self->counts[count2];
+        self->counts[count2] = uint16_t(*itemCount);
+        *itemCount = counts;
     }
 
     // void CStockItem::GetItemInfo(int, short *, short *): the item at a place.
-    DC_ROUTINE(0x23f6f0, "GetItemInfo__10CStockItemFiPsPs", leaf, none)
+    DC_FUNCTION(0x23f6f0, "GetItemInfo__10CStockItemFiPsPs", void, CStockItem_GetItemInfo, (Pointer<CStockItem> self, int count2, Pointer<int16_t> out, Pointer<int16_t> out2))
     {
-        auto &r = call.ctx->r;
-        r[4].ud[0] = sx(r[4].uw[0] + (r[5].uw[0] << 1));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, items, call.ram, r[4].uw[0])));
-        half(call, r[6].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, counts, call.ram, r[4].uw[0] + 0x78)));
-        half(call, r[7].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        return;
+        *out = uint16_t(self->items[count2]);
+        *out2 = uint16_t(self->counts[count2]);
     }
 
     // void CStockItem::SetWepToPos(int, WEAPON_HAVE *): a weapon put at a place.
-    DC_ROUTINE(0x23f710, "SetWepToPos__10CStockItemFiP11WEAPON_HAVE", calls, none)
+    DC_FUNCTION(0x23f710, "SetWepToPos__10CStockItemFiP11WEAPON_HAVE", void, CStockItem_SetWepToPos, (Pointer<CStockItem> self, int cursor, Pointer<WeaponHave> weaponHave))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x23f74c: goto L23f74c;
-        case 0x23f760: goto L23f760;
-        case 0x23f774: goto L23f774;
-        default: break;
-        }
-        call.open(0x130, saves);
-        r[17] = r[6];
-        r[2].ud[0] = sx(r[4].uw[0] + (((r[5].uw[0] << 5) - r[5].uw[0]) << 3));
-        r[16].ud[0] = sx(r[2].uw[0] + 0xf0);
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5] = r[16];
-        r[6].ud[0] = 0xf8;
-        if (call.callGuest(8, 0x1033b0, 0x23f74c)) // memcpy
-            return;
-    L23f74c:
-        r[4] = r[16];
-        r[5] = r[17];
-        r[6].ud[0] = 0xf8;
-        if (call.callGuest(8, 0x1033b0, 0x23f760)) // memcpy
-            return;
-    L23f760:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[6].ud[0] = 0xf8;
-        if (call.callGuest(8, 0x1033b0, 0x23f774)) // memcpy
-            return;
-    L23f774:
-        call.close(0x130, saves);
+        Frame<0x130> frame;
+        Pointer<uint8_t> bytes(frame + 0x30);
+        memcpy(bytes, AddressOf(self, weapons[cursor]), 248);
+        memcpy(AddressOf(self, weapons[cursor]), weaponHave, 248);
+        memcpy(weaponHave, bytes, 248);
     }
-    DC_RESUMES(0x23f710, 0x23f74c, 0x23f760, 0x23f774);
 
     // WEAPON_HAVE *CStockItem::GetWeaponInfo(int, WEAPON_HAVE *): the weapon at a place, copied.
-    DC_ROUTINE(0x23f790, "GetWeaponInfo__10CStockItemFiP11WEAPON_HAVE", calls, v0)
+    DC_FUNCTION(0x23f790, "GetWeaponInfo__10CStockItemFiP11WEAPON_HAVE", void, CStockItem_GetWeaponInfo, (Pointer<CStockItem> self, int cursor, Pointer<WeaponHave> weaponHave))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x23f7bc: goto L23f7bc;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(r[4].uw[0] + (((r[5].uw[0] << 5) - r[5].uw[0]) << 3));
-        r[4] = r[6];
-        r[5].ud[0] = sx(r[2].uw[0] + 0xf0);
-        r[6].ud[0] = 0xf8;
-        if (call.callGuest(8, 0x1033b0, 0x23f7bc)) // memcpy
-            return;
-    L23f7bc:
-        call.close(0x10, saves);
+        memcpy(weaponHave, AddressOf(self, weapons[cursor]), 248);
     }
-    DC_RESUMES(0x23f790, 0x23f7bc);
 
     // void CStockItem::SetAttachToPos(int, ATTACH_LIST *): an attachment put at a place.
-    DC_ROUTINE(0x23f7d0, "SetAttachToPos__10CStockItemFiP11ATTACH_LIST", calls, none)
+    DC_FUNCTION(0x23f7d0, "SetAttachToPos__10CStockItemFiP11ATTACH_LIST", void, CStockItem_SetAttachToPos, (Pointer<CStockItem> self, int cursor, Pointer<AttachList> attachList))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x23f804: goto L23f804;
-        case 0x23f818: goto L23f818;
-        case 0x23f82c: goto L23f82c;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[17] = r[6];
-        r[2].ud[0] = sx(r[4].uw[0] + (r[5].uw[0] << 5));
-        r[16].ud[0] = sx(r[2].uw[0] + 0x1e00);
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5] = r[16];
-        r[6].ud[0] = 0x20;
-        if (call.callGuest(8, 0x1033b0, 0x23f804)) // memcpy
-            return;
-    L23f804:
-        r[4] = r[16];
-        r[5] = r[17];
-        r[6].ud[0] = 0x20;
-        if (call.callGuest(8, 0x1033b0, 0x23f818)) // memcpy
-            return;
-    L23f818:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[6].ud[0] = 0x20;
-        if (call.callGuest(8, 0x1033b0, 0x23f82c)) // memcpy
-            return;
-    L23f82c:
-        call.close(0x50, saves);
+        Frame<0x50> frame;
+        Pointer<uint8_t> bytes(frame + 0x30);
+        memcpy(bytes, AddressOf(self, attachments[cursor]), 32);
+        memcpy(AddressOf(self, attachments[cursor]), attachList, 32);
+        memcpy(attachList, bytes, 32);
     }
-    DC_RESUMES(0x23f7d0, 0x23f804, 0x23f818, 0x23f82c);
 
     // ATTACH_LIST *CStockItem::GetAttachInfo(int, ATTACH_LIST *): the attachment at a place, copied.
-    DC_ROUTINE(0x23f850, "GetAttachInfo__10CStockItemFiP11ATTACH_LIST", calls, v0)
+    DC_FUNCTION(0x23f850, "GetAttachInfo__10CStockItemFiP11ATTACH_LIST", void, CStockItem_GetAttachInfo, (Pointer<CStockItem> self, int cursor, Pointer<AttachList> attachList))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x23f874: goto L23f874;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(r[4].uw[0] + (r[5].uw[0] << 5));
-        r[4] = r[6];
-        r[5].ud[0] = sx(r[2].uw[0] + 0x1e00);
-        r[6].ud[0] = 0x20;
-        if (call.callGuest(8, 0x1033b0, 0x23f874)) // memcpy
-            return;
-    L23f874:
-        call.close(0x10, saves);
+        memcpy(attachList, AddressOf(self, attachments[cursor]), 32);
     }
-    DC_RESUMES(0x23f850, 0x23f874);
 
     // int CStockItem::SearchItem(int): an item's place in the stock (printed if none).
-    DC_ROUTINE(0x23f890, "SearchItem__10CStockItemFi", calls, v0)
+    DC_FUNCTION(0x23f890, "SearchItem__10CStockItemFi", int, CStockItem_SearchItem, (Pointer<CStockItem> self, int itemId))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        if (itemId < 81)
+            return 0;
+        int flag = 0;
+        if ((itemId <= 0 || itemId >= 81) && itemId < 257)
         {
-        case 0x23f8e4: goto L23f8e4;
-        case 0x23f948: goto L23f948;
-        case 0x23f9a4: goto L23f9a4;
-        case 0x23f9ec: goto L23f9ec;
-        case 0x23fa04: goto L23fa04;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[1].ud[0] = sd(r[5].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2] = {};
+            if (itemId >= 81 && itemId < 132)
+            {
+                for (int attachment = 0; turn(attachment < 30); attachment++)
+                {
+                    if (self->attachments[attachment].itemId == itemId)
+                    {
+                        flag = 1;
+                        break;
+                    }
+                }
+            }
+            else if (itemId >= 132 && itemId < 256)
+            {
+                for (int item = 0; turn(item < 60); item++)
+                {
+                    if (itemId == self->items[item])
+                    {
+                        flag = 1;
+                        break;
+                    }
+                }
+            }
         }
         else
         {
-            r[16] = {};
-            if (sd(r[5].ud[0]) > 0)
+            for (int weapon = 0; turn(weapon < 30); weapon++)
             {
-                r[2].ud[0] = sd(r[5].ud[0]) < 81 ? 1 : 0;
-                if (r[2].ud[0] != 0)
-                    goto L23f8d8;
-            }
-            r[2].ud[0] = sd(r[5].ud[0]) < 257 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-            L23f8d8:
-                r[3] = {};
-                goto L23f910;
-                for (;;)
+                if (self->weapons[weapon].weaponId == itemId)
                 {
-                L23f8e4:
-                    r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[4].uw[0]);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0xf0)));
-                    if (r[2].ud[0] == r[5].ud[0])
-                    {
-                        r[16].ud[0] = 1;
-                        goto L23f9d4;
-                    }
-                    r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                L23f910:
-                    r[2].ud[0] = sd(r[3].ud[0]) < 30 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x23f8e4))
-                        return;
+                    flag = 1;
+                    break;
                 }
             }
-            else
-            {
-                r[2].ud[0] = sd(r[5].ud[0]) < 81 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[1].ud[0] = sd(r[5].ud[0]) < 132 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[3] = {};
-                        goto L23f96c;
-                        for (;;)
-                        {
-                        L23f948:
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, ((r[3].uw[0] << 5) + r[4].uw[0]) + 0x1e00)));
-                            if (r[2].ud[0] == r[5].ud[0])
-                            {
-                                r[16].ud[0] = 1;
-                                goto L23f9d4;
-                            }
-                            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                        L23f96c:
-                            r[2].ud[0] = sd(r[3].ud[0]) < 30 ? 1 : 0;
-                            if (r[2].ud[0] == 0)
-                                break;
-                            if (call.checkpoint(32, 0x23f948))
-                                return;
-                        }
-                        goto L23f9d4;
-                    }
-                }
-                r[2].ud[0] = sd(r[5].ud[0]) < 132 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[1].ud[0] = sd(r[5].ud[0]) < 256 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[3] = {};
-                        goto L23f9c8;
-                        for (;;)
-                        {
-                        L23f9a4:
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, items, call.ram, r[4].uw[0] + (r[3].uw[0] << 1))));
-                            if (r[5].ud[0] == r[2].ud[0])
-                            {
-                                r[16].ud[0] = 1;
-                                goto L23f9d4;
-                            }
-                            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                        L23f9c8:
-                            r[2].ud[0] = sd(r[3].ud[0]) < 60 ? 1 : 0;
-                            if (r[2].ud[0] == 0)
-                                break;
-                            if (call.checkpoint(32, 0x23f9a4))
-                                return;
-                        }
-                    }
-                }
-            }
-        L23f9d4:
-            if (r[16].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29fc00;
-                if (call.callGuest(8, 0x104698, 0x23f9ec)) // printf
-                    return;
-            L23f9ec:
-            }
-            else
-            {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29fc20;
-                if (call.callGuest(8, 0x104698, 0x23fa04)) // printf
-                    return;
-            }
-        L23fa04:
-            r[2] = r[16];
         }
-        call.close(0x20, saves);
+        if (flag)
+            printf("itemNo [%d]  is exist!\n", itemId);
+        else
+            printf("itemNo [%d]  is none!\n", itemId);
+        return flag;
     }
-    DC_RESUMES(0x23f890, 0x23f8e4, 0x23f948, 0x23f9a4, 0x23f9ec, 0x23fa04);
 
     // int GetNowItemNum(short, ITEM_PACK *): how many of an item a pack holds.
-    DC_ROUTINE(0x232130, "GetNowItemNum__FsP9ITEM_PACK", leaf, v0)
+    DC_FUNCTION(0x232130, "GetNowItemNum__FsP9ITEM_PACK", int, GetNowItemNum, (int items, Pointer<ItemPack> itemPack))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        int count = 0;
+        for (int item = 0; turn(item < itemPack->size); item++)
         {
-        case 0x232140: goto L232140;
-        case 0x232180: goto L232180;
-        default: break;
+            if (itemPack->items[item] == int16_t(items))
+                count++;
         }
-        r[2] = {};
-        r[7] = {};
-        goto L232164;
-        for (;;)
+        for (int slotCount = 0; turn(slotCount < 3); slotCount++)
         {
-        L232140:
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, ((r[7].uw[0] << 1) + r[5].uw[0]) + 0xe)));
-            r[3].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0] << 48) >> 48);
-            if (r[6].ud[0] == r[3].ud[0])
-            {
-                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-            }
-            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-        L232164:
-            r[3].ud[0] = sd(r[7].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[5].uw[0])))) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x232140))
-                return;
+            if (itemPack->slotItems[slotCount] == int16_t(items))
+                count += itemPack->slotCounts[slotCount];
         }
-        r[8] = {};
-        goto L2321a8;
-        for (;;)
-        {
-        L232180:
-            r[7].ud[0] = sx((r[8].uw[0] << 1) + r[5].uw[0]);
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, slotItems, call.ram, r[7].uw[0] + 0x2)));
-            r[3].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0] << 48) >> 48);
-            if (r[6].ud[0] == r[3].ud[0])
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, slotCounts, call.ram, r[7].uw[0] + 0x8)));
-                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            }
-            r[8].ud[0] = sx(r[8].uw[0] + 0x1);
-        L2321a8:
-            r[3].ud[0] = sd(r[8].ud[0]) < 3 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x232180))
-                return;
-        }
-        return;
+        return count;
     }
-    DC_RESUMES(0x232130, 0x232140, 0x232180);
 
     // void WepDataListToHaveCopy(int, WEAPON_HAVE *): a weapon made from its data list entry (a weapon got).
-    DC_ROUTINE(0x232490, "WepDataListToHaveCopy__FiP11WEAPON_HAVE", calls, none)
+    DC_FUNCTION(0x232490, "WepDataListToHaveCopy__FiP11WEAPON_HAVE", void, WepDataListToHaveCopy, (int weaponId, Pointer<WeaponHave> weaponHave))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int weaponId2 = weaponId;
+        if (!weaponHave)
+            return;
+        if (weaponId2 <= 0)
+            return;
+        if (weaponId2 < 81)
+            weaponId2 += 256;
+        Pointer<WeaponData> weaponData = GetWeaponData(weaponId2);
+        memset(weaponHave, 0, 248);
+        weaponHave->weaponId = weaponId2;
+        weaponHave->attack = uint16_t(weaponData->attack);
+        weaponHave->endurance = uint16_t(weaponData->endurance);
+        weaponHave->speed = uint16_t(weaponData->speed);
+        weaponHave->magic = uint16_t(weaponData->magic);
+        weaponHave->maxWhp = uint16_t(weaponData->maxWhp);
+        weaponHave->whp = Float(weaponHave->maxWhp);
+        int element = 5;
+        int bestElement = 0;
+        for (int elementValue = 0; turn(elementValue < 5); elementValue++)
         {
-        case 0x2324d8: goto L2324d8;
-        case 0x2324f0: goto L2324f0;
-        case 0x232544: goto L232544;
-        case 0x232590: goto L232590;
-        case 0x2325c8: goto L2325c8;
-        case 0x2325d8: goto L2325d8;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        if (r[17].ud[0] != 0)
-        {
-            if (sd(r[18].ud[0]) > 0)
+            weaponHave->elementValues[elementValue] = uint16_t(weaponData->elementValues[elementValue]);
+            if (bestElement < weaponHave->elementValues[elementValue])
             {
-                r[1].ud[0] = sd(r[18].ud[0]) < 81 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[18].ud[0] = sx(r[18].uw[0] + 0x100);
-                }
-                r[4] = r[18];
-                if (call.callGuest(8, 0x1d0f50, 0x2324d8)) // GetWeaponData
-                    return;
-            L2324d8:
-                r[16] = r[2];
-                r[4] = r[17];
-                r[5] = {};
-                r[6].ud[0] = 0xf8;
-                if (call.callGuest(8, 0x103568, 0x2324f0)) // memset
-                    return;
-            L2324f0:
-                DC_FIELD(WeaponHave, weaponId, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponData, attack, call.ram, r[16].uw[0])));
-                DC_FIELD(WeaponHave, attack, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponData, endurance, call.ram, r[16].uw[0])));
-                DC_FIELD(WeaponHave, endurance, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponData, speed, call.ram, r[16].uw[0])));
-                DC_FIELD(WeaponHave, speed, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponData, magic, call.ram, r[16].uw[0])));
-                DC_FIELD(WeaponHave, magic, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponData, maxWhp, call.ram, r[16].uw[0])));
-                DC_FIELD(WeaponHave, maxWhp, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, maxWhp, call.ram, r[17].uw[0])));
-                f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                DC_FIELD(WeaponHave, whp, call.ram, r[17].uw[0]) = f[0];
-                r[4].ud[0] = 5;
-                r[5] = {};
-                r[6] = {};
-                goto L232574;
-                for (;;)
-                {
-                L232544:
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(static_cast<uint8_t>(DC_ELEMENT(WeaponData, elementValues, call.ram, ((r[6].uw[0] << 1) + r[16].uw[0]) + 0x12))));
-                    r[2].ud[0] = sx(r[6].uw[0] + r[17].uw[0]);
-                    DC_ELEMENT(WeaponHave, elementValues, call.ram, r[2].uw[0] + 0x17) = static_cast<uint8_t>(r[3].uw[0]);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, elementValues, call.ram, r[2].uw[0] + 0x17)));
-                    r[1].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[5] = r[2];
-                        r[4] = r[6];
-                    }
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-                L232574:
-                    r[2].ud[0] = sd(r[6].ud[0]) < 5 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x232544))
-                        return;
-                }
-                DC_FIELD(WeaponHave, element, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
-                r[4] = {};
-                goto L2325a8;
-                for (;;)
-                {
-                L232590:
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(static_cast<uint8_t>(DC_ELEMENT(WeaponData, vsValues, call.ram, ((r[4].uw[0] << 1) + r[16].uw[0]) + 0x1c))));
-                    r[2].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
-                    DC_ELEMENT(WeaponHave, vsValues, call.ram, r[2].uw[0] + 0x1c) = static_cast<uint8_t>(r[3].uw[0]);
-                    r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                L2325a8:
-                    r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x232590))
-                        return;
-                }
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponData, statusFlags, call.ram, r[16].uw[0])));
-                DC_FIELD(WeaponHave, statusFlags, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[17].uw[0])));
-                if (call.callGuest(8, 0x1f3dc0, 0x2325c8)) // IsDefaultWeapon
-                    return;
-            L2325c8:
-                if (sd(r[2].ud[0]) < 0)
-                {
-                    if (call.callGuest(8, 0x1046f8, 0x2325d8)) // rand
-                        return;
-                L2325d8:
-                    r[3].ud[0] = 0x3e8;
-                    bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-                    r[4].ud[0] = call.ctx->hi;
-                    r[1].ud[0] = sd(r[4].ud[0]) < 1000 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[1].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[17].uw[0])));
-                            r[3].ud[0] = r[3].ud[0] | 0x200;
-                            DC_FIELD(WeaponHave, statusFlags, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                        }
-                        r[1].ud[0] = sd(r[4].ud[0]) < 990 ? 1 : 0;
-                        if (r[1].ud[0] == 0)
-                        {
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[17].uw[0])));
-                            r[3].ud[0] = r[3].ud[0] | 0x100;
-                            DC_FIELD(WeaponHave, statusFlags, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                        }
-                    }
-                }
+                bestElement = weaponHave->elementValues[elementValue];
+                element = elementValue;
             }
         }
-        call.close(0x40, saves);
+        weaponHave->element = element;
+        for (int vsValue = 0; turn(vsValue < 10); vsValue++)
+            weaponHave->vsValues[vsValue] = uint16_t(weaponData->vsValues[vsValue]);
+        weaponHave->statusFlags = uint16_t(weaponData->statusFlags);
+        if (IsDefaultWeapon(weaponHave->weaponId) >= 0)
+            return;
+        int roll = rand() % 1000;
+        if (roll >= 1000)
+            return;
+        if (roll < 10)
+            weaponHave->statusFlags |= 512;
+        if (roll < 990)
+            return;
+        weaponHave->statusFlags |= 256;
     }
-    DC_RESUMES(0x232490, 0x2324d8, 0x2324f0, 0x232544, 0x232590, 0x2325c8, 0x2325d8);
 
     // void PlusAttachmentVolume(ATTACH_LIST *, ATTACH_LIST *, float): an attachment's values added to another's,
     // scaled.
-    DC_ROUTINE(0x225810, "PlusAttachmentVolume__FP11ATTACH_LISTP11ATTACH_LISTf", calls, none)
+    DC_FUNCTION(0x225810, "PlusAttachmentVolume__FP11ATTACH_LISTP11ATTACH_LISTf", void, PlusAttachmentVolume, (Pointer<AttachList> attachList, Pointer<AttachList> attachList2, Float rate))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x225880: goto L225880;
-        case 0x225844: goto L225844;
-        case 0x2258d8: goto L2258d8;
-        case 0x2258a0: goto L2258a0;
-        case 0x225930: goto L225930;
-        case 0x2258f8: goto L2258f8;
-        default: break;
-        }
-        call.open(0x60, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[18] = r[4];
-        r[17] = r[5];
-        f[20] = f[12];
-        r[16] = {};
-        goto L225888;
-        for (;;)
-        {
-        L225844:
-            r[3].ud[0] = sx(r[16].uw[0] << 1);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(AttachList, values, call.ram, (r[3].uw[0] + r[17].uw[0]) + 0x8)));
-            f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[20]);
-            r[19].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(AttachList, values, call.ram, r[19].uw[0] + 0x8)));
-            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, 0x1110b0, 0x225880)) // fptosi
-                return;
-        L225880:
-            DC_ELEMENT(AttachList, values, call.ram, r[19].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L225888:
-            r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x225844))
-                return;
-        }
-        r[16] = {};
-        goto L2258e0;
-        for (;;)
-        {
-        L2258a0:
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + r[17].uw[0]) + 0x10)));
-            f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[20]);
-            r[19].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(AttachList, elements, call.ram, r[19].uw[0] + 0x10)));
-            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, 0x1110b0, 0x2258d8)) // fptosi
-                return;
-        L2258d8:
-            DC_ELEMENT(AttachList, elements, call.ram, r[19].uw[0] + 0x10) = static_cast<uint8_t>(r[2].uw[0]);
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L2258e0:
-            r[3].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2258a0))
-                return;
-        }
-        r[16] = {};
-        goto L225938;
-        for (;;)
-        {
-        L2258f8:
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + r[17].uw[0]) + 0x15)));
-            f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[20]);
-            r[19].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(AttachList, vsValues, call.ram, r[19].uw[0] + 0x15)));
-            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, 0x1110b0, 0x225930)) // fptosi
-                return;
-        L225930:
-            DC_ELEMENT(AttachList, vsValues, call.ram, r[19].uw[0] + 0x15) = static_cast<uint8_t>(r[2].uw[0]);
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L225938:
-            r[3].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2258f8))
-                return;
-        }
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x60, saves);
+        for (int i = 0; turn(i < 4); i++)
+            attachList->values[i] = fptosi(Float(attachList->values[i]) + Float(attachList2->values[i]) * rate);
+        for (int element = 0; turn(element < 5); element++)
+            attachList->elements[element] = fptosi(Float(attachList->elements[element]) + Float(attachList2->elements[element]) * rate);
+        for (int vsValue = 0; turn(vsValue < 10); vsValue++)
+            attachList->vsValues[vsValue] = fptosi(Float(attachList->vsValues[vsValue]) + Float(attachList2->vsValues[vsValue]) * rate);
     }
-    DC_RESUMES(0x225810, 0x225880, 0x225844, 0x2258d8, 0x2258a0, 0x225930, 0x2258f8);
 
     // TransWepNoNewToOld(int): it calls printf.
-    DC_ROUTINE(0x2256e0, "TransWepNoNewToOld__Fi", calls, v0)
+    DC_FUNCTION(0x2256e0, "TransWepNoNewToOld__Fi", int, TransWepNoNewToOld, (int weaponId))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        int i = weaponId;
+        printf("newitemno is %d\n", i);
+        int notWeapon = i < 257;
+        if (!notWeapon)
         {
-        case 0x225704: goto L225704;
-        case 0x2257f0: goto L2257f0;
-        default: break;
+            if (!notWeapon && i < 278)
+                i -= 256;
+            else if (i >= 299 && i < 311)
+                i -= 278;
+            else if (i >= 314 && i < 327)
+                i -= 281;
+            else if (i >= 331 && i < 343)
+                i -= 285;
+            else if (i >= 347 && i < 359)
+                i -= 289;
+            else if (i >= 363 && i < 374)
+                i -= 293;
         }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29ee10;
-        r[5] = r[16];
-        if (call.callGuest(8, 0x104698, 0x225704)) // printf
-            return;
-    L225704:
-        r[2].ud[0] = sd(r[16].ud[0]) < 257 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[16].ud[0]) < 278 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[16].ud[0] = sx(r[16].uw[0] - 0x100);
-                    goto L2257dc;
-                }
-            }
-            r[2].ud[0] = sd(r[16].ud[0]) < 299 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[16].ud[0]) < 311 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[16].ud[0] = sx(r[16].uw[0] - 0x116);
-                    goto L2257dc;
-                }
-            }
-            r[2].ud[0] = sd(r[16].ud[0]) < 314 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[16].ud[0]) < 327 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[16].ud[0] = sx(r[16].uw[0] - 0x119);
-                    goto L2257dc;
-                }
-            }
-            r[2].ud[0] = sd(r[16].ud[0]) < 331 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[16].ud[0]) < 343 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[16].ud[0] = sx(r[16].uw[0] - 0x11d);
-                    goto L2257dc;
-                }
-            }
-            r[2].ud[0] = sd(r[16].ud[0]) < 347 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[16].ud[0]) < 359 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[16].ud[0] = sx(r[16].uw[0] - 0x121);
-                    goto L2257dc;
-                }
-            }
-            r[2].ud[0] = sd(r[16].ud[0]) < 363 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[16].ud[0]) < 374 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[16].ud[0] = sx(r[16].uw[0] - 0x125);
-                }
-            }
-        }
-    L2257dc:
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29ee30;
-        r[5] = r[16];
-        if (call.callGuest(8, 0x104698, 0x2257f0)) // printf
-            return;
-    L2257f0:
-        r[2] = r[16];
-        call.close(0x20, saves);
+        printf("olditemno is %d\n", i);
+        return i;
     }
-    DC_RESUMES(0x2256e0, 0x225704, 0x2257f0);
 
     // DeleteItemAfterUseItem(short, ITEM_PACK *): a leaf (no calls).
-    DC_ROUTINE(0x2321c0, "DeleteItemAfterUseItem__FsP9ITEM_PACK", leaf, v0)
+    DC_FUNCTION(0x2321c0, "DeleteItemAfterUseItem__FsP9ITEM_PACK", void, DeleteItemAfterUseItem, (int items, Pointer<ItemPack> itemPack))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        for (int item = 0; turn(item < itemPack->size); item++)
         {
-        case 0x2321d0: goto L2321d0;
-        case 0x23222c: goto L23222c;
-        default: break;
-        }
-        r[7] = {};
-        r[8] = {};
-        goto L232208;
-    L2321d0:
-        r[3].ud[0] = sx((r[8].uw[0] << 1) + r[5].uw[0]);
-        r[9].ud[0] = sx(r[3].uw[0] + 0xe);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, r[3].uw[0] + 0xe)));
-        r[3].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0] << 48) >> 48);
-        if (r[6].ud[0] == r[3].ud[0])
-        {
-            r[3].ud[0] = sx(0xffffffff);
-            DC_ELEMENT(ItemPack, items, call.ram, r[9].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            r[7].ud[0] = 1;
-        }
-        else
-        {
-            r[8].ud[0] = sx(r[8].uw[0] + 0x1);
-        L232208:
-            r[3].ud[0] = sd(r[8].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[5].uw[0])))) ? 1 : 0;
-            if (r[3].ud[0] != 0)
+            if (itemPack->items[item] == int16_t(items))
             {
-                if (call.checkpoint(32, 0x2321d0))
-                    return;
-                goto L2321d0;
+                itemPack->items[item] = -1;
+                return;
             }
         }
-        if (r[7].ud[0] == 0)
+        int slotCount = 0;
+        for (;;)
         {
-            r[8] = {};
-            goto L232278;
-            for (;;)
-            {
-            L23222c:
-                r[7].ud[0] = sx((r[8].uw[0] << 1) + r[5].uw[0]);
-                r[9].ud[0] = sx(r[7].uw[0] + 0x2);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, slotItems, call.ram, r[7].uw[0] + 0x2)));
-                r[3].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0] << 48) >> 48);
-                if (r[6].ud[0] == r[3].ud[0])
-                {
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, slotCounts, call.ram, r[7].uw[0] + 0x8)));
-                    DC_ELEMENT(ItemPack, slotCounts, call.ram, r[7].uw[0] + 0x8) = static_cast<uint16_t>(r[3].uw[0] - 0x1);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, slotCounts, call.ram, r[7].uw[0] + 0x8)));
-                    if (sd(r[3].ud[0]) > 0)
-                        goto L232284;
-                    r[3].ud[0] = sx(0xffffffff);
-                    DC_ELEMENT(ItemPack, slotItems, call.ram, r[9].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                    goto L232284;
-                }
-                r[8].ud[0] = sx(r[8].uw[0] + 0x1);
-            L232278:
-                r[3].ud[0] = sd(r[8].ud[0]) < 3 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x23222c))
-                    return;
-            }
+            if (slotCount >= 3)
+                return;
+            loopTurned();
+            if (itemPack->slotItems[slotCount] == int16_t(items))
+                break;
+            slotCount++;
         }
-    L232284:
-        return;
+        itemPack->slotCounts[slotCount]--;
+        if (itemPack->slotCounts[slotCount] > 0)
+            return;
+        itemPack->slotItems[slotCount] = -1;
     }
-    DC_RESUMES(0x2321c0, 0x2321d0, 0x23222c);
 
     // AttachDataListToHaveCopy(int, ATTACH_LIST *): it calls GetAttachData, memcpy.
-    DC_ROUTINE(0x232650, "AttachDataListToHaveCopy__FiP11ATTACH_LIST", calls, v0)
+    DC_FUNCTION(0x232650, "AttachDataListToHaveCopy__FiP11ATTACH_LIST", void, AttachDataListToHaveCopy, (int item, Pointer<AttachList> attachList))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x232690: goto L232690;
-        case 0x2326a4: goto L2326a4;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[5];
-        r[3].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L232678;
-        r[3].ud[0] = sd(r[4].ud[0]) < 132 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-        L232678:
-        }
-        else
-        {
-            if (r[16].ud[0] != 0)
-            {
-                if (call.callGuest(8, 0x1d0ef0, 0x232690)) // GetAttachData
-                    return;
-            L232690:
-                r[4] = r[16];
-                r[5] = r[2];
-                r[6].ud[0] = 0x20;
-                if (call.callGuest(8, 0x1033b0, 0x2326a4)) // memcpy
-                    return;
-            }
-        }
-    L2326a4:
-        call.close(0x20, saves);
+        if (item < 81)
+            return;
+        if (item >= 132)
+            return;
+        if (!attachList)
+            return;
+        memcpy(attachList, GetAttachData(item), 32);
     }
-    DC_RESUMES(0x232650, 0x232690, 0x2326a4);
 
     // ItemDataToHaveCopy(int): it calls GetItemData, rand, printf.
-    DC_ROUTINE(0x2326c0, "ItemDataToHaveCopy__Fi", calls, v0)
+    DC_FUNCTION(0x2326c0, "ItemDataToHaveCopy__Fi", int, ItemDataToHaveCopy, (int item))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        if (item < 132 || item >= 257)
+            return 0;
+        Pointer<UseItemData> itemData = GetItemData(item);
+        if (!itemData)
+            return -1;
+        int amount = itemData->amounts[0];
+        if (item == 235)
         {
-        case 0x232700: goto L232700;
-        case 0x23272c: goto L23272c;
-        case 0x23277c: goto L23277c;
-        case 0x2327a8: goto L2327a8;
-        default: break;
+            int roll = rand() % 360;
+            if (roll < 180)
+                roll += 180;
+            amount = roll * 60;
         }
-        call.open(0x30, saves);
-        r[16] = r[4];
-        r[2].ud[0] = sd(r[16].ud[0]) < 132 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[16].ud[0]) < 257 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-                goto L2326f8;
-        }
-        r[2] = {};
-        goto L2327ac;
-    L2326f8:
-        if (call.callGuest(8, 0x1d0e80, 0x232700)) // GetItemData
-            return;
-    L232700:
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(0xffffffff);
-        }
-        else
-        {
-            r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, amounts[0], call.ram, r[2].uw[0])));
-            r[2].ud[0] = 0xeb;
-            if (r[16].ud[0] == r[2].ud[0])
-            {
-                if (call.callGuest(8, 0x1046f8, 0x23272c)) // rand
-                    return;
-            L23272c:
-                r[3].ud[0] = 0x168;
-                bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-                r[3].ud[0] = call.ctx->hi;
-                r[1].ud[0] = sd(r[3].ud[0]) < 180 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(r[3].uw[0] + 0xb4);
-                }
-                r[2].ud[0] = sx((r[3].uw[0] << 4) - r[3].uw[0]);
-                r[17].ud[0] = sx(r[2].uw[0] << 2);
-            }
-            r[2].ud[0] = sd(r[16].ud[0]) < 132 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[16].ud[0]) < 136 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    if (call.callGuest(8, 0x1046f8, 0x23277c)) // rand
-                        return;
-                L23277c:
-                    r[3].ud[0] = 5;
-                    bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-                    r[2].ud[0] = call.ctx->hi;
-                    r[17].ud[0] = sx(r[2].uw[0] + 0x3);
-                }
-            }
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29f258;
-            r[5] = r[17];
-            if (call.callGuest(8, 0x104698, 0x2327a8)) // printf
-                return;
-        L2327a8:
-            r[2] = r[17];
-        }
-    L2327ac:
-        call.close(0x30, saves);
+        if (item >= 132 && item < 136)
+            amount = rand() % 5 + 3;
+        printf("vol = %d\n", amount);
+        return amount;
     }
-    DC_RESUMES(0x2326c0, 0x232700, 0x23272c, 0x23277c, 0x2327a8);
 
     // DrawFullSizePicture(CTexture *, int, int, int): it calls DrawMenu2DSprite.
-    DC_ROUTINE(0x2327d0, "DrawFullSizePicture__FP8CTextureiii", calls, v0)
+    DC_FUNCTION(0x2327d0, "DrawFullSizePicture__FP8CTextureiii", void, DrawFullSizePicture, (Pointer<CTexture> texture, int x, int y, int alpha))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x232814: goto L232814;
-        default: break;
-        }
-        call.open(0x20, saves);
-        if (r[4].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1da0000;
-            r[3].ud[0] = sx(menuDispRc(call.ram).h);
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(menuDispRc(call.ram).w);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x10) = r[5].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x14) = r[6].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x18) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1c) = r[3].uw[0];
-            r[5].ud[0] = sx(call.sp() + 0x10);
-            r[2].ud[0] = 0x1da0000;
-            r[6].ud[0] = 0x1da6a90;
-            if (call.callGuest(8, 0x22cf20, 0x232814)) // DrawMenu2DSprite
-                return;
-        }
-    L232814:
-        call.close(0x20, saves);
+        if (!texture)
+            return;
+        DrawMenu2DSprite(texture, Rect(x, y, menuDispRc().w, menuDispRc().h), g_MenuDispRc, alpha);
     }
-    DC_RESUMES(0x2327d0, 0x232814);
 
     // EastKingTextureEnter(): it calls ReadBGSync, SndBgmSyncBG, GetReadBGFile, sprintf, GetPackFile,
     // CTextureManager::DeleteTextureBlock, CTextureManager::CleanUpTextureList, CTextureManager::LoadTextureBlockEX and
     // others.
-    DC_ROUTINE(0x232830, "EastKingTextureEnter__Fv", calls, v0)
+    DC_FUNCTION(0x232830, "EastKingTextureEnter__Fv", void, EastKingTextureEnter, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0xb0> frame;
+        Pointer<EastKingTextureEnterFrame> eastKingTextureEnterFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<TextureFileEntry> textureFileEntry(frame + 0x30);
+        Pointer<TextureFileEntry> textureFileEntry2(frame + 0x3c);
+        Pointer<char> packFile(frame + 0x60);
+        World &w = world();
+        if (w.eastKing.ready)
+            return;
+        if (ReadBGSync())
+            return;
+        if (SndBgmSyncBG())
+            return;
+        copyBlock(textureFileEntry, 0x295660, 36, 16);
+        int argument = w.eastKing.argument;
+        textureFileEntry->slot = argument;
+        textureFileEntry2->slot = argument;
+        Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
+        copyBlock(packFile, "st.img", 64, 16);
+        sprintf(packFile, packFile, w.eastKing.which);
+        textureFileEntry2->name = GetPackFile2(readBGFile->data, packFile, 0);
+        CTextureManager_DeleteTextureBlock(TexManager, w.eastKing.argument);
+        CTextureManager_CleanUpTextureList(TexManager);
+        CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
+        int glyphBuf = w.eastKing.buffer + ((readBGFile->size >> 4) << 4) + 16;
+        int packFile2 = GetPackFile2(readBGFile->data, "eastking.bin", 0);
+        eastKingMsgCls().cols = 70;
+        eastKingMsgCls().rows = 10;
+        eastKingMsgCls().lineCount = 0;
+        eastKingMsgCls().textWidthPx = 0;
+        eastKingMsgCls().textHeightPx = 0;
+        eastKingMsgCls().fade = 0.0f;
+        eastKingMsgCls().fadeIn = 1;
+        eastKingMsgCls().textSpeed = eastKingMsgCls().textSpeedNormal;
+        eastKingMsgCls().pageEnd = 0;
+        eastKingMsgCls().shownChars = 0.0f;
+        eastKingMsgCls().entriesDone = 0;
+        eastKingMsgCls().pageStart = 0;
+        eastKingMsgCls().pageLast = 0;
+        ClsMes_InitMesWinTbl(EastKingMsgCls);
+        eastKingMsgCls().clutDefault = eastKingMsgCls().clutNow;
+        eastKingMsgCls().waitFrames = 0;
+        eastKingMsgCls().pageFrames = 0;
+        eastKingMsgCls().pageAutoFrames = 0;
+        eastKingMsgCls().mesId = -1;
+        eastKingMsgCls().alpha = 128;
+        for (int i = 0; turn(i < 10); i++)
+            EastKingMsgCls->textVars[i] = -1;
+        for (int number = 0; turn(number < 8); number++)
+            EastKingMsgCls->numbers[number] = 0;
+        eastKingMsgCls().number = 0;
+        eastKingMsgCls().numberSigned = 0;
+        eastKingMsgCls().numberZero = 1;
+        eastKingMsgCls().numberNarrow = 0;
+        eastKingMsgCls().extraW = -1;
+        eastKingMsgCls().extraH = -1;
+        eastKingMsgCls().cursorLine = -1;
+        eastKingMsgCls().cursorY = 0;
+        eastKingMsgCls().cursorOnly = 0;
+        for (int line = 0; turn(line < 10); line++)
         {
-        case 0x232858: goto L232858;
-        case 0x232868: goto L232868;
-        case 0x232880: goto L232880;
-        case 0x2328c0: goto L2328c0;
-        case 0x2328d4: goto L2328d4;
-        case 0x232908: goto L232908;
-        case 0x23291c: goto L23291c;
-        case 0x232938: goto L232938;
-        case 0x232948: goto L232948;
-        case 0x232960: goto L232960;
-        case 0x232994: goto L232994;
-        case 0x232a24: goto L232a24;
-        case 0x232a70: goto L232a70;
-        case 0x232aa4: goto L232aa4;
-        case 0x232b24: goto L232b24;
-        case 0x232b70: goto L232b70;
-        case 0x232b94: goto L232b94;
-        case 0x232c00: goto L232c00;
-        case 0x232c48: goto L232c48;
-        default: break;
+            EastKingMsgCls->lines[line].x = -1;
+            EastKingMsgCls->lines[line].y = -1;
         }
-        call.open(0xb0, saves);
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.ready));
-        if (r[3].ud[0] == 0)
-        {
-            if (call.callGuest(8, 0x13ee30, 0x232858)) // ReadBGSync
-                return;
-        L232858:
-            if (r[2].ud[0] == 0)
-            {
-                if (call.callGuest(8, 0x159ab0, 0x232868)) // SndBgmSyncBG
-                    return;
-            L232868:
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x290000;
-                    r[5].ud[0] = 0x295660;
-                    r[4].ud[0] = sx(call.sp() + 0x30);
-                    r[3].ud[0] = 2;
-                    for (;;)
-                    {
-                    L232880:
-                        lq(call.ram, r[5].uw[0], &r[2]);
-                        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                        sq(call.ram, r[4].uw[0], &r[2]);
-                        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-                        if (sd(r[3].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x232880))
-                            return;
-                    }
-                    f[2] = word(call, r[5].uw[0]);
-                    word(call, r[4].uw[0]) = f[2];
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().eastKing.argument);
-                    DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x34) = r[2].uw[0];
-                    DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x40) = r[2].uw[0];
-                    r[4] = {};
-                    if (call.callGuest(8, 0x13ec60, 0x2328c0)) // GetReadBGFile
-                        return;
-                L2328c0:
-                    r[16] = r[2];
-                    r[2].ud[0] = 0x290000;
-                    r[5].ud[0] = 0x295690;
-                    r[4].ud[0] = sx(call.sp() + 0x60);
-                    r[3].ud[0] = 4;
-                    for (;;)
-                    {
-                    L2328d4:
-                        lq(call.ram, r[5].uw[0], &r[2]);
-                        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                        sq(call.ram, r[4].uw[0], &r[2]);
-                        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-                        if (sd(r[3].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x2328d4))
-                            return;
-                    }
-                    r[1].ud[0] = 0x1db0000;
-                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.which));
-                    r[4].ud[0] = sx(call.sp() + 0x60);
-                    r[5] = r[4];
-                    if (call.callGuest(8, 0x105058, 0x232908)) // sprintf
-                        return;
-                L232908:
-                    r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-                    r[5].ud[0] = sx(call.sp() + 0x60);
-                    r[6] = {};
-                    if (call.callGuest(8, 0x13f720, 0x23291c)) // GetPackFile
-                        return;
-                L23291c:
-                    DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x3c) = r[2].uw[0];
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = 0x1c75870;
-                    r[1].ud[0] = 0x1db0000;
-                    r[5].ud[0] = sx(world().eastKing.argument);
-                    if (call.callGuest(8, 0x133700, 0x232938)) // CTextureManager::DeleteTextureBlock
-                        return;
-                L232938:
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = 0x1c75870;
-                    if (call.callGuest(8, 0x133a60, 0x232948)) // CTextureManager::CleanUpTextureList
-                        return;
-                L232948:
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = 0x1c75870;
-                    r[5].ud[0] = sx(0xffffffff);
-                    r[6].ud[0] = sx(call.sp() + 0x30);
-                    if (call.callGuest(8, 0x1340c0, 0x232960)) // CTextureManager::LoadTextureBlockEX
-                        return;
-                L232960:
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0])) >> 4) << 4);
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().eastKing.buffer);
-                    r[17].ud[0] = sx((r[2].uw[0] + r[3].uw[0]) + 0x10);
-                    r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-                    r[2].ud[0] = 0x2a0000;
-                    r[5].ud[0] = 0x29f288;
-                    r[6] = {};
-                    if (call.callGuest(8, 0x13f720, 0x232994)) // GetPackFile
-                        return;
-                L232994:
-                    r[16] = r[2];
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).cols = 0x46;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).rows = 0xa;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).lineCount = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).textWidthPx = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).textHeightPx = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).fade = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).fadeIn = 1;
-                    r[1].ud[0] = 0x1db0000;
-                    f[0] = eastKingMsgCls(call.ram).textSpeedNormal;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).textSpeed = f[0];
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).pageEnd = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).shownChars = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).entriesDone = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).pageStart = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).pageLast = 0;
-                    r[2].ud[0] = 0x1db0000;
-                    r[4].ud[0] = 0x1da9080;
-                    if (call.callGuest(8, 0x14f590, 0x232a24)) // ClsMes::InitMesWinTbl
-                        return;
-                L232a24:
-                    r[1].ud[0] = 0x1db0000;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).clutDefault = eastKingMsgCls(call.ram).clutNow;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).waitFrames = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).pageFrames = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).pageAutoFrames = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).mesId = 0xffffffff;
-                    r[2].ud[0] = 0x80;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).alpha = r[2].uw[0];
-                    r[5] = {};
-                    goto L232a8c;
-                    for (;;)
-                    {
-                    L232a70:
-                        r[4].ud[0] = sx(0xffffffff);
-                        r[3].ud[0] = sx(r[5].uw[0] << 2);
-                        r[2].ud[0] = 0x1db0000;
-                        r[2].ud[0] = sx(0x1daa760u + r[3].uw[0]);
-                        DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0]) = r[4].uw[0];
-                        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-                    L232a8c:
-                        r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x232a70))
-                            return;
-                    }
-                    r[4] = {};
-                    goto L232abc;
-                    for (;;)
-                    {
-                    L232aa4:
-                        r[3].ud[0] = sx(r[4].uw[0] << 2);
-                        r[2].ud[0] = 0x1db0000;
-                        r[2].ud[0] = sx(0x1daa788u + r[3].uw[0]);
-                        DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0]) = 0;
-                        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                    L232abc:
-                        r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x232aa4))
-                            return;
-                    }
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).number = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).numberSigned = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).numberZero = 1;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).numberNarrow = 0;
-                    r[2].ud[0] = sx(0xffffffff);
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).extraW = r[2].uw[0];
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).extraH = r[2].uw[0];
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).cursorLine = r[2].uw[0];
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).cursorY = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).cursorOnly = 0;
-                    r[4] = {};
-                    goto L232b50;
-                    for (;;)
-                    {
-                    L232b24:
-                        r[3].ud[0] = sx(0xffffffff);
-                        r[5].ud[0] = sx(r[4].uw[0] << 3);
-                        r[2].ud[0] = 0x1db0000;
-                        r[2].ud[0] = sx(0x1daa7d0u + r[5].uw[0]);
-                        DC_MEMBER(MesLinePos, x, call.ram, r[2].uw[0]) = r[3].uw[0];
-                        r[2].ud[0] = 0x1db0000;
-                        r[2].ud[0] = sx(0x1daa7d4u + r[5].uw[0]);
-                        DC_MEMBER(MesLinePos, y, call.ram, r[2].uw[0]) = r[3].uw[0];
-                        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                    L232b50:
-                        r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x232b24))
-                            return;
-                    }
-                    r[2].ud[0] = 0x1db0000;
-                    r[4].ud[0] = 0x1da9080;
-                    r[5].ud[0] = 4;
-                    if (call.callGuest(8, 0x14dbb0, 0x232b70)) // ClsMes::SetMesFukidashi
-                        return;
-                L232b70:
-                    r[4].ud[0] = sx(call.sp() + 0xa8);
-                    f[0] = gpWord(call, -0x7638);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7634))));
-                    r[2].ud[0] = byte(call, call.gpRelative(-0x7632));
-                    word(call, r[4].uw[0]) = f[0];
-                    half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
-                    DC_MEMBER(EastKingTextureEnterFrame, langCellWs[6], call.ram, r[4].uw[0] + 0x6) = static_cast<uint8_t>(r[2].uw[0]);
-                    if (call.callGuest(8, 0x22ba00, 0x232b94)) // GetMenuLangFlag
-                        return;
-                L232b94:
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(EastKingTextureEnterFrame, langCellWs, call.ram, (r[2].uw[0] + call.sp()) + 0xa8)));
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).cellW = r[2].uw[0];
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).cellH = 0x16;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).maxCols = 0x1e;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).textSpeed = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).textSpeedNormal = 0;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).centerText = 1;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).fontTexture = 0x1a;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).glyphBuf = r[17].uw[0];
-                    r[2].ud[0] = 0x1db0000;
-                    r[4].ud[0] = 0x1da9080;
-                    r[5] = r[16];
-                    if (call.callGuest(8, 0x14da00, 0x232c00)) // ClsMes::SetBuff
-                        return;
-                L232c00:
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).mesId = 0xffffffff;
-                    r[2].ud[0] = 0x10;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).word2C = r[2].uw[0];
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).word30 = r[2].uw[0];
-                    r[2].ud[0] = 1;
-                    r[1].ud[0] = 0x1db0000;
-                    eastKingMsgCls(call.ram).endCursor = r[2].uw[0];
-                    r[1].ud[0] = 0x1db0000;
-                    world().eastKing.ready = static_cast<uint16_t>(r[2].uw[0]);
-                    r[1].ud[0] = 0x1db0000;
-                    world().eastKingMsg.shown = static_cast<uint16_t>(r[2].uw[0]);
-                    r[4] = {};
-                    if (call.callGuest(8, 0x159b30, 0x232c48)) // SndBgmPlay
-                        return;
-                }
-            }
-        }
-    L232c48:
-        call.close(0xb0, saves);
+        ClsMes_SetMesFukidashi(EastKingMsgCls, 4);
+        copyBytes(frame + 0xa8, 0x2a21b8 /* 16, 14, 14, 14, 14, 14, 14 */, 7);
+        int menuLangFlag = GetMenuLangFlag();
+        eastKingMsgCls().cellW = eastKingTextureEnterFrame->langCellWs[menuLangFlag];
+        eastKingMsgCls().cellH = 22;
+        eastKingMsgCls().maxCols = 30;
+        eastKingMsgCls().textSpeed = 0.0f;
+        eastKingMsgCls().textSpeedNormal = 0.0f;
+        eastKingMsgCls().centerText = 1;
+        eastKingMsgCls().fontTexture = 26;
+        eastKingMsgCls().glyphBuf = Pointer<char>(glyphBuf);
+        ClsMes_SetBuff(EastKingMsgCls, packFile2);
+        eastKingMsgCls().mesId = -1;
+        eastKingMsgCls().word2C = 16;
+        eastKingMsgCls().word30 = 16;
+        eastKingMsgCls().endCursor = 1;
+        w.eastKing.ready = 1;
+        w.eastKingMsg.shown = 1;
+        SndBgmPlay(0);
     }
-    DC_RESUMES(0x232830, 0x232858, 0x232868, 0x232880, 0x2328c0, 0x2328d4, 0x232908, 0x23291c, 0x232938, 0x232948,
-               0x232960, 0x232994, 0x232a24, 0x232a70, 0x232aa4, 0x232b24, 0x232b70, 0x232b94, 0x232c00, 0x232c48);
 
     // GetActCnt(): it calls rand.
-    DC_ROUTINE(0x2400e0, "GetActCnt__Fv", calls, v0)
+    DC_FUNCTION(0x2400e0, "GetActCnt__Fv", int, GetActCnt, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x2400f8: goto L2400f8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16].ud[0] = 0x14;
-        if (call.callGuest(8, 0x1046f8, 0x2400f8)) // rand
-            return;
-    L2400f8:
-        r[3].ud[0] = 0x64;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-        r[2] = r[16];
-        call.close(0x20, saves);
+        return rand() % 100 + 20;
     }
-    DC_RESUMES(0x2400e0, 0x2400f8);
 
     // GetActCnt2(): it calls rand.
-    DC_ROUTINE(0x240130, "GetActCnt2__Fv", calls, v0)
+    DC_FUNCTION(0x240130, "GetActCnt2__Fv", int, GetActCnt2, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x240148: goto L240148;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16].ud[0] = 0x14;
-        if (call.callGuest(8, 0x1046f8, 0x240148)) // rand
-            return;
-    L240148:
-        r[3].ud[0] = 0x1e;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-        r[2] = r[16];
-        call.close(0x20, saves);
+        return rand() % 30 + 20;
     }
-    DC_RESUMES(0x240130, 0x240148);
 
     // CFish::FindFood(): it calls CFish::GetPosition, DistVector, rand_check.
-    DC_ROUTINE(0x240180, "FindFood__5CFishFv", calls, v0)
+    DC_FUNCTION(0x240180, "FindFood__5CFishFv", int, CFish_FindFood, (Pointer<CFish> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x2401b4: goto L2401b4;
-        case 0x2401ec: goto L2401ec;
-        case 0x24022c: goto L24022c;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[16] = r[4];
-        r[2].ud[0] = sx(DC_FIELD(CFish, foodKind, call.ram, r[4].uw[0]));
-        if (sd(r[2].ud[0]) < 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[5].ud[0] = sx(call.sp() + 0x20);
-            if (call.callGuest(8, 0x240fd0, 0x2401b4)) // C::GetPosition
-                return;
-        L2401b4:
-            f[1] = DC_FIELD(CFish, foodRange, call.ram, r[16].uw[0]);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L2401dc;
-            }
-            r[2] = {};
-            goto L240238;
-        L2401dc:
-            r[4].ud[0] = sx(r[16].uw[0] + 0x90);
-            r[5].ud[0] = sx(call.sp() + 0x20);
-            if (call.callGuest(8, 0x123590, 0x2401ec)) // DistVector
-                return;
-        L2401ec:
-            f[1] = DC_FIELD(CFish, foodRange, call.ram, r[16].uw[0]);
-            {
-                const bool c = bozo::ps2f::le(f[0], f[1]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L24020c;
-            }
-            r[2] = {};
-            goto L240238;
-        L24020c:
-            r[2].ud[0] = sx((DC_FIELD(CFish, foodKind, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]);
-            f[1] = gpWord(call, -0x7d70);
-            f[0] = word(call, r[2].uw[0] + 0x18);
-            f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x240050, 0x24022c)) // rand_check
-                return;
-        L24022c:
-            r[3].ud[0] = 1;
-            if (r[2].ud[0] == 0) r[3].ud[0] = 0;
-            r[2] = r[3];
-        }
-    L240238:
-        call.close(0x30, saves);
+        Frame<0x30> frame;
+        Pointer<FVector> fishPos(frame + 0x20);
+        if (int(self->foodKind) < 0)
+            return 0;
+        CFish_GetPosition(self, fishPos);
+        if (self->foodRange <= 0.0f)
+            return 0;
+        Float distance = DistVector2(AddressOf(self, foodPos), fishPos);
+        if (distance > self->foodRange)
+            return 0;
+        int passed = rand_check(0.3f * self->foodRates[self->foodKind]);
+        int flag = 1;
+        if (!passed)
+            flag = 0;
+        return flag;
     }
-    DC_RESUMES(0x240180, 0x2401b4, 0x2401ec, 0x24022c);
 
     // CFish::EatFood(): it calls CFish::GetPosition, DistVector, rand_check.
-    DC_ROUTINE(0x240250, "EatFood__5CFishFv", calls, v0)
+    DC_FUNCTION(0x240250, "EatFood__5CFishFv", int, CFish_EatFood, (Pointer<CFish> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x24026c: goto L24026c;
-        case 0x2402a4: goto L2402a4;
-        case 0x2402f0: goto L2402f0;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[16] = r[4];
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x240fd0, 0x24026c)) // C::GetPosition
-            return;
-    L24026c:
-        f[1] = DC_FIELD(CFish, foodRange, call.ram, r[16].uw[0]);
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L240294;
-        }
-        r[2] = {};
-        goto L2402fc;
-    L240294:
-        r[4].ud[0] = sx(r[16].uw[0] + 0x90);
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x123590, 0x2402a4)) // DistVector
-            return;
-    L2402a4:
-        r[2].ud[0] = 0x3f800000;
-        f[1] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[0], f[1]);
-            call.leaveCondition(c);
-            if (c)
-                goto L2402cc;
-        }
-        r[2] = {};
-        goto L2402fc;
-    L2402cc:
-        r[3].ud[0] = sx((DC_FIELD(CFish, foodKind, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]);
-        r[2].ud[0] = 0x3f000000;
-        f[1] = r[2].uw[0];
-        f[0] = word(call, r[3].uw[0] + 0x18);
-        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x240050, 0x2402f0)) // rand_check
-            return;
-    L2402f0:
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == 0) r[3].ud[0] = 0;
-        r[2] = r[3];
-    L2402fc:
-        call.close(0x30, saves);
+        Frame<0x30> frame;
+        Pointer<FVector> fishPos(frame + 0x20);
+        CFish_GetPosition(self, fishPos);
+        if (self->foodRange <= 0.0f)
+            return 0;
+        if (DistVector2(AddressOf(self, foodPos), fishPos) > 1.0f)
+            return 0;
+        int passed = rand_check(0.5f * self->foodRates[self->foodKind]);
+        int flag = 1;
+        if (!passed)
+            flag = 0;
+        return flag;
     }
-    DC_RESUMES(0x240250, 0x24026c, 0x2402a4, 0x2402f0);
 
     // CFish::BiteHook(): it calls CFish::GetPosition, DistVector, rand_check.
-    DC_ROUTINE(0x240310, "BiteHook__5CFishFv", calls, v0)
+    DC_FUNCTION(0x240310, "BiteHook__5CFishFv", int, CFish_BiteHook, (Pointer<CFish> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x24032c: goto L24032c;
-        case 0x240364: goto L240364;
-        case 0x2403b0: goto L2403b0;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[16] = r[4];
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x240fd0, 0x24032c)) // C::GetPosition
-            return;
-    L24032c:
-        f[1] = DC_FIELD(CFish, foodRange, call.ram, r[16].uw[0]);
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L240354;
-        }
-        r[2] = {};
-        goto L2403bc;
-    L240354:
-        r[4].ud[0] = sx(r[16].uw[0] + 0x90);
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x123590, 0x240364)) // DistVector
-            return;
-    L240364:
-        r[2].ud[0] = 0x3f800000;
-        f[1] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[0], f[1]);
-            call.leaveCondition(c);
-            if (c)
-                goto L24038c;
-        }
-        r[2] = {};
-        goto L2403bc;
-    L24038c:
-        r[3].ud[0] = sx((DC_FIELD(CFish, foodKind, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]);
-        r[2].ud[0] = 0x3f000000;
-        f[1] = r[2].uw[0];
-        f[0] = word(call, r[3].uw[0] + 0x18);
-        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x240050, 0x2403b0)) // rand_check
-            return;
-    L2403b0:
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == 0) r[3].ud[0] = 0;
-        r[2] = r[3];
-    L2403bc:
-        call.close(0x30, saves);
+        Frame<0x30> frame;
+        Pointer<FVector> fishPos(frame + 0x20);
+        CFish_GetPosition(self, fishPos);
+        if (self->foodRange <= 0.0f)
+            return 0;
+        if (DistVector2(AddressOf(self, foodPos), fishPos) > 1.0f)
+            return 0;
+        int passed = rand_check(0.5f * self->foodRates[self->foodKind]);
+        int flag = 1;
+        if (!passed)
+            flag = 0;
+        return flag;
     }
-    DC_RESUMES(0x240310, 0x24032c, 0x240364, 0x2403b0);
 
     // CFish::LeaveFood(): it calls rand_check.
-    DC_ROUTINE(0x2403d0, "LeaveFood__5CFishFv", calls, v0)
+    DC_FUNCTION(0x2403d0, "LeaveFood__5CFishFv", int, CFish_LeaveFood, (Pointer<CFish> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x2403fc: goto L2403fc;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(DC_FIELD(CFish, foodKind, call.ram, r[4].uw[0]));
-        if (sd(r[2].ud[0]) < 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            f[12] = gpWord(call, -0x7f80);
-            if (call.callGuest(8, 0x240050, 0x2403fc)) // rand_check
-                return;
-        L2403fc:
-            r[3].ud[0] = 1;
-            if (r[2].ud[0] == 0) r[3].ud[0] = 0;
-            r[2] = r[3];
-        }
-        call.close(0x10, saves);
+        if (int(self->foodKind) < 0)
+            return 1;
+        int rand_check2 = rand_check.from(0x2403fc)(0.1f);
+        int flag = 1;
+        if (!rand_check2)
+            flag = 0;
+        return flag;
     }
-    DC_RESUMES(0x2403d0, 0x2403fc);
 
     // CFish::LeaveHook(): it calls rand_check.
-    DC_ROUTINE(0x240420, "LeaveHook__5CFishFv", calls, v0)
+    DC_FUNCTION(0x240420, "LeaveHook__5CFishFv", int, CFish_LeaveHook, (Pointer<CFish> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x24044c: goto L24044c;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(DC_FIELD(CFish, foodKind, call.ram, r[4].uw[0]));
-        if (sd(r[2].ud[0]) < 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            f[12] = gpWord(call, -0x7f80);
-            if (call.callGuest(8, 0x240050, 0x24044c)) // rand_check
-                return;
-        L24044c:
-            r[3].ud[0] = 1;
-            if (r[2].ud[0] == 0) r[3].ud[0] = 0;
-            r[2] = r[3];
-        }
-        call.close(0x10, saves);
+        if (int(self->foodKind) < 0)
+            return 1;
+        int rand_check2 = rand_check.from(0x24044c)(0.1f);
+        int flag = 1;
+        if (!rand_check2)
+            flag = 0;
+        return flag;
     }
-    DC_RESUMES(0x240420, 0x24044c);
 
     // CFish::SetCPoly(CCPoly *, int): a leaf (no calls).
-    DC_ROUTINE(0x240470, "SetCPoly__5CFishFP6CCPolyi", leaf, v0)
+    DC_FUNCTION(0x240470, "SetCPoly__5CFishFP6CCPolyi", void, CFish_SetCPoly, (Pointer<CFish> self, int cpoly2, int cpolyCount))
     {
-        auto &r = call.ctx->r;
-        DC_FIELD(CFish, cpoly, call.ram, r[4].uw[0]) = r[5].uw[0];
-        DC_FIELD(CFish, cpolyCount, call.ram, r[4].uw[0]) = r[6].uw[0];
-        return;
+        self->cpoly = cpoly2;
+        self->cpolyCount = cpolyCount;
     }
 
     // rand_check(float): it calls rand, fptosi.
-    DC_ROUTINE(0x240050, "rand_check__Ff", calls, v0)
+    DC_FUNCTION(0x240050, "rand_check__Ff", int, rand_check, (Float chance))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x24006c: goto L24006c;
-        case 0x24008c: goto L24008c;
-        case 0x2400ac: goto L2400ac;
-        default: break;
-        }
-        call.open(0x30, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        f[20] = f[12];
-        if (call.callGuest(8, 0x1046f8, 0x24006c)) // rand
-            return;
-    L24006c:
-        r[16] = r[2];
-        r[2].ud[0] = 0x447a0000;
-        f[0] = r[2].uw[0];
-        f[20] = bozo::fmul(call.ctx, f[0], f[20]);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x1110b0, 0x24008c)) // fptosi
-            return;
-    L24008c:
-        r[2].ud[0] = 0x3e8;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[16].ud[0] = call.ctx->hi;
-        f[12] = f[20];
-        if (call.callGuest(8, 0x1110b0, 0x2400ac)) // fptosi
-            return;
-    L2400ac:
-        r[1].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        r[2].ud[0] = 1;
-        if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x30, saves);
+        int roll = rand();
+        Float limit = 1000.0f * chance;
+        fptosi(limit);
+        if (roll % 1000 >= fptosi(limit))
+            return 0;
+        return 1;
     }
-    DC_RESUMES(0x240050, 0x24006c, 0x24008c, 0x2400ac);
 
     // CFish::Step(): it calls CFish::GetPosition, GetActCnt2, CFish::FindFood, CFish::EatFood, CFish::LeaveFood,
     // CFish::BiteHook, CFish::LeaveHook, rand and others.
-    DC_ROUTINE(0x240480, "Step__5CFishFv", calls, v0)
+    DC_FUNCTION(0x240480, "Step__5CFishFv", void, CFish_Step, (Pointer<CFish> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x50c0> frame;
+        Pointer<FVector> fishPos(frame + 0x40);
+        Pointer<FVector> rotation(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> position(frame + 0x70);
+        Pointer<FVector> hitPoint(frame + 0x80);
+        Pointer<uint8_t> collisionPoly(frame + 0x90);
+        Pointer<BoxCorners> boxCorners(frame + 0x5090);
+        Pointer<FVector> position2(frame + 0x50b0);
+        if (self->kind >= 0)
         {
-        case 0x2404c0: goto L2404c0;
-        case 0x2404e4: goto L2404e4;
-        case 0x24053c: goto L24053c;
-        case 0x240560: goto L240560;
-        case 0x24057c: goto L24057c;
-        case 0x2405ac: goto L2405ac;
-        case 0x2405c8: goto L2405c8;
-        case 0x240634: goto L240634;
-        case 0x240658: goto L240658;
-        case 0x240674: goto L240674;
-        case 0x2406a4: goto L2406a4;
-        case 0x2406bc: goto L2406bc;
-        case 0x240724: goto L240724;
-        case 0x240740: goto L240740;
-        case 0x240790: goto L240790;
-        case 0x2407c8: goto L2407c8;
-        case 0x2407d4: goto L2407d4;
-        case 0x240808: goto L240808;
-        case 0x240828: goto L240828;
-        case 0x240858: goto L240858;
-        case 0x2408a8: goto L2408a8;
-        case 0x2408bc: goto L2408bc;
-        case 0x2408f0: goto L2408f0;
-        case 0x240914: goto L240914;
-        case 0x240928: goto L240928;
-        case 0x2409a4: goto L2409a4;
-        case 0x2409c0: goto L2409c0;
-        case 0x240a10: goto L240a10;
-        case 0x240a2c: goto L240a2c;
-        case 0x240a48: goto L240a48;
-        case 0x240a78: goto L240a78;
-        case 0x240a98: goto L240a98;
-        case 0x240ab8: goto L240ab8;
-        case 0x240ad8: goto L240ad8;
-        case 0x240af4: goto L240af4;
-        case 0x240b04: goto L240b04;
-        case 0x240b18: goto L240b18;
-        case 0x240b78: goto L240b78;
-        case 0x240ba0: goto L240ba0;
-        case 0x240bb8: goto L240bb8;
-        case 0x240bc8: goto L240bc8;
-        case 0x240bf4: goto L240bf4;
-        case 0x240c04: goto L240c04;
-        case 0x240c34: goto L240c34;
-        case 0x240c44: goto L240c44;
-        default: break;
-        }
-        call.open(0x50c0, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[16] = r[4];
-        r[3].ud[0] = sx(DC_FIELD(CFish, kind, call.ram, r[4].uw[0]));
-        if (sd(r[3].ud[0]) >= 0)
-        {
-            f[20] = gpWord(call, -0x7d6c);
-            f[21] = gpWord(call, -0x7da0);
-            r[5].ud[0] = sx(call.sp() + 0x40);
-            if (call.callGuest(8, 0x240fd0, 0x2404c0)) // C::GetPosition
-                return;
-        L2404c0:
-            r[2].ud[0] = sx(DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]));
-            if (sd(r[2].ud[0]) >= 0)
+            Float turnRate = 0.05f;
+            Float speedStep = 0.01f;
+            CFish_GetPosition(self, fishPos);
+            if (self->stateTimer < 0 || self->state == -1)
             {
-                r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[3].ud[0] != r[2].ud[0])
-                    goto L240600;
-            }
-            if (call.callGuest(8, 0x240130, 0x2404e4)) // GetActCnt2
-                return;
-        L2404e4:
-            DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
-            r[4].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
-            r[3].ud[0] = 9;
-            if (r[4].ud[0] == r[3].ud[0])
-                goto L2405f8;
-            r[2].ud[0] = 8;
-            if (r[4].ud[0] == r[2].ud[0])
-                goto L2405e0;
-            r[2].ud[0] = 7;
-            if (r[4].ud[0] == r[2].ud[0])
-                goto L2405a0;
-            r[2].ud[0] = 6;
-            if (r[4].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[4].ud[0] != r[2].ud[0])
+                self->stateTimer = GetActCnt2();
+                switch (self->state)
                 {
-                    goto L240600;
-                }
-                r[4] = r[16];
-                if (call.callGuest(8, 0x240180, 0x24053c)) // C::FindFood
-                    return;
-            L24053c:
-                if (r[2].ud[0] == 0)
-                    goto L240600;
-                r[2].ud[0] = 6;
-                DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[2].uw[0];
-            }
-            else
-            {
-                r[4] = r[16];
-                if (call.callGuest(8, 0x240250, 0x240560)) // C::EatFood
-                    return;
-            L240560:
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = 7;
-                    DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[2].uw[0];
-                }
-                r[4] = r[16];
-                if (call.callGuest(8, 0x2403d0, 0x24057c)) // C::LeaveFood
-                    return;
-            L24057c:
-                if (r[2].ud[0] != 0)
-                {
-                    DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = 9;
-                    r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0])) >> 1));
-                    DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
-                    goto L240600;
-                L2405a0:
-                    r[4] = r[16];
-                    if (call.callGuest(8, 0x240310, 0x2405ac)) // C::BiteHook
-                        return;
-                L2405ac:
-                    if (r[2].ud[0] != 0)
+                case 6:
+                    if (CFish_EatFood(self))
+                        self->state = 7;
+                    if (CFish_LeaveFood(self))
                     {
-                        r[2].ud[0] = 8;
-                        DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[2].uw[0];
+                        self->state = 9;
+                        self->stateTimer = self->stateTimer >> 1;
                     }
-                    r[4] = r[16];
-                    if (call.callGuest(8, 0x240420, 0x2405c8)) // C::LeaveHook
-                        return;
-                L2405c8:
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[2].ud[0] = 9;
-                        DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[2].uw[0];
-                        goto L240600;
-                    L2405e0:
-                        DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[3].uw[0];
-                        r[2].ud[0] = sx(DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]) << 1);
-                        DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
-                        goto L240600;
-                    L2405f8:
-                        r[2].ud[0] = sx(0xffffffff);
-                        DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[2].uw[0];
-                    }
+                    break;
+                case 7:
+                    if (CFish_BiteHook(self))
+                        self->state = 8;
+                    if (CFish_LeaveHook(self))
+                        self->state = 9;
+                    break;
+                case 8:
+                    self->state = 9;
+                    self->stateTimer = self->stateTimer << 1;
+                    break;
+                case 9:
+                    self->state = -1;
+                    break;
+                default:
+                    if (self->state == -1 && CFish_FindFood(self))
+                        self->state = 6;
+                    break;
                 }
             }
-        L240600:
-            r[2].ud[0] = sx(DC_FIELD(CFish, moveTimer, call.ram, r[16].uw[0]));
-            if (sd(r[2].ud[0]) <= 0)
+            if (self->moveTimer <= 0)
             {
-                r[3].ud[0] = sx(DC_FIELD(CFish, moveMode, call.ram, r[16].uw[0]));
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    r[2].ud[0] = 1;
-                    DC_FIELD(CFish, moveMode, call.ram, r[16].uw[0]) = r[2].uw[0];
-                }
+                if (self->moveMode == -1)
+                    self->moveMode = 1;
                 else
                 {
-                    if (call.callGuest(8, 0x1046f8, 0x240634)) // rand
-                        return;
-                L240634:
-                    r[3].ud[0] = r[2].ud[0] & 0x1;
-                    if (sd(r[2].ud[0]) < 0)
-                    {
-                        if (r[3].ud[0] != 0)
-                        {
-                            r[3].ud[0] = sx(r[3].uw[0] - 0x2);
-                        }
-                    }
-                    DC_FIELD(CFish, moveMode, call.ram, r[16].uw[0]) = r[3].uw[0];
+                    int roll = rand();
+                    int moveMode = roll & 1;
+                    if (roll < 0 && moveMode)
+                        moveMode -= 2;
+                    self->moveMode = moveMode;
                 }
-                if (call.callGuest(8, 0x2400e0, 0x240658)) // GetActCnt
-                    return;
-            L240658:
-                DC_FIELD(CFish, moveTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
-                DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = 0;
-                r[2].ud[0] = sx(DC_FIELD(CFish, moveMode, call.ram, r[16].uw[0]));
-                if (r[2].ud[0] != 0)
+                self->moveTimer = GetActCnt();
+                self->targetSpeed = 0.0f;
+                if (self->moveMode)
                 {
-                    if (call.callGuest(8, 0x1046f8, 0x240674)) // rand
-                        return;
-                L240674:
-                    f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                    r[2].ud[0] = 0x4f000000;
-                    f[1] = bozo::fdiv(call.ctx, f[1], r[2].uw[0]);
-                    f[0] = gpWord(call, -0x7d68);
-                    f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                    DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[12];
-                    if (call.callGuest(8, 0x123be0, 0x2406a4)) // AngleLimit
-                        return;
-                L2406a4:
-                    DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
-                    r[2].ud[0] = sx(DC_FIELD(CFish, moveTimer, call.ram, r[16].uw[0]) + 0x1e);
-                    DC_FIELD(CFish, moveTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
-                    if (call.callGuest(8, 0x1046f8, 0x2406bc)) // rand
-                        return;
-                L2406bc:
-                    f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                    r[2].ud[0] = 0x4f000000;
-                    f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x3f000000u, f[1]), r[2].uw[0]);
-                    f[0] = bozo::fadd(call.ctx, gpWord(call, -0x7d64), f[1]);
-                    DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = f[0];
+                    Float targetRotY = 6.2831855f * (Float(rand()) / 2.1474836e+09f);
+                    self->targetRot.y = targetRotY;
+                    self->targetRot.y = AngleLimit(targetRotY);
+                    self->moveTimer += 30;
+                    self->targetSpeed = 0.2f + 0.5f * Float(rand()) / 2.1474836e+09f;
                 }
             }
-            r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
-            r[2].ud[0] = 6;
-            if (r[3].ud[0] == r[2].ud[0])
+            if (self->state == 6)
             {
-                f[12] = bozo::fsub(call.ctx, DC_FIELD(CFish, foodPosX, call.ram, r[16].uw[0]), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-                f[1] = DC_FIELD(CFish, foodPosZ, call.ram, r[16].uw[0]);
-                f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48);
-                f[13] = bozo::fsub(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, 0x11dd40, 0x240724)) // atan2f
-                    return;
-            L240724:
-                DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
-                f[0] = gpWord(call, -0x7f80);
-                DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = f[0];
-                r[4].ud[0] = sx(r[16].uw[0] + 0x90);
-                r[5].ud[0] = sx(call.sp() + 0x40);
-                if (call.callGuest(8, 0x123590, 0x240740)) // DistVector
-                    return;
-            L240740:
-                r[2].ud[0] = 0x3f800000;
-                f[1] = r[2].uw[0];
-                {
-                    const bool c = bozo::ps2f::lt(f[0], f[1]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L240760;
-                }
-                DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = 0;
+                self->targetRot.y = atan2f(self->foodPos.x - fishPos->x, self->foodPos.z - fishPos->z);
+                self->targetSpeed = 0.1f;
+                if (DistVector2(AddressOf(self, foodPos), fishPos) < 1.0f)
+                    self->targetSpeed = 0.0f;
             }
-        L240760:
-            r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
-            r[2].ud[0] = 7;
-            if (r[3].ud[0] == r[2].ud[0])
+            if (self->state == 7)
             {
-                f[12] = bozo::fsub(call.ctx, DC_FIELD(CFish, foodPosX, call.ram, r[16].uw[0]), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-                f[1] = DC_FIELD(CFish, foodPosZ, call.ram, r[16].uw[0]);
-                f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48);
-                f[13] = bozo::fsub(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, 0x11dd40, 0x240790)) // atan2f
-                    return;
-            L240790:
-                DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
-                DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = 0;
+                self->targetRot.y = atan2f(self->foodPos.x - fishPos->x, self->foodPos.z - fishPos->z);
+                self->targetSpeed = 0.0f;
             }
-            r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
-            r[2].ud[0] = 8;
-            if (r[3].ud[0] == r[2].ud[0])
+            if (self->state == 8)
             {
-                f[12] = bozo::fsub(call.ctx, DC_FIELD(CFish, foodPosX, call.ram, r[16].uw[0]), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-                f[1] = DC_FIELD(CFish, foodPosZ, call.ram, r[16].uw[0]);
-                f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48);
-                f[13] = bozo::fsub(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, 0x11dd40, 0x2407c8)) // atan2f
-                    return;
-            L2407c8:
-                f[22] = f[0];
-                if (call.callGuest(8, 0x1046f8, 0x2407d4)) // rand
-                    return;
-            L2407d4:
-                f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                r[2].ud[0] = 0x4f000000;
-                f[1] = bozo::fdiv(call.ctx, f[1], r[2].uw[0]);
-                f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7d64), f[1]);
-                f[12] = bozo::fadd(call.ctx, f[22], f[0]);
-                DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[12];
-                if (call.callGuest(8, 0x123be0, 0x240808)) // AngleLimit
-                    return;
-            L240808:
-                DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
-                DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = 0;
+                Float angle = atan2f(self->foodPos.x - fishPos->x, self->foodPos.z - fishPos->z);
+                Float targetRotY = angle + 0.2f * (Float(rand()) / 2.1474836e+09f);
+                self->targetRot.y = targetRotY;
+                self->targetRot.y = AngleLimit(targetRotY);
+                self->targetSpeed = 0.0f;
             }
-            r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
-            r[2].ud[0] = 0xb;
-            if (r[3].ud[0] == r[2].ud[0])
+            if (self->state == 11)
             {
-                if (call.callGuest(8, 0x1046f8, 0x240828)) // rand
-                    return;
-            L240828:
-                f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                r[2].ud[0] = 0x4f000000;
-                f[1] = bozo::fdiv(call.ctx, f[1], r[2].uw[0]);
-                f[0] = gpWord(call, -0x7d68);
-                f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[12];
-                if (call.callGuest(8, 0x123be0, 0x240858)) // AngleLimit
-                    return;
-            L240858:
-                DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
-                DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = 0x3f000000;
-                r[2].ud[0] = 0x40000000;
-                f[0] = r[2].uw[0];
-                f[20] = bozo::fmul(call.ctx, f[20], f[0]);
-                f[21] = bozo::fmul(call.ctx, f[21], f[0]);
+                Float targetRotY = 6.2831855f * (Float(rand()) / 2.1474836e+09f);
+                self->targetRot.y = targetRotY;
+                self->targetRot.y = AngleLimit(targetRotY);
+                self->targetSpeed = 0.5f;
+                turnRate *= 2.0f;
+                speedStep *= 2.0f;
             }
-            r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
-            r[2].ud[0] = 9;
-            if (r[3].ud[0] == r[2].ud[0])
+            if (self->state == 9)
             {
-                f[12] = bozo::fsub(call.ctx, DC_FIELD(CFish, foodPosX, call.ram, r[16].uw[0]), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-                f[1] = DC_FIELD(CFish, foodPosZ, call.ram, r[16].uw[0]);
-                f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48);
-                f[13] = bozo::fsub(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, 0x11dd40, 0x2408a8)) // atan2f
-                    return;
-            L2408a8:
-                DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
-                f[1] = gpWord(call, -0x7f50);
-                f[12] = bozo::fsub(call.ctx, f[0], f[1]);
-                if (call.callGuest(8, 0x123be0, 0x2408bc)) // AngleLimit
-                    return;
-            L2408bc:
-                DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
-                r[2].ud[0] = 0x3f000000;
-                DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = r[2].uw[0];
+                Float angle = atan2f(self->foodPos.x - fishPos->x, self->foodPos.z - fishPos->z);
+                self->targetRot.y = angle;
+                self->targetRot.y = AngleLimit(angle - 3.1415927f);
+                self->targetSpeed = 0.5f;
             }
-            DC_FIELD(CFish, moveTimer, call.ram, r[16].uw[0]) = DC_FIELD(CFish, moveTimer, call.ram, r[16].uw[0]) - 0x1;
-            r[2].ud[0] = sx(DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]) - 0x1);
-            DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0x50);
-            if (call.callGuest(8, 0x241060, 0x2408f0)) // C::GetRotation
-                return;
-        L2408f0:
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x58) = 0;
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) = 0;
-            r[17].ud[0] = sx(call.sp() + 0x54);
-            f[12] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
-            f[13] = DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]);
-            f[14] = f[20];
-            r[4] = {};
-            if (call.callGuest(8, 0x1239d0, 0x240914)) // AngleInterpolate
-                return;
-        L240914:
-            DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = f[0];
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0x50);
-            if (call.callGuest(8, 0x241000, 0x240928)) // C::SetRotation
-                return;
-        L240928:
-            f[1] = DC_FIELD(CFish, speed, call.ram, r[16].uw[0]);
-            f[0] = DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]);
+            self->moveTimer--;
+            self->stateTimer--;
+            CFish_GetRotation(self, rotation);
+            rotation->z = 0.0f;
+            rotation->x = 0.0f;
+            rotation->y = AngleInterpolate(rotation->y, self->targetRot.y, turnRate, 0);
+            CFish_SetRotation(self, rotation);
+            if (self->speed < self->targetSpeed)
             {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L240960;
+                Float speed = self->speed + speedStep;
+                self->speed = speed;
+                Float targetSpeed = self->targetSpeed;
+                if (speed > targetSpeed)
+                    self->speed = targetSpeed;
             }
-            f[0] = bozo::fadd(call.ctx, f[1], f[21]);
-            DC_FIELD(CFish, speed, call.ram, r[16].uw[0]) = f[0];
-            f[1] = DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]);
+            if (self->speed > self->targetSpeed)
             {
-                const bool c = bozo::ps2f::le(f[0], f[1]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L240960;
+                Float speed = self->speed - speedStep;
+                self->speed = speed;
+                if (speed < self->targetSpeed)
+                    self->speed = self->targetSpeed;
             }
-            DC_FIELD(CFish, speed, call.ram, r[16].uw[0]) = f[1];
-        L240960:
-            f[1] = DC_FIELD(CFish, speed, call.ram, r[16].uw[0]);
-            f[0] = DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]);
+            Float sine = sinf(rotation->y);
+            vector->x = self->speed * sine;
+            vector->y = 0.0f;
+            Float cosine = cosf(rotation->y);
+            vector->z = self->speed * cosine;
+            vector->w = 0.0f;
+            switch (self->moveMode)
             {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L240998;
+            case 0:
+                CFish_SetMotion(self, 6, 0);
+                break;
+            case 1:
+                CFish_SetMotion(self, 0, 0);
+                break;
+            case 2:
+                CFish_SetMotion(self, 1, 0);
+                break;
             }
-            f[0] = bozo::fsub(call.ctx, f[1], f[21]);
-            DC_FIELD(CFish, speed, call.ram, r[16].uw[0]) = f[0];
-            f[1] = DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]);
-            {
-                const bool c = bozo::ps2f::lt(f[0], f[1]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L240998;
-            }
-            DC_FIELD(CFish, speed, call.ram, r[16].uw[0]) = f[1];
-        L240998:
-            f[12] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
-            if (call.callGuest(8, 0x11d8a0, 0x2409a4)) // sinf
-                return;
-        L2409a4:
-            f[1] = DC_FIELD(CFish, speed, call.ram, r[16].uw[0]);
-            f[0] = bozo::fmul(call.ctx, f[1], f[0]);
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = f[0];
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64) = 0;
-            f[12] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
-            if (call.callGuest(8, 0x11d6b0, 0x2409c0)) // cosf
-                return;
-        L2409c0:
-            f[1] = DC_FIELD(CFish, speed, call.ram, r[16].uw[0]);
-            f[0] = bozo::fmul(call.ctx, f[1], f[0]);
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68) = f[0];
-            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x6c) = 0;
-            r[3].ud[0] = sx(DC_FIELD(CFish, moveMode, call.ram, r[16].uw[0]));
-            r[2].ud[0] = 2;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 1;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    if (r[3].ud[0] != 0)
-                    {
-                        goto L240a48;
-                    }
-                    r[4] = r[16];
-                    r[5].ud[0] = 6;
-                    r[6] = {};
-                    if (call.callGuest(8, 0x240f40, 0x240a10)) // C::SetMotion
-                        return;
-                L240a10:
-                    goto L240a48;
-                }
-                r[4] = r[16];
-                r[5] = {};
-                r[6] = {};
-                if (call.callGuest(8, 0x240f40, 0x240a2c)) // C::SetMotion
-                    return;
-            L240a2c:
-            }
+            int state = self->state;
+            if (state == 8 || state == 11)
+                CFish_SetMotion(self, 1, 0);
+            self->secondModel.vtable->setScaleXyz(AddressOf(self, secondModel), self->secondModelScale, self->secondModelScale, self->secondModelScale);
+            self->firstModel.vtable->setScaleXyz(AddressOf(self, firstModel), self->firstModelScale, self->firstModelScale, self->firstModelScale);
+            if (self->useSecondModel)
+                self->secondModel.vtable->step(AddressOf(self, secondModel));
             else
+                self->firstModel.vtable->step(AddressOf(self, firstModel));
+            CFish_GetPosition(self, fishPos);
+            sceVu0AddVector(position, fishPos, vector);
+            if (self->cpoly)
             {
-                r[4] = r[16];
-                r[5].ud[0] = 1;
-                r[6] = {};
-                if (call.callGuest(8, 0x240f40, 0x240a48)) // C::SetMotion
-                    return;
+                Float x = fishPos->x;
+                boxCorners->maxX = 10.0f + x;
+                Float y = fishPos->y;
+                boxCorners->maxY = 10.0f + y;
+                Float z = fishPos->z;
+                boxCorners->maxZ = z;
+                boxCorners->minX = x - 10.0f;
+                boxCorners->minY = y;
+                boxCorners->minZ = z - 10.0f;
+                int polyCount = PickUpNearPoly(collisionPoly, boxCorners, self->cpoly, self->cpolyCount);
+                if (CheckHit(collisionPoly, polyCount, fishPos, position, hitPoint, 0, 0) < 0)
+                    CFish_SetPosition(self, position);
+                CFish_GetPosition(self, fishPos);
+                CheckWidth(collisionPoly, polyCount, fishPos, 2.0f * self->secondModelScale, position, 0);
+                CFish_SetPosition(self, position);
             }
-        L240a48:
-            r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
-            r[2].ud[0] = 8;
-            if (r[3].ud[0] != r[2].ud[0])
+            if (self->moveMode == 10)
             {
-                r[2].ud[0] = 0xb;
-                if (r[3].ud[0] != r[2].ud[0])
-                    goto L240a78;
-            }
-            r[4] = r[16];
-            r[5].ud[0] = 1;
-            r[6] = {};
-            if (call.callGuest(8, 0x240f40, 0x240a78)) // C::SetMotion
-                return;
-        L240a78:
-            f[12] = DC_FIELD(CFish, secondModelScale, call.ram, r[16].uw[0]);
-            r[4].ud[0] = sx(r[16].uw[0] + 0x1250);
-            f[13] = f[12];
-            f[14] = f[12];
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setScaleXyz, call.ram, DC_FIELD(CFish, secondModelVtable, call.ram, r[16].uw[0]) + 0x84));
-            if (call.callGuest(8, r[25].uw[0], 0x240a98))
-                return;
-        L240a98:
-            f[12] = DC_FIELD(CFish, firstModelScale, call.ram, r[16].uw[0]);
-            r[4].ud[0] = sx(r[16].uw[0] + 0xa0);
-            f[13] = f[12];
-            f[14] = f[12];
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setScaleXyz, call.ram, DC_FIELD(CFish, firstModelVtable, call.ram, r[16].uw[0]) + 0x84));
-            if (call.callGuest(8, r[25].uw[0], 0x240ab8))
-                return;
-        L240ab8:
-            r[2].ud[0] = sx(DC_FIELD(CFish, useSecondModel, call.ram, r[16].uw[0]));
-            if (r[2].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(r[16].uw[0] + 0x1250);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_FIELD(CFish, secondModelVtable, call.ram, r[16].uw[0]) + 0x8));
-                if (call.callGuest(8, r[25].uw[0], 0x240ad8))
-                    return;
-            L240ad8:
-            }
-            else
-            {
-                r[4].ud[0] = sx(r[16].uw[0] + 0xa0);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_FIELD(CFish, firstModelVtable, call.ram, r[16].uw[0]) + 0x8));
-                if (call.callGuest(8, r[25].uw[0], 0x240af4))
-                    return;
-            }
-        L240af4:
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0x40);
-            if (call.callGuest(8, 0x240fd0, 0x240b04)) // C::GetPosition
-                return;
-        L240b04:
-            r[4].ud[0] = sx(call.sp() + 0x70);
-            r[5].ud[0] = sx(call.sp() + 0x40);
-            r[6].ud[0] = sx(call.sp() + 0x60);
-            if (call.callGuest(8, 0x1217a0, 0x240b18)) // sceVu0AddVector
-                return;
-        L240b18:
-            r[3].ud[0] = sx(DC_FIELD(CFish, cpoly, call.ram, r[16].uw[0]));
-            if (r[3].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x41200000;
-                f[1] = r[2].uw[0];
-                f[2] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
-                DC_MEMBER(BoxCorners, maxX, call.ram, call.sp() + 0x5090) = bozo::fadd(call.ctx, f[1], f[2]);
-                f[3] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44);
-                DC_MEMBER(BoxCorners, maxY, call.ram, call.sp() + 0x5094) = bozo::fadd(call.ctx, f[1], f[3]);
-                f[4] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48);
-                DC_MEMBER(BoxCorners, maxZ, call.ram, call.sp() + 0x5098) = f[4];
-                DC_MEMBER(BoxCorners, minX, call.ram, call.sp() + 0x50a0) = bozo::fsub(call.ctx, f[2], f[1]);
-                DC_MEMBER(BoxCorners, minY, call.ram, call.sp() + 0x50a4) = f[3];
-                f[0] = bozo::fsub(call.ctx, f[4], f[1]);
-                DC_MEMBER(BoxCorners, minZ, call.ram, call.sp() + 0x50a8) = f[0];
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[5].ud[0] = sx(call.sp() + 0x5090);
-                r[6].ud[0] = sx(DC_FIELD(CFish, cpoly, call.ram, r[16].uw[0]));
-                r[7].ud[0] = sx(DC_FIELD(CFish, cpolyCount, call.ram, r[16].uw[0]));
-                if (call.callGuest(8, 0x149c30, 0x240b78)) // PickUpNearPoly
-                    return;
-            L240b78:
-                r[17] = r[2];
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[5] = r[17];
-                r[6].ud[0] = sx(call.sp() + 0x40);
-                r[7].ud[0] = sx(call.sp() + 0x70);
-                r[8].ud[0] = sx(call.sp() + 0x80);
-                r[9] = {};
-                r[10] = {};
-                if (call.callGuest(8, 0x149d50, 0x240ba0)) // CheckHit
-                    return;
-            L240ba0:
-                if (sd(r[2].ud[0]) < 0)
-                {
-                    r[4] = r[16];
-                    r[5].ud[0] = sx(call.sp() + 0x70);
-                    if (call.callGuest(8, 0x240f70, 0x240bb8)) // C::SetPosition
-                        return;
-                }
-            L240bb8:
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0x40);
-                if (call.callGuest(8, 0x240fd0, 0x240bc8)) // C::GetPosition
-                    return;
-            L240bc8:
-                r[2].ud[0] = 0x40000000;
-                f[1] = r[2].uw[0];
-                f[0] = DC_FIELD(CFish, secondModelScale, call.ram, r[16].uw[0]);
-                f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[5] = r[17];
-                r[6].ud[0] = sx(call.sp() + 0x40);
-                r[7].ud[0] = sx(call.sp() + 0x70);
-                r[8] = {};
-                if (call.callGuest(8, 0x14af70, 0x240bf4)) // CheckWidth
-                    return;
-            L240bf4:
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0x70);
-                if (call.callGuest(8, 0x240f70, 0x240c04)) // C::SetPosition
-                    return;
-            }
-        L240c04:
-            r[4].ud[0] = sx(DC_FIELD(CFish, moveMode, call.ram, r[16].uw[0]));
-            r[3].ud[0] = 0xa;
-            if (r[4].ud[0] == r[3].ud[0])
-            {
-                r[2].ud[0] = 0x290000;
-                r[2].ud[0] = 0x296560;
-                r[5].ud[0] = sx(call.sp() + 0x50b0);
-                lq(call.ram, r[2].uw[0], &r[2]);
-                sq(call.ram, r[5].uw[0], &r[2]);
-                r[4] = r[16];
-                if (call.callGuest(8, 0x240f70, 0x240c34)) // C::SetPosition
-                    return;
-            L240c34:
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0x50b0);
-                if (call.callGuest(8, 0x241000, 0x240c44)) // C::SetRotation
-                    return;
+                *position2 = {0.0f, 0.0f, 0.0f, 0.0f};
+                CFish_SetPosition(self, position2);
+                CFish_SetRotation(self, position2);
             }
         }
-    L240c44:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x50c0, saves);
     }
-    DC_RESUMES(0x240480, 0x2404c0, 0x2404e4, 0x24053c, 0x240560, 0x24057c, 0x2405ac, 0x2405c8, 0x240634, 0x240658,
-               0x240674, 0x2406a4, 0x2406bc, 0x240724, 0x240740, 0x240790, 0x2407c8, 0x2407d4, 0x240808, 0x240828,
-               0x240858, 0x2408a8, 0x2408bc, 0x2408f0, 0x240914, 0x240928, 0x2409a4, 0x2409c0, 0x240a10, 0x240a2c,
-               0x240a48, 0x240a78, 0x240a98, 0x240ab8, 0x240ad8, 0x240af4, 0x240b04, 0x240b18, 0x240b78, 0x240ba0,
-               0x240bb8, 0x240bc8, 0x240bf4, 0x240c04, 0x240c34, 0x240c44);
 }

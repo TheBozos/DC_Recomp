@@ -1,5 +1,7 @@
 // The dungeon's automatic camera (autoCamTrial): its statics and the blocked distance left guest RAM for the
 // native world (world.h: camTrial...).
+#include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -13,1589 +15,456 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint64_t sb(uint8_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(v))); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
-
     // void autoCamTrial(): the dungeon's automatic camera: the follow camera (dunCamera) turned and pulled toward
     // where the party faces (CameraAutoMove, sin and cos of its angle) when the way ahead is open: the camera's
     // distance (CCameraFollow::GetDistance), the party's distance to what blocks it (DistVector: camTrialDistance,
     // 80 when nothing) against the limit (gp - 0x74F8), its height and angle set; every 60 frames
     // (camTrialFrames, a function static) the test runs again. Its statics (one only cleared) and the distance
     // left guest RAM for the native world (world.h: camTrial...).
-    DC_OVERLAY_ROUTINE(dun, 0x1dbe970, "autoCamTrial__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dbe970, "autoCamTrial__Fv", void, autoCamTrial, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x480> frame;
+        Pointer<StackArgs> stackArgs(frame + 0x0);
+        Pointer<FVector> pos(frame + 0xb0);
+        Pointer<FVector> ref(frame + 0xc0);
+        Pointer<FVector> direction(frame + 0xd0);
+        Pointer<BoxCorners> boxCorners(frame + 0xe0);
+        Pointer<FVector> pos2(frame + 0x100);
+        Pointer<FVector> out(frame + 0x110);
+        Pointer<FVector> ref2(frame + 0x120);
+        Pointer<FVector> delta(frame + 0x130);
+        Pointer<FVector> delta2(frame + 0x140);
+        Pointer<FVector> delta3(frame + 0x150);
+        Pointer<int> values(frame + 0x160);
+        Pointer<uint32_t> values2(frame + 0x164);
+        Pointer<FMatrix> xyz(frame + 0x1e0);
+        Pointer<FVector> vector(frame + 0x3e0);
+        Pointer<FVector> vector2(frame + 0x3f0);
+        Pointer<FVector> pos3(frame + 0x400);
+        Pointer<FVector> position(frame + 0x410);
+        Pointer<FVector> position2(frame + 0x420);
+        Pointer<FVector> out2(frame + 0x430);
+        Pointer<FMatrix> lWMatrix(frame + 0x440);
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {23, 0x90}, {22, 0x80}, {21, 0x70},
-                                                                    {20, 0x60}, {19, 0x50}, {18, 0x40}, {17, 0x30},
-                                                                    {16, 0x20}};
-        switch (call.from)
-        {
-        case 0x1dbe9dc: goto L1dbe9dc;
-        case 0x1dbe9ec: goto L1dbe9ec;
-        case 0x1dbea4c: goto L1dbea4c;
-        case 0x1dbea90: goto L1dbea90;
-        case 0x1dbebe8: goto L1dbebe8;
-        case 0x1dbebfc: goto L1dbebfc;
-        case 0x1dbec8c: goto L1dbec8c;
-        case 0x1dbec9c: goto L1dbec9c;
-        case 0x1dbecbc: goto L1dbecbc;
-        case 0x1dbeba4: goto L1dbeba4;
-        case 0x1dbee50: goto L1dbee50;
-        case 0x1dbee88: goto L1dbee88;
-        case 0x1dbeea8: goto L1dbeea8;
-        case 0x1dbed0c: goto L1dbed0c;
-        case 0x1dbed00: goto L1dbed00;
-        case 0x1dbef14: goto L1dbef14;
-        case 0x1dbef24: goto L1dbef24;
-        case 0x1dbef38: goto L1dbef38;
-        case 0x1dbef4c: goto L1dbef4c;
-        case 0x1dbef60: goto L1dbef60;
-        case 0x1dbef70: goto L1dbef70;
-        case 0x1dbef88: goto L1dbef88;
-        case 0x1dbefec: goto L1dbefec;
-        case 0x1dbf010: goto L1dbf010;
-        case 0x1dbf040: goto L1dbf040;
-        case 0x1dbf06c: goto L1dbf06c;
-        case 0x1dbf07c: goto L1dbf07c;
-        case 0x1dbf050: goto L1dbf050;
-        case 0x1dbf0e0: goto L1dbf0e0;
-        case 0x1dbf0f0: goto L1dbf0f0;
-        case 0x1dbf134: goto L1dbf134;
-        case 0x1dbf154: goto L1dbf154;
-        case 0x1dbf1b0: goto L1dbf1b0;
-        case 0x1dbf1f4: goto L1dbf1f4;
-        case 0x1dbf238: goto L1dbf238;
-        case 0x1dbf284: goto L1dbf284;
-        case 0x1dbf2b0: goto L1dbf2b0;
-        case 0x1dbf2c0: goto L1dbf2c0;
-        case 0x1dbf314: goto L1dbf314;
-        case 0x1dbf324: goto L1dbf324;
-        case 0x1dbf360: goto L1dbf360;
-        case 0x1dbf3b8: goto L1dbf3b8;
-        case 0x1dbf3cc: goto L1dbf3cc;
-        case 0x1dbf3dc: goto L1dbf3dc;
-        case 0x1dbf3ec: goto L1dbf3ec;
-        case 0x1dbf414: goto L1dbf414;
-        case 0x1dbf420: goto L1dbf420;
-        case 0x1dbf440: goto L1dbf440;
-        case 0x1dbf454: goto L1dbf454;
-        case 0x1dbf474: goto L1dbf474;
-        case 0x1dbf480: goto L1dbf480;
-        case 0x1dbf4a8: goto L1dbf4a8;
-        case 0x1dbf508: goto L1dbf508;
-        case 0x1dbf514: goto L1dbf514;
-        case 0x1dbf534: goto L1dbf534;
-        case 0x1dbf55c: goto L1dbf55c;
-        case 0x1dbf568: goto L1dbf568;
-        case 0x1dbf588: goto L1dbf588;
-        case 0x1dbf5b0: goto L1dbf5b0;
-        case 0x1dbf5bc: goto L1dbf5bc;
-        case 0x1dbf5dc: goto L1dbf5dc;
-        case 0x1dbf604: goto L1dbf604;
-        case 0x1dbf620: goto L1dbf620;
-        case 0x1dbf648: goto L1dbf648;
-        case 0x1dbf6dc: goto L1dbf6dc;
-        case 0x1dbf750: goto L1dbf750;
-        case 0x1dbf770: goto L1dbf770;
-        case 0x1dbf7a4: goto L1dbf7a4;
-        case 0x1dbf7b4: goto L1dbf7b4;
-        case 0x1dbf7e8: goto L1dbf7e8;
-        case 0x1dbf7f8: goto L1dbf7f8;
-        case 0x1dbf804: goto L1dbf804;
-        case 0x1dbf814: goto L1dbf814;
-        case 0x1dbf820: goto L1dbf820;
-        case 0x1dbf868: goto L1dbf868;
-        case 0x1dbf924: goto L1dbf924;
-        case 0x1dbf944: goto L1dbf944;
-        case 0x1dbf958: goto L1dbf958;
-        case 0x1dbf96c: goto L1dbf96c;
-        case 0x1dbf988: goto L1dbf988;
-        default: break;
-        }
-        call.open(0x480, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x18) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x14) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp() + 0x10) = f[20];
-        r[3].ud[0] = sb(w.camTrialUnusedSet);
-        if (r[3].ud[0] == 0)
+        if (!w.camTrialUnusedSet)
         {
             w.camTrialUnused = 0;
-            r[3].ud[0] = 1;
-            w.camTrialUnusedSet = static_cast<uint8_t>(r[3].uw[0]);
+            w.camTrialUnusedSet = 1;
         }
-        r[1].ud[0] = 0x1d50000;
-        r[3].ud[0] = sx(world().debugStatus.setting14);
-        if (r[3].ud[0] != 0)
+        if (w.debugStatus.collision)
         {
-            r[4].ud[0] = sx(world().dunCamera);
-            r[5].ud[0] = sx(call.sp() + 0xb0);
-            if (call.callGuest(8, 0x124670, 0x1dbe9dc))
-                return;
-        L1dbe9dc:
-            r[4].ud[0] = sx(world().dunCamera);
-            r[5].ud[0] = sx(call.sp() + 0xc0);
-            if (call.callGuest(8, 0x1246a0, 0x1dbe9ec))
-                return;
-        L1dbe9ec:
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0));
-            r[17].ud[0] = sx(call.sp() + 0xc4);
-            r[16].ud[0] = sx(call.sp() + 0xb4);
-            r[18].ud[0] = sx(call.sp() + 0xd4);
-            DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, r[17].uw[0]), DC_MEMBER(FVector, y, call.ram, r[16].uw[0]));
-            r[21].ud[0] = sx(call.sp() + 0xc8);
-            f[1] = DC_MEMBER(FVector, z, call.ram, r[21].uw[0]);
-            r[20].ud[0] = sx(call.sp() + 0xb8);
-            f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, r[20].uw[0]));
-            r[19].ud[0] = sx(call.sp() + 0xd8);
-            DC_MEMBER(FVector, z, call.ram, r[19].uw[0]) = f[0];
-            r[2].ud[0] = 0x3f800000;
-            DC_MEMBER(FVector, w, call.ram, call.sp() + 0xdc) = r[2].uw[0];
-            r[4].ud[0] = sx(call.sp() + 0xd0);
-            r[5] = r[4];
-            if (call.callGuest(8, 0x121648, 0x1dbea4c))
-                return;
-        L1dbea4c:
-            f[1] = 0x41f00000;
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0), f[1]);
-            DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = bozo::fmul(call.ctx, DC_MEMBER(FVector, y, call.ram, r[18].uw[0]), f[1]);
-            f[0] = bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, r[19].uw[0]), f[1]);
-            DC_MEMBER(FVector, z, call.ram, r[19].uw[0]) = f[0];
-            r[2].ud[0] = sx(world().workBuffer);
-            DC_FIELD(CDataAlloc2, used, call.ram, r[2].uw[0]) = 0;
-            r[4].ud[0] = sx(world().workBuffer);
-            r[5].ud[0] = 0x280;
-            if (call.callGuest(8, 0x1278a0, 0x1dbea90))
-                return;
-        L1dbea90:
-            r[18] = r[2];
-            r[19] = {};
-            f[1] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0);
-            f[2] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0);
+            CCamera_GetPos(w.dunCamera, pos);
+            CCamera_GetRef(w.dunCamera, ref);
+            *direction = {ref->x - pos->x, ref->y - pos->y, ref->z - pos->z, 1.0f};
+            sceVu0Normalize(direction, direction);
+            direction->x *= 30.0f;
+            direction->y *= 30.0f;
+            direction->z *= 30.0f;
+            w.workBuffer->used = 0;
+            int n1_Alloc = CDataAlloc2_1_Alloc(w.workBuffer, 640);
+            int pickUpCameraPoly = 0;
+            Float x = ref->x;
+            Float x2 = pos->x;
+            Float maxX;
+            if (x <= x2)
+                maxX = x2;
+            else
+                maxX = x;
+            boxCorners->maxX = maxX;
+            Float y = ref->y;
+            Float y2 = pos->y;
+            Float maxY;
+            if (y <= y2)
+                maxY = y2;
+            else
+                maxY = y;
+            boxCorners->maxY = maxY;
+            Float z = ref->z;
+            Float z2 = pos->z;
+            Float maxZ;
+            if (z <= z2)
+                maxZ = z2;
+            else
+                maxZ = z;
+            boxCorners->maxZ = maxZ;
+            if (x >= x2)
+                x = x2;
+            boxCorners->minX = x;
+            if (y >= y2)
+                y = y2;
+            boxCorners->minY = y;
+            if (z >= z2)
+                z = z2;
+            boxCorners->minZ = z;
+            if (w.nowDngMap->mapNumber != 1)
             {
-                const bool c = bozo::ps2f::le(f[1], f[2]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1dbeabc;
-            }
-            f[0] = f[1];
-            goto L1dbeac0;
-        L1dbeabc:
-            f[0] = f[2];
-        L1dbeac0:
-            DC_MEMBER(BoxCorners, maxX, call.ram, call.sp() + 0xe0) = f[0];
-            f[3] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
-            f[4] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
-            {
-                const bool c = bozo::ps2f::le(f[3], f[4]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1dbeae8;
-            }
-            f[0] = f[3];
-            goto L1dbeaec;
-        L1dbeae8:
-            f[0] = f[4];
-        L1dbeaec:
-            DC_MEMBER(BoxCorners, maxY, call.ram, call.sp() + 0xe4) = f[0];
-            f[5] = DC_MEMBER(FVector, z, call.ram, r[21].uw[0]);
-            f[6] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
-            {
-                const bool c = bozo::ps2f::le(f[5], f[6]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1dbeb14;
-            }
-            f[0] = f[5];
-            goto L1dbeb18;
-        L1dbeb14:
-            f[0] = f[6];
-        L1dbeb18:
-            DC_MEMBER(BoxCorners, maxZ, call.ram, call.sp() + 0xe8) = f[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[2]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dbeb34;
-            }
-            goto L1dbeb38;
-        L1dbeb34:
-            f[1] = f[2];
-        L1dbeb38:
-            DC_MEMBER(BoxCorners, minX, call.ram, call.sp() + 0xf0) = f[1];
-            {
-                const bool c = bozo::ps2f::lt(f[3], f[4]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dbeb54;
-            }
-            goto L1dbeb58;
-        L1dbeb54:
-            f[3] = f[4];
-        L1dbeb58:
-            DC_MEMBER(BoxCorners, minY, call.ram, call.sp() + 0xf4) = f[3];
-            {
-                const bool c = bozo::ps2f::lt(f[5], f[6]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dbeb74;
-            }
-            goto L1dbeb78;
-        L1dbeb74:
-            f[5] = f[6];
-        L1dbeb78:
-            DC_MEMBER(BoxCorners, minZ, call.ram, call.sp() + 0xf8) = f[5];
-            r[1].ud[0] = sx(world().nowDngMap + 0x10000u);
-            r[3].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[17] = {};
-                goto L1dbecc4;
+                int part = 0;
+                int roomTurn;
                 for (;;)
                 {
-                L1dbeba4:
-                    r[2].ud[0] = sx(0xffffffff);
-                    if (r[17].ud[0] == r[2].ud[0])
-                    {
-                        r[16] = {};
-                    }
-                    else
-                    {
-                        r[2].ud[0] = sx(r[20].uw[0] + r[3].uw[0]);
-                        r[16].ud[0] = sx(DC_MEMBER(CDungeonParts, extraFrame, call.ram, r[2].uw[0] + 0x494));
-                    }
-                    if (r[16].ud[0] != 0)
-                    {
-                        r[2].ud[0] = sx((r[3].uw[0] + r[20].uw[0]) + 0x490);
-                        r[4].ud[0] = sx(call.sp() + 0xb0);
-                        r[5].ud[0] = sx(r[2].uw[0] + 0x110);
-                        if (call.callGuest(8, 0x121830, 0x1dbebe8))
-                            return;
-                    L1dbebe8:
-                        r[21].ud[0] = sx(world().nowDngMap);
-                        r[2].ud[0] = sx(r[21].uw[0] + r[20].uw[0]);
-                        f[12] = DC_MEMBER(CDungeonParts, subTurns[0], call.ram, r[2].uw[0] + 0x600);
-                        if (call.callGuest(8, 0x1110b0, 0x1dbebfc))
-                            return;
-                    L1dbebfc:
-                        r[3].ud[0] = sx(0xffffffff);
-                        if (r[17].ud[0] == r[3].ud[0])
-                        {
-                            r[3] = {};
-                        }
-                        else
-                        {
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, half008, call.ram, (r[20].uw[0] + r[21].uw[0]) + 0x498)));
-                        }
-                        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                        r[1].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;
-                        if (r[1].ud[0] == 0)
-                        {
-                            r[2].ud[0] = sx(r[2].uw[0] - 0x3);
-                        }
-                        r[3].ud[0] = 3;
-                        if (r[2].ud[0] == r[3].ud[0])
-                        {
-                            r[2].ud[0] = sx(0xffffffff);
-                        }
-                        r[3].ud[0] = 0xffffffffc2b40000ull;
-                        f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f50), bozo::fmul(call.ctx, r[3].uw[0], bozo::ps2f::fromInt(r[2].uw[0])));
-                        r[2].ud[0] = 0x43340000;
-                        f[0] = r[2].uw[0];
-                        f[13] = bozo::fdiv(call.ctx, f[1], f[0]);
-                        f[12] = 0;
-                        f[14] = f[12];
-                        r[4] = r[16];
-                        if (call.callGuest(8, 0x128dc0, 0x1dbec8c))
-                            return;
-                    L1dbec8c:
-                        r[4] = r[16];
-                        r[5].ud[0] = sx(call.sp() + 0xb0);
-                        if (call.callGuest(8, 0x127ee0, 0x1dbec9c))
-                            return;
-                    L1dbec9c:
-                        r[2].ud[0] = sx(((r[19].uw[0] << 2) + r[19].uw[0]) << 4);
-                        r[5].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                        r[4] = r[16];
-                        r[6].ud[0] = sx(call.sp() + 0xe0);
-                        if (call.callGuest(8, 0x12a390, 0x1dbecbc))
-                            return;
-                    L1dbecbc:
-                        r[19].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-                    }
-                    r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                L1dbecc4:
-                    r[3].ud[0] = sx(world().nowDngMap);
-                    r[20].ud[0] = sx(((((r[17].uw[0] << 3) - r[17].uw[0]) << 2) + r[17].uw[0]) << 4);
-                    r[2].ud[0] = sx(DC_MEMBER(CDungeonParts, subFrames[0], call.ram, (r[20].uw[0] + r[3].uw[0]) + 0x640));
-                    if (r[2].ud[0] == 0)
+                    Pointer<DngMap> nowDngMap = w.nowDngMap;
+                    if (!nowDngMap->parts[part].subFrames[0])
                         break;
-                    if (call.checkpoint(32, 0x1dbeba4))
-                        return;
+                    loopTurned();
+                    if (part != -1)
+                    {
+                        Pointer<CFrame> extraFrame = nowDngMap->parts[part].extraFrame;
+                        if (extraFrame)
+                        {
+                            sceVu0CopyVector(pos, AddressOf(nowDngMap, parts[part].subOffsets[0]));
+                            Pointer<DngMap> nowDngMap2 = w.nowDngMap;
+                            int subTurns = fptosi(nowDngMap2->parts[part].subTurns[0]);
+                            if (part == -1)
+                                roomTurn = 0;
+                            else
+                                roomTurn = nowDngMap2->parts[part].half008;
+                            int i = subTurns + roomTurn;
+                            if (i >= 4)
+                                i -= 3;
+                            if (i == 3)
+                                i = -1;
+                            CFrame_SetRotation(extraFrame, 0.0f, 3.1415927f * (-90.0f * Float(i)) / 180.0f, 0.0f);
+                            CFrame_SetPosition(extraFrame, pos);
+                            pickUpCameraPoly += CFrame_PickUpNearPoly(extraFrame, n1_Alloc + pickUpCameraPoly * 80, boxCorners);
+                        }
+                    }
+                    part++;
                 }
             }
             else
             {
-                r[20] = {};
-                goto L1dbeec0;
-                for (;;)
+                Pointer<CFrame> extraFrame;
+                int roomTurn;
+                for (int i = 0; turn(i < 20); i++)
                 {
-                L1dbed00:
-                    r[17] = {};
-                    goto L1dbeeb0;
-                    for (;;)
+                    for (int i2 = 0; turn(i2 < 20); i2++)
                     {
-                    L1dbed0c:
-                        r[2].ud[0] = sx(world().nowDngMap);
-                        r[4].ud[0] = sx((r[17].uw[0] + (((r[20].uw[0] << 2) + r[20].uw[0]) << 2)) << 4);
-                        r[1].ud[0] = sx((r[4].uw[0] + r[2].uw[0]) + 0x10000u);
-                        r[5].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
-                        r[3].ud[0] = sx(0xffffffff);
-                        if (r[5].ud[0] == r[3].ud[0])
-                        {
-                            r[16] = {};
-                        }
+                        Pointer<DngMap> nowDngMap = w.nowDngMap;
+                        int part = nowDngMap->cells[i2 + i * 20].part;
+                        if (part == -1)
+                            extraFrame = nullptr;
                         else
+                            extraFrame = nowDngMap->parts[part].extraFrame;
+                        if (extraFrame && nowDngMap->cells[i2 + i * 20].word08 <= 240.0f)
                         {
-                            r[3].ud[0] = sx((((((r[5].uw[0] << 3) - r[5].uw[0]) << 2) + r[5].uw[0]) << 4) + r[2].uw[0]);
-                            r[16].ud[0] = sx(DC_MEMBER(CDungeonParts, extraFrame, call.ram, r[3].uw[0] + 0x494));
+                            if (part == -1)
+                                roomTurn = 0;
+                            else
+                                roomTurn = nowDngMap->parts[part].half008;
+                            int i3 = nowDngMap->cells[i2 + i * 20].turn + roomTurn;
+                            if (i3 >= 4)
+                                i3 -= 3;
+                            if (i3 == 3)
+                                i3 = -1;
+                            CFrame_SetRotation(extraFrame, 0.0f, 3.1415927f * (-90.0f * Float(i3)) / 180.0f, 0.0f);
+                            CFrame_SetPosition2(extraFrame, 160.0f * Float(i2), 0.0f, 160.0f * Float(i));
+                            pickUpCameraPoly += CFrame_PickUpNearPoly(extraFrame, n1_Alloc + pickUpCameraPoly * 80, boxCorners);
                         }
-                        r[4].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                        r[3].ud[0] = sx((r[4].uw[0] + 0x1c58) + 0x7ff8);
-                        if (r[16].ud[0] != 0)
+                    }
+                }
+            }
+            if (!w.camTrialFramesSet)
+            {
+                w.camTrialFrames = 0;
+                w.camTrialFramesSet = 1;
+            }
+            w.camTrialFrames++;
+            if (w.camTrialFrames >= 61)
+                w.camTrialFrames = 0;
+            CCamera_GetPos(w.dunCamera, pos2);
+            CCamera_GetRef(w.dunCamera, ref2);
+            sceVu0SubVector(delta2, ref2, pos2);
+            sceVu0SubVector(delta, pos2, delta2);
+            sceVu0SubVector(delta, pos2, ref2);
+            sceVu0Normalize(delta, delta);
+            sceVu0ScaleVectorXYZ(delta, delta, 80.0f);
+            delta->x += ref2->x;
+            delta->y += ref2->y;
+            delta->z += ref2->z;
+            stackArgs->arg9 = 0;
+            int hits = CheckHits(n1_Alloc, pickUpCameraPoly, ref2, delta, 32, values, xyz, 1, stackArgs->arg9);
+            w.camTrialDistance = 80.0f;
+            if (hits > 0)
+                w.camTrialDistance = DistVector2(ref2, xyz);
+            if (hits > 0)
+            {
+                sceVu0InnerProduct(delta2, n1_Alloc + values[0] * 80 + 48);
+                int hitNo = -1;
+                for (int i = 0; turn(i < hits); i++)
+                {
+                    sceVu0SubVector(delta3, (i << 4) + stackArgs.address + 480, pos2);
+                    if (sceVu0InnerProduct(delta2, delta3) < 0.0f)
+                        break;
+                    hitNo = i;
+                }
+                if (hitNo >= 0)
+                {
+                    sceVu0CopyVector(vector, n1_Alloc + values[hitNo] * 80 + 48);
+                    if (sceVu0InnerProduct(delta2, vector) > 0.0f)
+                    {
+                        int nextHit = hitNo + 1;
+                        if (nextHit < hits)
                         {
-                            f[1] = DC_MEMBER(DngCell, word08, call.ram, r[3].uw[0] + 0x8);
-                            r[3].ud[0] = 0x43700000;
-                            f[0] = r[3].uw[0];
+                            int address = (nextHit << 4) + stackArgs.address + 480;
+                            Float distance = DistVector2(pos2, address);
+                            int target = (hitNo << 4) + stackArgs.address + 480;
+                            if (distance - DistVector2(pos2, target) < 0.0f)
                             {
-                                const bool c = bozo::ps2f::le(f[1], f[0]);
-                                call.leaveCondition(c);
-                                if (!c)
-                                    goto L1dbeeac;
-                            }
-                            r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                            r[4].ud[0] = sx(DC_MEMBER(DngCell, word04, call.ram, r[1].uw[0] - 0x63ac));
-                            r[3].ud[0] = sx(0xffffffff);
-                            if (r[5].ud[0] == r[3].ud[0])
-                            {
-                                r[2] = {};
+                                int polyNo = values2[hitNo];
+                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + polyNo * 80, address, Float(1000000), Float(1000000));
                             }
                             else
                             {
-                                r[3].ud[0] = sx(((((r[5].uw[0] << 3) - r[5].uw[0]) << 2) + r[5].uw[0]) << 4);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, half008, call.ram, (r[3].uw[0] + r[2].uw[0]) + 0x498)));
+                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + values[hitNo] * 80, target, Float(1000000), Float(1000000));
                             }
-                            r[4].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-                            r[1].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;
-                            if (r[1].ud[0] == 0)
-                            {
-                                r[4].ud[0] = sx(r[4].uw[0] - 0x3);
-                            }
-                            r[2].ud[0] = 3;
-                            if (r[4].ud[0] == r[2].ud[0])
-                            {
-                                r[4].ud[0] = sx(0xffffffff);
-                            }
-                            r[2].ud[0] = 0xffffffffc2b40000ull;
-                            f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f50), bozo::fmul(call.ctx, r[2].uw[0], bozo::ps2f::fromInt(r[4].uw[0])));
-                            r[2].ud[0] = 0x43340000;
-                            f[0] = r[2].uw[0];
-                            f[13] = bozo::fdiv(call.ctx, f[1], f[0]);
-                            f[12] = 0;
-                            f[14] = f[12];
-                            r[4] = r[16];
-                            if (call.callGuest(8, 0x128dc0, 0x1dbee50))
-                                return;
-                        L1dbee50:
-                            r[2].ud[0] = 0x43200000;
-                            f[1] = r[2].uw[0];
-                            f[12] = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[17].uw[0]));
-                            f[13] = 0;
-                            f[0] = bozo::ps2f::fromInt(r[20].uw[0]);
-                            f[14] = bozo::fmul(call.ctx, f[1], f[0]);
-                            r[4] = r[16];
-                            if (call.callGuest(8, 0x127e80, 0x1dbee88))
-                                return;
-                        L1dbee88:
-                            r[2].ud[0] = sx(((r[19].uw[0] << 2) + r[19].uw[0]) << 4);
-                            r[5].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                            r[4] = r[16];
-                            r[6].ud[0] = sx(call.sp() + 0xe0);
-                            if (call.callGuest(8, 0x12a390, 0x1dbeea8))
-                                return;
-                        L1dbeea8:
-                            r[19].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
                         }
-                    L1dbeeac:
-                        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                    L1dbeeb0:
-                        r[2].ud[0] = sd(r[17].ud[0]) < 20 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1dbed0c))
-                            return;
-                    }
-                    r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-                L1dbeec0:
-                    r[2].ud[0] = sd(r[20].ud[0]) < 20 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1dbed00))
-                        return;
-                }
-            }
-            r[2].ud[0] = sb(w.camTrialFramesSet);
-            if (r[2].ud[0] == 0)
-            {
-                w.camTrialFrames = 0;
-                r[2].ud[0] = 1;
-                w.camTrialFramesSet = static_cast<uint8_t>(r[2].uw[0]);
-            }
-            r[2].ud[0] = sx(w.camTrialFrames);
-            w.camTrialFrames = r[2].uw[0] + 0x1;
-            r[2].ud[0] = sx(w.camTrialFrames);
-            r[1].ud[0] = sd(r[2].ud[0]) < 61 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                w.camTrialFrames = 0;
-            }
-            r[4].ud[0] = sx(world().dunCamera);
-            r[5].ud[0] = sx(call.sp() + 0x100);
-            if (call.callGuest(8, 0x124670, 0x1dbef14))
-                return;
-        L1dbef14:
-            r[4].ud[0] = sx(world().dunCamera);
-            r[5].ud[0] = sx(call.sp() + 0x120);
-            if (call.callGuest(8, 0x1246a0, 0x1dbef24))
-                return;
-        L1dbef24:
-            r[4].ud[0] = sx(call.sp() + 0x140);
-            r[5].ud[0] = sx(call.sp() + 0x120);
-            r[6].ud[0] = sx(call.sp() + 0x100);
-            if (call.callGuest(8, 0x1217b8, 0x1dbef38))
-                return;
-        L1dbef38:
-            r[4].ud[0] = sx(call.sp() + 0x130);
-            r[5].ud[0] = sx(call.sp() + 0x100);
-            r[6].ud[0] = sx(call.sp() + 0x140);
-            if (call.callGuest(8, 0x1217b8, 0x1dbef4c))
-                return;
-        L1dbef4c:
-            r[4].ud[0] = sx(call.sp() + 0x130);
-            r[5].ud[0] = sx(call.sp() + 0x100);
-            r[6].ud[0] = sx(call.sp() + 0x120);
-            if (call.callGuest(8, 0x1217b8, 0x1dbef60))
-                return;
-        L1dbef60:
-            r[4].ud[0] = sx(call.sp() + 0x130);
-            r[5] = r[4];
-            if (call.callGuest(8, 0x121648, 0x1dbef70))
-                return;
-        L1dbef70:
-            r[2].ud[0] = 0x42a00000;
-            f[12] = r[2].uw[0];
-            r[4].ud[0] = sx(call.sp() + 0x130);
-            r[5] = r[4];
-            if (call.callGuest(8, 0x122118, 0x1dbef88))
-                return;
-        L1dbef88:
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x130) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x130), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x120));
-            r[17].ud[0] = sx(call.sp() + 0x134);
-            r[23].ud[0] = sx(call.sp() + 0x124);
-            DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[17].uw[0]), DC_MEMBER(FVector, y, call.ram, r[23].uw[0]));
-            f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x138);
-            f[0] = bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x128));
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x138) = f[0];
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = 0;
-            r[4] = r[18];
-            r[5] = r[19];
-            r[6].ud[0] = sx(call.sp() + 0x120);
-            r[7].ud[0] = sx(call.sp() + 0x130);
-            r[8].ud[0] = 0x20;
-            r[9].ud[0] = sx(call.sp() + 0x160);
-            r[10].ud[0] = sx(call.sp() + 0x1e0);
-            r[11].ud[0] = 1;
-            if (call.callGuest(8, 0x14a230, 0x1dbefec))
-                return;
-        L1dbefec:
-            r[20] = r[2];
-            r[2].ud[0] = 0x42a00000;
-            w.camTrialDistance = r[2].uw[0];
-            if (sd(r[20].ud[0]) > 0)
-            {
-                r[4].ud[0] = sx(call.sp() + 0x120);
-                r[5].ud[0] = sx(call.sp() + 0x1e0);
-                if (call.callGuest(8, 0x123590, 0x1dbf010))
-                    return;
-            L1dbf010:
-                w.camTrialDistance = f[0];
-            }
-            if (sd(r[20].ud[0]) > 0)
-            {
-                r[3].ud[0] = sx(word(call, call.sp() + 0x160));
-                r[2].ud[0] = sx(r[18].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 4));
-                r[4].ud[0] = sx(call.sp() + 0x140);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-                if (call.callGuest(8, 0x121620, 0x1dbf040))
-                    return;
-            L1dbf040:
-                r[21].ud[0] = sx(0xffffffff);
-                r[16] = {};
-                goto L1dbf09c;
-                for (;;)
-                {
-                L1dbf050:
-                    r[2].ud[0] = sx((r[16].uw[0] << 4) + call.sp());
-                    r[4].ud[0] = sx(call.sp() + 0x150);
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x1e0);
-                    r[6].ud[0] = sx(call.sp() + 0x100);
-                    if (call.callGuest(8, 0x1217b8, 0x1dbf06c))
-                        return;
-                L1dbf06c:
-                    r[4].ud[0] = sx(call.sp() + 0x140);
-                    r[5].ud[0] = sx(call.sp() + 0x150);
-                    if (call.callGuest(8, 0x121620, 0x1dbf07c))
-                        return;
-                L1dbf07c:
-                    f[1] = 0;
-                    {
-                        const bool c = bozo::ps2f::lt(f[0], f[1]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L1dbf0a8;
-                    }
-                    r[21] = r[16];
-                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                L1dbf09c:
-                    r[2].ud[0] = sd(r[16].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1dbf050))
-                        return;
-                }
-            L1dbf0a8:
-                if (sd(r[21].ud[0]) >= 0)
-                {
-                    r[22].ud[0] = sx(r[21].uw[0] << 2);
-                    r[16].ud[0] = sx((r[22].uw[0] + call.sp()) + 0x160);
-                    r[3].ud[0] = sx(word(call, r[16].uw[0]));
-                    r[2].ud[0] = sx(r[18].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 4));
-                    r[4].ud[0] = sx(call.sp() + 0x3e0);
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-                    if (call.callGuest(8, 0x121830, 0x1dbf0e0))
-                        return;
-                L1dbf0e0:
-                    r[4].ud[0] = sx(call.sp() + 0x140);
-                    r[5].ud[0] = sx(call.sp() + 0x3e0);
-                    if (call.callGuest(8, 0x121620, 0x1dbf0f0))
-                        return;
-                L1dbf0f0:
-                    f[1] = 0;
-                    {
-                        const bool c = bozo::ps2f::le(f[0], f[1]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L1dbf314;
-                    }
-                    r[2].ud[0] = sx(r[21].uw[0] + 0x1);
-                    r[1].ud[0] = sd(r[2].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[2].ud[0] = sx((r[2].uw[0] << 4) + call.sp());
-                        r[20].ud[0] = sx(r[2].uw[0] + 0x1e0);
-                        r[4].ud[0] = sx(call.sp() + 0x100);
-                        r[5] = r[20];
-                        if (call.callGuest(8, 0x123590, 0x1dbf134))
-                            return;
-                    L1dbf134:
-                        f[20] = f[0];
-                        r[2].ud[0] = sx((r[21].uw[0] << 4) + call.sp());
-                        r[21].ud[0] = sx(r[2].uw[0] + 0x1e0);
-                        r[4].ud[0] = sx(call.sp() + 0x100);
-                        r[5] = r[21];
-                        if (call.callGuest(8, 0x123590, 0x1dbf154))
-                            return;
-                    L1dbf154:
-                        f[1] = bozo::fsub(call.ctx, f[20], f[0]);
-                        f[0] = 0;
+                        else
                         {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1dbf1b8;
+                            Float camTrialDistance = w.camTrialDistance;
+                            if (camTrialDistance >= *camera_near_dist_2 && camTrialDistance < *camera_far_dist_2)
+                                CCamera_SetPos(w.dunCamera, xyz);
+                            else
+                            {
+                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + values[hitNo] * 80, (hitNo << 4) + stackArgs.address + 480, Float(1000000), Float(1000000));
+                            }
                         }
-                        r[2].ud[0] = 0xf0000;
-                        r[2].ud[0] = r[2].ud[0] | 0x4240;
-                        f[0] = r[2].uw[0];
-                        f[12] = bozo::ps2f::fromInt(f[0]);
-                        r[3].ud[0] = sx(word(call, (r[22].uw[0] + call.sp()) + 0x164));
-                        r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 4);
-                        r[5].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                        f[13] = f[12];
-                        r[4].ud[0] = sx(world().dunCamera);
-                        r[6] = r[20];
-                        if (call.callGuest(8, 0x1dbe760, 0x1dbf1b0)) // CameraAutoMove
-                            return;
-                    L1dbf1b0:
-                        goto L1dbf314;
-                    L1dbf1b8:
-                        r[2].ud[0] = 0xf0000;
-                        r[2].ud[0] = r[2].ud[0] | 0x4240;
-                        f[0] = r[2].uw[0];
-                        f[12] = bozo::ps2f::fromInt(f[0]);
-                        r[3].ud[0] = sx(word(call, r[16].uw[0]));
-                        r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 4);
-                        r[5].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                        f[13] = f[12];
-                        r[4].ud[0] = sx(world().dunCamera);
-                        r[6] = r[21];
-                        if (call.callGuest(8, 0x1dbe760, 0x1dbf1f4)) // CameraAutoMove
-                            return;
-                    L1dbf1f4:
-                        goto L1dbf314;
                     }
-                    f[1] = w.camTrialDistance;
-                    f[0] = gpWord(call, -0x74f8);
+                }
+                else
+                {
+                    sceVu0CopyVector(vector2, n1_Alloc + values[0] * 80 + 48);
+                    if (sceVu0InnerProduct(delta2, vector2) < 0.0f)
                     {
-                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L1dbf240;
+                        CameraAutoMove_dun(w.dunCamera, n1_Alloc + values[0] * 80, xyz, Float(1000000), Float(1000000));
                     }
-                    f[0] = gpWord(call, -0x74f4);
+                }
+            }
+            sceVu0CopyVector(delta, pos2);
+            delta->y += 20.0f;
+            if (CheckHitVertical(n1_Alloc, pickUpCameraPoly, delta, -100.0f, out, 0) >= 0)
+            {
+                Float y3 = out->y;
+                if (pos2->y - y3 < 25.0f)
+                {
+                    Float y4 = 25.0f + y3;
+                    pos2->y = y4;
+                    CCameraFollow_SetHeight(w.dunCamera, y4 - ref2->y - 0.01f);
+                }
+            }
+            sceVu0CopyVector(position, AddressOf(CharaMain, position));
+            CCamera_GetPos(w.dunCamera, pos3);
+            Float distance5 = DistVector2(position, pos3);
+            Float camTrialDistance;
+            if (distance5 < *camera_up_near_dist)
+            {
+                CCameraFollow_AddHeight(w.dunCamera, 0.5f);
+                Float height = CCameraFollow_GetHeight(w.dunCamera);
+                camTrialDistance = 1.6f;
+                if (height <= camTrialDistance)
+                    CCameraFollow_SetHeight(w.dunCamera, camTrialDistance);
+            }
+            else
+            {
+                Float height = CCameraFollow_GetHeight(w.dunCamera);
+                camTrialDistance = 1.6f;
+                if (height <= camTrialDistance)
+                    CCameraFollow_SetHeight(w.dunCamera, camTrialDistance);
+                if (CCameraFollow_GetHeight(w.dunCamera) > 5.0f)
+                {
+                    Float angleStep = (CCameraFollow_GetHeight(w.dunCamera) - 5.0f) * 0.05f;
+                    if (angleStep < 0.15f)
+                        angleStep = 0.15f;
+                    if (angleStep > 0.5f)
+                        angleStep = 0.5f;
+                    camTrialDistance = -angleStep;
+                    CCameraFollow_AddHeight(w.dunCamera, camTrialDistance);
+                }
+            }
+            Float distance = CCameraFollow_GetDistance(w.dunCamera);
+            if (distance > *camera_far_dist_2)
+            {
+                Float distance2 = CCameraFollow_GetDistance(w.dunCamera);
+                camTrialDistance = -(distance2 - *camera_far_dist_2) / 10.0f;
+                CCameraFollow_AddDistance(w.dunCamera, camTrialDistance);
+            }
+            Float distance2 = CCameraFollow_GetDistance(w.dunCamera);
+            if (distance2 < *camera_near_dist_2)
+            {
+                Float distance3 = CCameraFollow_GetDistance(w.dunCamera);
+                camTrialDistance = -(distance3 - *camera_near_dist_2) / 10.0f;
+                CCameraFollow_AddDistance(w.dunCamera, camTrialDistance);
+            }
+            Float distance3 = CCameraFollow_GetDistance(w.dunCamera);
+            if (distance3 < w.camTrialDistance)
+            {
+                Float distance4 = CCameraFollow_GetDistance(w.dunCamera);
+                camTrialDistance = -(distance4 - w.camTrialDistance) / 10.0f;
+                CCameraFollow_AddDistance(w.dunCamera, camTrialDistance);
+            }
+            if (!btActStatus().pushed)
+            {
+                Float distance4 = CCameraFollow_GetDistance(w.dunCamera);
+                if (distance4 < *camera_far_dist_2)
+                {
+                    Float dunCamAngle = w.dunCamAngle;
+                    Float distance6 = DistVector(ref_off);
+                    Float dunCamAngle2 = w.dunCamAngle * (distance6 / 1.3f / 2.0f);
+                    w.dunCamAngle = dunCamAngle2;
+                    if (dunCamAngle2 > 0.1f)
                     {
-                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1dbf240;
+                        if (dunCamAngle < 0.4f)
+                            dunCamAngle = 0.4f;
+                        if (dunCamAngle > 1.0f)
+                            dunCamAngle = 1.0f;
+                        camTrialDistance = 2.5f * (-0.017453292f * dunCamAngle);
+                        CCameraFollow_AddAngle(w.dunCamera, camTrialDistance);
                     }
-                    r[4].ud[0] = sx(world().dunCamera);
-                    r[5].ud[0] = sx(call.sp() + 0x1e0);
-                    if (call.callGuest(8, 0x124290, 0x1dbf238))
-                        return;
-                L1dbf238:
-                    goto L1dbf314;
-                L1dbf240:
-                    r[2].ud[0] = 0xf0000;
-                    r[2].ud[0] = r[2].ud[0] | 0x4240;
-                    f[0] = r[2].uw[0];
-                    f[12] = bozo::ps2f::fromInt(f[0]);
-                    r[3].ud[0] = sx(word(call, r[16].uw[0]));
-                    r[5].ud[0] = sx(r[18].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 4));
-                    r[2].ud[0] = sx((r[21].uw[0] << 4) + call.sp());
-                    f[13] = f[12];
-                    r[4].ud[0] = sx(world().dunCamera);
-                    r[6].ud[0] = sx(r[2].uw[0] + 0x1e0);
-                    if (call.callGuest(8, 0x1dbe760, 0x1dbf284)) // CameraAutoMove
-                        return;
-                L1dbf284:
-                    goto L1dbf314;
-                }
-                r[3].ud[0] = sx(word(call, call.sp() + 0x160));
-                r[2].ud[0] = sx(r[18].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 4));
-                r[4].ud[0] = sx(call.sp() + 0x3f0);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-                if (call.callGuest(8, 0x121830, 0x1dbf2b0))
-                    return;
-            L1dbf2b0:
-                r[4].ud[0] = sx(call.sp() + 0x140);
-                r[5].ud[0] = sx(call.sp() + 0x3f0);
-                if (call.callGuest(8, 0x121620, 0x1dbf2c0))
-                    return;
-            L1dbf2c0:
-                f[1] = 0;
-                {
-                    const bool c = bozo::ps2f::lt(f[0], f[1]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dbf314;
-                }
-                r[2].ud[0] = 0xf0000;
-                r[2].ud[0] = r[2].ud[0] | 0x4240;
-                f[0] = r[2].uw[0];
-                f[12] = bozo::ps2f::fromInt(f[0]);
-                r[3].ud[0] = sx(word(call, call.sp() + 0x160));
-                r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 4);
-                r[5].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                f[13] = f[12];
-                r[4].ud[0] = sx(world().dunCamera);
-                r[6].ud[0] = sx(call.sp() + 0x1e0);
-                if (call.callGuest(8, 0x1dbe760, 0x1dbf314)) // CameraAutoMove
-                    return;
-            }
-        L1dbf314:
-            r[4].ud[0] = sx(call.sp() + 0x130);
-            r[5].ud[0] = sx(call.sp() + 0x100);
-            if (call.callGuest(8, 0x121830, 0x1dbf324))
-                return;
-        L1dbf324:
-            f[1] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
-            f[0] = bozo::fadd(call.ctx, f[1], 0x41a00000u);
-            DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = f[0];
-            r[2].ud[0] = 0xffffffffc2c80000ull;
-            f[12] = r[2].uw[0];
-            r[4] = r[18];
-            r[5] = r[19];
-            r[6].ud[0] = sx(call.sp() + 0x130);
-            r[7].ud[0] = sx(call.sp() + 0x110);
-            r[8] = {};
-            if (call.callGuest(8, 0x14a080, 0x1dbf360))
-                return;
-        L1dbf360:
-            if (sd(r[2].ud[0]) >= 0)
-            {
-                r[3].ud[0] = sx(call.sp() + 0x104);
-                f[2] = word(call, call.sp() + 0x114);
-                f[1] = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0]), f[2]);
-                r[2].ud[0] = 0x41c80000;
-                f[0] = r[2].uw[0];
-                {
-                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dbf3b8;
-                }
-                f[1] = bozo::fadd(call.ctx, f[0], f[2]);
-                DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = f[1];
-                f[1] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, y, call.ram, r[23].uw[0]));
-                f[0] = gpWord(call, -0x7bec);
-                f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-                r[4].ud[0] = sx(world().dunCamera);
-                if (call.callGuest(8, 0x124bb0, 0x1dbf3b8))
-                    return;
-            }
-        L1dbf3b8:
-            r[4].ud[0] = sx(call.sp() + 0x410);
-            r[2].ud[0] = 0x1ea0000;
-            r[5].ud[0] = 0x1ea1d30;
-            if (call.callGuest(8, 0x121830, 0x1dbf3cc))
-                return;
-        L1dbf3cc:
-            r[4].ud[0] = sx(world().dunCamera);
-            r[5].ud[0] = sx(call.sp() + 0x400);
-            if (call.callGuest(8, 0x124670, 0x1dbf3dc))
-                return;
-        L1dbf3dc:
-            r[4].ud[0] = sx(call.sp() + 0x410);
-            r[5].ud[0] = sx(call.sp() + 0x400);
-            if (call.callGuest(8, 0x123590, 0x1dbf3ec))
-                return;
-        L1dbf3ec:
-            f[1] = gpWord(call, -0x74fc);
-            {
-                const bool c = bozo::ps2f::lt(f[0], f[1]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dbf448;
-            }
-            r[2].ud[0] = 0x3f000000;
-            f[12] = r[2].uw[0];
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124bd0, 0x1dbf414))
-                return;
-        L1dbf414:
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124bc0, 0x1dbf420))
-                return;
-        L1dbf420:
-            f[12] = gpWord(call, -0x7bcc);
-            {
-                const bool c = bozo::ps2f::le(f[0], f[12]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dbf508;
-            }
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124bb0, 0x1dbf440))
-                return;
-        L1dbf440:
-            goto L1dbf508;
-        L1dbf448:
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124bc0, 0x1dbf454))
-                return;
-        L1dbf454:
-            f[12] = gpWord(call, -0x7bcc);
-            {
-                const bool c = bozo::ps2f::le(f[0], f[12]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dbf474;
-            }
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124bb0, 0x1dbf474))
-                return;
-        L1dbf474:
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124bc0, 0x1dbf480))
-                return;
-        L1dbf480:
-            r[2].ud[0] = 0x40a00000;
-            f[1] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[0], f[1]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1dbf508;
-            }
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124bc0, 0x1dbf4a8))
-                return;
-        L1dbf4a8:
-            r[2].ud[0] = 0x40a00000;
-            f[1] = bozo::fsub(call.ctx, f[0], r[2].uw[0]);
-            f[1] = bozo::fmul(call.ctx, f[1], gpWord(call, -0x7c20));
-            f[0] = gpWord(call, -0x7db8);
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dbf4d8;
-            }
-            f[1] = f[0];
-        L1dbf4d8:
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1dbf4f8;
-            }
-            f[1] = f[0];
-        L1dbf4f8:
-            f[12] = f[1] ^ 0x80000000;
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124bd0, 0x1dbf508))
-                return;
-        L1dbf508:
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124b80, 0x1dbf514))
-                return;
-        L1dbf514:
-            f[1] = gpWord(call, -0x74f4);
-            {
-                const bool c = bozo::ps2f::le(f[0], f[1]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1dbf55c;
-            }
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124b80, 0x1dbf534))
-                return;
-        L1dbf534:
-            f[1] = (bozo::fsub(call.ctx, f[0], gpWord(call, -0x74f4))) ^ 0x80000000;
-            r[2].ud[0] = 0x41200000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124b90, 0x1dbf55c))
-                return;
-        L1dbf55c:
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124b80, 0x1dbf568))
-                return;
-        L1dbf568:
-            f[1] = gpWord(call, -0x74f8);
-            {
-                const bool c = bozo::ps2f::lt(f[0], f[1]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dbf5b0;
-            }
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124b80, 0x1dbf588))
-                return;
-        L1dbf588:
-            f[1] = (bozo::fsub(call.ctx, f[0], gpWord(call, -0x74f8))) ^ 0x80000000;
-            r[2].ud[0] = 0x41200000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124b90, 0x1dbf5b0))
-                return;
-        L1dbf5b0:
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124b80, 0x1dbf5bc))
-                return;
-        L1dbf5bc:
-            f[1] = w.camTrialDistance;
-            {
-                const bool c = bozo::ps2f::lt(f[0], f[1]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dbf604;
-            }
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124b80, 0x1dbf5dc))
-                return;
-        L1dbf5dc:
-            f[1] = (bozo::fsub(call.ctx, f[0], w.camTrialDistance)) ^ 0x80000000;
-            r[2].ud[0] = 0x41200000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            r[4].ud[0] = sx(world().dunCamera);
-            if (call.callGuest(8, 0x124b90, 0x1dbf604))
-                return;
-        L1dbf604:
-            r[1].ud[0] = 0x1dc0000;
-            r[3].ud[0] = sx(btActStatus(call.ram).pushed);
-            if (r[3].ud[0] == 0)
-            {
-                r[4].ud[0] = sx(world().dunCamera);
-                if (call.callGuest(8, 0x124b80, 0x1dbf620))
-                    return;
-            L1dbf620:
-                f[1] = gpWord(call, -0x74f4);
-                {
-                    const bool c = bozo::ps2f::lt(f[0], f[1]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dbf750;
-                }
-                f[20] = w.dunCamAngle;
-                r[2].ud[0] = 0x1f00000;
-                r[4].ud[0] = 0x1f068a0;
-                if (call.callGuest(8, 0x123560, 0x1dbf648))
-                    return;
-            L1dbf648:
-                f[1] = bozo::fdiv(call.ctx, f[0], gpWord(call, -0x7e30));
-                r[3].ud[0] = 0x40000000;
-                f[1] = bozo::fmul(call.ctx, w.dunCamAngle, bozo::fdiv(call.ctx, f[1], r[3].uw[0]));
-                w.dunCamAngle = f[1];
-                f[0] = gpWord(call, -0x7f80);
-                {
-                    const bool c = bozo::ps2f::le(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1dbf6dc;
-                }
-                f[0] = gpWord(call, -0x7c94);
-                {
-                    const bool c = bozo::ps2f::lt(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dbf698;
-                }
-                f[20] = f[0];
-            L1dbf698:
-                r[2].ud[0] = 0x3f800000;
-                f[0] = r[2].uw[0];
-                {
-                    const bool c = bozo::ps2f::le(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1dbf6b8;
-                }
-                f[20] = f[0];
-            L1dbf6b8:
-                f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7bc8), f[20]);
-                r[2].ud[0] = 0x40200000;
-                f[0] = r[2].uw[0];
-                f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                r[4].ud[0] = sx(world().dunCamera);
-                if (call.callGuest(8, 0x124b50, 0x1dbf6dc))
-                    return;
-            L1dbf6dc:
-                f[1] = w.dunCamAngle;
-                f[0] = gpWord(call, -0x7bc4);
-                {
-                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dbf750;
-                }
-                f[0] = gpWord(call, -0x7bc0);
-                {
-                    const bool c = bozo::ps2f::le(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1dbf70c;
-                }
-                f[20] = f[0];
-            L1dbf70c:
-                r[2].ud[0] = 0xffffffffbf800000ull;
-                f[0] = r[2].uw[0];
-                {
-                    const bool c = bozo::ps2f::lt(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dbf72c;
-                }
-                f[20] = f[0];
-            L1dbf72c:
-                f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7bc8), f[20]);
-                r[2].ud[0] = 0x40200000;
-                f[0] = r[2].uw[0];
-                f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                r[4].ud[0] = sx(world().dunCamera);
-                if (call.callGuest(8, 0x124b50, 0x1dbf750))
-                    return;
-            }
-        L1dbf750:
-            r[3].ud[0] = sx(world().dunTarget);
-            if (r[3].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(call.sp() + 0x420);
-                r[2].ud[0] = 0x1ea0000;
-                r[5].ud[0] = 0x1ea1d30;
-                if (call.callGuest(8, 0x121830, 0x1dbf770))
-                    return;
-            L1dbf770:
-                r[3].ud[0] = sx(world().dunLockOnIndex);
-                r[2].ud[0] = 0x3510;
-                r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                r[2].ud[0] = sx(world().nowMonstorUnit + r[3].uw[0]);
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                r[5].ud[0] = sx(call.sp() + 0x430);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                if (call.callGuest(8, r[25].uw[0], 0x1dbf7a4))
-                    return;
-            L1dbf7a4:
-                r[4].ud[0] = sx(call.sp() + 0x420);
-                r[5].ud[0] = sx(call.sp() + 0x430);
-                if (call.callGuest(8, 0x123590, 0x1dbf7b4))
-                    return;
-            L1dbf7b4:
-                f[20] = f[0];
-                r[3].ud[0] = 0x41f00000;
-                f[0] = r[3].uw[0];
-                {
-                    const bool c = bozo::ps2f::le(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1dbf988;
-                }
-                r[1].ud[0] = 0x1ea0000;
-                r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-                r[5].ud[0] = sx(call.sp() + 0x440);
-                if (call.callGuest(8, 0x1281b0, 0x1dbf7e8))
-                    return;
-            L1dbf7e8:
-                f[12] = DC_MEMBER(FMatrix, m20, call.ram, call.sp() + 0x460);
-                f[13] = DC_MEMBER(FMatrix, m22, call.ram, call.sp() + 0x468);
-                if (call.callGuest(8, 0x11dd40, 0x1dbf7f8))
-                    return;
-            L1dbf7f8:
-                f[12] = f[0];
-                if (call.callGuest(8, 0x111240, 0x1dbf804))
-                    return;
-            L1dbf804:
-                r[5].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-                r[4] = r[2];
-                if (call.callGuest(8, 0x10fe10, 0x1dbf814))
-                    return;
-            L1dbf814:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x110648, 0x1dbf820))
-                    return;
-            L1dbf820:
-                f[21] = f[0];
-                f[0] = gpWord(call, -0x7bbc);
-                {
-                    const bool c = bozo::ps2f::le(f[21], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1dbf840;
-                }
-                f[0] = gpWord(call, -0x7bb8);
-                f[21] = bozo::fsub(call.ctx, f[21], f[0]);
-            L1dbf840:
-                f[0] = gpWord(call, -0x7bb4);
-                {
-                    const bool c = bozo::ps2f::lt(f[21], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dbf85c;
-                }
-                f[0] = gpWord(call, -0x7bb0);
-                f[21] = bozo::fadd(call.ctx, f[21], f[0]);
-            L1dbf85c:
-                r[4].ud[0] = sx(world().dunCamera);
-                if (call.callGuest(8, 0x124b40, 0x1dbf868))
-                    return;
-            L1dbf868:
-                f[22] = f[0];
-                f[1] = bozo::fmul(call.ctx, 0x428c0000u, bozo::fdiv(call.ctx, bozo::fsub(call.ctx, 0x42700000u, f[20]), 0x41f00000u));
-                f[1] = bozo::fadd(call.ctx, f[1], 0x41a00000u);
-                r[2].ud[0] = 0x42b40000;
-                f[0] = r[2].uw[0];
-                {
-                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1dbf8cc;
-                }
-                f[1] = f[0];
-            L1dbf8cc:
-                f[0] = 0;
-                {
-                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dbf8e8;
-                }
-                f[1] = f[0];
-            L1dbf8e8:
-                r[2].ud[0] = 0x42a00000;
-                f[0] = r[2].uw[0];
-                {
-                    const bool c = bozo::ps2f::le(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1dbf90c;
-                }
-                r[2].ud[0] = 0x41200000;
-                f[1] = r[2].uw[0];
-            L1dbf90c:
-                f[0] = gpWord(call, -0x7e60);
-                f[14] = bozo::fmul(call.ctx, f[0], f[1]);
-                f[12] = f[21];
-                f[13] = f[22];
-                if (call.callGuest(8, 0x123b30, 0x1dbf924))
-                    return;
-            L1dbf924:
-                if (r[2].ud[0] != 0)
-                {
-                    f[12] = f[22];
-                    f[13] = f[21];
-                    f[14] = gpWord(call, -0x7bac);
-                    r[4] = {};
-                    if (call.callGuest(8, 0x1239d0, 0x1dbf944))
-                        return;
-                L1dbf944:
-                    f[22] = f[0];
-                    r[4].ud[0] = sx(world().dunCamera);
-                    f[12] = f[22];
-                    if (call.callGuest(8, 0x124b20, 0x1dbf958))
-                        return;
-                L1dbf958:
-                    f[12] = f[21];
-                    f[13] = f[22];
-                    f[14] = gpWord(call, -0x7ba8);
-                    if (call.callGuest(8, 0x123b30, 0x1dbf96c))
-                        return;
-                L1dbf96c:
-                    if (r[2].ud[0] != 0)
+                    if (w.dunCamAngle < -0.1f)
                     {
-                        r[2].ud[0] = 0x41000000;
-                        f[12] = r[2].uw[0];
-                        r[4].ud[0] = sx(world().dunCamera);
-                        if (call.callGuest(8, 0x124650, 0x1dbf988))
-                            return;
+                        if (dunCamAngle > -0.4f)
+                            dunCamAngle = -0.4f;
+                        if (dunCamAngle < -1.0f)
+                            dunCamAngle = -1.0f;
+                        camTrialDistance = 2.5f * (-0.017453292f * dunCamAngle);
+                        CCameraFollow_AddAngle(w.dunCamera, camTrialDistance);
+                    }
+                }
+            }
+            if (w.dunTarget)
+            {
+                sceVu0CopyVector(position2, AddressOf(CharaMain, position));
+                Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
+                int dunLockOnIndex = w.dunLockOnIndex;
+                nowMonstorUnit->units[dunLockOnIndex].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[dunLockOnIndex]), out2);
+                Float distance4 = DistVector2(position2, out2);
+                if (distance4 > 30.0f)
+                {
+                    CFrame_GetLWMatrix(charaMain().rootFrame, lWMatrix);
+                    Float facing = Float(Double(atan2f(lWMatrix->m20, lWMatrix->m22)) - 3.141592653589793);
+                    if (facing > 3.141592f)
+                        facing -= 6.283184f;
+                    if (facing < -3.141592f)
+                        facing += 6.283184f;
+                    Float angle = CCameraFollow_GetAngle(w.dunCamera);
+                    Float viewAngle = 70.0f * ((60.0f - distance4) / 30.0f) + 20.0f;
+                    if (viewAngle >= 90.0f)
+                        viewAngle = 90.0f;
+                    if (viewAngle < 0.0f)
+                        viewAngle = 0.0f;
+                    if (distance4 > 80.0f)
+                        viewAngle = 10.0f;
+                    if (AngleCmp(facing, angle, 0.017453289f * viewAngle))
+                    {
+                        Float turned = AngleInterpolate(angle, facing, 0.392699f, 0);
+                        CCameraFollow_SetAngle(w.dunCamera, turned);
+                        if (AngleCmp(facing, turned, 1.570796f))
+                            CCamera_SetSpeed(w.dunCamera, 8.0f);
                     }
                 }
             }
         }
-    L1dbf988:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x18);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x14);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp() + 0x10);
-        call.close(0x480, saves);
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dbe970, 0x1dbe9dc, 0x1dbe9ec, 0x1dbea4c, 0x1dbea90, 0x1dbebe8, 0x1dbebfc, 0x1dbec8c,
-                            0x1dbec9c, 0x1dbecbc, 0x1dbeba4, 0x1dbee50, 0x1dbee88, 0x1dbeea8, 0x1dbed0c, 0x1dbed00,
-                            0x1dbef14, 0x1dbef24, 0x1dbef38, 0x1dbef4c, 0x1dbef60, 0x1dbef70, 0x1dbef88, 0x1dbefec,
-                            0x1dbf010, 0x1dbf040, 0x1dbf06c, 0x1dbf07c, 0x1dbf050, 0x1dbf0e0, 0x1dbf0f0, 0x1dbf134,
-                            0x1dbf154, 0x1dbf1b0, 0x1dbf1f4, 0x1dbf238, 0x1dbf284, 0x1dbf2b0, 0x1dbf2c0, 0x1dbf314,
-                            0x1dbf324, 0x1dbf360, 0x1dbf3b8, 0x1dbf3cc, 0x1dbf3dc, 0x1dbf3ec, 0x1dbf414, 0x1dbf420,
-                            0x1dbf440, 0x1dbf454, 0x1dbf474, 0x1dbf480, 0x1dbf4a8, 0x1dbf508, 0x1dbf514, 0x1dbf534,
-                            0x1dbf55c, 0x1dbf568, 0x1dbf588, 0x1dbf5b0, 0x1dbf5bc, 0x1dbf5dc, 0x1dbf604, 0x1dbf620,
-                            0x1dbf648, 0x1dbf6dc, 0x1dbf750, 0x1dbf770, 0x1dbf7a4, 0x1dbf7b4, 0x1dbf7e8, 0x1dbf7f8,
-                            0x1dbf804, 0x1dbf814, 0x1dbf820, 0x1dbf868, 0x1dbf924, 0x1dbf944, 0x1dbf958, 0x1dbf96c,
-                            0x1dbf988);
 
     // void InitEyeCamera(): the eye camera's turn from the main character's rotation, its tilt 0, its place copied.
-    DC_OVERLAY_ROUTINE(dun, 0x1dc1790, "InitEyeCamera__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dc1790, "InitEyeCamera__Fv", void, InitEyeCamera_dun, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x20> frame;
+        Pointer<FVector> position(frame + 0x10);
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1dc17a8: goto L1dc17a8;
-        case 0x1dc17c8: goto L1dc17c8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[2].ud[0] = 0x1ea0000;
-        r[4].ud[0] = 0x1ea1d20;
-        if (call.callGuest(8, 0x156f80, 0x1dc17a8)) // CObject::GetRotation
-            return;
-    L1dc17a8:
-        f[0] = DC_FIELD(FVector, y, call.ram, r[2].uw[0]);
-        w.dunEyeYaw = f[0];
-        w.dunEyePitch = 0;
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        r[2].ud[0] = 0x1ea0000;
-        r[5].ud[0] = 0x1ea1d30;
-        if (call.callGuest(8, 0x121830, 0x1dc17c8)) // sceVu0CopyVector
-            return;
-    L1dc17c8:
-        call.close(0x20, saves);
+        Pointer<FVector> rotation = CObject_GetRotation(CharaMain);
+        w.dunEyeYaw = rotation->y;
+        w.dunEyePitch = 0.0f;
+        sceVu0CopyVector(position, AddressOf(CharaMain, position));
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dc1790, 0x1dc17a8, 0x1dc17c8);
 
     // void EyeCamera(): the eye (first person) camera turned and tilted by the right stick, placed at the eyes.
-    DC_OVERLAY_ROUTINE(dun, 0x1dc17e0, "EyeCamera__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dc17e0, "EyeCamera__Fv", void, EyeCamera_dun, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x100> frame;
+        Pointer<EyeCameraFrame> eyeCameraFrame(frame + 0x0);
+        Pointer<FVector> pos(frame + 0x40);
+        Pointer<FVector> ref(frame + 0x50);
+        Pointer<FMatrix> rotation(frame + 0x60);
+        Pointer<FMatrix> matrix(frame + 0xa0);
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Float lXf = CGamePad_GetLXf(GamePad);
+        Float lYf = -CGamePad_GetLYf(GamePad);
+        if (lXf > 0.0f)
         {
-        case 0x1dc1804: goto L1dc1804;
-        case 0x1dc1818: goto L1dc1818;
-        case 0x1dc1974: goto L1dc1974;
-        case 0x1dc1988: goto L1dc1988;
-        case 0x1dc199c: goto L1dc199c;
-        case 0x1dc19b0: goto L1dc19b0;
-        case 0x1dc19c4: goto L1dc19c4;
-        case 0x1dc1a54: goto L1dc1a54;
-        case 0x1dc1a64: goto L1dc1a64;
-        default: break;
+            Float dunEyeYaw = w.dunEyeYaw - lXf * 0.02f;
+            w.dunEyeYaw = dunEyeYaw;
+            if (dunEyeYaw < -3.1415927f)
+                w.dunEyeYaw += 6.2831855f;
         }
-        call.open(0x100, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        if (call.callGuest(8, 0x12b710, 0x1dc1804)) // CGamePad::GetLXf
-            return;
-    L1dc1804:
-        f[20] = f[0];
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        if (call.callGuest(8, 0x12b750, 0x1dc1818)) // CGamePad::GetLYf
-            return;
-    L1dc1818:
-        f[2] = f[0] ^ 0x80000000;
-        f[0] = 0;
+        if (lXf < -0.0f)
         {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dc186c;
+            Float dunEyeYaw = w.dunEyeYaw - lXf * 0.02f;
+            w.dunEyeYaw = dunEyeYaw;
+            if (dunEyeYaw > 3.1415927f)
+                w.dunEyeYaw -= 6.2831855f;
         }
-        f[1] = bozo::fsub(call.ctx, w.dunEyeYaw, bozo::fmul(call.ctx, f[20], gpWord(call, -0x7ab4)));
-        w.dunEyeYaw = f[1];
-        f[0] = gpWord(call, -0x7ab0);
+        if (lYf > 0.0f)
         {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dc186c;
+            if (w.dunEyePitch < 0.65f)
+                w.dunEyePitch = w.dunEyePitch + lYf * 0.02f;
         }
-        f[1] = w.dunEyeYaw;
-        f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7aac));
-        w.dunEyeYaw = f[0];
-    L1dc186c:
-        r[2].ud[0] = 0xffffffff80000000ull;
-        f[0] = r[2].uw[0];
+        if (lYf < -0.0f)
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dc18c0;
+            if (w.dunEyePitch > -1.0f)
+                w.dunEyePitch = w.dunEyePitch + lYf * 0.02f;
         }
-        f[1] = bozo::fsub(call.ctx, w.dunEyeYaw, bozo::fmul(call.ctx, f[20], gpWord(call, -0x7ab4)));
-        w.dunEyeYaw = f[1];
-        f[0] = gpWord(call, -0x7f50);
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dc18c0;
-        }
-        f[1] = w.dunEyeYaw;
-        f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7aac));
-        w.dunEyeYaw = f[0];
-    L1dc18c0:
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[2], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dc1900;
-        }
-        f[1] = w.dunEyePitch;
-        f[0] = gpWord(call, -0x7aa8);
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dc1900;
-        }
-        f[0] = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[2], gpWord(call, -0x7ab4)));
-        w.dunEyePitch = f[0];
-    L1dc1900:
-        r[2].ud[0] = 0xffffffff80000000ull;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dc194c;
-        }
-        f[1] = w.dunEyePitch;
-        r[2].ud[0] = 0xffffffffbf800000ull;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dc194c;
-        }
-        f[0] = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[2], gpWord(call, -0x7ab4)));
-        w.dunEyePitch = f[0];
-    L1dc194c:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) = 0;
-        r[16].ud[0] = sx(call.sp() + 0x54);
-        DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = 0;
-        r[2].ud[0] = 0x41200000;
-        r[17].ud[0] = sx(call.sp() + 0x58);
-        DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = r[2].uw[0];
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x5c) = 0;
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        if (call.callGuest(8, 0x1218a8, 0x1dc1974)) // sceVu0UnitMatrix
-            return;
-    L1dc1974:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5].ud[0] = sx(call.sp() + 0xa0);
-        f[12] = w.dunEyePitch;
-        if (call.callGuest(8, 0x1219f0, 0x1dc1988)) // sceVu0RotMatrixX
-            return;
-    L1dc1988:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5] = r[4];
-        f[12] = w.dunEyeYaw;
-        if (call.callGuest(8, 0x121a98, 0x1dc199c)) // sceVu0RotMatrixY
-            return;
-    L1dc199c:
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[6] = r[4];
-        if (call.callGuest(8, 0x121588, 0x1dc19b0)) // sceVu0ApplyMatrix
-            return;
-    L1dc19b0:
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[2].ud[0] = 0x1ea0000;
-        r[5].ud[0] = 0x1ea1d30;
-        if (call.callGuest(8, 0x121830, 0x1dc19c4)) // sceVu0CopyVector
-            return;
-    L1dc19c4:
-        r[5].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = 0x1dc0000;
-        r[2].ud[0] = 0x1dc1b40;
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dunCharaHitHeights(call.ram).heights45;
-        sq(call.ram, r[4].uw[0], &r[3]);
-        dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
-        f[2] = DC_ELEMENT(EyeCameraFrame, heights, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0xe0);
-        r[3].ud[0] = sx(call.sp() + 0x44);
-        r[2].ud[0] = 0x3fc00000;
-        DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0]), bozo::fsub(call.ctx, f[2], r[2].uw[0]));
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-        DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[16].uw[0]), DC_MEMBER(FVector, y, call.ram, r[3].uw[0]));
-        f[1] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48));
-        DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = f[0];
-        r[4].ud[0] = sx(world().dunCamera);
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x124290, 0x1dc1a54)) // CCamera::SetPos
-            return;
-    L1dc1a54:
-        r[4].ud[0] = sx(world().dunCamera);
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x124310, 0x1dc1a64)) // CCamera::SetRef
-            return;
-    L1dc1a64:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x100, saves);
+        *ref = {0.0f, 0.0f, 10.0f, 0.0f};
+        sceVu0UnitMatrix(matrix);
+        sceVu0RotMatrixX(rotation, matrix, w.dunEyePitch);
+        sceVu0RotMatrixY(rotation, rotation, w.dunEyeYaw);
+        sceVu0ApplyMatrix(ref, rotation, ref);
+        sceVu0CopyVector(pos, AddressOf(CharaMain, position));
+        uint64_t heights = dunCharaHitHeights().heights45;
+        *Pointer<FVector>(frame + 0xe0) = FVector{16.0f, 14.0f, 16.0f, 16.0f};
+        *AddressOf(eyeCameraFrame, heights[4]).as<uint64_t>() = heights;
+        pos->y += eyeCameraFrame->heights[w.dunStatus->chara] - 1.5f;
+        ref->x += pos->x;
+        ref->y += pos->y;
+        ref->z += pos->z;
+        CCamera_SetPos(w.dunCamera, pos);
+        CCamera_SetRef(w.dunCamera, ref);
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dc17e0, 0x1dc1804, 0x1dc1818, 0x1dc1974, 0x1dc1988, 0x1dc199c, 0x1dc19b0, 0x1dc19c4,
-                            0x1dc1a54, 0x1dc1a64);
 
     // void CameraAutoMove(CCameraFollow *, CCPoly *, float *, float, float, float): the follow camera moved toward its
     // place.
-    DC_OVERLAY_ROUTINE(dun, 0x1dbe760, "CameraAutoMove__FP13CCameraFollowP6CCPolyPfff", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dbe760, "CameraAutoMove__FP13CCameraFollowP6CCPolyPfff", void, CameraAutoMove_dun, (Pointer<CCameraFollow> cameraFollow, int polys, Pointer<Float> target, Float minDist, Float maxDist))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x60> frame;
+        Pointer<CameraAutoMoveFrame> cameraAutoMoveFrame(frame + 0x0);
+        Pointer<FVector> ref(frame + 0x40);
+        Pointer<FVector> vector(frame + 0x50);
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x1dbe798: goto L1dbe798;
-        case 0x1dbe7cc: goto L1dbe7cc;
-        case 0x1dbe7e0: goto L1dbe7e0;
-        case 0x1dbe7f0: goto L1dbe7f0;
-        case 0x1dbe8b8: goto L1dbe8b8;
-        case 0x1dbe8c8: goto L1dbe8c8;
-        case 0x1dbe8f0: goto L1dbe8f0;
-        case 0x1dbe90c: goto L1dbe90c;
-        case 0x1dbe918: goto L1dbe918;
-        case 0x1dbe948: goto L1dbe948;
-        default: break;
-        }
-        call.open(0x60, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[16] = r[4];
-        r[17] = r[6];
-        f[21] = f[12];
-        f[20] = f[13];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x1246a0, 0x1dbe798)) // CCamera::GetRef
-            return;
-    L1dbe798:
-        DC_MEMBER(CameraAutoMoveFrame, toPoint.x, call.ram, call.sp() + 0x50) = bozo::fsub(call.ctx, word(call, r[17].uw[0]), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-        f[1] = word(call, r[17].uw[0] + 0x8);
-        f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48));
-        r[17].ud[0] = sx(call.sp() + 0x58);
-        DC_MEMBER(CameraAutoMoveFrame, toPoint.z, call.ram, r[17].uw[0]) = f[0];
-        DC_MEMBER(CameraAutoMoveFrame, toPoint.y, call.ram, call.sp() + 0x54) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x123560, 0x1dbe7cc)) // DistVector
-            return;
-    L1dbe7cc:
-        f[1] = gpWord(call, -0x7f80);
-        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b70, 0x1dbe7e0)) // CCameraFollow::SetDistance
-            return;
-    L1dbe7e0:
-        f[22] = 0;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b80, 0x1dbe7f0)) // CCameraFollow::GetDistance
-            return;
-    L1dbe7f0:
-        f[1] = gpWord(call, -0x74f8);
-        f[2] = bozo::fsub(call.ctx, f[0], f[1]);
-        f[0] = f[22];
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dbe820;
-        }
-        f[1] = f[2] ^ 0x80000000;
-        r[2].ud[0] = 0x41a00000;
-        f[0] = r[2].uw[0];
-        f[22] = bozo::fdiv(call.ctx, f[1], f[0]);
-    L1dbe820:
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[2], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dbe848;
-        }
-        r[2].ud[0] = 0x41f00000;
-        f[0] = r[2].uw[0];
-        f[22] = bozo::fdiv(call.ctx, f[2], f[0]);
-    L1dbe848:
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[22], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dbe868;
-        }
-        f[22] = f[0];
-    L1dbe868:
-        f[0] = gpWord(call, -0x7c20);
-        {
-            const bool c = bozo::ps2f::lt(f[22], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dbe880;
-        }
-        f[22] = f[0];
-    L1dbe880:
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dbe8a8;
-        }
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[22] = bozo::fmul(call.ctx, f[22], f[0]);
-    L1dbe8a8:
-        f[12] = DC_MEMBER(CameraAutoMoveFrame, toPoint.x, call.ram, call.sp() + 0x50);
-        f[13] = word(call, r[17].uw[0]);
-        if (call.callGuest(8, 0x11dd40, 0x1dbe8b8)) // atan2f
-            return;
-    L1dbe8b8:
-        r[4].ud[0] = sx(w.dunCamera);
-        f[12] = f[0];
-        if (call.callGuest(8, 0x124b20, 0x1dbe8c8)) // CCameraFollow::SetAngle
-            return;
-    L1dbe8c8:
-        {
-            const bool c = bozo::ps2f::lt(f[21], f[20]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dbe8f8;
-        }
-        f[1] = f[22] ^ 0x80000000;
-        f[0] = gpWord(call, -0x7d64);
-        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[4].ud[0] = sx(w.dunCamera);
-        if (call.callGuest(8, 0x124b50, 0x1dbe8f0)) // CCameraFollow::AddAngle
-            return;
-    L1dbe8f0:
-        goto L1dbe90c;
-    L1dbe8f8:
-        f[0] = gpWord(call, -0x7d64);
-        f[12] = bozo::fmul(call.ctx, f[0], f[22]);
-        r[4].ud[0] = sx(w.dunCamera);
-        if (call.callGuest(8, 0x124b50, 0x1dbe90c)) // CCameraFollow::AddAngle
-            return;
-    L1dbe90c:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b80, 0x1dbe918)) // CCameraFollow::GetDistance
-            return;
-    L1dbe918:
-        f[2] = gpWord(call, -0x7c24);
-        f[1] = bozo::fmul(call.ctx, f[2], gpWord(call, -0x74f8));
-        {
-            const bool c = bozo::ps2f::lt(f[0], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dbe948;
-        }
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124bd0, 0x1dbe948)) // CCameraFollow::AddHeight
-            return;
-    L1dbe948:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x60, saves);
+        CCamera_GetRef(cameraFollow, ref);
+        cameraAutoMoveFrame->toPoint.x = *target - ref->x;
+        cameraAutoMoveFrame->toPoint.z = target[2] - ref->z;
+        cameraAutoMoveFrame->toPoint.y = 0.0f;
+        CCameraFollow_SetDistance(cameraFollow, 0.1f + DistVector(vector));
+        Float push = 0.0f;
+        Float distance = CCameraFollow_GetDistance(cameraFollow);
+        Float tooFar = distance - *camera_near_dist_2;
+        if (tooFar < 0.0f)
+            push = -tooFar / 20.0f;
+        if (tooFar > 0.0f)
+            push = tooFar / 30.0f;
+        if (push > 2.0f)
+            push = 2.0f;
+        if (push < 0.05f)
+            push = 0.05f;
+        if (tooFar < 0.0f)
+            push *= 2.0f;
+        Float angle = atan2f(cameraAutoMoveFrame->toPoint.x, vector->z);
+        CCameraFollow_SetAngle(w.dunCamera, angle);
+        if (minDist < maxDist)
+            CCameraFollow_AddAngle(w.dunCamera, 0.2f * -push);
+        else
+            CCameraFollow_AddAngle(w.dunCamera, 0.2f * push);
+        distance = CCameraFollow_GetDistance(cameraFollow);
+        if (distance < 0.8f * *camera_near_dist_2)
+            CCameraFollow_AddHeight(cameraFollow, 1.0f);
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dbe760, 0x1dbe798, 0x1dbe7cc, 0x1dbe7e0, 0x1dbe7f0, 0x1dbe8b8, 0x1dbe8c8, 0x1dbe8f0,
-                            0x1dbe90c, 0x1dbe918, 0x1dbe948);
 }

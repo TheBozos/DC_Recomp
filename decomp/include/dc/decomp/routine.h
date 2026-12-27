@@ -71,6 +71,8 @@ namespace dc::decomp
         bool replaced = false;
         // One of BozoEngine's shared library routines bound here (DC_SHARED, install.cpp): it runs in place of `body`.
         const bozo::decomp::Binding *shared = nullptr;
+        // In the native form (DC_FUNCTION, game.h): no labels; a stop inside it sets its C++ stack aside.
+        bool native = false;
     };
 
     // A library function BozoEngine's shared routine binds (decomp/src/shared.cpp: DC's own copy left the tree; its
@@ -116,7 +118,7 @@ namespace dc::decomp
     // Every DC_ROUTINE adds itself here before main().
     struct Add
     {
-        explicit Add(Routine &routine);
+        explicit Add(Routine &routine, bool native = false);
     };
     struct MarkWaits
     {
@@ -154,6 +156,13 @@ namespace dc::decomp
     // it cannot be read: the generated code runs there).
     void install(Runtime &rt, bozo::port::Registry &registry, std::initializer_list<Module> modules = {},
                  const std::string &elf = {});
+    // The addresses a native routine's calls return to (install binds them; externals of the host's as the overlays' are).
+    inline constexpr uint32_t kNativeSites[2] = {0x000A0000, 0x000A0010};
+    // Why no state can be saved now (a native routine's C++ stack is set aside: a state holds the game's memory only),
+    // or empty. A state loaded: the stacks set aside are the old game's, and go.
+    std::string stacksUnsaveable();
+    void dropStacks();
+
     // DC_DECOMP=on or check: the decompiled routines run (and the world lives natively).
     bool running();
 

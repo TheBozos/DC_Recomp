@@ -2,6 +2,8 @@
 // the switch that stops them all. The switch left guest RAM for the native world (world.h: objAnimeStopped); these
 // three are its only readers and writers. The sequences themselves stay in guest memory.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -16,28 +18,17 @@ namespace dc::game
     using namespace decomp;
 
     namespace
-    {
-        constexpr uint32_t kSetRotation = 0x128e80, kRotate = 0x128dc0, kSetPosition = 0x127ee0, kSetScale = 0x127fb0,
-                           kCopyVector = 0x121830, kGetRotation = 0x128e30, kAddVector = 0x1217a0, kEndCheck = 0x166170,
-                           kRand = 0x1046f8;
-        constexpr uint32_t k180 = 0x43340000, kMinus180 = 0xc3340000, k360 = 0x43b40000, kTwo31 = 0x4f000000,
-                           kHalf = 0x3f000000, kMinusOne = 0xbf800000;
-        constexpr int16_t kPi = -0x7f50; // gp (.sdata): pi
+    { // gp (.sdata): pi
 
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
     }
 
     // void ObjAnimeAllStop(), ObjAnimeAllStart(): every sequence held, or let go.
-    DC_ROUTINE(0x165ce0, "ObjAnimeAllStop__Fv", leaf, none)
+    DC_FUNCTION(0x165ce0, "ObjAnimeAllStop__Fv", void, ObjAnimeAllStop, ())
     {
-        call.ctx->r[3].ud[0] = 1;
         world().objAnimeStopped = 1;
     }
 
-    DC_ROUTINE(0x165cf0, "ObjAnimeAllStart__Fv", leaf, none)
+    DC_FUNCTION(0x165cf0, "ObjAnimeAllStart__Fv", void, ObjAnimeAllStart, ())
     {
         world().objAnimeStopped = 0;
     }
@@ -51,958 +42,315 @@ namespace dc::game
     // 4 a random point between start and end, per axis; 6 the same, one for all three; 5 a random step (speed times
     // -0.5..0.5) per axis, clamped to start..end; 7 the same, one for all three. A rotation's kept in -180..180.
     // s1 seq; f20..f22 the rotation in radians, then the random's scale.
-    DC_ROUTINE(0x1661e0, "ObjAnimePlay__FP13OBJ_ANIME_SEQ", calls, none)
+    DC_FUNCTION(0x1661e0, "ObjAnimePlay__FP13OBJ_ANIME_SEQ", void, ObjAnimePlay, (Pointer<ObjAnimeSeq> seq))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {
-            {31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        const auto cond = [&](bool c) { call.leaveCondition(c); return c; };
-        // A random in 0..1 (rand() / 2^31) from v0, into f1.
-        const auto unit = [&] {
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            r[3].ud[0] = kTwo31;
-            f[0] = kTwo31;
-        };
-        switch (call.from)
+        Frame<0x90> frame;
+        Pointer<FVector> position(frame + 0x60);
+        Pointer<FVector> scale(frame + 0x70);
+        Pointer<FVector> rotation(frame + 0x80);
+        if (!world().objAnimeStopped)
         {
-        case 0x1662a0: goto rotationSet;
-        case 0x1662b8: goto common;
-        case 0x1662d8: goto common;
-        case 0x1662f8: goto common;
-        case 0x166320: goto vectorCopied;
-        case 0x166344: goto positionCopied;
-        case 0x166370: goto rotationGot;
-        case 0x16637c: goto child;
-        case 0x1663a0: goto childRotationSet;
-        case 0x1663b8: goto childRotated;
-        case 0x1663c8: goto childPlaced;
-        case 0x1663d8: goto childScaled;
-        case 0x166400: goto childVectorCopied;
-        case 0x166444: goto mode0;
-        case 0x166458: goto wrap;
-        case 0x166460: goto mode1;
-        case 0x166474: goto mode1Added;
-        case 0x166488: goto mode1X;
-        case 0x1664ac: goto mode1Y;
-        case 0x1664d0: goto mode1Z;
-        case 0x1664e8: goto mode2;
-        case 0x1664fc: goto mode2Added;
-        case 0x166508: goto mode2Axis;
-        case 0x166530: goto mode2Checked;
-        case 0x166580: goto mode3;
-        case 0x166594: goto mode3Added;
-        case 0x1665a0: goto mode3Axis;
-        case 0x1665c8: goto mode3Checked;
-        case 0x1665f4: goto mode4;
-        case 0x166600: goto mode4Axis;
-        case 0x166620: goto mode4Random;
-        case 0x166668: goto mode6;
-        case 0x16667c: goto mode6Random;
-        case 0x1666bc: goto mode5;
-        case 0x1666c8: goto mode5Axis;
-        case 0x1666d0: goto mode5Random;
-        case 0x166770: goto mode7;
-        case 0x166778: goto mode7Random;
-        default: break;
-        }
-        call.open(0x90, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[17] = r[4];
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.objAnimeStopped));
-        if (r[3].ud[0] != 0)
-            goto out;
-        r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[17].uw[0]));
-        r[1].ud[0] = sd(r[4].ud[0]) < 0 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto out;
-        r[3].ud[0] = 3;
-        if (r[4].ud[0] == 3)
-            goto type3;
-        r[5].ud[0] = 2;
-        if (r[4].ud[0] == 2)
-            goto type2;
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != 1)
-        {
-            if (r[4].ud[0] != 0)
-                goto common;
-
-            // Type 0: the rotation, degrees * pi / 180.
-            r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
-            if (r[4].ud[0] == 0)
-                goto common;
-            f[2] = word(call, call.gpRelative(kPi));
-            f[0] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]);
-            r[2].ud[0] = k180;
-            f[1] = k180;
-            f[20] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], f[0]), f[1]);
-            f[0] = DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]);
-            f[21] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], f[0]), f[1]);
-            f[0] = DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0]);
-            f[0] = bozo::fmul(call.ctx, f[2], f[0]);
-            f[22] = bozo::fdiv(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, kSetRotation, 0x1662a0))
-                return;
-        rotationSet:
-            r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
-            f[12] = f[20], f[13] = f[21], f[14] = f[22];
-            if (call.callGuest(8, kRotate, 0x1662b8))
-                return;
-            goto common;
-
-        }
-        r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
-        if (r[4].ud[0] != 0)
-        {
-            r[5].ud[0] = sx(r[17].uw[0] + 0x50);
-            if (call.callGuest(8, kSetPosition, 0x1662d8))
-                return;
-            goto common;
-
-        type2:
-            r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
-            if (r[4].ud[0] != 0)
+            if (seq->type >= 0)
             {
-                r[5].ud[0] = sx(r[17].uw[0] + 0x50);
-                if (call.callGuest(8, kSetScale, 0x1662f8))
-                    return;
-                goto common;
-
-            type3:
-                r[3].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
-                if (r[3].ud[0] != 0)
+                switch (seq->type)
                 {
-                    r[16].ud[0] = sx(r[3].uw[0] + 0xb0);
-                    r[4].ud[0] = sx(r[16].uw[0] + 0x20);
-                    r[5].ud[0] = sx(r[17].uw[0] + 0x50);
-                    if (call.callGuest(8, kCopyVector, 0x166320))
-                        return;
-                vectorCopied:
-                    r[3].ud[0] = 1;
-                    *at(call.ram, r[16].uw[0] + 0x14, 1) = 1;
-
-                }
-            }
-        }
-    common:
-        // The children: the frame's position (sp + 0x60), scale (sp + 0x70) and rotation (sp + 0x80).
-        r[3].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
-        if (r[3].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(call.sp() + 0x60);
-            r[5].ud[0] = sx(r[3].uw[0] + 0x220);
-            if (call.callGuest(8, kCopyVector, 0x166344))
-                return;
-        positionCopied:
-            r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70) = DC_FIELD(CFrame, scaleX, call.ram, r[2].uw[0]);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74) = DC_FIELD(CFrame, scaleY, call.ram, r[2].uw[0]);
-            f[0] = DC_FIELD(CFrame, scaleZ, call.ram, r[2].uw[0]);
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78) = f[0];
-            r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
-            r[5].ud[0] = sx(call.sp() + 0x80);
-            if (call.callGuest(8, kGetRotation, 0x166370))
-                return;
-        rotationGot:
-            r[16].ud[0] = 1;
-            for (;;)
-            {
-                r[3].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                if (r[3].ud[0] == 0)
+                case 0:
+                {
+                    // Type 0: the rotation, degrees * pi / 180.
+                    if (seq->frames[0])
+                    {
+                        Float x = 3.1415927f * seq->value[0] / 180.0f;
+                        Float y = 3.1415927f * seq->value[1] / 180.0f;
+                        Float z = 3.1415927f * seq->value[2] / 180.0f;
+                        CFrame_SetRotType(seq->frames[0], 2);
+                        CFrame_SetRotation(seq->frames[0], x, y, z);
+                    }
                     break;
-                if (call.checkpoint(32, 0x16637c))
-                    return;
-            child:
-                r[3].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
-                r[18].ud[0] = sx(r[3].uw[0] + 0x60);
-                r[4].ud[0] = sx(DC_MEMBER(ObjAnimeSeq, frames[0], call.ram, r[3].uw[0] + 0x60));
-                if (r[4].ud[0] != 0)
+                }
+                case 1:
                 {
-                    r[5].ud[0] = 2;
-                    if (call.callGuest(8, kSetRotation, 0x1663a0))
-                        return;
-                childRotationSet:
-                    r[4].ud[0] = sx(DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[18].uw[0]));
-                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80);
-                    f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x84);
-                    f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x88);
-                    if (call.callGuest(8, kRotate, 0x1663b8))
-                        return;
-                childRotated:
-                    r[4].ud[0] = sx(DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[18].uw[0]));
-                    r[5].ud[0] = sx(call.sp() + 0x60);
-                    if (call.callGuest(8, kSetPosition, 0x1663c8))
-                        return;
-                childPlaced:
-                    r[4].ud[0] = sx(DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[18].uw[0]));
-                    r[5].ud[0] = sx(call.sp() + 0x70);
-                    if (call.callGuest(8, kSetScale, 0x1663d8))
-                        return;
-                childScaled:
-                    r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[17].uw[0]));
-                    r[3].ud[0] = 3;
-                    if (r[4].ud[0] == 3)
+                    if (seq->frames[0])
+                        CFrame_SetPosition(seq->frames[0], AddressOf(seq, value[0]));
+                    break;
+                }
+                case 2:
+                {
+                    if (seq->frames[0])
+                        CFrame_SetScale(seq->frames[0], AddressOf(seq, value[0]));
+                    break;
+                }
+                case 3:
+                {
+                    Pointer<CFrame> frame2 = seq->frames[0];
+                    if (frame2)
                     {
-                        r[2].ud[0] = sx(DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[18].uw[0]));
-                        r[18].ud[0] = sx(r[2].uw[0] + 0xb0);
-                        r[4].ud[0] = sx(r[18].uw[0] + 0x20);
-                        r[5].ud[0] = sx(r[17].uw[0] + 0x50);
-                        if (call.callGuest(8, kCopyVector, 0x166400))
-                            return;
-                    childVectorCopied:
-                        r[3].ud[0] = 1;
-                        *at(call.ram, r[18].uw[0] + 0x14, 1) = 1;
+                        sceVu0CopyVector(AddressOf(frame2, attr.ambientR), AddressOf(seq, value[0]));
+                        frame2->attr.ownLight = 1;
+                    }
+                    break;
+                }
+                }
+                if (seq->frames[0])
+                {
+                    sceVu0CopyVector(position, AddressOf(seq->frames[0], position));
+                    Pointer<CFrame> frame2 = seq->frames[0];
+                    scale->x = frame2->scale.x;
+                    scale->y = frame2->scale.y;
+                    scale->z = frame2->scale.z;
+                    CFrame_GetRotation(seq->frames[0], rotation);
+                    for (int frame3 = 1; turn(frame3 < 10); frame3++)
+                    {
+                        if (seq->frames[frame3])
+                        {
+                            CFrame_SetRotType(seq->frames[frame3], 2);
+                            CFrame_SetRotation(seq->frames[frame3], rotation->x, rotation->y, rotation->z);
+                            CFrame_SetPosition(seq->frames[frame3], position);
+                            CFrame_SetScale(seq->frames[frame3], scale);
+                            if (seq->type == 3)
+                            {
+                                Pointer<CFrame> frames = seq->frames[frame3];
+                                sceVu0CopyVector(AddressOf(frames, attr.ambientR), AddressOf(seq, value[0]));
+                                frames->attr.ownLight = 1;
+                            }
+                        }
                     }
                 }
-                r[16].ud[0] = sx(r[16].uw[0] + 1);
-            }
-
-        }
-        r[5].ud[0] = sx(DC_FIELD(ObjAnimeSeq, mode, call.ram, r[17].uw[0]));
-        r[1].ud[0] = r[5].ud[0] < 8 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            {
-                r[3].ud[0] = 0x2a0000;
-                r[4].ud[0] = sx(0x29a130);
-                r[3].ud[0] = sx(word(call, (r[5].uw[0] << 2) + r[4].uw[0]));
-                const uint32_t target = r[3].uw[0];
-                if (call.checkpoint(8, target))
-                    return;
-                if (call.jump(target))
-                    return;
-                switch (target)
+                int mode = seq->mode;
+                if (uint32_t(mode) < 8)
                 {
-                case 0x166444: goto mode0;
-                case 0x166460: goto mode1;
-                case 0x1664e8: goto mode2;
-                case 0x166580: goto mode3;
-                case 0x1665f4: goto mode4;
-                case 0x1666bc: goto mode5;
-                case 0x166668: goto mode6;
-                case 0x166770: goto mode7;
-                default: goto wrap; // the table is the ELF's own (.rodata): these eight
-                }
-            }
-
-        mode0:
-            r[4].ud[0] = sx(r[17].uw[0] + 0x50);
-            r[5] = r[4];
-            r[6].ud[0] = sx(r[17].uw[0] + 0x40);
-            if (call.callGuest(8, kAddVector, 0x166458))
-                return;
-            goto wrap;
-
-        mode1:
-            r[4].ud[0] = sx(r[17].uw[0] + 0x50);
-            r[5] = r[4];
-            r[6].ud[0] = sx(r[17].uw[0] + 0x40);
-            if (call.callGuest(8, kAddVector, 0x166474))
-                return;
-        mode1Added:
-            f[12] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]), f[13] = DC_FIELD(ObjAnimeSeq, end[0], call.ram, r[17].uw[0]), f[14] = DC_FIELD(ObjAnimeSeq, speed[0], call.ram, r[17].uw[0]);
-            if (call.callGuest(8, kEndCheck, 0x166488))
-                return;
-        mode1X:
-            if (r[2].ud[0] != 0)
-            {
-                f[0] = DC_FIELD(ObjAnimeSeq, start[0], call.ram, r[17].uw[0]);
-                DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]) = f[0];
-            }
-            f[12] = DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]), f[13] = DC_FIELD(ObjAnimeSeq, end[1], call.ram, r[17].uw[0]), f[14] = DC_FIELD(ObjAnimeSeq, speed[1], call.ram, r[17].uw[0]);
-            if (call.callGuest(8, kEndCheck, 0x1664ac))
-                return;
-        mode1Y:
-            if (r[2].ud[0] != 0)
-            {
-                f[0] = DC_FIELD(ObjAnimeSeq, start[1], call.ram, r[17].uw[0]);
-                DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]) = f[0];
-            }
-            f[12] = DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0]), f[13] = DC_FIELD(ObjAnimeSeq, end[2], call.ram, r[17].uw[0]), f[14] = DC_FIELD(ObjAnimeSeq, speed[2], call.ram, r[17].uw[0]);
-            if (call.callGuest(8, kEndCheck, 0x1664d0))
-                return;
-        mode1Z:
-            if (r[2].ud[0] != 0)
-            {
-                f[0] = DC_FIELD(ObjAnimeSeq, start[2], call.ram, r[17].uw[0]);
-                DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0]) = f[0];
-                goto wrap;
-
-            mode2:
-                r[4].ud[0] = sx(r[17].uw[0] + 0x50);
-                r[5] = r[4];
-                r[6].ud[0] = sx(r[17].uw[0] + 0x40);
-                if (call.callGuest(8, kAddVector, 0x1664fc))
-                    return;
-            mode2Added:
-                r[4] = r[0];
-                for (;;)
-                {
-                    r[3].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x166508))
-                        return;
-                mode2Axis:
-                    // a0 the axis, a1 its offset; t0 the value, a3 its end, a2 its speed.
-                    r[5].ud[0] = sx(r[4].uw[0] << 2);
-                    r[2].ud[0] = sx(r[5].uw[0] + r[17].uw[0]);
-                    r[8].ud[0] = sx(r[2].uw[0] + 0x50);
-                    r[7].ud[0] = sx(r[2].uw[0] + 0x30);
-                    r[6].ud[0] = sx(r[2].uw[0] + 0x40);
-                    f[12] = DC_MEMBER(ObjAnimeSeq, value[0], call.ram, r[2].uw[0] + 0x50);
-                    f[13] = DC_MEMBER(ObjAnimeSeq, end[0], call.ram, r[2].uw[0] + 0x30);
-                    f[14] = DC_MEMBER(ObjAnimeSeq, speed[0], call.ram, r[2].uw[0] + 0x40);
-                    if (call.callGuest(8, kEndCheck, 0x166530))
-                        return;
-                mode2Checked:
-                    if (r[2].ud[0] != 0)
+                    jumpTable();
+                    switch (mode)
                     {
-                        r[3].ud[0] = sx(kMinusOne);
-                        f[1] = kMinusOne;
-                        DC_ELEMENT(ObjAnimeSeq, speed, call.ram, r[6].uw[0]) = bozo::fmul(call.ctx, DC_ELEMENT(ObjAnimeSeq, speed, call.ram, r[6].uw[0]), f[1]);
-                        DC_ELEMENT(ObjAnimeSeq, value, call.ram, r[8].uw[0]) = DC_ELEMENT(ObjAnimeSeq, end, call.ram, r[7].uw[0]);
-                        r[3].ud[0] = sx(r[5].uw[0] + r[17].uw[0]);
-                        f[20] = DC_MEMBER(ObjAnimeSeq, start[0], call.ram, r[3].uw[0] + 0x20);
-                        f[0] = DC_ELEMENT(ObjAnimeSeq, end, call.ram, r[7].uw[0]);
-                        DC_MEMBER(ObjAnimeSeq, start[0], call.ram, r[3].uw[0] + 0x20) = f[0];
-                        DC_ELEMENT(ObjAnimeSeq, end, call.ram, r[7].uw[0]) = f[20];
-                    }
-                    r[4].ud[0] = sx(r[4].uw[0] + 1);
-                }
-                goto wrap;
-
-            mode3:
-                r[4].ud[0] = sx(r[17].uw[0] + 0x50);
-                r[5] = r[4];
-                r[6].ud[0] = sx(r[17].uw[0] + 0x40);
-                if (call.callGuest(8, kAddVector, 0x166594))
-                    return;
-            mode3Added:
-                r[4] = r[0];
-                for (;;)
-                {
-                    r[3].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1665a0))
-                        return;
-                mode3Axis:
-                    r[2].ud[0] = sx((r[4].uw[0] << 2) + r[17].uw[0]);
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x50);
-                    r[3].ud[0] = sx(r[2].uw[0] + 0x30);
-                    r[6].ud[0] = sx(r[2].uw[0] + 0x40);
-                    f[12] = DC_MEMBER(ObjAnimeSeq, value[0], call.ram, r[2].uw[0] + 0x50);
-                    f[13] = DC_MEMBER(ObjAnimeSeq, end[0], call.ram, r[2].uw[0] + 0x30);
-                    f[14] = DC_MEMBER(ObjAnimeSeq, speed[0], call.ram, r[2].uw[0] + 0x40);
-                    if (call.callGuest(8, kEndCheck, 0x1665c8))
-                        return;
-                mode3Checked:
-                    if (r[2].ud[0] != 0)
+                    case 0:
                     {
-                        f[0] = DC_ELEMENT(ObjAnimeSeq, end, call.ram, r[3].uw[0]);
-                        DC_ELEMENT(ObjAnimeSeq, value, call.ram, r[5].uw[0]) = f[0];
-                        DC_ELEMENT(ObjAnimeSeq, speed, call.ram, r[6].uw[0]) = 0;
+                        sceVu0AddVector(int(AddressOf(seq, value[0]).address), int(AddressOf(seq, value[0]).address), AddressOf(seq, speed[0]));
+                        break;
                     }
-                    r[4].ud[0] = sx(r[4].uw[0] + 1);
-                }
-                goto wrap;
-
-            mode4:
-                r[16] = r[0];
-                for (;;)
-                {
-                    r[3].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
-                    if (r[3].ud[0] == 0)
+                    case 1:
+                    {
+                        sceVu0AddVector(int(AddressOf(seq, value[0]).address), int(AddressOf(seq, value[0]).address), AddressOf(seq, speed[0]));
+                        if (end_check(seq->value[0], seq->end[0], seq->speed[0]))
+                            seq->value[0] = seq->start[0];
+                        if (end_check(seq->value[1], seq->end[1], seq->speed[1]))
+                            seq->value[1] = seq->start[1];
+                        if (end_check(seq->value[2], seq->end[2], seq->speed[2]))
+                            seq->value[2] = seq->start[2];
                         break;
-                    if (call.checkpoint(32, 0x166600))
-                        return;
-                mode4Axis:
-                    r[18].ud[0] = sx(r[16].uw[0] << 2);
-                    r[2].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
-                    f[1] = DC_MEMBER(ObjAnimeSeq, end[0], call.ram, r[2].uw[0] + 0x30);
-                    r[19].ud[0] = sx(r[2].uw[0] + 0x20);
-                    f[0] = DC_MEMBER(ObjAnimeSeq, start[0], call.ram, r[2].uw[0] + 0x20);
-                    f[20] = bozo::fsub(call.ctx, f[1], f[0]);
-                    if (call.callGuest(8, kRand, 0x166620))
-                        return;
-                mode4Random:
-                    unit();
-                    f[20] = bozo::fmul(call.ctx, f[20], bozo::fdiv(call.ctx, f[1], f[0]));
-                    f[0] = bozo::fadd(call.ctx, DC_ELEMENT(ObjAnimeSeq, start, call.ram, r[19].uw[0]), f[20]);
-                    r[3].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
-                    DC_MEMBER(ObjAnimeSeq, value[0], call.ram, r[3].uw[0] + 0x50) = f[0];
-                    r[16].ud[0] = sx(r[16].uw[0] + 1);
-                }
-                goto wrap;
-
-            mode6:
-                f[1] = DC_FIELD(ObjAnimeSeq, end[0], call.ram, r[17].uw[0]);
-                f[0] = DC_FIELD(ObjAnimeSeq, start[0], call.ram, r[17].uw[0]);
-                f[20] = bozo::fsub(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, kRand, 0x16667c))
-                    return;
-            mode6Random:
-                unit();
-                f[20] = bozo::fmul(call.ctx, f[20], bozo::fdiv(call.ctx, f[1], f[0]));
-                f[0] = DC_FIELD(ObjAnimeSeq, start[0], call.ram, r[17].uw[0]);
-                f[0] = bozo::fadd(call.ctx, f[0], f[20]);
-                DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]) = f[0];
-                DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]) = f[0];
-                f[0] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]);
-                DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0]) = f[0];
-                goto wrap;
-
-            mode5:
-                r[16] = r[0];
-                for (;;)
-                {
-                    r[3].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
-                    if (r[3].ud[0] == 0)
+                    }
+                    case 2:
+                    {
+                        sceVu0AddVector(int(AddressOf(seq, value[0]).address), int(AddressOf(seq, value[0]).address), AddressOf(seq, speed[0]));
+                        for (int i = 0; turn(i < 3); i++)
+                        {
+                            if (end_check(seq->value[i], seq->end[i], seq->speed[i]))
+                            {
+                                seq->speed[i] *= -1.0f;
+                                seq->value[i] = seq->end[i];
+                                Float start = seq->start[i];
+                                seq->start[i] = seq->end[i];
+                                seq->end[i] = start;
+                            }
+                        }
                         break;
-                    if (call.checkpoint(32, 0x1666c8))
-                        return;
-                mode5Axis:
-                    if (call.callGuest(8, kRand, 0x1666d0))
-                        return;
-                mode5Random:
-                    unit();
-                    f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-                    r[3].ud[0] = kHalf;
-                    f[0] = kHalf;
-                    f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-                    r[4].ud[0] = sx(r[16].uw[0] << 2);
-                    r[3].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
-                    f[20] = bozo::fmul(call.ctx, DC_MEMBER(ObjAnimeSeq, speed[0], call.ram, r[3].uw[0] + 0x40), f[1]);
-                    r[5].ud[0] = sx(r[3].uw[0] + 0x50);
-                    DC_MEMBER(ObjAnimeSeq, value[0], call.ram, r[3].uw[0] + 0x50) = bozo::fadd(call.ctx, DC_MEMBER(ObjAnimeSeq, value[0], call.ram, r[3].uw[0] + 0x50), f[20]);
-                    f[1] = DC_MEMBER(ObjAnimeSeq, start[0], call.ram, r[3].uw[0] + 0x20);
-                    f[0] = DC_MEMBER(ObjAnimeSeq, value[0], call.ram, r[3].uw[0] + 0x50);
-                    if (cond(bozo::ps2f::lt(f[0], f[1])))
-                        DC_ELEMENT(ObjAnimeSeq, value, call.ram, r[5].uw[0]) = f[1];
-                    r[3].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
-                    f[1] = DC_MEMBER(ObjAnimeSeq, end[0], call.ram, r[3].uw[0] + 0x30);
-                    f[0] = DC_ELEMENT(ObjAnimeSeq, value, call.ram, r[5].uw[0]);
-                    if (!cond(bozo::ps2f::le(f[0], f[1])))
-                        DC_ELEMENT(ObjAnimeSeq, value, call.ram, r[5].uw[0]) = f[1];
-                    r[16].ud[0] = sx(r[16].uw[0] + 1);
+                    }
+                    case 3:
+                    {
+                        sceVu0AddVector(int(AddressOf(seq, value[0]).address), int(AddressOf(seq, value[0]).address), AddressOf(seq, speed[0]));
+                        for (int i = 0; turn(i < 3); i++)
+                        {
+                            if (end_check(seq->value[i], seq->end[i], seq->speed[i]))
+                            {
+                                seq->value[i] = seq->end[i];
+                                seq->speed[i] = 0.0f;
+                            }
+                        }
+                        break;
+                    }
+                    case 4:
+                        for (int i = 0; turn(i < 3); i++)
+                        {
+                            Float offset = (seq->end[i] - seq->start[i]) * (Float(rand()) / 2.1474836e+09f);
+                            seq->value[i] = seq->start[i] + offset;
+                        }
+                        break;
+                    case 5:
+                        for (int i = 0; turn(i < 3); i++)
+                        {
+                            Float roll = Float(rand()) / 2.1474836e+09f - 0.5f;
+                            seq->value[i] += seq->speed[i] * roll;
+                            Float start = seq->start[i];
+                            if (seq->value[i] < start)
+                                seq->value[i] = start;
+                            Float end = seq->end[i];
+                            if (seq->value[i] > end)
+                                seq->value[i] = end;
+                        }
+                        break;
+                    case 6:
+                    {
+                        Float offset = (seq->end[0] - seq->start[0]) * (Float(rand()) / 2.1474836e+09f);
+                        Float start = seq->start[0] + offset;
+                        seq->value[0] = start;
+                        seq->value[1] = start;
+                        seq->value[2] = seq->value[0];
+                        break;
+                    }
+                    default:
+                    {
+                        Float roll = Float(rand()) / 2.1474836e+09f - 0.5f;
+                        Float speed = seq->value[0] + seq->speed[0] * roll;
+                        seq->value[0] = speed;
+                        if (speed < seq->start[0])
+                            seq->value[0] = seq->start[0];
+                        Float end = seq->end[0];
+                        if (seq->value[0] > end)
+                            seq->value[0] = end;
+                        seq->value[1] = seq->value[0];
+                        seq->value[2] = seq->value[0];
+                        break;
+                    }
+                    }
                 }
-                goto wrap;
-
-            mode7:
-                if (call.callGuest(8, kRand, 0x166778))
-                    return;
-            mode7Random:
-                unit();
-                f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-                r[3].ud[0] = kHalf;
-                f[0] = kHalf;
-                f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-                f[0] = DC_FIELD(ObjAnimeSeq, speed[0], call.ram, r[17].uw[0]);
-                f[20] = bozo::fmul(call.ctx, f[0], f[1]);
-                f[0] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]);
-                f[0] = bozo::fadd(call.ctx, f[0], f[20]);
-                DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]) = f[0];
-                f[1] = DC_FIELD(ObjAnimeSeq, start[0], call.ram, r[17].uw[0]);
-                if (cond(bozo::ps2f::lt(f[0], f[1])))
-                    DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]) = f[1];
-                f[0] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]);
-                f[1] = DC_FIELD(ObjAnimeSeq, end[0], call.ram, r[17].uw[0]);
-                if (!cond(bozo::ps2f::le(f[0], f[1])))
-                    DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]) = f[1];
-                f[0] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]);
-                DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]) = f[0];
-                f[0] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]);
-                DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0]) = f[0];
-
+                // A rotation (seq->type 0) kept in -180..180.
+                if (!seq->type)
+                {
+                    if (seq->value[0] > 180.0f)
+                        seq->value[0] -= 360.0f;
+                    if (seq->value[1] > 180.0f)
+                        seq->value[1] -= 360.0f;
+                    if (seq->value[2] > 180.0f)
+                        seq->value[2] -= 360.0f;
+                    if (seq->value[0] < -180.0f)
+                        seq->value[0] += 360.0f;
+                    if (seq->value[1] < -180.0f)
+                        seq->value[1] += 360.0f;
+                    if (seq->value[2] < -180.0f)
+                        seq->value[2] += 360.0f;
+                }
             }
         }
-    wrap:
-        // A rotation (type 0) kept in -180..180.
-        r[3].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[17].uw[0]));
-        if (r[3].ud[0] != 0)
-            goto out;
-        for (uint32_t *value : {&DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]),
-                                &DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]),
-                                &DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0])})
-        {
-            f[1] = *value;
-            r[3].ud[0] = k180;
-            f[0] = k180;
-            if (!cond(bozo::ps2f::le(f[1], f[0])))
-            {
-                r[3].ud[0] = k360;
-                f[0] = k360;
-                f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-                *value = f[0];
-            }
-        }
-        for (uint32_t *value : {&DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]),
-                                &DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]),
-                                &DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0])})
-        {
-            f[1] = *value;
-            r[3].ud[0] = sx(kMinus180);
-            f[0] = kMinus180;
-            if (cond(bozo::ps2f::lt(f[1], f[0])))
-            {
-                r[3].ud[0] = k360;
-                f[0] = k360;
-                f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                *value = f[0];
-            }
-        }
-
-    out:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x90, saves);
     }
-    DC_RESUMES(0x1661e0, 0x1662a0, 0x1662b8, 0x1662d8, 0x1662f8, 0x166320, 0x166344, 0x166370, 0x16637c, 0x1663a0,
-        0x1663b8, 0x1663c8, 0x1663d8, 0x166400, 0x166444, 0x166458, 0x166460, 0x166474, 0x166488, 0x1664ac, 0x1664d0,
-        0x1664e8, 0x1664fc, 0x166508, 0x166530, 0x166580, 0x166594, 0x1665a0, 0x1665c8, 0x1665f4, 0x166600, 0x166620,
-        0x166668, 0x16667c, 0x1666bc, 0x1666c8, 0x1666d0, 0x166770, 0x166778);
 
     // void OBJ_ANIME_SEQ::Initialize(): an animated object's sequence cleared.
-    DC_ROUTINE(0x165c90, "Initialize__13OBJ_ANIME_SEQFv", leaf, v0)
+    DC_FUNCTION(0x165c90, "Initialize__13OBJ_ANIME_SEQFv", void, OBJ_ANIME_SEQ_Initialize, (Pointer<ObjAnimeSeq> self))
     {
-        auto &r = call.ctx->r;
-        r[3].ud[0] = sx(0xffffffff);
-        DC_FIELD(ObjAnimeSeq, type, call.ram, r[4].uw[0]) = r[3].uw[0];
-        DC_FIELD(ObjAnimeSeq, word88, call.ram, r[4].uw[0]) = 0;
-        return;
+        self->type = -1;
+        self->word88 = 0;
     }
 
     // InitObjAnime(CFrame *, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_ROUTINE(0x165d00, "InitObjAnime__FP6CFrameP13OBJ_ANIME_SEQ", calls, v0)
+    DC_FUNCTION(0x165d00, "InitObjAnime__FP6CFrameP13OBJ_ANIME_SEQ", int, InitObjAnime, (Pointer<CFrame> frames, Pointer<ObjAnimeSeq> objAnimeSeq))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x165d1c: goto L165d1c;
-        case 0x165d6c: goto L165d6c;
-        case 0x165dac: goto L165dac;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[5];
-        r[3] = {};
-        goto L165d2c;
-        for (;;)
-        {
-        L165d1c:
-            r[2].ud[0] = sx((r[3].uw[0] << 2) + r[16].uw[0]);
-            DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = 0;
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        L165d2c:
-            r[2].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x165d1c))
-                return;
-        }
-        r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[16].uw[0]));
-        r[1].ud[0] = sd(r[2].ud[0]) < 0 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2] = {};
-        }
+        int frame;
+        for (frame = 0; turn(frame < 10); frame++)
+            objAnimeSeq->frames[frame] = nullptr;
+        if (objAnimeSeq->type < 0)
+            return 0;
+        if (objAnimeSeq->frameName[0])
+            objAnimeSeq->frames[0] = CFrame_SearchFrame(frames, objAnimeSeq);
         else
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ObjAnimeSeq, frameName, call.ram, r[16].uw[0])));
-            if (r[2].ud[0] != 0)
-            {
-                r[5] = r[16];
-                if (call.callGuest(8, 0x128700, 0x165d6c)) // CFrame::SearchFrame
-                    return;
-            L165d6c:
-                DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[16].uw[0]) = r[2].uw[0];
-            }
-            else
-            {
-                r[2].ud[0] = sx((r[3].uw[0] << 2) + r[16].uw[0]);
-                DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = r[4].uw[0];
-            }
-            r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[16].uw[0]));
-            if (r[2].ud[0] == 0)
-            {
-                r[2] = {};
-                goto L165db0;
-            }
-            r[4].ud[0] = sx(r[16].uw[0] + 0x50);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x20);
-            if (call.callGuest(8, 0x121830, 0x165dac)) // sceVu0CopyVector
-                return;
-        L165dac:
-            r[2].ud[0] = 1;
-        }
-    L165db0:
-    out:
-        call.close(0x20, saves);
+            objAnimeSeq->frames[frame] = frames;
+        if (!objAnimeSeq->frames[0])
+            return 0;
+        sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(objAnimeSeq, start[0]));
+        return 1;
     }
-    DC_RESUMES(0x165d00, 0x165d1c, 0x165d6c, 0x165dac);
 
     // InitObjAnime(CFrame **, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_ROUTINE(0x165dd0, "InitObjAnime__FPP6CFrameP13OBJ_ANIME_SEQ", calls, v0)
+    DC_FUNCTION(0x165dd0, "InitObjAnime__FPP6CFrameP13OBJ_ANIME_SEQ", void, InitObjAnime2, (Pointer<int> frame2, Pointer<ObjAnimeSeq> objAnimeSeq))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        if (objAnimeSeq->type < 0)
+            return;
+        for (int frame = 0; turn(frame < 10); frame++)
+            objAnimeSeq->frames[frame] = nullptr;
+        for (int frame = 0; turn(frame < 4); frame++)
         {
-        case 0x165e18: goto L165e18;
-        case 0x165e78: goto L165e78;
-        case 0x165e40: goto L165e40;
-        case 0x165ea8: goto L165ea8;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[5].uw[0]));
-        r[1].ud[0] = sd(r[2].ud[0]) < 0 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[16] = {};
-            goto L165e28;
-            for (;;)
+            objAnimeSeq->frames[frame] = nullptr;
+            Pointer<CFrame> frames(frame2[frame]);
+            if (frames)
             {
-            L165e18:
-                r[2].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
-                DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = 0;
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L165e28:
-                r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x165e18))
-                    return;
+                if (objAnimeSeq->frameName[0])
+                    objAnimeSeq->frames[frame] = CFrame_SearchFrame(frames, objAnimeSeq);
+                else
+                    objAnimeSeq->frames[frame] = frames;
             }
-            r[16] = {};
-            goto L165e8c;
-            for (;;)
-            {
-            L165e40:
-                r[3].ud[0] = sx(r[16].uw[0] << 2);
-                r[2].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-                r[19].ud[0] = sx(r[2].uw[0] + 0x60);
-                DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = 0;
-                r[2].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
-                r[4].ud[0] = sx(word(call, r[2].uw[0]));
-                if (r[4].ud[0] != 0)
-                {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ObjAnimeSeq, frameName, call.ram, r[17].uw[0])));
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[5] = r[17];
-                        if (call.callGuest(8, 0x128700, 0x165e78)) // CFrame::SearchFrame
-                            return;
-                    L165e78:
-                        DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[19].uw[0]) = r[2].uw[0];
-                        goto L165e88;
-                    }
-                    DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[19].uw[0]) = r[4].uw[0];
-                }
-            L165e88:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L165e8c:
-                r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x165e40))
-                    return;
-            }
-            r[4].ud[0] = sx(r[17].uw[0] + 0x50);
-            r[5].ud[0] = sx(r[17].uw[0] + 0x20);
-            if (call.callGuest(8, 0x121830, 0x165ea8)) // sceVu0CopyVector
-                return;
-        L165ea8:
-            r[2].ud[0] = 1;
         }
-    out:
-        call.close(0x50, saves);
+        sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(objAnimeSeq, start[0]));
     }
-    DC_RESUMES(0x165dd0, 0x165e18, 0x165e78, 0x165e40, 0x165ea8);
 
     // InitObjAnime(CFrame **, int, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_ROUTINE(0x165ed0, "InitObjAnime__FPP6CFrameiP13OBJ_ANIME_SEQ", calls, v0)
+    DC_FUNCTION(0x165ed0, "InitObjAnime__FPP6CFrameiP13OBJ_ANIME_SEQ", void, InitObjAnime3, (Pointer<int> frame3, int frameCount, Pointer<ObjAnimeSeq> objAnimeSeq))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int loops = frameCount;
+        int frame = 0;
+        if (objAnimeSeq->type < 0)
+            return;
+        if (loops >= 11)
+            loops = 10;
+        for (int frame2 = 0; turn(frame2 < 10); frame2++)
+            objAnimeSeq->frames[frame2] = nullptr;
+        for (int i = 0; turn(i < loops); i++)
         {
-        case 0x165f34: goto L165f34;
-        case 0x165f88: goto L165f88;
-        case 0x165f5c: goto L165f5c;
-        case 0x165fe0: goto L165fe0;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[20] = r[4];
-        r[19] = r[5];
-        r[18] = r[6];
-        r[17] = {};
-        r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[6].uw[0]));
-        r[1].ud[0] = sd(r[2].ud[0]) < 0 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[19].ud[0]) < 11 ? 1 : 0;
-            if (r[1].ud[0] == 0)
+            Pointer<CFrame> frames(frame3[i]);
+            if (frames)
             {
-                r[19].ud[0] = 0xa;
+                if (objAnimeSeq->frameName[0])
+                    objAnimeSeq->frames[frame] = CFrame_SearchFrame(frames, objAnimeSeq);
+                else
+                    objAnimeSeq->frames[frame] = frames;
+                if (objAnimeSeq->frames[frame])
+                    frame++;
             }
-            r[16] = {};
-            goto L165f44;
-            for (;;)
-            {
-            L165f34:
-                r[2].ud[0] = sx((r[16].uw[0] << 2) + r[18].uw[0]);
-                DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = 0;
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L165f44:
-                r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x165f34))
-                    return;
-            }
-            r[16] = {};
-            goto L165fc4;
-            for (;;)
-            {
-            L165f5c:
-                r[2].ud[0] = sx(r[20].uw[0] + (r[16].uw[0] << 2));
-                r[4].ud[0] = sx(word(call, r[2].uw[0]));
-                if (r[4].ud[0] != 0)
-                {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ObjAnimeSeq, frameName, call.ram, r[18].uw[0])));
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[5] = r[18];
-                        if (call.callGuest(8, 0x128700, 0x165f88)) // CFrame::SearchFrame
-                            return;
-                    L165f88:
-                        r[3].ud[0] = sx((r[17].uw[0] << 2) + r[18].uw[0]);
-                        DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[3].uw[0] + 0x60) = r[2].uw[0];
-                    }
-                    else
-                    {
-                        r[2].ud[0] = sx((r[17].uw[0] << 2) + r[18].uw[0]);
-                        DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = r[4].uw[0];
-                    }
-                    r[2].ud[0] = sx(DC_ELEMENT(ObjAnimeSeq, frames, call.ram, ((r[17].uw[0] << 2) + r[18].uw[0]) + 0x60));
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                    }
-                }
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L165fc4:
-                r[2].ud[0] = sd(r[16].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x165f5c))
-                    return;
-            }
-            r[4].ud[0] = sx(r[18].uw[0] + 0x50);
-            r[5].ud[0] = sx(r[18].uw[0] + 0x20);
-            if (call.callGuest(8, 0x121830, 0x165fe0)) // sceVu0CopyVector
-                return;
-        L165fe0:
-            r[2].ud[0] = 1;
         }
-    out:
-        call.close(0x60, saves);
+        sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(objAnimeSeq, start[0]));
     }
-    DC_RESUMES(0x165ed0, 0x165f34, 0x165f88, 0x165f5c, 0x165fe0);
 
     // InitObjAnime(CFrame **, int, EPARTS_FUNC_DATA *, OBJ_ANIME_SEQ *): it calls fptosi, strcpy, sceVu0CopyVector,
     // sceVu0SubVector, sceVu0ScaleVector, InitObjAnime.
-    DC_ROUTINE(0x166010, "InitObjAnime__FPP6CFrameiP16EPARTS_FUNC_DATAP13OBJ_ANIME_SEQ", calls, v0)
+    DC_FUNCTION(0x166010, "InitObjAnime__FPP6CFrameiP16EPARTS_FUNC_DATAP13OBJ_ANIME_SEQ", int, InitObjAnime4, (int frames, int frameCount, Pointer<EditPartFunction> editPartFunction, Pointer<ObjAnimeSeq> objAnimeSeq))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x70> frame;
+        Pointer<FVector> delta(frame + 0x60);
+        if (editPartFunction->kind != 6)
+            return 0;
+        objAnimeSeq->type = fptosi(editPartFunction->point.x);
+        objAnimeSeq->mode = fptosi(editPartFunction->point.y);
+        strcpy(objAnimeSeq, AddressOf(editPartFunction, frameName));
+        sceVu0CopyVector(AddressOf(objAnimeSeq, start[0]), AddressOf(editPartFunction, dir));
+        int z = fptosi(editPartFunction->point.z);
+        if (z > 0)
         {
-        case 0x166064: goto L166064;
-        case 0x166074: goto L166074;
-        case 0x166088: goto L166088;
-        case 0x166098: goto L166098;
-        case 0x1660a4: goto L1660a4;
-        case 0x1660c4: goto L1660c4;
-        case 0x1660ec: goto L1660ec;
-        case 0x166104: goto L166104;
-        case 0x166114: goto L166114;
-        case 0x166128: goto L166128;
-        case 0x166140: goto L166140;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[17] = r[6];
-        r[16] = r[7];
-        r[3].ud[0] = sx(DC_FIELD(EditPartFunction, kind, call.ram, r[6].uw[0]));
-        r[2].ud[0] = 6;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[2] = {};
+            sceVu0SubVector(delta, AddressOf(editPartFunction, params), AddressOf(editPartFunction, dir));
+            sceVu0ScaleVector(AddressOf(objAnimeSeq, speed[0]), delta, 1.0f / Float(z));
         }
         else
-        {
-            f[12] = DC_FIELD(EditPartFunction, point.x, call.ram, r[17].uw[0]);
-            if (call.callGuest(8, 0x1110b0, 0x166064)) // fptosi
-                return;
-        L166064:
-            DC_FIELD(ObjAnimeSeq, type, call.ram, r[16].uw[0]) = r[2].uw[0];
-            f[12] = DC_FIELD(EditPartFunction, point.y, call.ram, r[17].uw[0]);
-            if (call.callGuest(8, 0x1110b0, 0x166074)) // fptosi
-                return;
-        L166074:
-            DC_FIELD(ObjAnimeSeq, mode, call.ram, r[16].uw[0]) = r[2].uw[0];
-            r[5].ud[0] = sx(r[17].uw[0] + 0x30);
-            r[4] = r[16];
-            if (call.callGuest(8, 0x105568, 0x166088)) // strcpy
-                return;
-        L166088:
-            r[4].ud[0] = sx(r[16].uw[0] + 0x20);
-            r[5].ud[0] = sx(r[17].uw[0] + 0x50);
-            if (call.callGuest(8, 0x121830, 0x166098)) // sceVu0CopyVector
-                return;
-        L166098:
-            f[12] = DC_FIELD(EditPartFunction, point.z, call.ram, r[17].uw[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1660a4)) // fptosi
-                return;
-        L1660a4:
-            r[20] = r[2];
-            if (sd(r[20].ud[0]) > 0)
-            {
-                r[4].ud[0] = sx(call.sp() + 0x60);
-                r[5].ud[0] = sx(r[17].uw[0] + 0x70);
-                r[6].ud[0] = sx(r[17].uw[0] + 0x50);
-                if (call.callGuest(8, 0x1217b8, 0x1660c4)) // sceVu0SubVector
-                    return;
-            L1660c4:
-                r[2].ud[0] = 0x3f800000;
-                f[1] = r[2].uw[0];
-                f[0] = bozo::ps2f::fromInt(r[20].uw[0]);
-                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                r[4].ud[0] = sx(r[16].uw[0] + 0x40);
-                r[5].ud[0] = sx(call.sp() + 0x60);
-                if (call.callGuest(8, 0x1217e8, 0x1660ec)) // sceVu0ScaleVector
-                    return;
-            L1660ec:
-            }
-            else
-            {
-                r[4].ud[0] = sx(r[16].uw[0] + 0x40);
-                r[5].ud[0] = sx(r[17].uw[0] + 0x60);
-                if (call.callGuest(8, 0x121830, 0x166104)) // sceVu0CopyVector
-                    return;
-            }
-        L166104:
-            r[4].ud[0] = sx(r[16].uw[0] + 0x30);
-            r[5].ud[0] = sx(r[17].uw[0] + 0x70);
-            if (call.callGuest(8, 0x121830, 0x166114)) // sceVu0CopyVector
-                return;
-        L166114:
-            r[4] = r[19];
-            r[5] = r[18];
-            r[6] = r[16];
-            if (call.callGuest(8, 0x165ed0, 0x166128)) // InitObjAnime
-                return;
-        L166128:
-            if (sd(r[20].ud[0]) > 0)
-            {
-                r[4].ud[0] = sx(r[16].uw[0] + 0x50);
-                r[5].ud[0] = sx(r[17].uw[0] + 0x60);
-                if (call.callGuest(8, 0x121830, 0x166140)) // sceVu0CopyVector
-                    return;
-            }
-        L166140:
-            DC_FIELD(ObjAnimeSeq, word88, call.ram, r[16].uw[0]) = DC_FIELD(EditPartFunction, mapFlag, call.ram, r[17].uw[0]);
-            r[2].ud[0] = 1;
-        }
-    out:
-        call.close(0x70, saves);
+            sceVu0CopyVector(AddressOf(objAnimeSeq, speed[0]), AddressOf(editPartFunction, low));
+        sceVu0CopyVector(AddressOf(objAnimeSeq, end[0]), AddressOf(editPartFunction, params));
+        InitObjAnime3(frames, frameCount, objAnimeSeq);
+        if (z > 0)
+            sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(editPartFunction, low));
+        objAnimeSeq->word88 = editPartFunction->mapFlag;
+        return 1;
     }
-    DC_RESUMES(0x166010, 0x166064, 0x166074, 0x166088, 0x166098, 0x1660a4, 0x1660c4, 0x1660ec, 0x166104, 0x166114,
-               0x166128, 0x166140);
 
     // end_check(float, float, float): a leaf (no calls).
-    DC_ROUTINE(0x166170, "end_check__Ffff", leaf, v0)
+    DC_FUNCTION(0x166170, "end_check__Ffff", int, end_check, (Float now, Float end, Float speed2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        f[0] = 0;
+        if (speed2 <= 0.0f)
         {
-            const bool c = bozo::ps2f::le(f[14], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1661b0;
+            if (now < end)
+                return 1;
+            return 0;
         }
-        {
-            const bool c = bozo::ps2f::le(f[12], f[13]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1661a4;
-        }
-        r[2].ud[0] = 1;
-        goto L1661a8;
-    L1661a4:
-        r[2] = {};
-    L1661a8:
-        goto L1661d0;
-    L1661b0:
-        {
-            const bool c = bozo::ps2f::lt(f[12], f[13]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1661cc;
-        }
-        r[2].ud[0] = 1;
-        goto L1661d0;
-    L1661cc:
-        r[2] = {};
-    L1661d0:
-        return;
+        if (now <= end)
+            return 0;
+        return 1;
     }
 
     // OBJ_ANIME_SEQ::OBJ_ANIME_SEQ(): it calls OBJ_ANIME_SEQ::Initialize.
-    DC_ROUTINE(0x165cb0, "__ct__13OBJ_ANIME_SEQFv", calls, v0)
+    DC_FUNCTION(0x165cb0, "__ct__13OBJ_ANIME_SEQFv", Pointer<ObjAnimeSeq>, OBJ_ANIME_SEQ_construct, (Pointer<ObjAnimeSeq> self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x165cc8: goto L165cc8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        if (call.callGuest(8, 0x165c90, 0x165cc8)) // OBJ_ANIME_SEQ::Initialize
-            return;
-    L165cc8:
-        r[2] = r[16];
-    out:
-        call.close(0x20, saves);
+        OBJ_ANIME_SEQ_Initialize(self);
+        return self;
     }
-    DC_RESUMES(0x165cb0, 0x165cc8);
 }

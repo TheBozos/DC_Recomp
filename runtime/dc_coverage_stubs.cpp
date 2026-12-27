@@ -1,4 +1,4 @@
-// DC_DECOMP_STUB_SYSCALLS=1, a coverage tool of dc-headless (decomp/README.md, "Coverage"), never the game's runs: what
+// DC_DECOMP_STUB_SYSCALLS=1, a coverage tool of dc-headless (decomp/README.md, "Verifying"), never the game's runs: what
 // the engine has no service for, where the routines the game never calls go (the kernel's ExecPS2, the event flags,
 // Exit; the cache's diagnostics; VSync's and the serial port's registers), answered here instead of ending the run:
 // - a syscall with no service returns at once, its registers as they were; Exit ends the call that reached it;

@@ -7,9 +7,10 @@ ram: sha256 of the 32 MB of EE RAM (what build/tmp/np/run.sh prints). masked: th
 (0x1F80000-0x2000000: crt0's _stack 0x1F80000 and its 512 KB, the game's code running near the top, sp 0x1FFFxxx)
 zeroed: what a decompiled routine leaves different there is dead data under sp (the recompiled original's frames).
 The world's old guest homes (MOVED, read from decomp/core/world.cpp's kHomes) are zeroed too: dead words once their state
-lives natively (compare the fields themselves with world.py).
+lives natively (compare the fields themselves with world.py). A dump past the console's 32 MB (co-op's players 2 to 4,
+runtime/dc_coop.cpp): "high <16 hex> players <those in>" too.
 """
-import hashlib, pathlib, re, sys
+import hashlib, pathlib, re, struct, sys
 
 RAM = 32 * 1024 * 1024
 STACK = (0x1F80000, 0x2000000)
@@ -46,7 +47,13 @@ def ranges(a, b):
 
 if len(sys.argv) == 2:
     ram = load(sys.argv[1])
-    print(f'ram {h(ram)} masked {h(masked(ram))}')
+    with open(sys.argv[1], 'rb') as f:
+        f.seek(RAM)
+        high = f.read()
+    # Each player's area (dc_coop.cpp: kAreas, kAreaSize): "COOP", then 1 while they are in the dungeon.
+    players = ''.join(str(p + 1) for p in range(1, 4)
+                      if struct.unpack_from('<II', high.ljust(0x100000, b'\0'), 0x10000 + (p - 1) * 0x40000) == (0x504F4F43, 1))
+    print(f'ram {h(ram)} masked {h(masked(ram))}' + (f' high {h(high)} players {players or "none"}' if high else ''))
 else:
     a, b = load(sys.argv[1]), load(sys.argv[2])
     if a == b:

@@ -56,7 +56,7 @@ afterward. Disabling a resource cheat restores normal depletion from its current
 ## Travel
 
 **Options → Travel** in the game (or **F2 → Travel**) moves you anywhere and fast-forwards the story. Each request
-waits until you walk freely in a town, an interior or a dungeon (not in a menu or a conversation), then goes
+waits until you walk freely in a town, an interior or a dungeon, back floors included (not in a menu or a conversation), then goes
 through the game's own fade and loading, so you arrive as the game would bring you there.
 
 | Control | Effect and limits |

@@ -1,5 +1,7 @@
 // Camera in front of walls (dc_camera.h).
 #include "dc_camera.h"
+#include "bozo/ram_size.h"
+#include "bozo/net/rules.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -51,7 +53,7 @@ namespace dc::camera
         uint8_t *at(const uint8_t *ram, uint32_t address)
         {
             uint8_t *const r = const_cast<uint8_t *>(ram);
-            address &= 0x1FFFFFFu;
+            address &= bozo::kRamMask;
             return g_home ? g_home(r, address) : r + address;
         }
         uint32_t rd32(const uint8_t *ram, uint32_t address)
@@ -142,7 +144,7 @@ namespace dc::camera
                 return 1.0f;
             // The whole scratch (a box with more than 256 walls writes past its entries, as the party's own test may).
             static std::vector<uint8_t> s_kept;
-            s_kept.assign(ram + (base & 0x1FFFFFFu), ram + (base & 0x1FFFFFFu) + size_t(capacity) * 16u);
+            s_kept.assign(ram + (base & bozo::kRamMask), ram + (base & bozo::kRamMask) + size_t(capacity) * 16u);
             const uint32_t centre = base + kEntryUnits * 16u; // the box's centre, after the entries
             const V d = to - from;
             const float length = std::sqrt(dot(d, d));
@@ -175,7 +177,7 @@ namespace dc::camera
                         nearest = t;
                 }
             }
-            std::memcpy(ram + (base & 0x1FFFFFFu), s_kept.data(), s_kept.size());
+            std::memcpy(ram + (base & bozo::kRamMask), s_kept.data(), s_kept.size());
             wr32(ram, allocator + 8u, used);
             if (probe())
             {
@@ -192,7 +194,7 @@ namespace dc::camera
             g_followStep(ram, ctx, rt);
             // Only once the step came back (an event due may make it leave and go on later), for the dungeon camera in
             // play (not an event's camera).
-            if (!g_on.load(std::memory_order_relaxed) || camera != kCamera || ctx->leaving || ctx->pc != back)
+            if (!g_on.load(std::memory_order_relaxed) || bozo::net::live() || camera != kCamera || ctx->leaving || ctx->pc != back)
                 return;
             if (static_cast<int32_t>(rd32(ram, kMainMode)) != 3 || static_cast<int32_t>(rd32(ram, kBtGameMode)) != 1 ||
                 rd32(ram, kBtEventMode) != 0u)
@@ -235,6 +237,10 @@ namespace dc::camera
     }
 
     bool avoidWalls() { return g_on.load(std::memory_order_relaxed); }
+    float wallAlong(uint8_t *ram, const R5900Context *ctx, Runtime *rt, const float from[3], const float to[3])
+    {
+        return nearestWall(ram, ctx, rt, {from[0], from[1], from[2]}, {to[0], to[1], to[2]});
+    }
     void setAvoidWalls(bool on)
     {
         if (g_on.exchange(on) != on)

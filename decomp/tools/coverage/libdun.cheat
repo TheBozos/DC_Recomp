@@ -57,7 +57,7 @@
 54820 call 1bded0 buf+400 buf+100 0 0
 54824 call 1bdf90 buf+400 buf+100 0 0
 54828 call 1c0940 buf+400 buf+100 0 0
-54832 call 1bf870 buf+400 buf+100 0 0
+54832 call 1bf870 buf 0 0 5
 54836 call 1d13f0 buf+400 buf+100 0 0
 54840 call 1d2af0 buf+400 buf+100 0 0
 54844 call 1d1810 buf+400 buf+100 0 0

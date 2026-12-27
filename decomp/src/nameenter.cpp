@@ -2,6 +2,8 @@
 // guest RAM for the native world (world.h: name...), and its state is a typed record there (world.h: NameSelect, was
 // 0x1DABC40).
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -15,4836 +17,1541 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
-
     // void InitNameRegist(int, int, ...): the name entry set up: the character and its name (nameEnterChara,
     // nameEnterName), the cursor.
-    DC_ROUTINE(0x2384a0, "InitNameRegist__FiiP1", calls, none)
+    DC_FUNCTION(0x2384a0, "InitNameRegist__FiiP1", void, InitNameRegist, (int chara2, int textureBlock, int openingBookBuffer))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x2384c8: goto L2384c8;
-        case 0x2384e8: goto L2384e8;
-        case 0x2384fc: goto L2384fc;
-        case 0x238504: goto L238504;
-        case 0x238520: goto L238520;
-        case 0x23853c: goto L23853c;
-        case 0x2385f8: goto L2385f8;
-        case 0x23860c: goto L23860c;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[16] = r[5];
-        r[17] = r[6];
-        if (call.callGuest(8, 0x13ecc0, 0x2384c8)) // StartReadBG
-            return;
-    L2384c8:
-        if (r[17].ud[0] == 0)
-        {
-            r[17].ud[0] = sx(world().readBuffer);
-            goto L2384dc;
-        }
-    L2384dc:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x22bc00, 0x2384e8)) // MenuCalcBufAlignment
-            return;
-    L2384e8:
-        r[3].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f5d0;
-        r[5] = r[2];
-        if (call.callGuest(8, 0x22bab0, 0x2384fc)) // LoadFileBGMenuData
-            return;
-    L2384fc:
-        if (call.callGuest(8, 0x22ba00, 0x238504)) // GetMenuLangFlag
-            return;
-    L238504:
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.lang = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x78;
-        if (call.callGuest(8, 0x12b920, 0x238520)) // CGamePad::MenuModeOn
-            return;
-    L238520:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0xf000;
-        r[6].ud[0] = 0x1e;
-        r[7].ud[0] = 9;
-        if (call.callGuest(8, 0x12b560, 0x23853c)) // CGamePad::SetAutoRepeat
-            return;
-    L23853c:
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.chara = static_cast<uint16_t>(r[18].uw[0]);
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.focus = static_cast<uint16_t>(4);
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.cursor = 0;
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.lang));
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            if (r[3].ud[0] != 0)
-            {
-                goto L23858c;
-            }
-            r[1].ud[0] = 0x1db0000;
-            world().nameSelect.table = static_cast<uint16_t>(0);
-        }
+        int readBuffer = openingBookBuffer;
+        StartReadBG();
+        if (!readBuffer)
+            readBuffer = w.readBuffer;
+        LoadFileBGMenuData("nameregi.pak", MenuCalcBufAlignment(readBuffer));
+        w.nameSelect.lang = GetMenuLangFlag();
+        CGamePad_MenuModeOn(GamePad, 120);
+        CGamePad_SetAutoRepeat(GamePad, 61440, 30, 9);
+        w.nameSelect.chara = chara2;
+        w.nameSelect.focus = 4;
+        w.nameSelect.cursor = 0;
+        if (w.nameSelect.lang != 1 && !w.nameSelect.lang)
+            w.nameSelect.table = 0;
         else
-        {
-        L23858c:
-            r[2].ud[0] = 2;
-            r[1].ud[0] = 0x1db0000;
-            world().nameSelect.table = static_cast<uint16_t>(r[2].uw[0]);
-        }
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.row = static_cast<uint16_t>(0);
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.state = static_cast<uint16_t>(1);
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.frames = 0;
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.drawn = static_cast<uint16_t>(0);
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.textureBlock = static_cast<uint16_t>(r[16].uw[0]);
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.x = 0x42c80000u;
-        r[2].ud[0] = 0x43720000;
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.y = r[2].uw[0];
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.blink = 0;
-        r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-        r[4].ud[0] = sx(world().saveDataPtr);
-        if (call.callGuest(8, 0x157b50, 0x2385f8)) // CSaveData::GetCharaName
-            return;
-    L2385f8:
-        w.nameEnterName = r[2].uw[0];
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-        if (call.callGuest(8, 0x23c770, 0x23860c)) // NameDefaultSet
-            return;
-    L23860c:
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.length = static_cast<uint16_t>(0);
-        call.close(0x40, saves);
+            w.nameSelect.table = 2;
+        w.nameSelect.row = 0;
+        w.nameSelect.state = 1;
+        w.nameSelect.frames = 0;
+        w.nameSelect.drawn = 0;
+        w.nameSelect.textureBlock = textureBlock;
+        w.nameSelect.x = 100.0f;
+        w.nameSelect.y = 242.0f;
+        w.nameSelect.blink = 0;
+        w.nameEnterName = Pointer<SaveCharaName>(CSaveData_GetCharaName(w.saveDataPtr, w.nameSelect.chara));
+        NameDefaultSet(w.nameSelect.chara);
+        w.nameSelect.length = 0;
     }
-    DC_RESUMES(0x2384a0, 0x2384c8, 0x2384e8, 0x2384fc, 0x238504, 0x238520, 0x23853c, 0x2385f8, 0x23860c);
 
     // void DrawCharaName(int, int, int, int, int): a character's name drawn.
-    DC_ROUTINE(0x238760, "DrawCharaName__Fiiiii", calls, none)
+    DC_FUNCTION(0x238760, "DrawCharaName__Fiiiii", void, DrawCharaName, (int chara2, int x, int y, int color, int alpha))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xa0> frame;
+        Pointer<IntRect> dest(frame + 0x60);
+        Pointer<IntRect> source(frame + 0x70);
+        Pointer<uint32_t> values(frame + 0x88);
+        Pointer<int> out(frame + 0x98);
+        Pointer<int> out2(frame + 0x9c);
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        uint32_t texture = nameTextureInit().texture2;
+        setAll(values, {0, 0});
+        values[2] = texture;
+        values[0] = w.nameTexture3;
+        values[1] = w.nameTexture2;
+        values[2] = w.nameTexture1;
+        for (int i = 0; turn(i < 10); i++)
         {
-        case 0x2387f0: goto L2387f0;
-        case 0x238840: goto L238840;
-        case 0x2387cc: goto L2387cc;
-        default: break;
+            Pointer<CTexture> nameTextureInfo = GetNameTextureInfo(values, w.nameEnterName->text[i], out, out2);
+            *source = {*out, *out2, 22, 22};
+            *dest = {x, y, 22, 22};
+            int shade = color & 255;
+            DrawMenu2DSprite2(nameTextureInfo, dest, source, shade, shade, shade, alpha);
+            x += 22;
         }
-        call.open(0xa0, saves);
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[16] = r[5];
-        r[3].ud[0] = 0x290000;
-        r[5].ud[0] = 0x2959c0;
-        r[4].ud[0] = sx(call.sp() + 0x88);
-        f[0] = nameTextureInit(call.ram).texture2;
-        dword(call, r[4].uw[0]) = dword(call, r[5].uw[0]);
-        word(call, r[4].uw[0] + 0x8) = f[0];
-        word(call, call.sp() + 0x88) = w.nameTexture3;
-        word(call, call.sp() + 0x8c) = w.nameTexture2;
-        r[3].ud[0] = sx(w.nameTexture1);
-        word(call, call.sp() + 0x90) = r[3].uw[0];
-        r[17] = {};
-        goto L238848;
-        for (;;)
-        {
-        L2387cc:
-            r[3].ud[0] = sx(r[17].uw[0] << 1);
-            r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0])));
-            r[4].ud[0] = sx(call.sp() + 0x88);
-            r[6].ud[0] = sx(call.sp() + 0x98);
-            r[7].ud[0] = sx(call.sp() + 0x9c);
-            if (call.callGuest(8, 0x2386a0, 0x2387f0)) // GetNameTextureInfo
-                return;
-        L2387f0:
-            r[4].ud[0] = sx(word(call, call.sp() + 0x9c));
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = word(call, call.sp() + 0x98);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = r[4].uw[0];
-            r[3].ud[0] = 0x16;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = r[16].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = r[20].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = r[3].uw[0];
-            r[7].ud[0] = r[19].ud[0] & 0xff;
-            r[8] = r[7];
-            r[9] = r[7];
-            r[4] = r[2];
-            r[5].ud[0] = sx(call.sp() + 0x60);
-            r[6].ud[0] = sx(call.sp() + 0x70);
-            r[10] = r[18];
-            if (call.callGuest(8, 0x22cf90, 0x238840)) // DrawMenu2DSprite
-                return;
-        L238840:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x16);
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L238848:
-            r[3].ud[0] = sd(r[17].ud[0]) < 10 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2387cc))
-                return;
-        }
-        call.close(0xa0, saves);
     }
-    DC_RESUMES(0x238760, 0x2387f0, 0x238840, 0x2387cc);
 
     // void DrawNameRegiWaku(int, int, int, int, int): the name entry's frame drawn.
-    DC_ROUTINE(0x238880, "DrawNameRegiWaku__Fiiiii", calls, none)
+    DC_FUNCTION(0x238880, "DrawNameRegiWaku__Fiiiii", void, DrawNameRegiWaku, (int x, int y, int size, int alpha2, int alpha))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xd0> frame;
+        Pointer<DrawNameRegiWakuFrame> drawNameRegiWakuFrame(frame + 0x0);
+        Pointer<IntRect> dest(frame + 0xb0);
+        Pointer<IntRect> source(frame + 0xc0);
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {21, 0x60}, {20, 0x50}, {19, 0x40},
-                                                                    {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Float blink = 0.1f * Float(w.nameSelect.blink % 29);
+        drawNameRegiWakuFrame->box[0] = fptosi(Float(x) + blink);
+        drawNameRegiWakuFrame->box[1] = fptosi(Float(y) + blink);
+        drawNameRegiWakuFrame->box[2] = fptosi(Float(x + size) - blink);
+        drawNameRegiWakuFrame->box[3] = fptosi(Float(y + size) - blink);
+        copyBytes(AddressOf(drawNameRegiWakuFrame, corners[0]), 0x2959d0, 16);
+        int box = int16_t(uint16_t(drawNameRegiWakuFrame->box[0]));
+        drawNameRegiWakuFrame->corners[0] = box;
+        int box2 = int16_t(uint16_t(drawNameRegiWakuFrame->box[1]));
+        drawNameRegiWakuFrame->corners[1] = box2;
+        int box3 = int16_t(uint16_t(drawNameRegiWakuFrame->box[2]));
+        drawNameRegiWakuFrame->corners[2] = box3;
+        drawNameRegiWakuFrame->corners[3] = box2;
+        drawNameRegiWakuFrame->corners[4] = box;
+        box = int16_t(uint16_t(drawNameRegiWakuFrame->box[3]));
+        drawNameRegiWakuFrame->corners[5] = box;
+        drawNameRegiWakuFrame->corners[6] = box3;
+        drawNameRegiWakuFrame->corners[7] = box;
+        copyBytes(AddressOf(drawNameRegiWakuFrame, texCorners[0]), 0x2959e0, 16);
+        for (int i = 0; turn(i < 4); i++)
         {
-        case 0x238900: goto L238900;
-        case 0x23891c: goto L23891c;
-        case 0x238940: goto L238940;
-        case 0x238964: goto L238964;
-        case 0x238a34: goto L238a34;
-        case 0x2389d0: goto L2389d0;
-        default: break;
+            *source = {drawNameRegiWakuFrame->texCorners[i * 2], drawNameRegiWakuFrame->texCorners[i * 2 + 1], 16, 16};
+            *dest = {drawNameRegiWakuFrame->corners[i * 2], drawNameRegiWakuFrame->corners[i * 2 + 1], 12, 12};
+            int shade = alpha2 & 255;
+            DrawMenu2DSprite2(w.nameTexture0, dest, source, shade, shade, shade, alpha);
         }
-        call.open(0xd0, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[17] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(world().nameSelect.blink);
-        r[2].ud[0] = 0x1d;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[20] = bozo::fmul(call.ctx, gpWord(call, -0x7f80), f[1]);
-        f[0] = bozo::ps2f::fromInt(r[4].uw[0]);
-        f[12] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x238900)) // fptosi
-            return;
-    L238900:
-        DC_MEMBER(DrawNameRegiWakuFrame, box[0], call.ram, call.sp() + 0x80) = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(r[21].uw[0]);
-        f[12] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x23891c)) // fptosi
-            return;
-    L23891c:
-        r[16].ud[0] = sx(call.sp() + 0x84);
-        DC_MEMBER(DrawNameRegiWakuFrame, box[1], call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(r[17].uw[0] + r[20].uw[0]);
-        f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[12] = bozo::fsub(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x238940)) // fptosi
-            return;
-    L238940:
-        r[17].ud[0] = sx(call.sp() + 0x88);
-        DC_MEMBER(DrawNameRegiWakuFrame, box[2], call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(r[21].uw[0] + r[20].uw[0]);
-        f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[12] = bozo::fsub(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x238964)) // fptosi
-            return;
-    L238964:
-        r[6].ud[0] = sx(call.sp() + 0x8c);
-        DC_MEMBER(DrawNameRegiWakuFrame, box[3], call.ram, r[6].uw[0]) = r[2].uw[0];
-        r[3].ud[0] = 0x290000;
-        r[3].ud[0] = 0x2959d0;
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        lq(call.ram, r[3].uw[0], &r[3]);
-        sq(call.ram, r[4].uw[0], &r[3]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(DrawNameRegiWakuFrame, box[0], call.ram, call.sp() + 0x80))));
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[0], call.ram, call.sp() + 0x90) = static_cast<uint16_t>(r[5].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(DrawNameRegiWakuFrame, box[1], call.ram, r[16].uw[0]))));
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[1], call.ram, call.sp() + 0x92) = static_cast<uint16_t>(r[3].uw[0]);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(DrawNameRegiWakuFrame, box[2], call.ram, r[17].uw[0]))));
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[2], call.ram, call.sp() + 0x94) = static_cast<uint16_t>(r[4].uw[0]);
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[3], call.ram, call.sp() + 0x96) = static_cast<uint16_t>(r[3].uw[0]);
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[4], call.ram, call.sp() + 0x98) = static_cast<uint16_t>(r[5].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(DrawNameRegiWakuFrame, box[3], call.ram, r[6].uw[0]))));
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[5], call.ram, call.sp() + 0x9a) = static_cast<uint16_t>(r[3].uw[0]);
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[6], call.ram, call.sp() + 0x9c) = static_cast<uint16_t>(r[4].uw[0]);
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[7], call.ram, call.sp() + 0x9e) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = 0x290000;
-        r[3].ud[0] = 0x2959e0;
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        lq(call.ram, r[3].uw[0], &r[3]);
-        sq(call.ram, r[4].uw[0], &r[3]);
-        r[16] = {};
-        goto L238a38;
-        for (;;)
-        {
-        L2389d0:
-            r[4].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameRegiWakuFrame, texCorners, call.ram, r[4].uw[0] + 0xa2)));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameRegiWakuFrame, texCorners, call.ram, r[4].uw[0] + 0xa0)));
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[3].uw[0];
-            r[2].ud[0] = 0x10;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[2].uw[0];
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameRegiWakuFrame, corners, call.ram, r[4].uw[0] + 0x92)));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameRegiWakuFrame, corners, call.ram, r[4].uw[0] + 0x90)));
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[3].uw[0];
-            r[2].ud[0] = 0xc;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[2].uw[0];
-            r[7].ud[0] = r[19].ud[0] & 0xff;
-            r[8] = r[7];
-            r[9] = r[7];
-            r[4].ud[0] = sx(w.nameTexture0);
-            r[5].ud[0] = sx(call.sp() + 0xb0);
-            r[6].ud[0] = sx(call.sp() + 0xc0);
-            r[10] = r[18];
-            if (call.callGuest(8, 0x22cf90, 0x238a34)) // DrawMenu2DSprite
-                return;
-        L238a34:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L238a38:
-            r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2389d0))
-                return;
-        }
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0xd0, saves);
     }
-    DC_RESUMES(0x238880, 0x238900, 0x23891c, 0x238940, 0x238964, 0x238a34, 0x2389d0);
 
     // void DrawCharaNameUp(int, int, int, int): the name being entered drawn above the table.
-    DC_ROUTINE(0x238a70, "DrawCharaNameUp__Fiiii", calls, none)
+    DC_FUNCTION(0x238a70, "DrawCharaNameUp__Fiiii", void, DrawCharaNameUp, (int x, int y, int alpha2, int alpha))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x190> frame;
+        Pointer<Float> values(frame + 0x90);
+        Pointer<IntRect> dest(frame + 0xb0);
+        Pointer<IntRect> source(frame + 0xc0);
+        Pointer<IntRect> dest2(frame + 0xf0);
+        Pointer<IntRect> source2(frame + 0x100);
+        Pointer<IntRect> dest3(frame + 0x110);
+        Pointer<IntRect> source3(frame + 0x120);
+        Pointer<IntRect> intRect(frame + 0x130);
+        Pointer<IntRect> intRect2(frame + 0x140);
+        Pointer<IntRect> intRect3(frame + 0x150);
+        Pointer<IntRect> intRect4(frame + 0x160);
+        Pointer<IntRect> intRect5(frame + 0x170);
+        Pointer<IntRect> intRect6(frame + 0x180);
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        int chara = w.nameSelect.chara;
+        int x3 = x - 2;
+        int y3 = y + 14;
+        int x2 = 0;
+        int y2 = chara * 106;
+        if (chara >= 3)
         {
-        case 0x238b1c: goto L238b1c;
-        case 0x238b38: goto L238b38;
-        case 0x238b60: goto L238b60;
-        case 0x238bbc: goto L238bbc;
-        case 0x238c20: goto L238c20;
-        case 0x238c80: goto L238c80;
-        case 0x238c90: goto L238c90;
-        case 0x238ca4: goto L238ca4;
-        case 0x238d14: goto L238d14;
-        case 0x238d40: goto L238d40;
-        case 0x238d50: goto L238d50;
-        case 0x238d60: goto L238d60;
-        case 0x238dbc: goto L238dbc;
-        case 0x238de8: goto L238de8;
-        case 0x238e0c: goto L238e0c;
-        case 0x238e34: goto L238e34;
-        case 0x238eec: goto L238eec;
-        case 0x238e70: goto L238e70;
-        case 0x238f90: goto L238f90;
-        case 0x238fe4: goto L238fe4;
-        case 0x239010: goto L239010;
-        case 0x239068: goto L239068;
-        default: break;
+            x2 = 106;
+            y2 = (chara - 3) * 106;
         }
-        call.open(0x190, saves);
-        r[22] = r[4];
-        r[23] = r[5];
-        r[17] = r[6];
-        r[16] = r[7];
-        r[1].ud[0] = 0x1db0000;
-        r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-        r[18].ud[0] = sx(r[22].uw[0] - 0x2);
-        r[19].ud[0] = sx(r[23].uw[0] + 0xe);
-        r[4] = {};
-        r[3].ud[0] = 0x6a;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[20].uw[0], r[3].uw[0]);
-        r[1].ud[0] = sd(r[20].ud[0]) < 3 ? 1 : 0;
-        if (r[1].ud[0] == 0)
+        DrawMenu2DSprite(w.nameEnterChara, Rect(x3, y3, 88, 88), Rect(x2, y2, 106, 106), alpha);
+        DrawMenuHelpWindow(CTextureManager_GetTexture2(TexManager, "window", -1), -1, x3 + 102, y3 + 16, 8.6f, 1.0f, alpha);
+        *source2 = {0, 256, 26, 24};
+        *dest2 = {x3 + 97, y3 + 16, 26, 23};
+        int shade = alpha2 & 255;
+        DrawMenu2DSprite2(w.nameTexture0, dest2, source2, shade, shade, shade, alpha);
+        *source3 = {26, 256, 172, 24};
+        *dest3 = {x3 + 123, y3 + 16, 210, 23};
+        shade = alpha2 & 255;
+        DrawMenu2DSprite2(w.nameTexture0, dest3, source3, shade, shade, shade, alpha);
+        *intRect2 = {198, 256, 26, 24};
+        *intRect = {x3 + 333, y3 + 16, 26, 23};
+        shade = alpha2 & 255;
+        DrawMenu2DSprite2(w.nameTexture0, intRect, intRect2, shade, shade, shade, alpha);
+        MenuTextureReload(atoraNameMes().fontTexture);
+        int mesLen_system = ClsMes_GetMesLen_system(AtoraNameMes, chara - 1220);
+        uint64_t widths = nameCharWidths().widths45;
+        Float width = nameCharWidths().width6;
+        copyBytes(values, 2710000, 16);
+        *Pointer<uint64_t>(values.address + 16) = widths;
+        values[6] = width;
+        atoraNameMes().lines[0].x = fptosi(290.0f - values[w.nameSelect.lang] * (Float(mesLen_system) / 2.0f));
+        atoraNameMes().lines[0].y = 82;
+        atoraNameMes().alpha = alpha;
+        ClsMes_Step(AtoraNameMes);
+        ClsMes_DrawMesWin(AtoraNameMes);
+        MenuTextureReload(w.nameSelect.textureBlock);
+        if (w.nameSelect.focus < 6)
         {
-            r[4] = r[3];
-            r[2].ud[0] = sx(r[20].uw[0] - 0x3);
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
+            *dest = {x3 + 89, y3 + 25, 24, 24};
+            *source = {24, 472, 24, 24};
+            DrawMenu2DSprite(w.nameTexture0, dest, source, alpha);
+            source->x += 25;
+            dest->x = x3 + 331;
+            DrawMenu2DSprite(w.nameTexture0, dest, source, alpha);
         }
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = r[4].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[2].uw[0];
-        r[2].ud[0] = 0x6a;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[2].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[18].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[19].uw[0];
-        r[2].ud[0] = 0x58;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[2].uw[0];
-        r[4].ud[0] = sx(w.nameEnterChara);
-        r[5].ud[0] = sx(call.sp() + 0xd0);
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x238b1c)) // DrawMenu2DSprite
-            return;
-    L238b1c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f5e0;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x238b38)) // CTextureManager::GetTexture
-            return;
-    L238b38:
-        r[3].ud[0] = 0x3f800000;
-        f[13] = r[3].uw[0];
-        r[6].ud[0] = sx(r[18].uw[0] + 0x66);
-        r[7].ud[0] = sx(r[19].uw[0] + 0x10);
-        r[4] = r[2];
-        r[5].ud[0] = sx(0xffffffff);
-        f[12] = gpWord(call, -0x7e44);
-        r[8] = r[16];
-        if (call.callGuest(8, 0x217010, 0x238b60)) // DrawMenuHelpWindow
-            return;
-    L238b60:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x100) = 0;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x104) = 0x100;
-        r[3].ud[0] = 0x1a;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x108) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x10c) = 0x18;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xf0) = r[18].uw[0] + 0x61;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xf4) = r[19].uw[0] + 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xf8) = r[3].uw[0];
-        r[2].ud[0] = 0x17;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xfc) = r[2].uw[0];
-        r[7].ud[0] = r[17].ud[0] & 0xff;
-        r[8] = r[7];
-        r[9] = r[7];
-        r[4].ud[0] = sx(w.nameTexture0);
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        r[6].ud[0] = sx(call.sp() + 0x100);
-        r[10] = r[16];
-        if (call.callGuest(8, 0x22cf90, 0x238bbc)) // DrawMenu2DSprite
-            return;
-    L238bbc:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = 0x1a;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = 0x100;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x128) = 0xac;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x12c) = 0x18;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x110) = r[18].uw[0] + 0x7b;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x114) = r[19].uw[0] + 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x118) = 0xd2;
-        r[2].ud[0] = 0x17;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x11c) = r[2].uw[0];
-        r[7].ud[0] = r[17].ud[0] & 0xff;
-        r[8] = r[7];
-        r[9] = r[7];
-        r[4].ud[0] = sx(w.nameTexture0);
-        r[5].ud[0] = sx(call.sp() + 0x110);
-        r[6].ud[0] = sx(call.sp() + 0x120);
-        r[10] = r[16];
-        if (call.callGuest(8, 0x22cf90, 0x238c20)) // DrawMenu2DSprite
-            return;
-    L238c20:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x140) = 0xc6;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x144) = 0x100;
-        r[3].ud[0] = 0x1a;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x148) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x14c) = 0x18;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = r[18].uw[0] + 0x14d;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = r[19].uw[0] + 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = r[3].uw[0];
-        r[2].ud[0] = 0x17;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = r[2].uw[0];
-        r[7].ud[0] = r[17].ud[0] & 0xff;
-        r[8] = r[7];
-        r[9] = r[7];
-        r[4].ud[0] = sx(w.nameTexture0);
-        r[5].ud[0] = sx(call.sp() + 0x130);
-        r[6].ud[0] = sx(call.sp() + 0x140);
-        r[10] = r[16];
-        if (call.callGuest(8, 0x22cf90, 0x238c80)) // DrawMenu2DSprite
-            return;
-    L238c80:
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(atoraNameMes(call.ram).fontTexture);
-        if (call.callGuest(8, 0x22d0e0, 0x238c90)) // MenuTextureReload
-            return;
-    L238c90:
-        r[5].ud[0] = sx(r[20].uw[0] - 0x4c4);
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da52d0;
-        if (call.callGuest(8, 0x14eff0, 0x238ca4)) // ClsMes::GetMesLen_system
-            return;
-    L238ca4:
-        r[3].ud[0] = 0x290000;
-        r[3].ud[0] = 0x2959f0;
-        r[8].ud[0] = sx(call.sp() + 0x90);
-        lq(call.ram, r[3].uw[0], &r[7]);
-        r[6].ud[0] = nameCharWidths(call.ram).widths45;
-        f[3] = nameCharWidths(call.ram).width6;
-        sq(call.ram, r[8].uw[0], &r[7]);
-        dword(call, r[8].uw[0] + 0x10) = r[6].ud[0];
-        word(call, r[8].uw[0] + 0x18) = f[3];
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.lang));
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-        f[2] = word(call, r[3].uw[0] + 0x90);
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[1] = bozo::fmul(call.ctx, f[2], bozo::fdiv(call.ctx, f[1], 0x40000000u));
-        r[2].ud[0] = 0x43910000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fsub(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x238d14)) // fptosi
-            return;
-    L238d14:
-        r[1].ud[0] = 0x1da0000;
-        atoraNameMes(call.ram).lines[0].x = r[2].uw[0];
-        r[1].ud[0] = 0x1da0000;
-        atoraNameMes(call.ram).lines[0].y = 0x52;
-        r[1].ud[0] = 0x1da0000;
-        atoraNameMes(call.ram).alpha = r[16].uw[0];
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da52d0;
-        if (call.callGuest(8, 0x14dd90, 0x238d40)) // ClsMes::Step
-            return;
-    L238d40:
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da52d0;
-        if (call.callGuest(8, 0x153310, 0x238d50)) // ClsMes::DrawMesWin
-            return;
-    L238d50:
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.textureBlock));
-        if (call.callGuest(8, 0x22d0e0, 0x238d60)) // MenuTextureReload
-            return;
-    L238d60:
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-        r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        DrawCharaName(chara, x + 120, y + 58, alpha2, alpha);
+        x3 = x + 122;
+        y3 = y + 82;
+        int i = 0;
+        if (w.nameSelect.focus == 7)
         {
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[18].uw[0] + 0x59;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[19].uw[0] + 0x19;
-            r[3].ud[0] = 0x18;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[3].uw[0];
-            r[2].ud[0] = 0x1d8;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[3].uw[0];
-            r[4].ud[0] = sx(w.nameTexture0);
-            r[5].ud[0] = sx(call.sp() + 0xb0);
-            r[6].ud[0] = sx(call.sp() + 0xc0);
-            r[7] = r[16];
-            if (call.callGuest(8, 0x22cf20, 0x238dbc)) // DrawMenu2DSprite
-                return;
-        L238dbc:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) + 0x19;
-            r[2].ud[0] = sx(r[18].uw[0] + 0x14b);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[2].uw[0];
-            r[4].ud[0] = sx(w.nameTexture0);
-            r[5].ud[0] = sx(call.sp() + 0xb0);
-            r[6].ud[0] = sx(call.sp() + 0xc0);
-            r[7] = r[16];
-            if (call.callGuest(8, 0x22cf20, 0x238de8)) // DrawMenu2DSprite
-                return;
-        }
-    L238de8:
-        r[18].ud[0] = sx(r[22].uw[0] + 0x78);
-        r[19].ud[0] = sx(r[23].uw[0] + 0x3a);
-        r[4] = r[20];
-        r[5] = r[18];
-        r[6] = r[19];
-        r[7] = r[17];
-        r[8] = r[16];
-        if (call.callGuest(8, 0x238760, 0x238e0c)) // DrawCharaName
-            return;
-    L238e0c:
-        r[18].ud[0] = sx(r[22].uw[0] + 0x7a);
-        r[19].ud[0] = sx(r[23].uw[0] + 0x52);
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-        r[3].ud[0] = 7;
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            r[21].ud[0] = 0xa;
-            goto L238e5c;
-            for (;;)
+            for (i = 10; turn(i > 0); i--)
             {
-            L238e34:
-                r[3].ud[0] = sx((r[21].uw[0] << 1) + w.nameEnterName);
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0] - 0x2)));
-                if (r[4].ud[0] != 0)
-                {
-                    r[3].ud[0] = 0xe6;
-                    if (r[4].ud[0] != r[3].ud[0])
-                        goto L238e64;
-                }
-                r[21].ud[0] = sx(r[21].uw[0] - 0x1);
-            L238e5c:
-                if (sd(r[21].ud[0]) <= 0)
+                int text = w.nameEnterName->text[i - 1];
+                if (text && text != 230)
                     break;
-                if (call.checkpoint(32, 0x238e34))
-                    return;
             }
         }
-    L238e64:
-        r[20] = {};
-        goto L238ef4;
-        for (;;)
+        for (int i2 = 0; turn(i2 < 10); i2++)
         {
-        L238e70:
-            r[4] = r[17];
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-            r[2].ud[0] = 7;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[1].ud[0] = sd(r[20].ud[0]) < sd(r[21].ud[0]) ? 1 : 0;
-                if (r[1].ud[0] == 0)
-                {
-                    r[4].ud[0] = 0x38;
-                }
-            }
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x160) = 0x1d6;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x164) = 0x148;
-            r[3].ud[0] = 0x12;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x168) = r[3].uw[0];
-            r[2].ud[0] = 2;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x16c) = r[2].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x150) = r[18].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x154) = r[19].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x158) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x15c) = r[2].uw[0];
-            r[7].ud[0] = r[4].ud[0] & 0xff;
-            r[8] = r[7];
-            r[9] = r[7];
-            r[4].ud[0] = sx(w.nameTexture0);
-            r[5].ud[0] = sx(call.sp() + 0x150);
-            r[6].ud[0] = sx(call.sp() + 0x160);
-            r[10] = r[16];
-            if (call.callGuest(8, 0x22cf90, 0x238eec)) // DrawMenu2DSprite
-                return;
-        L238eec:
-            r[18].ud[0] = sx(r[18].uw[0] + 0x16);
-            r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-        L238ef4:
-            r[3].ud[0] = sd(r[20].ud[0]) < 10 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x238e70))
-                return;
+            shade = alpha2;
+            if (w.nameSelect.focus == 7 && i2 >= i)
+                shade = 56;
+            *intRect4 = {470, 328, 18, 2};
+            *intRect3 = {x3, y3, 18, 2};
+            int dimShade = shade & 255;
+            DrawMenu2DSprite2(w.nameTexture0, intRect3, intRect4, dimShade, dimShade, dimShade, alpha);
+            x3 += 22;
         }
-        r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-        r[3].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            r[5].ud[0] = 9;
-        }
-        r[18].ud[0] = sx((r[22].uw[0] + 0x6e) + (((((r[5].uw[0] << 2) + r[5].uw[0]) << 1) + r[5].uw[0]) << 1));
-        r[19].ud[0] = sx(r[23].uw[0] + 0x30);
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.state));
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = 1;
-            if (r[4].ud[0] != r[3].ud[0])
-            {
-                r[1].ud[0] = 0x1db0000;
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-                r[1].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[4] = r[18];
-                    r[5] = r[19];
-                    r[6].ud[0] = 0x1e;
-                    r[7] = r[17];
-                    r[8] = r[16];
-                    if (call.callGuest(8, 0x238880, 0x238f90)) // DrawNameRegiWaku
-                        return;
-                L238f90:
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().nameSelect.blink);
-                    r[3].ud[0] = sx(r[2].uw[0] - 0xf);
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus))) < 6 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[3] = {};
-                    }
-                    r[2].ud[0] = 0x1f;
-                    bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                    r[2].ud[0] = call.ctx->hi;
-                    f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                    f[0] = gpWord(call, -0x7e40);
-                    f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                    if (call.callGuest(8, 0x11d8a0, 0x238fe4)) // sinf
-                        return;
-                L238fe4:
-                    f[1] = bozo::fmul(call.ctx, 0x40800000u, f[0]);
-                    r[2].ud[0] = sx(r[19].uw[0] - 0x14);
-                    f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                    f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-                    if (call.callGuest(8, 0x1110b0, 0x239010)) // fptosi
-                        return;
-                L239010:
-                    r[19] = r[2];
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x180) = 0x1e8;
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x184) = 0x148;
-                    r[3].ud[0] = 0x18;
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x188) = r[3].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x18c) = r[3].uw[0];
-                    r[2].ud[0] = sx(r[18].uw[0] + 0x14);
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x170) = r[2].uw[0];
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x174) = r[19].uw[0];
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x178) = r[3].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x17c) = r[3].uw[0];
-                    r[7].ud[0] = r[17].ud[0] & 0xff;
-                    r[8] = r[7];
-                    r[9] = r[7];
-                    r[4].ud[0] = sx(w.nameTexture0);
-                    r[5].ud[0] = sx(call.sp() + 0x170);
-                    r[6].ud[0] = sx(call.sp() + 0x180);
-                    r[10] = r[16];
-                    if (call.callGuest(8, 0x22cf90, 0x239068)) // DrawMenu2DSprite
-                        return;
-                }
-            }
-        }
-    L239068:
-        call.close(0x190, saves);
+        int length = w.nameSelect.length;
+        if (length >= 10)
+            length = 9;
+        shade = x + 110 + length * 22;
+        int y4 = y + 48;
+        int state = w.nameSelect.state;
+        if (state == 2)
+            return;
+        if (state == 1)
+            return;
+        if (w.nameSelect.focus >= 6)
+            return;
+        DrawNameRegiWaku(shade, y4, 30, alpha2, alpha);
+        int blink = w.nameSelect.blink - 15;
+        if (w.nameSelect.focus >= 6)
+            blink = 0;
+        y3 = fptosi(Float(y4 - 20) + 4.0f * sinf(0.20943952f * Float(blink % 31)));
+        *intRect6 = {488, 328, 24, 24};
+        *intRect5 = {shade + 20, y3, 24, 24};
+        shade = alpha2 & 255;
+        DrawMenu2DSprite2(w.nameTexture0, intRect5, intRect6, shade, shade, shade, alpha);
     }
-    DC_RESUMES(0x238a70, 0x238b1c, 0x238b38, 0x238b60, 0x238bbc, 0x238c20, 0x238c80, 0x238c90, 0x238ca4, 0x238d14,
-               0x238d40, 0x238d50, 0x238d60, 0x238dbc, 0x238de8, 0x238e0c, 0x238e34, 0x238eec, 0x238e70, 0x238f90,
-               0x238fe4, 0x239010, 0x239068);
 
     // void DrawNameTemplete(int, int, int, int): the letters' table drawn.
-    DC_ROUTINE(0x2390a0, "DrawNameTemplete__Fiiii", calls, none)
+    DC_FUNCTION(0x2390a0, "DrawNameTemplete__Fiiii", void, DrawNameTemplete, (int x, int y, int color, int alpha))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x210> frame;
+        Pointer<DrawNameTempleteFrame> drawNameTempleteFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<IntRect> source(frame + 0x120);
+        Pointer<IntRect> source2(frame + 0x130);
+        Pointer<IntRect> dest(frame + 0x140);
+        Pointer<IntRect> source3(frame + 0x150);
+        Pointer<IntRect> dest2(frame + 0x160);
+        Pointer<IntRect> intRect(frame + 0x170);
+        Pointer<IntRect> dest3(frame + 0x180);
+        Pointer<IntRect> intRect2(frame + 0x190);
+        Pointer<IntRect> intRect3(frame + 0x1b0);
+        Pointer<IntRect> intRect4(frame + 0x1d0);
+        Pointer<IntRect> intRect5(frame + 0x1e0);
+        Pointer<IntRect> intRect6(frame + 0x1f0);
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int table = w.nameSelect.table;
+        int lastCursor = w.nameSelect.lastCursor;
+        copyBytes(AddressOf(drawNameTempleteFrame, counts[0]), "Y", 8);
+        *source3 = {0, 0, 512, 256};
+        *dest = {x, y, 512, 256};
+        int shade2 = color & 255;
+        DrawMenu2DSprite2(w.nameTexture0, dest, source3, shade2, shade2, shade2, alpha);
+        int lang = w.nameSelect.lang;
+        if (lang > 0)
+            lang = 1;
+        copyBlock(AddressOf(drawNameTempleteFrame, columnX[0]), 0x295a10, 44, 16);
+        copyBlock(AddressOf(drawNameTempleteFrame, columnW[0]), "N", 44, 16);
+        int h = 24;
+        if (w.nameSelect.state == 6)
         {
-        case 0x239144: goto L239144;
-        case 0x239168: goto L239168;
-        case 0x2391a4: goto L2391a4;
-        case 0x23926c: goto L23926c;
-        case 0x2392f4: goto L2392f4;
-        case 0x239338: goto L239338;
-        case 0x2393b8: goto L2393b8;
-        case 0x2394dc: goto L2394dc;
-        case 0x239514: goto L239514;
-        case 0x23942c: goto L23942c;
-        case 0x239764: goto L239764;
-        case 0x23979c: goto L23979c;
-        case 0x23968c: goto L23968c;
-        case 0x23995c: goto L23995c;
-        case 0x239860: goto L239860;
-        default: break;
-        }
-        call.open(0x210, saves);
-        r[23] = r[4];
-        r[30] = r[5];
-        r[21] = r[6];
-        r[20] = r[7];
-        r[1].ud[0] = 0x1db0000;
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-        r[1].ud[0] = 0x1db0000;
-        r[22].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.lastCursor));
-        dword(call, call.sp() + 0x208) = dword(call, call.gpRelative(-0x75f0));
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x150) = 0;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x154) = 0;
-        r[3].ud[0] = 0x200;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x158) = r[3].uw[0];
-        r[2].ud[0] = 0x100;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x15c) = r[2].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x140) = r[23].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x144) = r[30].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x148) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x14c) = r[2].uw[0];
-        r[7].ud[0] = r[6].ud[0] & 0xff;
-        r[8] = r[7];
-        r[9] = r[7];
-        r[4].ud[0] = sx(w.nameTexture0);
-        r[5].ud[0] = sx(call.sp() + 0x140);
-        r[6].ud[0] = sx(call.sp() + 0x150);
-        r[10] = r[20];
-        if (call.callGuest(8, 0x22cf90, 0x239144)) // DrawMenu2DSprite
-            return;
-    L239144:
-        r[1].ud[0] = 0x1db0000;
-        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.lang));
-        if (sd(r[19].ud[0]) > 0)
-        {
-            r[19].ud[0] = 1;
-        }
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = 0x295a10;
-        r[4].ud[0] = sx(call.sp() + 0xc0);
-        r[3].ud[0] = 2;
-        for (;;)
-        {
-        L239168:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x239168))
-                return;
-        }
-        f[2] = word(call, r[5].uw[0] + 0x8);
-        dword(call, r[4].uw[0]) = dword(call, r[5].uw[0]);
-        word(call, r[4].uw[0] + 0x8) = f[2];
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = 0x295a40;
-        r[4].ud[0] = sx(call.sp() + 0xf0);
-        r[3].ud[0] = 2;
-        for (;;)
-        {
-        L2391a4:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x2391a4))
-                return;
-        }
-        f[2] = word(call, r[5].uw[0] + 0x8);
-        dword(call, r[4].uw[0]) = dword(call, r[5].uw[0]);
-        word(call, r[4].uw[0] + 0x8) = f[2];
-        r[5].ud[0] = 0x18;
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.state));
-        r[3].ud[0] = 6;
-        if (r[2].ud[0] == r[3].ud[0])
-        {
-            r[6].ud[0] = sx(((((r[19].uw[0] << 2) + r[19].uw[0]) << 1) + r[19].uw[0]) << 1);
-            r[7].ud[0] = sx(r[22].uw[0] << 1);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, columnX, call.ram, (r[7].uw[0] + (r[6].uw[0] + call.sp())) + 0xc0)));
-            r[17].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
-            bozo::div(call.ctx->hi, call.ctx->lo, r[22].uw[0], r[3].uw[0]);
-            if (r[3].ud[0] == 0)
+            int x2 = x + drawNameTempleteFrame->columnX[lang * 11 + lastCursor];
+            int y2 = y + 6 + ((lastCursor / 6) * 9) * 3;
+            int x3 = 0;
+            int i;
+            int y3;
+            if (lastCursor < 6)
             {
-                call.ctx->pc = 0x23921c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-            }
-            r[3].ud[0] = call.ctx->lo;
-            r[3].ud[0] = sx((r[3].uw[0] << 3) + r[3].uw[0]);
-            r[3].ud[0] = sx((r[3].uw[0] << 2) - r[3].uw[0]);
-            r[2].ud[0] = sx(r[30].uw[0] + 0x6);
-            r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2] = {};
-            r[1].ud[0] = sd(r[22].ud[0]) < 6 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[4] = {};
-                r[3].ud[0] = 0x148;
+                i = 0;
+                y3 = 328;
             }
             else
             {
-                r[4].ud[0] = 6;
-                r[3].ud[0] = 0x160;
-                goto L239284;
-            L23926c:
-                r[9].ud[0] = sx(r[6].uw[0] + call.sp());
-                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, columnW, call.ram, ((r[4].uw[0] << 1) + r[9].uw[0]) + 0xf0)));
-                r[2].ud[0] = sx(r[2].uw[0] + r[8].uw[0]);
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+                i = 6;
+                y3 = 352;
             }
-        L239284:
-            r[8].ud[0] = sd(r[4].ud[0]) < sd(r[22].ud[0]) ? 1 : 0;
-            if (r[8].ud[0] != 0)
+            for (; turn(i < lastCursor); i++)
+                x3 += drawNameTempleteFrame->columnW[lang * 11 + i];
+            if (lastCursor == 5)
             {
-                if (call.checkpoint(32, 0x23926c))
-                    return;
-                goto L23926c;
+                y2 += 4;
+                h = 40;
             }
-            r[4].ud[0] = 5;
-            if (r[22].ud[0] == r[4].ud[0])
-            {
-                r[18].ud[0] = sx(r[18].uw[0] + 0x4);
-                r[5].ud[0] = 0x28;
-            }
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, columnW, call.ram, (r[7].uw[0] + (r[6].uw[0] + call.sp())) + 0xf0)));
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x170) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x174) = r[3].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x178) = r[4].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x17c) = r[5].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x160) = r[17].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x164) = r[18].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x168) = r[4].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x16c) = r[5].uw[0];
-            r[7].ud[0] = r[21].ud[0] & 0xff;
-            r[8] = r[7];
-            r[9] = r[7];
-            r[4].ud[0] = sx(w.nameTexture0);
-            r[5].ud[0] = sx(call.sp() + 0x160);
-            r[6].ud[0] = sx(call.sp() + 0x170);
-            r[10] = r[20];
-            if (call.callGuest(8, 0x22cf90, 0x2392f4)) // DrawMenu2DSprite
-                return;
+            int columnW = drawNameTempleteFrame->columnW[lang * 11 + lastCursor];
+            *intRect = {x3, y3, columnW, h};
+            *dest2 = {x2, y2, columnW, h};
+            shade2 = color & 255;
+            DrawMenu2DSprite2(w.nameTexture0, dest2, intRect, shade2, shade2, shade2, alpha);
         }
-    L2392f4:
-        r[6].ud[0] = sx(((((r[19].uw[0] << 2) + r[19].uw[0]) << 1) + r[19].uw[0]) << 1);
-        r[3].ud[0] = sx(r[6].uw[0] + call.sp());
-        DC_MEMBER(DrawNameTempleteFrame, tableOffset, call.ram, call.sp() + 0xb0) = r[16].uw[0] << 1;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, columnX, call.ram, (DC_MEMBER(DrawNameTempleteFrame, tableOffset, call.ram, call.sp() + 0xb0) + r[3].uw[0]) + 0xc0)));
-        r[17].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
-        r[18].ud[0] = sx(r[30].uw[0] + 0x6);
-        r[4] = {};
-        r[2] = {};
-        goto L239350;
-        for (;;)
+        drawNameTempleteFrame->tableOffset = table << 1;
+        int x2 = x + Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + bytes.address)->columnX[lang * 11];
+        int i = 0;
+        int x3 = 0;
+        for (; turn(i < table); i++)
+            x3 += drawNameTempleteFrame->columnW[lang * 11 + i];
+        int columnW = Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + bytes.address)->columnW[lang * 11];
+        *intRect2 = {x3, 328, columnW, 24};
+        *dest3 = {x2, y + 6, columnW, 24};
+        shade2 = color & 255;
+        DrawMenu2DSprite2(w.nameTexture0, dest3, intRect2, shade2, shade2, shade2, alpha);
+        shade2 = x + 56;
+        int columnY = y + 84;
+        int y2 = columnY;
+        if (!table)
+            drawNameTempleteFrame->texture = w.nameTexture2;
+        if (table == 1)
+            drawNameTempleteFrame->texture = w.nameTexture1;
+        if (table == 3)
         {
-        L239338:
-            r[5].ud[0] = sx(r[6].uw[0] + call.sp());
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, columnW, call.ram, ((r[4].uw[0] << 1) + r[5].uw[0]) + 0xf0)));
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L239350:
-            r[3].ud[0] = sd(r[4].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x239338))
-                return;
-        }
-        r[3].ud[0] = sx(DC_MEMBER(DrawNameTempleteFrame, tableOffset, call.ram, call.sp() + 0xb0) + (r[6].uw[0] + call.sp()));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, columnW, call.ram, r[3].uw[0] + 0xf0)));
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x190) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x194) = 0x148;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x198) = r[3].uw[0];
-        r[2].ud[0] = 0x18;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x19c) = r[2].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x180) = r[17].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x184) = r[18].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x188) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x18c) = r[2].uw[0];
-        r[7].ud[0] = r[21].ud[0] & 0xff;
-        r[8] = r[7];
-        r[9] = r[7];
-        r[4].ud[0] = sx(w.nameTexture0);
-        r[5].ud[0] = sx(call.sp() + 0x180);
-        r[6].ud[0] = sx(call.sp() + 0x190);
-        r[10] = r[20];
-        if (call.callGuest(8, 0x22cf90, 0x2393b8)) // DrawMenu2DSprite
+            x2 = shade2;
+            for (int counts = 0; turn(counts < drawNameTempleteFrame->counts[3]); counts++)
+            {
+                i = counts + 2;
+                if (counts >= 12 && counts < 15)
+                    i++;
+                if (counts >= 15 && counts < 20)
+                    i += 2;
+                if (counts >= 20)
+                    i = counts + 23;
+                *intRect6 = {(i % 10) * 22, (i / 10) * 22 + 110, 22, 23};
+                *intRect5 = {x2, y2, 22, 22};
+                int shade = color & 255;
+                DrawMenu2DSprite2(w.nameTexture3, intRect5, intRect6, shade, shade, shade, alpha);
+                x2 += 38;
+                if (counts % 10 == 9)
+                {
+                    x2 -= 380;
+                    y2 += 26;
+                }
+            }
             return;
-    L2393b8:
-        r[19].ud[0] = sx(r[23].uw[0] + 0x38);
-        r[23].ud[0] = sx(r[30].uw[0] + 0x54);
-        r[18] = r[23];
-        if (r[16].ud[0] == 0)
-        {
-            r[3].ud[0] = sx(w.nameTexture2);
-            DC_MEMBER(DrawNameTempleteFrame, texture, call.ram, call.sp() + 0xa0) = r[3].uw[0];
         }
-        r[3].ud[0] = 1;
-        if (r[16].ud[0] == r[3].ud[0])
+        if (table == 2)
         {
-            r[3].ud[0] = sx(w.nameTexture1);
-            DC_MEMBER(DrawNameTempleteFrame, texture, call.ram, call.sp() + 0xa0) = r[3].uw[0];
-        }
-        r[3].ud[0] = 3;
-        if (r[16].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = 2;
-            if (r[16].ud[0] != r[3].ud[0])
+            x2 = shade2 - 14;
+            for (int counts = 0; turn(counts < drawNameTempleteFrame->counts[2]); counts++)
             {
-                r[3].ud[0] = 1;
-                if (r[16].ud[0] != r[3].ud[0])
+                x3 = (counts % 10) * 22;
+                int y3 = (counts / 10) * 22;
+                if (counts >= 52)
                 {
-                    if (r[16].ud[0] != 0)
-                    {
-                        goto L23999c;
-                    }
+                    x3 = (counts - 52) * 22;
+                    y3 = 176;
                 }
-                r[17].ud[0] = sx(r[19].uw[0] - 0x8);
-                r[22] = {};
-                goto L23965c;
-                for (;;)
+                *source2 = {x3, y3, 22, 23};
+                DrawMenu2DSprite2(w.nameTexture3, Rect(x2 + 1, y2 + 1, 22, 22), source2, 0, 0, 0, (alpha * 80) >> 7);
+                *intRect4 = {x2, y2, 22, 22};
+                int letterShade = color & 255;
+                DrawMenu2DSprite2(w.nameTexture3, intRect4, source2, letterShade, letterShade, letterShade, alpha);
+                x2 += 34;
+                if (counts < 26)
                 {
-                L23942c:
-                    r[4].ud[0] = 0xa;
-                    bozo::div(call.ctx->hi, call.ctx->lo, r[22].uw[0], r[4].uw[0]);
-                    r[3].ud[0] = call.ctx->hi;
-                    r[2].ud[0] = sx(((((r[3].uw[0] << 2) + r[3].uw[0]) << 1) + r[3].uw[0]) << 1);
-                    bozo::div(call.ctx->hi, call.ctx->lo, r[22].uw[0], r[4].uw[0]);
-                    if (r[4].ud[0] == 0)
+                    if (counts % 13 == 12)
                     {
-                        call.ctx->pc = 0x239460; bozo_break(call.ram, call.ctx, call.rt, 0x7);
+                        y2 += 26;
+                        x2 -= 442;
                     }
-                    r[4].ud[0] = call.ctx->lo;
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = r[2].uw[0];
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = ((((r[4].uw[0] << 2) + r[4].uw[0]) << 1) + r[4].uw[0]) << 1;
-                    r[3].ud[0] = 0x16;
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x128) = r[3].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x12c) = 0x17;
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1a0) = r[17].uw[0] + 0x1;
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1a4) = r[18].uw[0] + 0x1;
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1a8) = r[3].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1ac) = r[3].uw[0];
-                    r[2].ud[0] = sx(((r[20].uw[0] << 2) + r[20].uw[0]) << 4);
-                    r[10].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 7));
-                    r[4].ud[0] = sx(DC_MEMBER(DrawNameTempleteFrame, texture, call.ram, call.sp() + 0xa0));
-                    r[5].ud[0] = sx(call.sp() + 0x1a0);
-                    r[6].ud[0] = sx(call.sp() + 0x120);
-                    r[7] = {};
-                    r[8] = {};
-                    r[9] = {};
-                    if (call.callGuest(8, 0x22cf90, 0x2394dc)) // DrawMenu2DSprite
-                        return;
-                L2394dc:
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1b0) = r[17].uw[0];
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1b4) = r[18].uw[0];
-                    r[2].ud[0] = 0x16;
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1b8) = r[2].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1bc) = r[2].uw[0];
-                    r[7].ud[0] = r[21].ud[0] & 0xff;
-                    r[8] = r[7];
-                    r[9] = r[7];
-                    r[4].ud[0] = sx(DC_MEMBER(DrawNameTempleteFrame, texture, call.ram, call.sp() + 0xa0));
-                    r[5].ud[0] = sx(call.sp() + 0x1b0);
-                    r[6].ud[0] = sx(call.sp() + 0x120);
-                    r[10] = r[20];
-                    if (call.callGuest(8, 0x22cf90, 0x239514)) // DrawMenu2DSprite
-                        return;
-                L239514:
-                    r[1].ud[0] = sd(r[22].ud[0]) < 35 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[3].ud[0] = 0x1d;
-                        if (r[22].ud[0] != r[3].ud[0])
-                        {
-                            r[17].ud[0] = sx(r[17].uw[0] + 0x26);
-                            r[3].ud[0] = 5;
-                            bozo::div(call.ctx->hi, call.ctx->lo, r[22].uw[0], r[3].uw[0]);
-                            r[4].ud[0] = call.ctx->hi;
-                            r[3].ud[0] = 4;
-                            if (r[4].ud[0] != r[3].ud[0])
-                                goto L239658;
-                            r[17].ud[0] = sx(r[17].uw[0] - 0xbe);
-                            r[18].ud[0] = sx(r[18].uw[0] + 0x1a);
-                            goto L239658;
-                        }
-                    }
-                    r[3].ud[0] = sd(r[22].ud[0]) < 80 ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                    {
-                        r[18].ud[0] = sx(r[18].uw[0] + 0x1a);
-                    }
-                    else
-                    {
-                        r[3].ud[0] = 0x36;
-                        if (r[22].ud[0] != r[3].ud[0])
-                        {
-                            r[3].ud[0] = 0x2d;
-                            if (r[22].ud[0] != r[3].ud[0])
-                            {
-                                r[3].ud[0] = 0x2a;
-                                if (r[22].ud[0] != r[3].ud[0])
-                                {
-                                    r[3].ud[0] = 0x25;
-                                    if (r[22].ud[0] != r[3].ud[0])
-                                    {
-                                        r[3].ud[0] = 0x31;
-                                        if (r[22].ud[0] != r[3].ud[0])
-                                        {
-                                            r[3].ud[0] = 0x2c;
-                                            if (r[22].ud[0] != r[3].ud[0])
-                                            {
-                                                r[3].ud[0] = 0x2b;
-                                                if (r[22].ud[0] != r[3].ud[0])
-                                                {
-                                                    r[3].ud[0] = 0x24;
-                                                    if (r[22].ud[0] != r[3].ud[0])
-                                                    {
-                                                        r[3].ud[0] = 0x23;
-                                                        if (r[22].ud[0] != r[3].ud[0])
-                                                        {
-                                                            r[3].ud[0] = 0x1d;
-                                                            if (r[22].ud[0] != r[3].ud[0])
-                                                            {
-                                                                goto L239654;
-                                                            }
-                                                            r[17].ud[0] = sx(r[19].uw[0] + 0xca);
-                                                            r[18] = r[23];
-                                                            goto L239658;
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                            r[17].ud[0] = sx(r[17].uw[0] + 0x4c);
-                                            goto L239658;
-                                        }
-                                        r[17].ud[0] = sx(r[17].uw[0] - 0x72);
-                                        r[18].ud[0] = sx(r[18].uw[0] + 0x1a);
-                                        goto L239658;
-                                    }
-                                }
-                            }
-                            r[17].ud[0] = sx(r[17].uw[0] - 0x98);
-                            r[18].ud[0] = sx(r[18].uw[0] + 0x1a);
-                            goto L239658;
-                        }
-                        r[18] = r[23];
-                        if (r[16].ud[0] == 0)
-                        {
-                            r[22].ud[0] = 0x50;
-                        }
-                        r[3].ud[0] = 1;
-                        if (r[16].ud[0] == r[3].ud[0])
-                        {
-                            r[22].ud[0] = 0x4f;
-                        }
-                    L239654:
-                        r[17].ud[0] = sx(r[17].uw[0] + 0x26);
-                    }
-                L239658:
-                    r[22].ud[0] = sx(r[22].uw[0] + 0x1);
-                L23965c:
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, counts, call.ram, (DC_MEMBER(DrawNameTempleteFrame, tableOffset, call.ram, call.sp() + 0xb0) + call.sp()) + 0x208)));
-                    r[3].ud[0] = sd(r[22].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x23942c))
-                        return;
+                    if (counts == 25)
+                        x2 = shade2 - 14;
                 }
-                goto L23999c;
+                else if (counts < 52)
+                {
+                    letterShade = counts - 26;
+                    if (letterShade % 13 == 12)
+                    {
+                        x2 -= 442;
+                        y2 += 30;
+                    }
+                    if (letterShade == 25)
+                        x2 = shade2 - 14;
+                }
             }
-            r[17].ud[0] = sx(r[19].uw[0] - 0xe);
-            r[16] = {};
-            goto L239838;
-            for (;;)
+            return;
+        }
+        if (table != 1 && table)
+            return;
+        x2 = shade2 - 8;
+        for (int counts = 0; turn(counts < Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + bytes.address)->counts[0]); counts++)
+        {
+            *source = {(counts % 10) * 22, (counts / 10) * 22, 22, 23};
+            DrawMenu2DSprite2(drawNameTempleteFrame->texture, Rect(x2 + 1, y2 + 1, 22, 22), source, 0, 0, 0, (alpha * 80) >> 7);
+            *intRect3 = {x2, y2, 22, 22};
+            int shade = color & 255;
+            DrawMenu2DSprite2(drawNameTempleteFrame->texture, intRect3, source, shade, shade, shade, alpha);
+            if (counts < 35 && counts != 29)
             {
-            L23968c:
-                r[4].ud[0] = 0xa;
-                bozo::div(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[4].uw[0]);
-                r[3].ud[0] = call.ctx->hi;
-                r[2].ud[0] = sx(((((r[3].uw[0] << 2) + r[3].uw[0]) << 1) + r[3].uw[0]) << 1);
-                bozo::div(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[4].uw[0]);
-                if (r[4].ud[0] == 0)
+                x2 += 38;
+                if (counts % 5 == 4)
                 {
-                    call.ctx->pc = 0x2396c0; bozo_break(call.ram, call.ctx, call.rt, 0x7);
+                    x2 -= 190;
+                    y2 += 26;
                 }
-                r[4].ud[0] = call.ctx->lo;
-                r[3].ud[0] = sx(((((r[4].uw[0] << 2) + r[4].uw[0]) << 1) + r[4].uw[0]) << 1);
-                r[1].ud[0] = sd(r[16].ud[0]) < 52 ? 1 : 0;
-                if (r[1].ud[0] == 0)
+            }
+            else if (counts >= 80)
+                y2 += 26;
+            else
+            {
+                switch (counts)
                 {
-                    r[3].ud[0] = sx(r[16].uw[0] - 0x34);
-                    r[2].ud[0] = sx(((((r[3].uw[0] << 2) + r[3].uw[0]) << 1) + r[3].uw[0]) << 1);
-                    r[3].ud[0] = 0xb0;
-                }
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = r[2].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = r[3].uw[0];
-                r[3].ud[0] = 0x16;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = r[3].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = 0x17;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1c0) = r[17].uw[0] + 0x1;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1c4) = r[18].uw[0] + 0x1;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1c8) = r[3].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1cc) = r[3].uw[0];
-                r[2].ud[0] = sx(((r[20].uw[0] << 2) + r[20].uw[0]) << 4);
-                r[10].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 7));
-                r[4].ud[0] = sx(w.nameTexture3);
-                r[5].ud[0] = sx(call.sp() + 0x1c0);
-                r[6].ud[0] = sx(call.sp() + 0x130);
-                r[7] = {};
-                r[8] = {};
-                r[9] = {};
-                if (call.callGuest(8, 0x22cf90, 0x239764)) // DrawMenu2DSprite
-                    return;
-            L239764:
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1d0) = r[17].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1d4) = r[18].uw[0];
-                r[2].ud[0] = 0x16;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1d8) = r[2].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1dc) = r[2].uw[0];
-                r[7].ud[0] = r[21].ud[0] & 0xff;
-                r[8] = r[7];
-                r[9] = r[7];
-                r[4].ud[0] = sx(w.nameTexture3);
-                r[5].ud[0] = sx(call.sp() + 0x1d0);
-                r[6].ud[0] = sx(call.sp() + 0x130);
-                r[10] = r[20];
-                if (call.callGuest(8, 0x22cf90, 0x23979c)) // DrawMenu2DSprite
-                    return;
-            L23979c:
-                r[17].ud[0] = sx(r[17].uw[0] + 0x22);
-                r[1].ud[0] = sd(r[16].ud[0]) < 26 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[3].ud[0] = 0xd;
-                    bozo::div(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
-                    r[4].ud[0] = call.ctx->hi;
-                    r[3].ud[0] = 0xc;
-                    if (r[4].ud[0] == r[3].ud[0])
-                    {
-                        r[18].ud[0] = sx(r[18].uw[0] + 0x1a);
-                        r[17].ud[0] = sx(r[17].uw[0] - 0x1ba);
-                    }
-                    r[3].ud[0] = 0x19;
-                    if (r[16].ud[0] != r[3].ud[0])
-                        goto L239834;
-                    r[17].ud[0] = sx(r[19].uw[0] - 0xe);
-                }
-                else
-                {
-                    r[1].ud[0] = sd(r[16].ud[0]) < 52 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[5].ud[0] = sx(r[16].uw[0] - 0x1a);
-                        r[3].ud[0] = 0xd;
-                        bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[3].uw[0]);
-                        r[4].ud[0] = call.ctx->hi;
-                        r[3].ud[0] = 0xc;
-                        if (r[4].ud[0] == r[3].ud[0])
-                        {
-                            r[17].ud[0] = sx(r[17].uw[0] - 0x1ba);
-                            r[18].ud[0] = sx(r[18].uw[0] + 0x1e);
-                        }
-                        r[3].ud[0] = 0x19;
-                        if (r[5].ud[0] == r[3].ud[0])
-                        {
-                            r[17].ud[0] = sx(r[19].uw[0] - 0xe);
-                        }
-                    }
-                }
-            L239834:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L239838:
-                r[3].ud[0] = sd(r[16].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(DrawNameTempleteFrame, counts[2], call.ram, call.sp() + 0x20c)))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
+                case 29:
+                    x2 = shade2 + 202;
+                    y2 = columnY;
                     break;
-                if (call.checkpoint(32, 0x23968c))
-                    return;
-            }
-        }
-        else
-        {
-            r[17] = r[19];
-            r[16] = {};
-            goto L23998c;
-            for (;;)
-            {
-            L239860:
-                r[5].ud[0] = sx(r[16].uw[0] + 0x2);
-                r[2].ud[0] = 0xa;
-                if (r[2].ud[0] == 0)
-                {
-                    call.ctx->pc = 0x239870; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                }
-                r[2].ud[0] = sd(r[16].ud[0]) < 12 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[1].ud[0] = sd(r[16].ud[0]) < 15 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-                    }
-                }
-                r[2].ud[0] = sd(r[16].ud[0]) < 15 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[1].ud[0] = sd(r[16].ud[0]) < 20 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[5].ud[0] = sx(r[5].uw[0] + 0x2);
-                    }
-                }
-                r[2].ud[0] = sd(r[16].ud[0]) < 20 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[5].ud[0] = sx(r[16].uw[0] + 0x17);
-                }
-                r[4].ud[0] = 0xa;
-                bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[4].uw[0]);
-                r[3].ud[0] = call.ctx->hi;
-                r[2].ud[0] = sx(((((r[3].uw[0] << 2) + r[3].uw[0]) << 1) + r[3].uw[0]) << 1);
-                bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[4].uw[0]);
-                if (r[4].ud[0] == 0)
-                {
-                    call.ctx->pc = 0x2398f0; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                }
-                r[4].ud[0] = call.ctx->lo;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1f0) = r[2].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1f4) = (((((r[4].uw[0] << 2) + r[4].uw[0]) << 1) + r[4].uw[0]) << 1) + 0x6e;
-                r[3].ud[0] = 0x16;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1f8) = r[3].uw[0];
-                r[2].ud[0] = 0x17;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1fc) = r[2].uw[0];
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1e0) = r[17].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1e4) = r[18].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1e8) = r[3].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1ec) = r[3].uw[0];
-                r[7].ud[0] = r[21].ud[0] & 0xff;
-                r[8] = r[7];
-                r[9] = r[7];
-                r[4].ud[0] = sx(w.nameTexture3);
-                r[5].ud[0] = sx(call.sp() + 0x1e0);
-                r[6].ud[0] = sx(call.sp() + 0x1f0);
-                r[10] = r[20];
-                if (call.callGuest(8, 0x22cf90, 0x23995c)) // DrawMenu2DSprite
-                    return;
-            L23995c:
-                r[17].ud[0] = sx(r[17].uw[0] + 0x26);
-                r[3].ud[0] = 0xa;
-                bozo::div(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
-                r[4].ud[0] = call.ctx->hi;
-                r[3].ud[0] = 9;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    r[17].ud[0] = sx(r[17].uw[0] - 0x17c);
-                    r[18].ud[0] = sx(r[18].uw[0] + 0x1a);
-                }
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L23998c:
-                r[3].ud[0] = sd(r[16].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(DrawNameTempleteFrame, counts[3], call.ram, call.sp() + 0x20e)))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
+                case 35:
+                case 36:
+                case 43:
+                case 44:
+                    x2 += 76;
                     break;
-                if (call.checkpoint(32, 0x239860))
-                    return;
+                case 37:
+                case 42:
+                case 45:
+                    x2 -= 152;
+                    y2 += 26;
+                    break;
+                case 49:
+                    x2 -= 114;
+                    y2 += 26;
+                    break;
+                case 54:
+                    y2 = columnY;
+                    if (!table)
+                        counts = 80;
+                    if (table == 1)
+                        counts = 79;
+                    x2 += 38;
+                    break;
+                default:
+                    x2 += 38;
+                    break;
+                }
             }
         }
-    L23999c:
-        call.close(0x210, saves);
     }
-    DC_RESUMES(0x2390a0, 0x239144, 0x239168, 0x2391a4, 0x23926c, 0x2392f4, 0x239338, 0x2393b8, 0x2394dc, 0x239514,
-               0x23942c, 0x239764, 0x23979c, 0x23968c, 0x23995c, 0x239860);
 
     // int CheckName(): whether the name entered is allowed (NameCompare against the others).
-    DC_ROUTINE(0x239a40, "CheckName__Fv", calls, v0)
+    DC_FUNCTION(0x239a40, "CheckName__Fv", int, CheckName, ())
     {
-        auto &r = call.ctx->r;
+        Frame<0x50> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<uint32_t> values(frame + 0x20);
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        copyBlock(values, 0x295a70, 40, 16);
+        int count = 0;
+        for (int i = 0; turn(i < 10); i++)
         {
-        case 0x239a5c: goto L239a5c;
-        case 0x239a90: goto L239a90;
-        case 0x239b0c: goto L239b0c;
-        case 0x239aec: goto L239aec;
-        case 0x239b54: goto L239b54;
-        case 0x239b64: goto L239b64;
-        case 0x239b44: goto L239b44;
-        default: break;
+            int text = w.nameEnterName->text[i];
+            if (!text || text == 230)
+                count++;
         }
-        call.open(0x50, saves);
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = 0x295a70;
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        r[3].ud[0] = 2;
-        for (;;)
+        if (count >= 10)
+            return 2;
+        for (int i = 0; turn(i < 2); i++)
         {
-        L239a5c:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x239a5c))
-                return;
+            if (!NameCompare(w.nameEnterName, i * 20 + bytes.address + 32))
+                return 0;
         }
-        r[2].ud[0] = dword(call, r[5].uw[0]);
-        dword(call, r[4].uw[0]) = r[2].ud[0];
-        r[4] = {};
-        r[5] = {};
-        goto L239abc;
-        for (;;)
+        for (int i = w.nameSelect.chara - 1; turn(i >= 0); i--)
         {
-        L239a90:
-            r[2].ud[0] = sx(w.nameEnterName + (r[5].uw[0] << 1));
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0])));
-            if (r[3].ud[0] == 0)
-                goto L239ab4;
-            r[2].ud[0] = 0xe6;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-            L239ab4:
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            }
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L239abc:
-            r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x239a90))
-                return;
+            int charaName = CSaveData_GetCharaName(w.saveDataPtr, i);
+            if (!NameCompare(w.nameEnterName, charaName))
+                return 0;
         }
-        r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 2;
-        }
-        else
-        {
-            r[9] = {};
-            goto L239b24;
-            for (;;)
-            {
-            L239aec:
-                r[2].ud[0] = sx((((r[9].uw[0] << 2) + r[9].uw[0]) << 2) + call.sp());
-                r[4].ud[0] = sx(w.nameEnterName);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x20);
-                if (call.callGuest(8, 0x2399d0, 0x239b0c)) // NameCompare
-                    return;
-            L239b0c:
-                if (r[2].ud[0] == 0)
-                {
-                    r[2] = {};
-                    goto L239b8c;
-                }
-                r[9].ud[0] = sx(r[9].uw[0] + 0x1);
-            L239b24:
-                r[2].ud[0] = sd(r[9].ud[0]) < 2 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x239aec))
-                    return;
-            }
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-            r[16].ud[0] = sx(r[2].uw[0] - 0x1);
-            goto L239b7c;
-            for (;;)
-            {
-            L239b44:
-                r[4].ud[0] = sx(world().saveDataPtr);
-                r[5] = r[16];
-                if (call.callGuest(8, 0x157b50, 0x239b54)) // CSaveData::GetCharaName
-                    return;
-            L239b54:
-                r[4].ud[0] = sx(w.nameEnterName);
-                r[5] = r[2];
-                if (call.callGuest(8, 0x2399d0, 0x239b64)) // NameCompare
-                    return;
-            L239b64:
-                if (r[2].ud[0] == 0)
-                {
-                    r[2] = {};
-                    goto L239b8c;
-                }
-                r[16].ud[0] = sx(r[16].uw[0] - 0x1);
-            L239b7c:
-                r[1].ud[0] = sd(r[16].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                    break;
-                if (call.checkpoint(32, 0x239b44))
-                    return;
-            }
-            r[2].ud[0] = 1;
-        }
-    L239b8c:
-        call.close(0x50, saves);
+        return 1;
     }
-    DC_RESUMES(0x239a40, 0x239a5c, 0x239a90, 0x239b0c, 0x239aec, 0x239b54, 0x239b64, 0x239b44);
 
     // void NameEnterDraw(): the name entry drawn: its frame, table, name, cursor.
-    DC_ROUTINE(0x239ba0, "NameEnterDraw__Fv", calls, none)
+    DC_FUNCTION(0x239ba0, "NameEnterDraw__Fv", void, NameEnterDraw, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
+        Frame<0x190> frame;
+        Pointer<NameEnterDrawFrame> nameEnterDrawFrame(frame + 0x0);
+        Pointer<TextureFileEntry> textureFileEntry(frame + 0x60);
+        Pointer<TextureFileEntry> textureFileEntry2(frame + 0x6c);
+        Pointer<IntRect> source(frame + 0xd0);
+        Pointer<IntRect> dest(frame + 0x130);
+        Float targetY = 0;
+        nameEnterDrawFrame.as<FloatSaves>()->f21 = targetY;
+        Float x = 0;
+        nameEnterDrawFrame.as<FloatSaves>()->f20 = x;
+        setbilinear(0);
+        if (world().nameSelect.chara)
+            AllFadeForMenu(128);
+        if (!world().nameSelect.drawn)
         {
-        case 0x239bcc: goto L239bcc;
-        case 0x239be8: goto L239be8;
-        case 0x239c00: goto L239c00;
-        case 0x239c08: goto L239c08;
-        case 0x239c20: goto L239c20;
-        case 0x239c60: goto L239c60;
-        case 0x239c7c: goto L239c7c;
-        case 0x239c98: goto L239c98;
-        case 0x239cb0: goto L239cb0;
-        case 0x239ccc: goto L239ccc;
-        case 0x239cec: goto L239cec;
-        case 0x239d0c: goto L239d0c;
-        case 0x239d2c: goto L239d2c;
-        case 0x239d4c: goto L239d4c;
-        case 0x239d74: goto L239d74;
-        case 0x239d90: goto L239d90;
-        case 0x239da4: goto L239da4;
-        case 0x239db8: goto L239db8;
-        case 0x239e3c: goto L239e3c;
-        case 0x239e64: goto L239e64;
-        case 0x239eec: goto L239eec;
-        case 0x239f1c: goto L239f1c;
-        case 0x239f3c: goto L239f3c;
-        case 0x239f90: goto L239f90;
-        case 0x239fe4: goto L239fe4;
-        case 0x23a014: goto L23a014;
-        case 0x23a02c: goto L23a02c;
-        case 0x23a294: goto L23a294;
-        case 0x23a2a0: goto L23a2a0;
-        case 0x23a374: goto L23a374;
-        case 0x23a390: goto L23a390;
-        case 0x23a3ac: goto L23a3ac;
-        case 0x23a3c8: goto L23a3c8;
-        case 0x23a400: goto L23a400;
-        case 0x23a464: goto L23a464;
-        case 0x23a480: goto L23a480;
-        case 0x23a4c0: goto L23a4c0;
-        case 0x23a4cc: goto L23a4cc;
-        case 0x23a4dc: goto L23a4dc;
-        case 0x23a510: goto L23a510;
-        case 0x23a5c0: goto L23a5c0;
-        case 0x23a674: goto L23a674;
-        case 0x23a69c: goto L23a69c;
-        case 0x23a6b4: goto L23a6b4;
-        case 0x23a6c4: goto L23a6c4;
-        case 0x23a710: goto L23a710;
-        case 0x23a720: goto L23a720;
-        case 0x23a72c: goto L23a72c;
-        case 0x23a7a8: goto L23a7a8;
-        case 0x23a7b8: goto L23a7b8;
-        case 0x23a7e4: goto L23a7e4;
-        case 0x23a814: goto L23a814;
-        default: break;
-        }
-        call.open(0x190, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[4] = {};
-        if (call.callGuest(8, 0x15bc10, 0x239bcc)) // setbilinear
-            return;
-    L239bcc:
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-        if (r[2].ud[0] != 0)
-        {
-            r[4].ud[0] = 0x80;
-            if (call.callGuest(8, 0x22d280, 0x239be8)) // AllFadeForMenu
-                return;
-        }
-    L239be8:
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.drawn));
-        if (r[2].ud[0] == 0)
-        {
-            if (call.callGuest(8, 0x13ece0, 0x239c00)) // ReadBG
-                return;
-        L239c00:
-            if (call.callGuest(8, 0x13ee30, 0x239c08)) // ReadBGSync
-                return;
-        L239c08:
-            if (r[2].ud[0] == 0)
+            ReadBG();
+            if (!ReadBGSync())
             {
-                r[2].ud[0] = 0x290000;
-                r[5].ud[0] = 0x295aa0;
-                r[4].ud[0] = sx(call.sp() + 0x60);
-                r[3].ud[0] = 2;
-                for (;;)
-                {
-                L239c20:
-                    lq(call.ram, r[5].uw[0], &r[2]);
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                    r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                    sq(call.ram, r[4].uw[0], &r[2]);
-                    r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-                    if (sd(r[3].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x239c20))
-                        return;
-                }
-                f[2] = word(call, r[5].uw[0]);
-                word(call, r[4].uw[0]) = f[2];
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.textureBlock));
-                DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x64) = r[2].uw[0];
-                DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x70) = r[2].uw[0];
-                r[4] = {};
-                if (call.callGuest(8, 0x13ec60, 0x239c60)) // GetReadBGFile
-                    return;
-            L239c60:
-                r[16] = r[2];
-                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29f610;
-                r[6] = {};
-                if (call.callGuest(8, 0x13f720, 0x239c7c)) // GetPackFile
-                    return;
-            L239c7c:
-                DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x6c) = r[2].uw[0];
-                r[1].ud[0] = 0x1db0000;
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.textureBlock));
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                if (call.callGuest(8, 0x133700, 0x239c98)) // CTextureManager::DeleteTextureBlock
-                    return;
-            L239c98:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[5].ud[0] = sx(0xffffffff);
-                r[6].ud[0] = sx(call.sp() + 0x60);
-                if (call.callGuest(8, 0x1340c0, 0x239cb0)) // CTextureManager::LoadTextureBlockEX
-                    return;
-            L239cb0:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29f620;
-                r[6].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, 0x1312d0, 0x239ccc)) // CTextureManager::GetTexture
-                    return;
-            L239ccc:
-                w.nameTexture0 = r[2].uw[0];
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29f630;
-                r[6].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, 0x1312d0, 0x239cec)) // CTextureManager::GetTexture
-                    return;
-            L239cec:
-                w.nameTexture1 = r[2].uw[0];
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29f638;
-                r[6].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, 0x1312d0, 0x239d0c)) // CTextureManager::GetTexture
-                    return;
-            L239d0c:
-                w.nameTexture2 = r[2].uw[0];
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29f640;
-                r[6].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, 0x1312d0, 0x239d2c)) // CTextureManager::GetTexture
-                    return;
-            L239d2c:
-                w.nameTexture3 = r[2].uw[0];
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29f650;
-                r[6].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, 0x1312d0, 0x239d4c)) // CTextureManager::GetTexture
-                    return;
-            L239d4c:
-                w.nameEnterChara = r[2].uw[0];
-                r[1].ud[0] = 0x1db0000;
-                world().nameSelect.drawn = static_cast<uint16_t>(1);
-                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29f660;
-                r[6] = {};
-                if (call.callGuest(8, 0x13f720, 0x239d74)) // GetPackFile
-                    return;
-            L239d74:
-                r[17] = r[2];
-                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29f670;
-                r[6] = {};
-                if (call.callGuest(8, 0x13f720, 0x239d90)) // GetPackFile
-                    return;
-            L239d90:
-                r[16] = r[2];
-                r[4].ud[0] = 3;
-                r[5] = r[17];
-                if (call.callGuest(8, 0x22c140, 0x239da4)) // InitMenuMesSet
-                    return;
-            L239da4:
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = 0x1da2350;
-                r[5] = r[16];
-                if (call.callGuest(8, 0x14da00, 0x239db8)) // ClsMes::SetBuff
-                    return;
-            L239db8:
-                r[2].ud[0] = 0x290000;
-                r[4].ud[0] = sx(call.sp() + 0x180);
-                f[0] = nameEnterDrawInit(call.ram).scale;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(nameEnterDrawInit(call.ram).last));
-                dword(call, r[4].uw[0]) = dword(call, 0x295ac8u);
-                word(call, r[4].uw[0] + 0x8) = f[0];
-                half(call, r[4].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.lang));
-                r[3].ud[0] = sx((r[2].uw[0] << 1) + call.sp());
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(NameEnterDrawFrame, cellSizes[0].x, call.ram, r[3].uw[0] + 0x180)));
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).cellW = r[2].uw[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(NameEnterDrawFrame, cellSizes[0].y, call.ram, r[3].uw[0] + 0x181)));
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).cellH = r[2].uw[0];
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).fitToText = 0;
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes3(call.ram).fitToText = 0;
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-                r[1].ud[0] = 0x1da0000;
-                atoraNameMes(call.ram).textVars[0] = r[2].uw[0] + 0x3c;
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = 0x1da52d0;
-                r[5].ud[0] = 0x1e;
-                if (call.callGuest(8, 0x150550, 0x239e3c)) // ClsMes::MakeMesWin
-                    return;
+                copyBlock(textureFileEntry, 0x295aa0, 36, 16);
+                int textureBlock = world().nameSelect.textureBlock;
+                textureFileEntry->slot = textureBlock;
+                textureFileEntry2->slot = textureBlock;
+                Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
+                textureFileEntry2->name = GetPackFile2(readBGFile->data, "nameregi.img", 0);
+                CTextureManager_DeleteTextureBlock(TexManager, world().nameSelect.textureBlock);
+                CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
+                world().nameTexture0 = CTextureManager_GetTexture2(TexManager, "nametemp", -1).address;
+                world().nameTexture1 = CTextureManager_GetTexture2(TexManager, "hira", -1).address;
+                world().nameTexture2 = CTextureManager_GetTexture2(TexManager, "kata", -1).address;
+                world().nameTexture3 = CTextureManager_GetTexture2(TexManager, "alphabet", -1).address;
+                world().nameEnterChara = CTextureManager_GetTexture2(TexManager, "charaface", -1).address;
+                world().nameSelect.drawn = 1;
+                int packFile = GetPackFile2(readBGFile->data, "nameregi.bin", 0);
+                int packFile2 = GetPackFile2(readBGFile->data, "nameregi2.bin", 0);
+                InitMenuMesSet(3, packFile);
+                ClsMes_SetBuff(CommonMenuMes2, packFile2);
+                Float scale = nameEnterDrawInit().scale;
+                int last = nameEnterDrawInit().last;
+                copyBytes(AddressOf(nameEnterDrawFrame, cellSizes[0]), 0x295ac8, 8);
+                *AddressOf(nameEnterDrawFrame, cellSizes[4]).as<uint32_t>() = scale.bits;
+                *AddressOf(nameEnterDrawFrame, cellSizes[6]).as<uint16_t>() = last;
+                int lang = world().nameSelect.lang;
+                commonMenuMes2().cellW = nameEnterDrawFrame->cellSizes[lang].x;
+                commonMenuMes2().cellH = nameEnterDrawFrame->cellSizes[lang].y;
+                commonMenuMes2().fitToText = 0;
+                commonMenuMes3().fitToText = 0;
+                atoraNameMes().textVars[0] = world().nameSelect.chara + 60;
+                ClsMes_MakeMesWin(AtoraNameMes, 30);
             }
-        L239e3c:
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-            if (r[3].ud[0] == 0)
-                goto L23a814;
+            if (!world().nameSelect.chara)
+                return;
         }
-        r[1].ud[0] = 0x1db0000;
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.lang));
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.textureBlock));
-        if (call.callGuest(8, 0x22d0e0, 0x239e64)) // MenuTextureReload
-            return;
-    L239e64:
-        r[1].ud[0] = 0x1db0000;
-        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-        r[18].ud[0] = 0x80;
-        r[19] = r[18];
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.state));
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
+        int lang = world().nameSelect.lang;
+        MenuTextureReload(world().nameSelect.textureBlock);
+        int chara = world().nameSelect.chara;
+        int alpha = 128;
+        int fade = 128;
+        if (world().nameSelect.state == 1)
         {
+            alpha = world().nameSelect.frames * 5;
+            if (alpha >= 129)
+            {
+                alpha = 128;
+                world().nameSelect.state = 0;
+            }
+        }
+        if (world().nameSelect.focus >= 6)
+            fade = 56;
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "frame_image", -1);
+        if ((chara || !world().nameSelect.drawn) && texture)
+            FrameImageDraw(128, 128);
+        if (!world().nameSelect.drawn)
+            return;
+        MenuTextureReload(world().nameSelect.textureBlock);
+        DrawMenu2DSprite(world().nameTexture0, Rect(48, 33, 60, 39), Rect(448, 256, 60, 40), alpha);
+        DrawMenu2DSprite(world().nameTexture0, Rect(110, 36, 174, 31), Rect(192, 376, 174, 32), alpha);
+        int columns = fade;
+        if (world().nameSelect.focus >= 6)
+            columns = 128;
+        DrawCharaNameUp(62, 54, columns, alpha);
+        DrawNameTemplete(66, 158, fade, alpha);
+        int focus = world().nameSelect.focus;
+        if (focus != 4)
+        {
+            if (focus == 5)
+            {
+                if (lang != 1 && !lang)
+                {
+                    Float scale = nameEnterDrawInit2().scale;
+                    int last = nameEnterDrawInit2().last;
+                    copyBytes(AddressOf(nameEnterDrawFrame, keyTable[0]), "X", 16);
+                    *AddressOf(nameEnterDrawFrame, keyTable[8]).as<uint32_t>() = scale.bits;
+                    nameEnterDrawFrame->keyTable[10] = last;
+                    x = Float(nameEnterDrawFrame->keyTable[world().nameSelect.cursor]);
+                }
+                else
+                {
+                    uint32_t cursorX = nameCursorXs().cursorX89;
+                    int cursorX2 = nameCursorXs().cursorX10;
+                    copyBytes(AddressOf(nameEnterDrawFrame, cursorXs[0]), 0x295b00 /* "X" */, 16);
+                    *AddressOf(nameEnterDrawFrame, cursorXs[8]).as<uint32_t>() = cursorX;
+                    nameEnterDrawFrame->cursorXs[10] = cursorX2;
+                    x = Float(nameEnterDrawFrame->cursorXs[world().nameSelect.cursor]);
+                }
+                int cursor = world().nameSelect.cursor;
+                if (cursor < 6)
+                {
+                    targetY = 164.0f;
+                    if (cursor == 5)
+                        targetY = Float(164.0f) + 4.0f;
+                }
+                else
+                    targetY = 188.0f;
+            }
         }
         else
         {
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = sx(world().nameSelect.frames);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[1].ud[0] = sd(r[18].ud[0]) < 129 ? 1 : 0;
-            if (r[1].ud[0] == 0)
+            int table = world().nameSelect.table;
+            columns = int16_t(InputModeOrikaeshi[table]);
+            int stepX = int16_t(InputModeMovetbl[table * 2]);
+            int stepY = int16_t(InputModeMovetbl[table * 2 + 1]);
+            int cursor = world().nameSelect.cursor;
+            int column = cursor % columns;
+            x = Float(stepX * column + 98);
+            targetY = Float(stepY * (cursor / columns) + 238);
+            if (table < 2)
             {
-                r[18] = r[19];
-                r[1].ud[0] = 0x1db0000;
-                world().nameSelect.state = static_cast<uint16_t>(0);
+                x -= 8.0f;
+                if (column >= 5)
+                    x += 20.0f;
+                int row = world().nameSelect.row;
+                if (row > 0)
+                {
+                    x = Float(stepX * columns + 110);
+                    targetY = Float(stepY * (row - 1) + 238);
+                }
+            }
+            if (table == 2)
+                x -= 14.0f;
+        }
+        if (focus < 6)
+        {
+            if (abs(fptosi(x - world().nameSelect.x)) < 324)
+            {
+                Float x2 = world().nameSelect.x;
+                world().nameSelect.x = x2 + (x - x2) / 4.0f;
+                Float y = world().nameSelect.y;
+                world().nameSelect.y = y + (targetY - y) / 4.0f;
+            }
+            else
+                world().nameSelect.x = x;
+        }
+        int state = world().nameSelect.state;
+        if (state != 2 && state != 1)
+        {
+            if (world().nameSelect.focus == 4 && 234.0f <= world().nameSelect.y)
+            {
+                columns = fptosi(16.0f + x);
+                DrawNameRegiWaku(columns, fptosi(targetY - 6.0f), 28, fade, alpha);
+            }
+            targetY = 5.0f * cosf(0.07853982f * Float(world().nameSelect.blink));
+            x = world().nameSelect.x + targetY;
+            targetY = 3.0f * sinf(0.1308997f * Float(world().nameSelect.blink));
+            Float y = world().nameSelect.y + targetY;
+            if (world().nameSelect.focus < 8)
+            {
+                *source = {448, 296, 32, 32};
+                DrawMenu2DSprite2(world().nameTexture0, Rect(fptosi(2.0f + x), fptosi(2.0f + y), 32, 32), source, 0, 0, 0, (alpha * 80) >> 7);
+                *dest = {fptosi(x), fptosi(y), 32, 32};
+                fade &= 255;
+                DrawMenu2DSprite2(world().nameTexture0, dest, source, fade, fade, fade, alpha);
             }
         }
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus))) < 6 ? 1 : 0;
-        if (r[2].ud[0] == 0)
+        world().nameSelect.blink++;
+        if (world().nameSelect.blink >= 0x7a121)
+            world().nameSelect.blink = 0;
+        commonMenuMes3().x = 438;
+        commonMenuMes3().y = 88;
+        DrawMenu2DSprite2(world().nameTexture0, Rect(419, 70, 184, 81), Rect(0, 376, 192, 97), 100, 100, 100, alpha);
+        focus = world().nameSelect.focus;
+        if (focus >= 6)
         {
-            r[19].ud[0] = 0x38;
-        }
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f680;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x239eec)) // CTextureManager::GetTexture
-            return;
-    L239eec:
-        if (r[17].ud[0] == 0)
-        {
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.drawn));
-            if (r[3].ud[0] != 0)
-                goto L239f1c;
-        }
-        if (r[2].ud[0] != 0)
-        {
-            r[4].ud[0] = 0x80;
-            r[5] = r[4];
-            if (call.callGuest(8, 0x22d2b0, 0x239f1c)) // FrameImageDraw
-                return;
-        }
-    L239f1c:
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.drawn));
-        if (r[3].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1db0000;
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.textureBlock));
-            if (call.callGuest(8, 0x22d0e0, 0x239f3c)) // MenuTextureReload
-                return;
-        L239f3c:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xf0) = 0x1c0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xf4) = 0x100;
-            r[3].ud[0] = 0x3c;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xf8) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xfc) = 0x28;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = 0x30;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = 0x21;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[3].uw[0];
-            r[2].ud[0] = 0x27;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[2].uw[0];
-            r[4].ud[0] = sx(w.nameTexture0);
-            r[5].ud[0] = sx(call.sp() + 0xe0);
-            r[6].ud[0] = sx(call.sp() + 0xf0);
-            r[7] = r[18];
-            if (call.callGuest(8, 0x22cf20, 0x239f90)) // DrawMenu2DSprite
-                return;
-        L239f90:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x110) = 0xc0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x114) = 0x178;
-            r[3].ud[0] = 0xae;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x118) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x11c) = 0x20;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x100) = 0x6e;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x104) = 0x24;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x108) = r[3].uw[0];
-            r[2].ud[0] = 0x1f;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x10c) = r[2].uw[0];
-            r[4].ud[0] = sx(w.nameTexture0);
-            r[5].ud[0] = sx(call.sp() + 0x100);
-            r[6].ud[0] = sx(call.sp() + 0x110);
-            r[7] = r[18];
-            if (call.callGuest(8, 0x22cf20, 0x239fe4)) // DrawMenu2DSprite
-                return;
-        L239fe4:
-            r[6] = r[19];
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus))) < 6 ? 1 : 0;
-            if (r[2].ud[0] == 0)
+            int x2 = 174;
+            int y = 170;
+            int w = 300;
+            if (focus != 8)
             {
-                r[6].ud[0] = 0x80;
-            }
-            r[4].ud[0] = 0x3e;
-            r[5].ud[0] = 0x36;
-            r[7] = r[18];
-            if (call.callGuest(8, 0x238a70, 0x23a014)) // DrawCharaNameUp
-                return;
-        L23a014:
-            r[4].ud[0] = 0x42;
-            r[5].ud[0] = 0x9e;
-            r[6] = r[19];
-            r[7] = r[18];
-            if (call.callGuest(8, 0x2390a0, 0x23a02c)) // DrawNameTemplete
-                return;
-        L23a02c:
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-            r[2].ud[0] = 4;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 5;
-                if (r[3].ud[0] != r[2].ud[0])
+                if (focus == 7)
                 {
-                    goto L23a274;
+                    x2 = 216;
+                    y = 184;
+                    w = 218;
                 }
-                r[2].ud[0] = 1;
-                if (r[16].ud[0] != r[2].ud[0])
-                {
-                    if (r[16].ud[0] != 0)
-                    {
-                        goto L23a0bc;
-                    }
-                    r[2].ud[0] = 0x290000;
-                    r[2].ud[0] = 0x295ae0;
-                    r[8].ud[0] = sx(call.sp() + 0x90);
-                    lq(call.ram, r[2].uw[0], &r[7]);
-                    f[6] = nameEnterDrawInit2(call.ram).scale;
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(nameEnterDrawInit2(call.ram).last));
-                    sq(call.ram, r[8].uw[0], &r[7]);
-                    word(call, r[8].uw[0] + 0x10) = f[6];
-                    DC_MEMBER(NameEnterDrawFrame, keyTable[10], call.ram, r[8].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().nameSelect.cursor);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(NameEnterDrawFrame, keyTable, call.ram, ((r[2].uw[0] << 1) + call.sp()) + 0x90)));
-                    f[0] = r[2].uw[0];
-                    f[20] = bozo::ps2f::fromInt(f[0]);
-                }
-                else
-                {
-                L23a0bc:
-                    r[2].ud[0] = 0x290000;
-                    r[2].ud[0] = 0x295b00;
-                    r[8].ud[0] = sx(call.sp() + 0xb0);
-                    lq(call.ram, r[2].uw[0], &r[7]);
-                    f[6] = nameCursorXs(call.ram).cursorX89;
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(nameCursorXs(call.ram).cursorX10));
-                    sq(call.ram, r[8].uw[0], &r[7]);
-                    word(call, r[8].uw[0] + 0x10) = f[6];
-                    DC_MEMBER(NameEnterDrawFrame, cursorXs[10], call.ram, r[8].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().nameSelect.cursor);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(NameEnterDrawFrame, cursorXs, call.ram, ((r[2].uw[0] << 1) + call.sp()) + 0xb0)));
-                    f[0] = r[2].uw[0];
-                    f[20] = bozo::ps2f::fromInt(f[0]);
-                }
-                r[1].ud[0] = 0x1db0000;
-                r[6].ud[0] = sx(world().nameSelect.cursor);
-                r[1].ud[0] = sd(r[6].ud[0]) < 6 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    f[21] = 0x43240000;
-                    r[2].ud[0] = 5;
-                    if (r[6].ud[0] != r[2].ud[0])
-                        goto L23a274;
-                    r[2].ud[0] = 0x40800000;
-                    f[0] = r[2].uw[0];
-                    f[21] = bozo::fadd(call.ctx, f[21], f[0]);
-                    goto L23a274;
-                }
-                r[2].ud[0] = 0x433c0000;
-                f[21] = r[2].uw[0];
             }
             else
             {
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7600) + (r[2].uw[0] << 1))));
-                r[7].ud[0] = sx(r[2].uw[0] << 2);
-                r[6].ud[0] = 0x290000;
-                r[6].ud[0] = sx(0x2959b0u + r[7].uw[0]);
-                r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0])));
-                r[6].ud[0] = 0x290000;
-                r[6].ud[0] = sx(0x2959b2u + r[7].uw[0]);
-                r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0])));
-                r[1].ud[0] = 0x1db0000;
-                r[7].ud[0] = sx(world().nameSelect.cursor);
-                bozo::div(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[8].uw[0]);
-                if (r[8].ud[0] == 0)
-                {
-                    call.ctx->pc = 0x23a1a0; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                }
-                r[11].ud[0] = call.ctx->hi;
-                r[6].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[9].uw[0], r[11].uw[0]);
-                r[6].ud[0] = sx(r[6].uw[0] + 0x62);
-                f[0] = r[6].uw[0];
-                f[20] = bozo::ps2f::fromInt(f[0]);
-                bozo::div(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[8].uw[0]);
-                if (r[8].ud[0] == 0)
-                {
-                    call.ctx->pc = 0x23a1c8; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                }
-                r[6].ud[0] = call.ctx->lo;
-                r[6].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[10].uw[0], r[6].uw[0]);
-                r[6].ud[0] = sx(r[6].uw[0] + 0xee);
-                f[0] = r[6].uw[0];
-                f[21] = bozo::ps2f::fromInt(f[0]);
-                r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[6].ud[0] = 0x41000000;
-                    f[0] = r[6].uw[0];
-                    f[20] = bozo::fsub(call.ctx, f[20], f[0]);
-                    r[1].ud[0] = sd(r[11].ud[0]) < 5 ? 1 : 0;
-                    if (r[1].ud[0] == 0)
-                    {
-                        r[6].ud[0] = 0x41a00000;
-                        f[0] = r[6].uw[0];
-                        f[20] = bozo::fadd(call.ctx, f[20], f[0]);
-                    }
-                    r[1].ud[0] = 0x1db0000;
-                    r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.row));
-                    if (sd(r[7].ud[0]) > 0)
-                    {
-                        r[6].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[9].uw[0], r[8].uw[0]);
-                        f[0] = r[6].uw[0] + 0x6e;
-                        f[20] = bozo::ps2f::fromInt(f[0]);
-                        r[6].ud[0] = sx(r[7].uw[0] - 0x1);
-                        r[6].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[10].uw[0], r[6].uw[0]);
-                        r[6].ud[0] = sx(r[6].uw[0] + 0xee);
-                        f[0] = r[6].uw[0];
-                        f[21] = bozo::ps2f::fromInt(f[0]);
-                    }
-                }
-                r[6].ud[0] = 2;
-                if (r[2].ud[0] == r[6].ud[0])
-                {
-                    r[2].ud[0] = 0x41600000;
-                    f[0] = r[2].uw[0];
-                    f[20] = bozo::fsub(call.ctx, f[20], f[0]);
-                }
+                x2 = 186;
+                y = 184;
+                w = 278;
             }
-        L23a274:
-            r[1].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[1].ud[0] = 0x1db0000;
-                f[0] = world().nameSelect.x;
-                f[12] = bozo::fsub(call.ctx, f[20], f[0]);
-                if (call.callGuest(8, 0x1110b0, 0x23a294)) // fptosi
-                    return;
-            L23a294:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x1001c8, 0x23a2a0)) // abs
-                    return;
-            L23a2a0:
-                r[1].ud[0] = sd(r[2].ud[0]) < 324 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[1].ud[0] = 0x1db0000;
-                    f[1] = world().nameSelect.x;
-                    r[2].ud[0] = 0x40800000;
-                    f[2] = r[2].uw[0];
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.x = bozo::fadd(call.ctx, f[1], bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[20], f[1]), f[2]));
-                    r[1].ud[0] = 0x1db0000;
-                    f[1] = world().nameSelect.y;
-                    f[0] = bozo::fadd(call.ctx, f[1], bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[21], f[1]), f[2]));
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.y = f[0];
-                    goto L23a300;
-                }
-                r[1].ud[0] = 0x1db0000;
-                world().nameSelect.x = f[20];
-            }
-        L23a300:
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.state));
-            r[2].ud[0] = 2;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 1;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[1].ud[0] = 0x1db0000;
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-                    r[2].ud[0] = 4;
-                    if (r[3].ud[0] == r[2].ud[0])
-                    {
-                        r[2].ud[0] = 0x436a0000;
-                        f[1] = r[2].uw[0];
-                        r[1].ud[0] = 0x1db0000;
-                        f[0] = world().nameSelect.y;
-                        {
-                            const bool c = bozo::ps2f::le(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L23a3ac;
-                        }
-                        r[2].ud[0] = 0x41800000;
-                        f[0] = r[2].uw[0];
-                        f[12] = bozo::fadd(call.ctx, f[0], f[20]);
-                        if (call.callGuest(8, 0x1110b0, 0x23a374)) // fptosi
-                            return;
-                    L23a374:
-                        r[16] = r[2];
-                        r[2].ud[0] = 0x40c00000;
-                        f[0] = r[2].uw[0];
-                        f[12] = bozo::fsub(call.ctx, f[21], f[0]);
-                        if (call.callGuest(8, 0x1110b0, 0x23a390)) // fptosi
-                            return;
-                    L23a390:
-                        r[4] = r[16];
-                        r[5] = r[2];
-                        r[6].ud[0] = 0x1c;
-                        r[7] = r[19];
-                        r[8] = r[18];
-                        if (call.callGuest(8, 0x238880, 0x23a3ac)) // DrawNameRegiWaku
-                            return;
-                    }
-                L23a3ac:
-                    r[1].ud[0] = 0x1db0000;
-                    f[0] = world().nameSelect.blink;
-                    f[1] = bozo::ps2f::fromInt(f[0]);
-                    f[0] = gpWord(call, -0x7e3c);
-                    f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                    if (call.callGuest(8, 0x11d6b0, 0x23a3c8)) // cosf
-                        return;
-                L23a3c8:
-                    r[2].ud[0] = 0x40a00000;
-                    f[1] = bozo::fmul(call.ctx, r[2].uw[0], f[0]);
-                    r[1].ud[0] = 0x1db0000;
-                    f[0] = world().nameSelect.x;
-                    f[20] = bozo::fadd(call.ctx, f[0], f[1]);
-                    r[1].ud[0] = 0x1db0000;
-                    f[0] = world().nameSelect.blink;
-                    f[1] = bozo::ps2f::fromInt(f[0]);
-                    f[0] = gpWord(call, -0x7e38);
-                    f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                    if (call.callGuest(8, 0x11d8a0, 0x23a400)) // sinf
-                        return;
-                L23a400:
-                    f[1] = bozo::fmul(call.ctx, 0x40400000u, f[0]);
-                    r[1].ud[0] = 0x1db0000;
-                    f[0] = world().nameSelect.y;
-                    f[21] = bozo::fadd(call.ctx, f[0], f[1]);
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-                    r[1].ud[0] = sd(r[2].ud[0]) < 8 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = 0x1c0;
-                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = 0x128;
-                        r[2].ud[0] = 0x20;
-                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[2].uw[0];
-                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[2].uw[0];
-                        r[2].ud[0] = 0x40000000;
-                        f[0] = r[2].uw[0];
-                        f[12] = bozo::fadd(call.ctx, f[0], f[20]);
-                        if (call.callGuest(8, 0x1110b0, 0x23a464)) // fptosi
-                            return;
-                    L23a464:
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = r[2].uw[0];
-                        r[2].ud[0] = 0x40000000;
-                        f[0] = r[2].uw[0];
-                        f[12] = bozo::fadd(call.ctx, f[0], f[21]);
-                        if (call.callGuest(8, 0x1110b0, 0x23a480)) // fptosi
-                            return;
-                    L23a480:
-                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = r[2].uw[0];
-                        r[2].ud[0] = 0x20;
-                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x128) = r[2].uw[0];
-                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x12c) = r[2].uw[0];
-                        r[2].ud[0] = sx(((r[18].uw[0] << 2) + r[18].uw[0]) << 4);
-                        r[10].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 7));
-                        r[4].ud[0] = sx(w.nameTexture0);
-                        r[5].ud[0] = sx(call.sp() + 0x120);
-                        r[6].ud[0] = sx(call.sp() + 0xd0);
-                        r[7] = {};
-                        r[8] = {};
-                        r[9] = {};
-                        if (call.callGuest(8, 0x22cf90, 0x23a4c0)) // DrawMenu2DSprite
-                            return;
-                    L23a4c0:
-                        f[12] = f[20];
-                        if (call.callGuest(8, 0x1110b0, 0x23a4cc)) // fptosi
-                            return;
-                    L23a4cc:
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = r[2].uw[0];
-                        f[12] = f[21];
-                        if (call.callGuest(8, 0x1110b0, 0x23a4dc)) // fptosi
-                            return;
-                    L23a4dc:
-                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = r[2].uw[0];
-                        r[2].ud[0] = 0x20;
-                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = r[2].uw[0];
-                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = r[2].uw[0];
-                        r[7].ud[0] = r[19].ud[0] & 0xff;
-                        r[8] = r[7];
-                        r[9] = r[7];
-                        r[4].ud[0] = sx(w.nameTexture0);
-                        r[5].ud[0] = sx(call.sp() + 0x130);
-                        r[6].ud[0] = sx(call.sp() + 0xd0);
-                        r[10] = r[18];
-                        if (call.callGuest(8, 0x22cf90, 0x23a510)) // DrawMenu2DSprite
-                            return;
-                    }
-                }
-            }
-        L23a510:
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(world().nameSelect.blink);
-            r[1].ud[0] = 0x1db0000;
-            world().nameSelect.blink = r[2].uw[0] + 0x1;
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(world().nameSelect.blink);
-            r[1].ud[0] = 0x70000;
-            r[1].ud[0] = sd(r[2].ud[0]) < sd(r[1].ud[0] | 0xa121) ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[1].ud[0] = 0x1db0000;
-                world().nameSelect.blink = 0;
-            }
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes3(call.ram).x = 0x1b6;
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes3(call.ram).y = 0x58;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x150) = 0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x154) = 0x178;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x158) = 0xc0;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x15c) = 0x61;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x140) = 0x1a3;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x144) = 0x46;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x148) = 0xb8;
-            r[2].ud[0] = 0x51;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x14c) = r[2].uw[0];
-            r[4].ud[0] = sx(w.nameTexture0);
-            r[5].ud[0] = sx(call.sp() + 0x140);
-            r[6].ud[0] = sx(call.sp() + 0x150);
-            r[7].ud[0] = 0x64;
-            r[8] = r[7];
-            r[9] = r[7];
-            r[10] = r[18];
-            if (call.callGuest(8, 0x22cf90, 0x23a5c0)) // DrawMenu2DSprite
-                return;
-        L23a5c0:
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-            r[2].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[16].ud[0] = 0xae;
-                r[17].ud[0] = 0xaa;
-                r[4].ud[0] = 0x12c;
-                r[2].ud[0] = 8;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 7;
-                    if (r[3].ud[0] != r[2].ud[0])
-                    {
-                        goto L23a620;
-                    }
-                    r[16].ud[0] = 0xd8;
-                    r[17].ud[0] = 0xb8;
-                    r[4].ud[0] = 0xda;
-                }
-                else
-                {
-                    r[16].ud[0] = 0xba;
-                    r[17].ud[0] = 0xb8;
-                    r[4].ud[0] = 0x116;
-                }
-            L23a620:
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x170) = 0;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x174) = 0x178;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x178) = 0xc0;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x17c) = 0x61;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x160) = r[16].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x164) = r[17].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x168) = r[4].uw[0];
-                r[2].ud[0] = 0x60;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x16c) = r[2].uw[0];
-                r[4].ud[0] = sx(w.nameTexture0);
-                r[5].ud[0] = sx(call.sp() + 0x160);
-                r[6].ud[0] = sx(call.sp() + 0x170);
-                r[7].ud[0] = 0x64;
-                r[8] = r[7];
-                r[9] = r[7];
-                r[10] = r[18];
-                if (call.callGuest(8, 0x22cf90, 0x23a674)) // DrawMenu2DSprite
-                    return;
-            L23a674:
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).x = r[16].uw[0] + 0x10;
-                r[2].ud[0] = sx(r[17].uw[0] + 0xe);
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).y = r[2].uw[0];
-            }
-            r[1].ud[0] = 0x1da0000;
-            r[4].ud[0] = sx(commonMenuMes2(call.ram).fontTexture);
-            if (call.callGuest(8, 0x22d0e0, 0x23a69c)) // MenuTextureReload
-                return;
-        L23a69c:
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes3(call.ram).alpha = r[18].uw[0];
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da3b10;
-            if (call.callGuest(8, 0x14dd90, 0x23a6b4)) // ClsMes::Step
-                return;
-        L23a6b4:
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da3b10;
-            if (call.callGuest(8, 0x153310, 0x23a6c4)) // ClsMes::DrawMesWin
-                return;
-        L23a6c4:
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-            r[2].ud[0] = 8;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 7;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 6;
-                    if (r[3].ud[0] != r[2].ud[0])
-                    {
-                        goto L23a720;
-                    }
-                }
-            }
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes2(call.ram).alpha = r[18].uw[0];
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da2350;
-            if (call.callGuest(8, 0x14dd90, 0x23a710)) // ClsMes::Step
-                return;
-        L23a710:
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da2350;
-            if (call.callGuest(8, 0x153310, 0x23a720)) // ClsMes::DrawMesWin
-                return;
-        L23a720:
-            r[4] = {};
-            if (call.callGuest(8, 0x15bc10, 0x23a72c)) // setbilinear
-                return;
-        L23a72c:
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.state));
-            r[2].ud[0] = 2;
-            if (r[3].ud[0] == r[2].ud[0])
-                goto L23a7b8;
-            r[2].ud[0] = 3;
-            if (r[3].ud[0] == r[2].ud[0])
-                goto L23a7b0;
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-            }
-            else
-            {
-                r[4].ud[0] = 0x80;
-                r[1].ud[0] = 0x1db0000;
-                r[3].ud[0] = sx(world().nameSelect.frames);
-                r[2].ud[0] = sx(((r[3].uw[0] << 1) + r[3].uw[0]) << 1);
-                r[18].ud[0] = sx(r[4].uw[0] - r[2].uw[0]);
-                if (sd(r[18].ud[0]) < 0)
-                {
-                    r[18] = {};
-                }
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-                if (r[2].ud[0] != 0)
-                {
-                    r[4].ud[0] = 0x80;
-                    r[5] = r[18];
-                    if (call.callGuest(8, 0x22d2b0, 0x23a7a8)) // FrameImageDraw
-                        return;
-                L23a7a8:
-                    goto L23a7e4;
-                L23a7b0:
-                    if (call.callGuest(8, 0x238630, 0x23a7b8)) // ExitNameEnterFunc
-                        return;
-                L23a7b8:
-                    r[1].ud[0] = 0x1db0000;
-                    r[3].ud[0] = sx(world().nameSelect.frames);
-                    r[2].ud[0] = sx(r[3].uw[0] << 1);
-                    r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    r[1].ud[0] = sd(r[18].ud[0]) < 129 ? 1 : 0;
-                    if (r[1].ud[0] == 0)
-                    {
-                        r[18].ud[0] = 0x80;
-                    }
-                    r[4] = r[18];
-                    if (call.callGuest(8, 0x22d280, 0x23a7e4)) // AllFadeForMenu
-                        return;
-                }
-            }
-        L23a7e4:
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.state));
-            if (r[2].ud[0] != 0)
-            {
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = sx(world().nameSelect.frames);
-                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                r[1].ud[0] = 0x1db0000;
-                world().nameSelect.frames = r[2].uw[0];
-            }
-            r[4].ud[0] = 1;
-            if (call.callGuest(8, 0x15bc10, 0x23a814)) // setbilinear
-                return;
+            DrawMenu2DSprite2(world().nameTexture0, Rect(x2, y, w, 96), Rect(0, 376, 192, 97), 100, 100, 100, alpha);
+            commonMenuMes2().x = x2 + 16;
+            commonMenuMes2().y = y + 14;
         }
-    L23a814:
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x190, saves);
+        MenuTextureReload(commonMenuMes2().fontTexture);
+        commonMenuMes3().alpha = alpha;
+        ClsMes_Step(CommonMenuMes3);
+        ClsMes_DrawMesWin(CommonMenuMes3);
+        focus = world().nameSelect.focus;
+        if (focus == 8 || focus == 7 || focus == 6)
+        {
+            commonMenuMes2().alpha = alpha;
+            ClsMes_Step(CommonMenuMes2);
+            ClsMes_DrawMesWin(CommonMenuMes2);
+        }
+        setbilinear(0);
+        switch (world().nameSelect.state)
+        {
+        case 1:
+        {
+            int stepFrames = 128 - world().nameSelect.frames * 6;
+            if (stepFrames < 0)
+                stepFrames = 0;
+            if (!world().nameSelect.chara)
+                break;
+            FrameImageDraw(128, stepFrames);
+            break;
+        }
+        case 3:
+            ExitNameEnterFunc();
+            [[fallthrough]];
+        case 2:
+        {
+            int frames = world().nameSelect.frames * 3;
+            if (frames >= 129)
+                frames = 128;
+            AllFadeForMenu(frames);
+            break;
+        }
+        }
+        if (world().nameSelect.state)
+            world().nameSelect.frames++;
+        setbilinear(1);
     }
-    DC_RESUMES(0x239ba0, 0x239bcc, 0x239be8, 0x239c00, 0x239c08, 0x239c20, 0x239c60, 0x239c7c, 0x239c98, 0x239cb0,
-               0x239ccc, 0x239cec, 0x239d0c, 0x239d2c, 0x239d4c, 0x239d74, 0x239d90, 0x239da4, 0x239db8, 0x239e3c,
-               0x239e64, 0x239eec, 0x239f1c, 0x239f3c, 0x239f90, 0x239fe4, 0x23a014, 0x23a02c, 0x23a294, 0x23a2a0,
-               0x23a374, 0x23a390, 0x23a3ac, 0x23a3c8, 0x23a400, 0x23a464, 0x23a480, 0x23a4c0, 0x23a4cc, 0x23a4dc,
-               0x23a510, 0x23a5c0, 0x23a674, 0x23a69c, 0x23a6b4, 0x23a6c4, 0x23a710, 0x23a720, 0x23a72c, 0x23a7a8,
-               0x23a7b8, 0x23a7e4, 0x23a814);
 
     // int NameEnterKey(): the name entry's keys: the cursor, the letters, the table (nameEnterKana), done.
-    DC_ROUTINE(0x23a840, "NameEnterKey__Fv", calls, v0)
+    DC_FUNCTION(0x23a840, "NameEnterKey__Fv", int, NameEnterKey, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xc0> frame;
+        Pointer<uint32_t> values(frame + 0x80);
+        Pointer<Float> values2(frame + 0x90);
+        Pointer<Float> values3(frame + 0xb0);
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        if (!w.nameSelect.drawn)
+            return 0;
+        int lang = w.nameSelect.lang;
+        int chara = w.nameSelect.chara;
+        int state = w.nameSelect.state;
+        if (state != 6)
         {
-        case 0x23a8e0: goto L23a8e0;
-        case 0x23a8f0: goto L23a8f0;
-        case 0x23a9b4: goto L23a9b4;
-        case 0x23a9d0: goto L23a9d0;
-        case 0x23aa28: goto L23aa28;
-        case 0x23aa58: goto L23aa58;
-        case 0x23aadc: goto L23aadc;
-        case 0x23ab70: goto L23ab70;
-        case 0x23ac28: goto L23ac28;
-        case 0x23ace4: goto L23ace4;
-        case 0x23adc4: goto L23adc4;
-        case 0x23ae2c: goto L23ae2c;
-        case 0x23ae70: goto L23ae70;
-        case 0x23ae98: goto L23ae98;
-        case 0x23aef8: goto L23aef8;
-        case 0x23af20: goto L23af20;
-        case 0x23af64: goto L23af64;
-        case 0x23b07c: goto L23b07c;
-        case 0x23b28c: goto L23b28c;
-        case 0x23b3e0: goto L23b3e0;
-        case 0x23b514: goto L23b514;
-        case 0x23b53c: goto L23b53c;
-        case 0x23b5f4: goto L23b5f4;
-        case 0x23b628: goto L23b628;
-        case 0x23b63c: goto L23b63c;
-        case 0x23b65c: goto L23b65c;
-        case 0x23b690: goto L23b690;
-        case 0x23b6b0: goto L23b6b0;
-        case 0x23bc8c: goto L23bc8c;
-        case 0x23bf0c: goto L23bf0c;
-        case 0x23bfe0: goto L23bfe0;
-        case 0x23c024: goto L23c024;
-        case 0x23c204: goto L23c204;
-        case 0x23c214: goto L23c214;
-        case 0x23c254: goto L23c254;
-        case 0x23c290: goto L23c290;
-        case 0x23c2c8: goto L23c2c8;
-        case 0x23c2fc: goto L23c2fc;
-        case 0x23c33c: goto L23c33c;
-        case 0x23c388: goto L23c388;
-        case 0x23c360: goto L23c360;
-        case 0x23c3a8: goto L23c3a8;
-        case 0x23c3b8: goto L23c3b8;
-        case 0x23c4b8: goto L23c4b8;
-        case 0x23c4e0: goto L23c4e0;
-        case 0x23c5d0: goto L23c5d0;
-        case 0x23c614: goto L23c614;
-        case 0x23c69c: goto L23c69c;
-        case 0x23c6bc: goto L23c6bc;
-        case 0x23c704: goto L23c704;
-        case 0x23c728: goto L23c728;
-        case 0x23c734: goto L23c734;
-        default: break;
-        }
-        call.open(0xc0, saves);
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.drawn));
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[1].ud[0] = 0x1db0000;
-            r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.lang));
-            r[1].ud[0] = 0x1db0000;
-            r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.state));
-            r[2].ud[0] = 6;
-            if (r[3].ud[0] != r[2].ud[0])
+            if (state == 2)
             {
-                r[2].ud[0] = 2;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    goto L23a930;
-                }
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = sd(sx(world().nameSelect.frames)) < 84 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x1cc0000;
-                    r[4].ud[0] = 0x1cbc540;
-                    if (call.callGuest(8, 0x12b8f0, 0x23a8e0)) // CGamePad::AutoRepeatOff
-                        return;
-                L23a8e0:
-                    r[2].ud[0] = 0x1cc0000;
-                    r[4].ud[0] = 0x1cbc540;
-                    if (call.callGuest(8, 0x12b930, 0x23a8f0)) // CGamePad::MenuModeOff
-                        return;
-                L23a8f0:
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.state = static_cast<uint16_t>(3);
-                    r[2].ud[0] = 1;
-                    goto L23c738;
-                }
-                r[2] = {};
-                goto L23c738;
+                if (w.nameSelect.frames < 84)
+                    return 0;
+                CGamePad_AutoRepeatOff(GamePad);
+                CGamePad_MenuModeOff(GamePad);
+                w.nameSelect.state = 3;
+                return 1;
             }
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(world().nameSelect.frames);
-            r[1].ud[0] = sd(r[2].ud[0]) < 9 ? 1 : 0;
-            if (r[1].ud[0] == 0)
+        }
+        else if (w.nameSelect.frames >= 9)
+            w.nameSelect.state = 0;
+        int cursor = w.nameSelect.cursor;
+        int row = w.nameSelect.row;
+        int length = w.nameSelect.length;
+        int cursor2 = -1;
+        int mesId = -1;
+        switch (w.nameSelect.focus)
+        {
+        case 4:
+            if (w.nameSelect.table >= 2)
+                w.nameSelect.row = 0;
+            if (w.nameSelect.row)
             {
-                r[1].ud[0] = 0x1db0000;
-                world().nameSelect.state = static_cast<uint16_t>(0);
-            }
-        L23a930:
-            r[1].ud[0] = 0x1db0000;
-            r[23].ud[0] = sx(world().nameSelect.cursor);
-            r[1].ud[0] = 0x1db0000;
-            r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.row));
-            r[1].ud[0] = 0x1db0000;
-            r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-            r[20].ud[0] = sx(0xffffffff);
-            r[21] = r[20];
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-            r[2].ud[0] = 5;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 4;
-                if (r[3].ud[0] != r[2].ud[0])
+                int side = -1;
+                if (CGamePad_Down(GamePad, 4096))
                 {
-                    r[2].ud[0] = 8;
-                    if (r[3].ud[0] != r[2].ud[0])
+                    if (w.nameSelect.row == 1)
                     {
-                        r[2].ud[0] = 7;
-                        if (r[3].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = 6;
-                            if (r[3].ud[0] != r[2].ud[0])
-                            {
-                                goto L23b5e0;
-                            }
-                            r[21].ud[0] = sx(r[17].uw[0] + 0x64);
-                            r[2].ud[0] = 0x1cc0000;
-                            r[4].ud[0] = 0x1cbc540;
-                            r[5].ud[0] = 0x40;
-                            if (call.callGuest(8, 0x12b870, 0x23a9b4)) // CGamePad::Down
-                                return;
-                        L23a9b4:
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[2].ud[0] = 0x1cc0000;
-                                r[4].ud[0] = 0x1cbc540;
-                                r[5].ud[0] = 0x20;
-                                if (call.callGuest(8, 0x12b870, 0x23a9d0)) // CGamePad::Down
-                                    return;
-                            L23a9d0:
-                                if (r[2].ud[0] == 0)
-                                    goto L23b5e0;
-                            }
-                            r[2].ud[0] = 5;
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.focus = static_cast<uint16_t>(r[2].uw[0]);
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.state = static_cast<uint16_t>(0);
-                            goto L23b5e0;
-                        }
+                        w.nameSelect.row = 0;
+                        w.nameSelect.focus = 5;
+                        w.nameSelect.cursor = 5;
                     }
-                    r[2].ud[0] = 7;
-                    if (r[3].ud[0] == r[2].ud[0])
-                    {
-                        r[21].ud[0] = 0x5b;
-                    }
-                    r[2].ud[0] = 8;
-                    if (r[3].ud[0] == r[2].ud[0])
-                    {
-                        r[21].ud[0] = 0x5f;
-                    }
-                    r[2].ud[0] = 0x1cc0000;
-                    r[4].ud[0] = 0x1cbc540;
-                    r[5].ud[0] = 0x40;
-                    if (call.callGuest(8, 0x12b870, 0x23aa28)) // CGamePad::Down
-                        return;
-                L23aa28:
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.state = static_cast<uint16_t>(0);
-                        r[20].ud[0] = 0x32;
-                        goto L23b5e0;
-                    }
-                    r[2].ud[0] = 0x1cc0000;
-                    r[4].ud[0] = 0x1cbc540;
-                    r[5].ud[0] = 0x20;
-                    if (call.callGuest(8, 0x12b870, 0x23aa58)) // CGamePad::Down
-                        return;
-                L23aa58:
-                    if (r[2].ud[0] == 0)
-                        goto L23b5e0;
-                    r[2].ud[0] = 4;
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.focus = static_cast<uint16_t>(r[2].uw[0]);
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.state = static_cast<uint16_t>(0);
-                    goto L23b5e0;
+                    else
+                        w.nameSelect.row--;
                 }
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-                r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-                if (r[1].ud[0] == 0)
+                else if (CGamePad_Down(GamePad, 16384))
                 {
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.row = static_cast<uint16_t>(0);
+                    if (w.nameSelect.row < 6)
+                        w.nameSelect.row++;
                 }
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.row));
-                if (r[2].ud[0] != 0)
+                else if (CGamePad_Down(GamePad, 32768))
+                    side = 1;
+                else if (CGamePad_Down(GamePad, 8192))
+                    side = 0;
+                if (side != -1)
                 {
-                    goto L23adac;
+                    w.nameSelect.cursor = (w.nameSelect.row - 1) * 10 + side * 9;
+                    w.nameSelect.row = 0;
                 }
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-                r[3].ud[0] = sx(r[2].uw[0] << 1);
-                r[22].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7600) + r[3].uw[0])));
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = 0x1cbc540;
-                r[5].ud[0] = 0x4000;
-                if (call.callGuest(8, 0x12b870, 0x23aadc)) // CGamePad::Down
-                    return;
-            L23aadc:
-                if (r[2].ud[0] != 0)
-                {
-                    r[4].ud[0] = 5;
-                    r[1].ud[0] = 0x1db0000;
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-                    r[2].ud[0] = 2;
-                    if (r[3].ud[0] != r[2].ud[0])
-                    {
-                        r[2].ud[0] = 3;
-                        if (r[3].ud[0] != r[2].ud[0])
-                        {
-                            goto L23ab18;
-                        }
-                        r[4].ud[0] = sx(r[4].uw[0] - 0x2);
-                    }
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                L23ab18:
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().nameSelect.cursor);
-                    bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[22].uw[0]);
-                    if (r[22].ud[0] == 0)
-                    {
-                        call.ctx->pc = 0x23ab2c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                    }
-                    r[2].ud[0] = call.ctx->lo;
-                    r[1].ud[0] = sd(r[2].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] == 0)
-                        goto L23aee4;
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().nameSelect.cursor);
-                    r[2].ud[0] = sx(r[2].uw[0] + r[22].uw[0]);
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.cursor = r[2].uw[0];
-                }
-                else
-                {
-                    r[2].ud[0] = 0x1cc0000;
-                    r[4].ud[0] = 0x1cbc540;
-                    r[5].ud[0] = 0x8000;
-                    if (call.callGuest(8, 0x12b870, 0x23ab70)) // CGamePad::Down
-                        return;
-                L23ab70:
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[1].ud[0] = 0x1db0000;
-                        r[3].ud[0] = sx(world().nameSelect.cursor);
-                        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[22].uw[0]);
-                        if (r[22].ud[0] == 0)
-                        {
-                            call.ctx->pc = 0x23ab8c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                        }
-                        r[2].ud[0] = call.ctx->hi;
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[1].ud[0] = 0x1db0000;
-                            r[2].ud[0] = sx(world().nameSelect.cursor);
-                            r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[2].uw[0];
-                            goto L23aee4;
-                        }
-                        r[1].ud[0] = 0x1db0000;
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-                        r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-                        if (r[1].ud[0] == 0)
-                        {
-                            r[3].ud[0] = sx(r[22].uw[0] - 0x1);
-                            r[1].ud[0] = 0x1db0000;
-                            r[2].ud[0] = sx(world().nameSelect.cursor);
-                            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[2].uw[0];
-                            goto L23aee4;
-                        }
-                        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[22].uw[0]);
-                        if (r[22].ud[0] == 0)
-                        {
-                            call.ctx->pc = 0x23abf8; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                        }
-                        r[2].ud[0] = call.ctx->lo;
-                        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.row = static_cast<uint16_t>(r[2].uw[0]);
-                        goto L23aee4;
-                    }
-                    r[2].ud[0] = 0x1cc0000;
-                    r[4].ud[0] = 0x1cbc540;
-                    r[5].ud[0] = 0x2000;
-                    if (call.callGuest(8, 0x12b870, 0x23ac28)) // CGamePad::Down
-                        return;
-                L23ac28:
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[3].ud[0] = sx(r[22].uw[0] - 0x1);
-                        r[1].ud[0] = 0x1db0000;
-                        r[4].ud[0] = sx(world().nameSelect.cursor);
-                        bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[22].uw[0]);
-                        if (r[22].ud[0] == 0)
-                        {
-                            call.ctx->pc = 0x23ac48; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                        }
-                        r[2].ud[0] = call.ctx->hi;
-                        if (r[3].ud[0] != r[2].ud[0])
-                        {
-                            r[1].ud[0] = 0x1db0000;
-                            r[2].ud[0] = sx(world().nameSelect.cursor);
-                            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[2].uw[0];
-                            goto L23aee4;
-                        }
-                        r[1].ud[0] = 0x1db0000;
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-                        r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-                        if (r[1].ud[0] == 0)
-                        {
-                            r[1].ud[0] = 0x1db0000;
-                            r[3].ud[0] = sx(world().nameSelect.cursor);
-                            r[2].ud[0] = sx(r[3].uw[0] - (r[22].uw[0] - 0x1));
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[2].uw[0];
-                            goto L23aee4;
-                        }
-                        bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[22].uw[0]);
-                        if (r[22].ud[0] == 0)
-                        {
-                            call.ctx->pc = 0x23acb4; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                        }
-                        r[2].ud[0] = call.ctx->lo;
-                        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.row = static_cast<uint16_t>(r[2].uw[0]);
-                        goto L23aee4;
-                    }
-                    r[2].ud[0] = 0x1cc0000;
-                    r[4].ud[0] = 0x1cbc540;
-                    r[5].ud[0] = 0x1000;
-                    if (call.callGuest(8, 0x12b870, 0x23ace4)) // CGamePad::Down
-                        return;
-                L23ace4:
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[1].ud[0] = 0x1db0000;
-                        r[2].ud[0] = sx(world().nameSelect.cursor);
-                        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[22].uw[0]);
-                        if (r[22].ud[0] == 0)
-                        {
-                            call.ctx->pc = 0x23ad00; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                        }
-                        r[2].ud[0] = call.ctx->lo;
-                        r[1].ud[0] = sd(r[0].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[1].ud[0] = 0x1db0000;
-                            r[2].ud[0] = sx(world().nameSelect.cursor);
-                            r[2].ud[0] = sx(r[2].uw[0] - r[22].uw[0]);
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[2].uw[0];
-                            goto L23aee4;
-                        }
-                        if (sd(r[2].ud[0]) <= 0)
-                        {
-                            r[2].ud[0] = 5;
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.focus = static_cast<uint16_t>(r[2].uw[0]);
-                            r[1].ud[0] = 0x1db0000;
-                            r[3].ud[0] = sx(world().nameSelect.cursor);
-                            r[1].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[2].ud[0] = sx(r[3].uw[0] + 0x6);
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.cursor = r[2].uw[0];
-                                goto L23aee4;
-                            }
-                            r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[1].ud[0] = sd(r[3].ud[0]) < 7 ? 1 : 0;
-                                if (r[1].ud[0] != 0)
-                                {
-                                    r[2].ud[0] = 0xa;
-                                    r[1].ud[0] = 0x1db0000;
-                                    world().nameSelect.cursor = r[2].uw[0];
-                                    goto L23aee4;
-                                }
-                            }
-                            r[2].ud[0] = 5;
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[2].uw[0];
-                            goto L23aee4;
-                        L23adac:
-                            r[22].ud[0] = sx(0xffffffff);
-                            r[2].ud[0] = 0x1cc0000;
-                            r[4].ud[0] = 0x1cbc540;
-                            r[5].ud[0] = 0x1000;
-                            if (call.callGuest(8, 0x12b870, 0x23adc4)) // CGamePad::Down
-                                return;
-                        L23adc4:
-                            if (r[2].ud[0] != 0)
-                            {
-                                r[1].ud[0] = 0x1db0000;
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.row));
-                                r[2].ud[0] = 1;
-                                if (r[3].ud[0] == r[2].ud[0])
-                                {
-                                    r[1].ud[0] = 0x1db0000;
-                                    world().nameSelect.row = static_cast<uint16_t>(0);
-                                    r[2].ud[0] = 5;
-                                    r[1].ud[0] = 0x1db0000;
-                                    world().nameSelect.focus = static_cast<uint16_t>(r[2].uw[0]);
-                                    r[1].ud[0] = 0x1db0000;
-                                    world().nameSelect.cursor = r[2].uw[0];
-                                    goto L23aea4;
-                                }
-                                r[2].ud[0] = sx(r[3].uw[0] - 0x1);
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.row = static_cast<uint16_t>(r[2].uw[0]);
-                            }
-                            else
-                            {
-                                r[2].ud[0] = 0x1cc0000;
-                                r[4].ud[0] = 0x1cbc540;
-                                r[5].ud[0] = 0x4000;
-                                if (call.callGuest(8, 0x12b870, 0x23ae2c)) // CGamePad::Down
-                                    return;
-                            L23ae2c:
-                                if (r[2].ud[0] != 0)
-                                {
-                                    r[1].ud[0] = 0x1db0000;
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.row));
-                                    r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-                                    if (r[1].ud[0] == 0)
-                                        goto L23aea4;
-                                    r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                                    r[1].ud[0] = 0x1db0000;
-                                    world().nameSelect.row = static_cast<uint16_t>(r[2].uw[0]);
-                                    goto L23aea4;
-                                }
-                                r[2].ud[0] = 0x1cc0000;
-                                r[4].ud[0] = 0x1cbc540;
-                                r[5].ud[0] = 0x8000;
-                                if (call.callGuest(8, 0x12b870, 0x23ae70)) // CGamePad::Down
-                                    return;
-                            L23ae70:
-                                if (r[2].ud[0] != 0)
-                                {
-                                    r[22].ud[0] = 1;
-                                    goto L23aea4;
-                                }
-                                r[2].ud[0] = 0x1cc0000;
-                                r[4].ud[0] = 0x1cbc540;
-                                r[5].ud[0] = 0x2000;
-                                if (call.callGuest(8, 0x12b870, 0x23ae98)) // CGamePad::Down
-                                    return;
-                            L23ae98:
-                                if (r[2].ud[0] != 0)
-                                {
-                                    r[22] = {};
-                                }
-                            }
-                        L23aea4:
-                            r[2].ud[0] = sx(0xffffffff);
-                            if (r[22].ud[0] != r[2].ud[0])
-                            {
-                                r[1].ud[0] = 0x1db0000;
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.row));
-                                r[3].ud[0] = sx(r[2].uw[0] - 0x1);
-                                r[3].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 1);
-                                r[2].ud[0] = sx(r[3].uw[0] + ((r[22].uw[0] << 3) + r[22].uw[0]));
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.cursor = r[2].uw[0];
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.row = static_cast<uint16_t>(0);
-                            }
-                        }
-                    }
-                }
-            L23aee4:
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = 0x1cbc540;
-                r[5].ud[0] = 0x40;
-                if (call.callGuest(8, 0x12b870, 0x23aef8)) // CGamePad::Down
-                    return;
-            L23aef8:
-                if (r[2].ud[0] != 0)
-                {
-                    r[20].ud[0] = 0x64;
-                    goto L23b5e0;
-                }
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = 0x1cbc540;
-                r[5].ud[0] = 0x20;
-                if (call.callGuest(8, 0x12b870, 0x23af20)) // CGamePad::Down
-                    return;
-            L23af20:
-                if (r[2].ud[0] == 0)
-                    goto L23b5e0;
-                r[20].ud[0] = 0xfa;
             }
             else
             {
-                r[2].ud[0] = 0x290000;
-                r[3].ud[0] = sx(call.sp() + 0xb0);
-                f[0] = nameEnterKeyInit(call.ram).word08;
-                dword(call, r[3].uw[0]) = dword(call, 0x295b18u);
-                word(call, r[3].uw[0] + 0x8) = f[0];
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = 0x1cbc540;
-                r[5].ud[0] = 0x1000;
-                if (call.callGuest(8, 0x12b870, 0x23af64)) // CGamePad::Down
-                    return;
-            L23af64:
-                if (r[2].ud[0] != 0)
+                int table = int16_t(InputModeOrikaeshi[w.nameSelect.table]);
+                if (CGamePad_Down(GamePad, 16384))
                 {
-                    r[3].ud[0] = 1;
-                    if (r[16].ud[0] != r[3].ud[0])
+                    int i = 5;
+                    int table2 = w.nameSelect.table;
+                    if (table2 != 2)
                     {
-                        if (r[16].ud[0] != 0)
+                        if (table2 == 3)
                         {
-                            goto L23aff4;
+                            i = 3;
+                            i--;
                         }
-                        r[1].ud[0] = 0x1db0000;
-                        r[4].ud[0] = sx(world().nameSelect.cursor);
-                        r[2].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
-                        if (r[2].ud[0] != 0)
-                            goto L23b260;
-                        r[1].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = 0;
-                            goto L23b260;
-                        }
-                        r[1].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[3].uw[0];
-                            goto L23b260;
-                        }
-                        r[2].ud[0] = 0xa;
-                        if (r[4].ud[0] != r[2].ud[0])
-                            goto L23b260;
-                        r[2].ud[0] = 2;
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.cursor = r[2].uw[0];
-                        goto L23b260;
                     }
-                L23aff4:
-                    r[1].ud[0] = 0x1db0000;
-                    r[3].ud[0] = sx(world().nameSelect.cursor);
-                    r[2].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
-                    if (r[2].ud[0] != 0)
-                        goto L23b260;
-                    r[1].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
+                    else
+                        i--;
+                    if (w.nameSelect.cursor / table < i)
+                        w.nameSelect.cursor += table;
+                }
+                else if (CGamePad_Down(GamePad, 32768))
+                {
+                    int cursor3 = w.nameSelect.cursor;
+                    if (cursor3 % table)
+                        w.nameSelect.cursor--;
+                    else if (w.nameSelect.table >= 2)
+                        w.nameSelect.cursor += table - 1;
+                    else
+                        w.nameSelect.row = cursor3 / table + 1;
+                }
+                else if (CGamePad_Down(GamePad, 8192))
+                {
+                    if (table - 1 != w.nameSelect.cursor % table)
+                        w.nameSelect.cursor++;
+                    else if (w.nameSelect.table >= 2)
+                        w.nameSelect.cursor -= table - 1;
+                    else
+                        w.nameSelect.row = w.nameSelect.cursor / table + 1;
+                }
+                else if (CGamePad_Down(GamePad, 4096))
+                {
+                    int cursor3 = w.nameSelect.cursor / table;
+                    if (cursor3 > 0)
+                        w.nameSelect.cursor -= table;
+                    else if (cursor3 <= 0)
                     {
-                        r[2].ud[0] = 2;
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.cursor = r[2].uw[0];
-                        goto L23b260;
+                        w.nameSelect.focus = 5;
+                        if (w.nameSelect.cursor < 4)
+                            w.nameSelect.cursor += 6;
+                        else if (w.nameSelect.cursor >= 4 && w.nameSelect.cursor < 7)
+                            w.nameSelect.cursor = 10;
+                        else
+                            w.nameSelect.cursor = 5;
                     }
-                    r[1].ud[0] = sd(r[3].ud[0]) < 11 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
+                }
+            }
+            if (CGamePad_Down(GamePad, 64))
+                cursor2 = 100;
+            else if (CGamePad_Down(GamePad, 32))
+                cursor2 = 250;
+            break;
+        case 5:
+        {
+            Float initWord = asFloat(nameEnterKeyInit().word08);
+            copyBytes(values3, 0x295b18, 8);
+            values3[2] = initWord;
+            if (CGamePad_Down(GamePad, 4096))
+            {
+                if (lang != 1 && !lang)
+                {
+                    if (w.nameSelect.cursor >= 6)
                     {
-                        r[2].ud[0] = 3;
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.cursor = r[2].uw[0];
-                        goto L23b260;
+                        if (w.nameSelect.cursor < 8)
+                            w.nameSelect.cursor = 0;
+                        else if (w.nameSelect.cursor < 10)
+                            w.nameSelect.cursor = 1;
+                        else if (w.nameSelect.cursor == 10)
+                            w.nameSelect.cursor = 2;
                     }
-                    r[2].ud[0] = 0xa;
-                    if (r[3].ud[0] != r[2].ud[0])
-                        goto L23b260;
-                    r[2].ud[0] = 4;
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.cursor = r[2].uw[0];
                 }
                 else
                 {
-                    r[2].ud[0] = 0x1cc0000;
-                    r[4].ud[0] = 0x1cbc540;
-                    r[5].ud[0] = 0x4000;
-                    if (call.callGuest(8, 0x12b870, 0x23b07c)) // CGamePad::Down
-                        return;
-                L23b07c:
-                    if (r[2].ud[0] != 0)
+                    if (w.nameSelect.cursor >= 6)
                     {
-                        r[1].ud[0] = 0x1db0000;
-                        r[4].ud[0] = sx(world().nameSelect.cursor);
-                        r[2].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[4].ud[0] = 4;
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.focus = static_cast<uint16_t>(r[4].uw[0]);
-                            r[1].ud[0] = 0x1db0000;
-                            r[3].ud[0] = sx(world().nameSelect.cursor);
-                            r[2].ud[0] = 0xa;
-                            if (r[3].ud[0] != r[2].ud[0])
-                            {
-                                r[2].ud[0] = 9;
-                                if (r[3].ud[0] != r[2].ud[0])
-                                {
-                                    r[2].ud[0] = 8;
-                                    if (r[3].ud[0] != r[2].ud[0])
-                                    {
-                                        r[2].ud[0] = 7;
-                                        if (r[3].ud[0] != r[2].ud[0])
-                                        {
-                                            r[2].ud[0] = 6;
-                                            if (r[3].ud[0] != r[2].ud[0])
-                                            {
-                                                goto L23b260;
-                                            }
-                                        }
-                                        r[1].ud[0] = 0x1db0000;
-                                        world().nameSelect.cursor = 0;
-                                        goto L23b260;
-                                    }
-                                    r[2].ud[0] = 1;
-                                    r[1].ud[0] = 0x1db0000;
-                                    world().nameSelect.cursor = r[2].uw[0];
-                                    goto L23b260;
-                                }
-                                r[2].ud[0] = 3;
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.cursor = r[2].uw[0];
-                                goto L23b260;
-                            }
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[4].uw[0];
-                            goto L23b260;
-                        }
-                        r[1].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[3].ud[0] = 1;
-                            if (r[16].ud[0] != r[3].ud[0])
-                            {
-                                if (r[16].ud[0] != 0)
-                                {
-                                    goto L23b1e0;
-                                }
-                                r[2].ud[0] = 5;
-                                if (r[4].ud[0] != r[2].ud[0])
-                                {
-                                    if (r[4].ud[0] != r[3].ud[0])
-                                    {
-                                        if (r[4].ud[0] != 0)
-                                        {
-                                            goto L23b1cc;
-                                        }
-                                        r[2].ud[0] = 6;
-                                        r[1].ud[0] = 0x1db0000;
-                                        world().nameSelect.cursor = r[2].uw[0];
-                                        goto L23b260;
-                                    }
-                                    r[2].ud[0] = 8;
-                                    r[1].ud[0] = 0x1db0000;
-                                    world().nameSelect.cursor = r[2].uw[0];
-                                    goto L23b260;
-                                }
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.cursor = 8u;
-                                r[2].ud[0] = 4;
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.focus = static_cast<uint16_t>(r[2].uw[0]);
-                                goto L23b260;
-                            L23b1cc:
-                                r[2].ud[0] = 0xa;
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.cursor = r[2].uw[0];
-                                goto L23b260;
-                            }
-                        L23b1e0:
-                            r[2].ud[0] = 5;
-                            if (r[4].ud[0] != r[2].ud[0])
-                            {
-                                r[2].ud[0] = 3;
-                                if (r[4].ud[0] != r[2].ud[0])
-                                {
-                                    r[2].ud[0] = 2;
-                                    if (r[4].ud[0] != r[2].ud[0])
-                                    {
-                                        goto L23b254;
-                                    }
-                                    r[2].ud[0] = 6;
-                                    r[1].ud[0] = 0x1db0000;
-                                    world().nameSelect.cursor = r[2].uw[0];
-                                    goto L23b260;
-                                }
-                                r[2].ud[0] = 0xa;
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.cursor = r[2].uw[0];
-                                goto L23b260;
-                            }
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = 8u;
-                            r[2].ud[0] = 4;
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.focus = static_cast<uint16_t>(r[2].uw[0]);
-                            goto L23b260;
-                        L23b254:
-                            r[2].ud[0] = 0xa;
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[2].uw[0];
-                        }
+                        if (w.nameSelect.cursor < 10)
+                            w.nameSelect.cursor = 2;
+                        else if (w.nameSelect.cursor < 11)
+                            w.nameSelect.cursor = 3;
+                        else if (w.nameSelect.cursor == 10)
+                            w.nameSelect.cursor = 4;
                     }
-                }
-            L23b260:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.nameEnterCursorSet));
-                if (r[2].ud[0] == 0)
-                {
-                    w.nameEnterKana = static_cast<uint8_t>(0);
-                    r[2].ud[0] = 1;
-                    w.nameEnterCursorSet = static_cast<uint8_t>(r[2].uw[0]);
-                }
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = 0x1cbc540;
-                r[5].ud[0] = 0x8000;
-                if (call.callGuest(8, 0x12b870, 0x23b28c)) // CGamePad::Down
-                    return;
-            L23b28c:
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = 1;
-                    if (r[16].ud[0] != r[2].ud[0])
-                    {
-                        if (r[16].ud[0] != 0)
-                        {
-                            goto L23b33c;
-                        }
-                        r[1].ud[0] = 0x1db0000;
-                        r[3].ud[0] = sx(world().nameSelect.cursor);
-                        r[2].ud[0] = 5;
-                        if (r[3].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = 6;
-                            if (r[3].ud[0] != r[2].ud[0])
-                            {
-                                if (r[3].ud[0] != 0)
-                                {
-                                    goto L23b328;
-                                }
-                            }
-                            r[2].ud[0] = 5;
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[2].uw[0];
-                            goto L23b500;
-                        }
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.nameEnterKana));
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[2].ud[0] = 4;
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[2].uw[0];
-                            goto L23b500;
-                        }
-                        r[2].ud[0] = 0xa;
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.cursor = r[2].uw[0];
-                        goto L23b500;
-                    L23b328:
-                        r[2].ud[0] = sx(r[3].uw[0] - 0x1);
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.cursor = r[2].uw[0];
-                        goto L23b500;
-                    }
-                L23b33c:
-                    r[1].ud[0] = 0x1db0000;
-                    r[3].ud[0] = sx(world().nameSelect.cursor);
-                    r[2].ud[0] = 5;
-                    if (r[3].ud[0] != r[2].ud[0])
-                    {
-                        r[2].ud[0] = 6;
-                        if (r[3].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = 2;
-                            if (r[3].ud[0] != r[2].ud[0])
-                            {
-                                goto L23b3b8;
-                            }
-                        }
-                        r[2].ud[0] = 5;
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.cursor = r[2].uw[0];
-                        goto L23b500;
-                    }
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.nameEnterKana));
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[2].ud[0] = 4;
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.cursor = r[2].uw[0];
-                        goto L23b500;
-                    }
-                    r[2].ud[0] = 0xa;
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.cursor = r[2].uw[0];
-                    goto L23b500;
-                L23b3b8:
-                    r[2].ud[0] = sx(r[3].uw[0] - 0x1);
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.cursor = r[2].uw[0];
-                }
-                else
-                {
-                    r[2].ud[0] = 0x1cc0000;
-                    r[4].ud[0] = 0x1cbc540;
-                    r[5].ud[0] = 0x2000;
-                    if (call.callGuest(8, 0x12b870, 0x23b3e0)) // CGamePad::Down
-                        return;
-                L23b3e0:
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[2].ud[0] = 1;
-                        if (r[16].ud[0] != r[2].ud[0])
-                        {
-                            if (r[16].ud[0] != 0)
-                            {
-                                goto L23b484;
-                            }
-                            r[1].ud[0] = 0x1db0000;
-                            r[3].ud[0] = sx(world().nameSelect.cursor);
-                            r[2].ud[0] = 0xa;
-                            if (r[3].ud[0] != r[2].ud[0])
-                            {
-                                r[2].ud[0] = 5;
-                                if (r[3].ud[0] != r[2].ud[0])
-                                {
-                                    goto L23b470;
-                                }
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.nameEnterKana));
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[1].ud[0] = 0x1db0000;
-                                    world().nameSelect.cursor = 0;
-                                    goto L23b500;
-                                }
-                                r[2].ud[0] = 6;
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.cursor = r[2].uw[0];
-                                goto L23b500;
-                            }
-                            r[2].ud[0] = 5;
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[2].uw[0];
-                            goto L23b500;
-                        L23b470:
-                            r[2].ud[0] = sx(r[3].uw[0] + 0x1);
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[2].uw[0];
-                            goto L23b500;
-                        }
-                    L23b484:
-                        r[1].ud[0] = 0x1db0000;
-                        r[3].ud[0] = sx(world().nameSelect.cursor);
-                        r[2].ud[0] = 0xa;
-                        if (r[3].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = 5;
-                            if (r[3].ud[0] != r[2].ud[0])
-                            {
-                                goto L23b4f4;
-                            }
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.nameEnterKana));
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[2].ud[0] = 2;
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.cursor = r[2].uw[0];
-                                goto L23b500;
-                            }
-                            r[2].ud[0] = 6;
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.cursor = r[2].uw[0];
-                            goto L23b500;
-                        }
-                        r[2].ud[0] = 5;
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.cursor = r[2].uw[0];
-                        goto L23b500;
-                    L23b4f4:
-                        r[2].ud[0] = sx(r[3].uw[0] + 0x1);
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.cursor = r[2].uw[0];
-                    }
-                }
-            L23b500:
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = 0x1cbc540;
-                r[5].ud[0] = 0x20;
-                if (call.callGuest(8, 0x12b870, 0x23b514)) // CGamePad::Down
-                    return;
-            L23b514:
-                if (r[2].ud[0] != 0)
-                {
-                    r[20].ud[0] = 0xfa;
-                    goto L23b5e0;
-                }
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = 0x1cbc540;
-                r[5].ud[0] = 0x40;
-                if (call.callGuest(8, 0x12b870, 0x23b53c)) // CGamePad::Down
-                    return;
-            L23b53c:
-                if (r[2].ud[0] != 0)
-                {
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(world().nameSelect.cursor)));
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.lastCursor = static_cast<uint16_t>(r[2].uw[0]);
-                    r[1].ud[0] = 0x1db0000;
-                    r[3].ud[0] = sx(world().nameSelect.cursor);
-                    r[1].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[1].ud[0] = 0x1db0000;
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-                        if (r[2].ud[0] == r[3].ud[0])
-                            goto L23b5e0;
-                        r[1].ud[0] = 0x1db0000;
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(world().nameSelect.cursor)));
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.table = static_cast<uint16_t>(r[2].uw[0]);
-                        goto L23b5e0;
-                    }
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.state = static_cast<uint16_t>(6);
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.frames = 0;
-                    r[2].ud[0] = 0x290000;
-                    r[2].ud[0] = 0x295b30;
-                    r[5].ud[0] = sx(call.sp() + 0x90);
-                    lq(call.ram, r[2].uw[0], &r[4]);
-                    r[3].ud[0] = nameEnterSelInit(call.ram).pair;
-                    f[2] = nameEnterSelInit(call.ram).scale;
-                    sq(call.ram, r[5].uw[0], &r[4]);
-                    dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
-                    word(call, r[5].uw[0] + 0x18) = f[2];
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().nameSelect.cursor);
-                    r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-                    r[20].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
                 }
             }
-        L23b5e0:
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 0x800;
-            if (call.callGuest(8, 0x12b870, 0x23b5f4)) // CGamePad::Down
-                return;
-        L23b5f4:
-            if (r[2].ud[0] != 0)
+            else if (CGamePad_Down(GamePad, 16384))
             {
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-                r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-                if (r[1].ud[0] != 0)
+                int cursor3 = w.nameSelect.cursor;
+                if (cursor3 >= 6)
                 {
-                    r[20].ud[0] = 0x31;
-                }
-            }
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 0x10;
-            if (call.callGuest(8, 0x12b870, 0x23b628)) // CGamePad::Down
-                return;
-        L23b628:
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 4;
-            if (call.callGuest(8, 0x12b870, 0x23b63c)) // CGamePad::Down
-                return;
-        L23b63c:
-            if (r[2].ud[0] != 0)
-            {
-                r[20].ud[0] = 0x1f4;
-            }
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 8;
-            if (call.callGuest(8, 0x12b870, 0x23b65c)) // CGamePad::Down
-                return;
-        L23b65c:
-            if (r[2].ud[0] != 0)
-            {
-                r[20].ud[0] = 0x258;
-            }
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-            r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = 0x1cbc540;
-                r[5].ud[0] = 2;
-                if (call.callGuest(8, 0x12b870, 0x23b690)) // CGamePad::Down
-                    return;
-            L23b690:
-                if (r[2].ud[0] != 0)
-                {
-                    r[20].ud[0] = 0x190;
-                }
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = 0x1cbc540;
-                r[5].ud[0] = 1;
-                if (call.callGuest(8, 0x12b870, 0x23b6b0)) // CGamePad::Down
-                    return;
-            L23b6b0:
-                if (r[2].ud[0] != 0)
-                {
-                    r[20].ud[0] = 0x1c2;
-                }
-            }
-            r[1].ud[0] = 0x1db0000;
-            r[22].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-            r[2].ud[0] = 0x32;
-            if (r[20].ud[0] == r[2].ud[0])
-                goto L23c354;
-            r[2].ud[0] = 0x31;
-            if (r[20].ud[0] == r[2].ud[0])
-                goto L23c20c;
-            r[2].ud[0] = 0x2bc;
-            if (r[20].ud[0] == r[2].ud[0])
-                goto L23c1f4;
-            r[2].ud[0] = 0x320;
-            if (r[20].ud[0] == r[2].ud[0])
-                goto L23c1d4;
-            r[2].ud[0] = 0x258;
-            if (r[20].ud[0] == r[2].ud[0])
-                goto L23c1ac;
-            r[2].ud[0] = 0x1f4;
-            if (r[20].ud[0] == r[2].ud[0])
-                goto L23c164;
-            r[2].ud[0] = 0x1c2;
-            if (r[20].ud[0] == r[2].ud[0])
-                goto L23c0d8;
-            r[2].ud[0] = 0x190;
-            if (r[20].ud[0] == r[2].ud[0])
-                goto L23c050;
-            r[2].ud[0] = 0x12c;
-            if (r[20].ud[0] == r[2].ud[0])
-                goto L23bfcc;
-            r[2].ud[0] = 0xfa;
-            if (r[20].ud[0] == r[2].ud[0])
-                goto L23bf38;
-            r[2].ud[0] = 0xc8;
-            if (r[20].ud[0] == r[2].ud[0])
-                goto L23bef8;
-            r[2].ud[0] = 0x384;
-            if (r[20].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 0x64;
-                if (r[20].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = sx(0xffffffff);
-                    if (r[20].ud[0] == r[2].ud[0])
-                        goto L23c3d8;
-                    goto L23c3d8;
-                }
-                r[1].ud[0] = 0x1db0000;
-                r[4].ud[0] = sx(world().nameSelect.cursor);
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                r[3].ud[0] = 3;
-                if (r[22].ud[0] != r[3].ud[0])
-                {
-                    r[3].ud[0] = 2;
-                    if (r[22].ud[0] != r[3].ud[0])
+                    w.nameSelect.focus = 4;
+                    switch (w.nameSelect.cursor)
                     {
-                        if (r[22].ud[0] != 0)
+                    case 6:
+                    case 7:
+                        w.nameSelect.cursor = 0;
+                        break;
+                    case 8:
+                        w.nameSelect.cursor = 1;
+                        break;
+                    case 9:
+                        w.nameSelect.cursor = 3;
+                        break;
+                    case 10:
+                        w.nameSelect.cursor = 4;
+                        break;
+                    }
+                }
+                else if (cursor3 < 6)
+                {
+                    if (lang != 1 && !lang)
+                    {
+                        switch (cursor3)
                         {
-                            r[3].ud[0] = 1;
-                            if (r[22].ud[0] != r[3].ud[0])
-                            {
-                                goto L23c3d8;
-                            }
+                        case 0:
+                            w.nameSelect.cursor = 6;
+                            break;
+                        case 1:
+                            w.nameSelect.cursor = 8;
+                            break;
+                        case 5:
+                            w.nameSelect.cursor = 8;
+                            w.nameSelect.focus = 4;
+                            break;
+                        default:
+                            w.nameSelect.cursor = 10;
+                            break;
                         }
-                        r[3].ud[0] = 1;
-                        if (r[22].ud[0] == r[3].ud[0])
+                    }
+                    else if (cursor3 != 5)
+                    {
+                        if (cursor3 != 3)
                         {
-                            r[3].ud[0] = 0x52;
-                            goto L23b7d0;
-                        }
-                    L23b7d0:
-                        r[1].ud[0] = 0x1db0000;
-                        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.row));
-                        if (r[5].ud[0] == 0)
-                        {
-                            r[5].ud[0] = 0xa;
-                            bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[5].uw[0]);
-                            r[6].ud[0] = call.ctx->hi;
-                            r[1].ud[0] = sd(r[6].ud[0]) < 5 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[5].uw[0]);
-                                if (r[5].ud[0] == 0)
-                                {
-                                    call.ctx->pc = 0x23b80c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                                }
-                                r[5].ud[0] = call.ctx->lo;
-                                r[4].ud[0] = sx(r[6].uw[0] + ((r[5].uw[0] << 2) + r[5].uw[0]));
-                            }
+                            if (cursor3 != 2)
+                                w.nameSelect.cursor = 10;
                             else
-                            {
-                                bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[5].uw[0]);
-                                if (r[5].ud[0] == 0)
-                                {
-                                    call.ctx->pc = 0x23b834; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                                }
-                                r[5].ud[0] = call.ctx->lo;
-                                r[5].ud[0] = sx((r[5].uw[0] << 2) + r[5].uw[0]);
-                                r[4].ud[0] = sx((r[6].uw[0] + 0x19) + r[5].uw[0]);
-                            }
-                            r[1].ud[0] = sd(r[4].ud[0]) < 36 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                            }
-                            else
-                            {
-                                r[5].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
-                                if (r[5].ud[0] == 0)
-                                {
-                                    r[1].ud[0] = sd(r[4].ud[0]) < 46 ? 1 : 0;
-                                    if (r[1].ud[0] != 0)
-                                    {
-                                        r[4].ud[0] = sx(r[4].uw[0] - 0x2);
-                                        goto L23b930;
-                                    }
-                                }
-                                r[5].ud[0] = sd(r[4].ud[0]) < 50 ? 1 : 0;
-                                if (r[5].ud[0] == 0)
-                                {
-                                    r[1].ud[0] = sd(r[4].ud[0]) < 54 ? 1 : 0;
-                                    if (r[1].ud[0] != 0)
-                                    {
-                                        r[4].ud[0] = sx(r[4].uw[0] - 0x4);
-                                        goto L23b930;
-                                    }
-                                }
-                                r[5].ud[0] = sd(r[4].ud[0]) < 55 ? 1 : 0;
-                                if (r[5].ud[0] == 0)
-                                {
-                                    r[1].ud[0] = sd(r[4].ud[0]) < 60 ? 1 : 0;
-                                    if (r[1].ud[0] != 0)
-                                    {
-                                        r[4].ud[0] = sx(r[4].uw[0] - 0x5);
-                                        goto L23b930;
-                                    }
-                                }
-                                r[5].ud[0] = 0x25;
-                                if (r[4].ud[0] != r[5].ud[0])
-                                {
-                                    r[5].ud[0] = 0x27;
-                                    if (r[4].ud[0] != r[5].ud[0])
-                                    {
-                                        r[5].ud[0] = 0x2d;
-                                        if (r[4].ud[0] != r[5].ud[0])
-                                        {
-                                            r[5].ud[0] = 0x2f;
-                                            if (r[4].ud[0] != r[5].ud[0])
-                                            {
-                                                r[5].ud[0] = 0x31;
-                                                if (r[4].ud[0] != r[5].ud[0])
-                                                {
-                                                    goto L23b928;
-                                                }
-                                                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                                            }
-                                            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                                        }
-                                    }
-                                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                                }
-                                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                                goto L23b930;
-                            L23b928:
-                                r[4].ud[0] = sx(0xe6u - r[3].uw[0]);
-                            }
-                        L23b930:
-                            r[5].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-                            if (r[5].ud[0] == 0)
-                            {
-                                r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                            }
-                            r[4].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
-                            r[3].ud[0] = sx(r[2].uw[0] << 1);
-                            DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                            r[1].ud[0] = 0x1db0000;
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                            r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-                            if (r[1].ud[0] == 0)
-                                goto L23c3d8;
-                            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.length = static_cast<uint16_t>(r[2].uw[0]);
-                            goto L23c3d8;
+                                w.nameSelect.cursor = 6;
                         }
-                        r[4].ud[0] = 3;
-                        if (r[5].ud[0] != r[4].ud[0])
-                        {
-                            r[3].ud[0] = 2;
-                            if (r[5].ud[0] != r[3].ud[0])
-                            {
-                                r[3].ud[0] = 1;
-                                if (r[5].ud[0] != r[3].ud[0])
-                                {
-                                    goto L23bb10;
-                                }
-                                r[1].ud[0] = sd(r[0].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                                if (r[1].ud[0] == 0)
-                                    goto L23c3d8;
-                                r[2].ud[0] = sx((r[2].uw[0] << 1) + w.nameEnterName);
-                                r[4].ud[0] = sx(r[2].uw[0] - 0x2);
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0] - 0x2)));
-                                r[2].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[2].ud[0] = sd(r[3].ud[0]) < 21 ? 1 : 0;
-                                    if (r[2].ud[0] != 0)
-                                        goto L23ba28;
-                                }
-                                r[2].ud[0] = sd(r[3].ud[0]) < 26 ? 1 : 0;
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[2].ud[0] = sd(r[3].ud[0]) < 31 ? 1 : 0;
-                                    if (r[2].ud[0] != 0)
-                                        goto L23ba28;
-                                }
-                                r[2].ud[0] = sd(r[3].ud[0]) < 87 ? 1 : 0;
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[2].ud[0] = sd(r[3].ud[0]) < 102 ? 1 : 0;
-                                    if (r[2].ud[0] != 0)
-                                        goto L23ba28;
-                                }
-                                r[2].ud[0] = sd(r[3].ud[0]) < 107 ? 1 : 0;
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[1].ud[0] = sd(r[3].ud[0]) < 112 ? 1 : 0;
-                                    if (r[1].ud[0] != 0)
-                                    {
-                                    L23ba28:
-                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
-                                        r[2].ud[0] = sx(r[2].uw[0] + 0x32);
-                                        half(call, r[4].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                                        goto L23c3d8;
-                                    }
-                                }
-                                r[2].ud[0] = 3;
-                                if (r[3].ud[0] != r[2].ud[0])
-                                    goto L23c3d8;
-                                r[2].ud[0] = 0x51;
-                                half(call, r[4].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                                goto L23c3d8;
-                            }
-                            r[1].ud[0] = sd(r[0].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                            if (r[1].ud[0] == 0)
-                                goto L23c3d8;
-                            r[2].ud[0] = sx((r[2].uw[0] << 1) + w.nameEnterName);
-                            r[4].ud[0] = sx(r[2].uw[0] - 0x2);
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0] - 0x2)));
-                            r[2].ud[0] = sd(r[3].ud[0]) < 26 ? 1 : 0;
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[2].ud[0] = sd(r[3].ud[0]) < 31 ? 1 : 0;
-                                if (r[2].ud[0] != 0)
-                                    goto L23baa8;
-                            }
-                            r[2].ud[0] = sd(r[3].ud[0]) < 107 ? 1 : 0;
-                            if (r[2].ud[0] != 0)
-                                goto L23c3d8;
-                            r[1].ud[0] = sd(r[3].ud[0]) < 112 ? 1 : 0;
-                            if (r[1].ud[0] == 0)
-                                goto L23c3d8;
-                        L23baa8:
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
-                            r[2].ud[0] = sx(r[2].uw[0] + 0x2d);
-                            half(call, r[4].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                            goto L23c3d8;
-                        }
-                        r[4].ud[0] = sx(0xdeu - r[3].uw[0]);
-                        r[5].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-                        if (r[5].ud[0] == 0)
-                        {
-                            r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                        }
-                        r[4].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
-                        r[3].ud[0] = sx(r[2].uw[0] << 1);
-                        DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                        r[1].ud[0] = 0x1db0000;
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                        r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-                        if (r[1].ud[0] == 0)
-                            goto L23c3d8;
-                        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.length = static_cast<uint16_t>(r[2].uw[0]);
-                        goto L23c3d8;
-                    L23bb10:
-                        r[4].ud[0] = 0xe6;
-                        r[3].ud[0] = sx(r[2].uw[0] << 1);
-                        r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                        DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                        goto L23c3d8;
-                    }
-                    r[1].ud[0] = sd(r[4].ud[0]) < 52 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
+                        else
+                            w.nameSelect.cursor = 10;
                     }
                     else
                     {
-                        r[1].ud[0] = sd(r[4].ud[0]) < 62 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[4].ud[0] = sx(r[4].uw[0] + 0x1c);
-                            goto L23bb5c;
-                        }
-                        r[4].ud[0] = 0x44;
+                        w.nameSelect.cursor = 8;
+                        w.nameSelect.focus = 4;
                     }
-                L23bb5c:
-                    r[3].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                    {
-                        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                    }
-                    r[4].ud[0] = sx(r[4].uw[0] + 0xa2);
-                    r[3].ud[0] = sx(r[2].uw[0] << 1);
-                    DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                    r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-                    if (r[1].ud[0] == 0)
-                        goto L23c3d8;
-                    r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.length = static_cast<uint16_t>(r[2].uw[0]);
-                    goto L23c3d8;
                 }
-                r[1].ud[0] = sd(r[4].ud[0]) < 12 ? 1 : 0;
-                if (r[1].ud[0] != 0)
+            }
+            if (!w.nameEnterCursorSet)
+            {
+                w.nameEnterKana = 0;
+                w.nameEnterCursorSet = 1;
+            }
+            if (CGamePad_Down(GamePad, 32768))
+            {
+                if (lang != 1 && !lang)
                 {
+                    if (w.nameSelect.cursor != 5)
+                    {
+                        if (w.nameSelect.cursor != 6 && w.nameSelect.cursor)
+                            w.nameSelect.cursor--;
+                        else
+                            w.nameSelect.cursor = 5;
+                    }
+                    else if (w.nameEnterKana)
+                        w.nameSelect.cursor = 4;
+                    else
+                        w.nameSelect.cursor = 10;
                 }
                 else
                 {
-                    r[1].ud[0] = sd(r[4].ud[0]) < 12 ? 1 : 0;
-                    if (r[1].ud[0] == 0)
+                    if (w.nameSelect.cursor != 5)
                     {
-                        r[1].ud[0] = sd(r[4].ud[0]) < 15 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                            goto L23bc2c;
-                        }
+                        if (w.nameSelect.cursor != 6 && w.nameSelect.cursor != 2)
+                            w.nameSelect.cursor--;
+                        else
+                            w.nameSelect.cursor = 5;
                     }
-                    r[3].ud[0] = sd(r[4].ud[0]) < 15 ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                    {
-                        r[1].ud[0] = sd(r[4].ud[0]) < 20 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[4].ud[0] = sx(r[4].uw[0] + 0x2);
-                            goto L23bc2c;
-                        }
-                    }
-                    r[3].ud[0] = sd(r[4].ud[0]) < 20 ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                    {
-                        r[1].ud[0] = sd(r[4].ud[0]) < 25 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[4].ud[0] = sx(r[4].uw[0] + 0x15);
-                            goto L23bc2c;
-                        }
-                    }
-                    r[4].ud[0] = 0x10;
+                    else if (w.nameEnterKana)
+                        w.nameSelect.cursor = 4;
+                    else
+                        w.nameSelect.cursor = 10;
                 }
-            L23bc2c:
-                r[3].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-                if (r[3].ud[0] == 0)
+            }
+            else if (CGamePad_Down(GamePad, 8192))
+            {
+                if (lang != 1 && !lang)
                 {
-                    r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+                    if (w.nameSelect.cursor != 10)
+                    {
+                        if (w.nameSelect.cursor != 5)
+                            w.nameSelect.cursor++;
+                        else if (!w.nameEnterKana)
+                            w.nameSelect.cursor = 0;
+                        else
+                            w.nameSelect.cursor = 6;
+                    }
+                    else
+                        w.nameSelect.cursor = 5;
                 }
-                r[3].ud[0] = sx(r[4].uw[0] + 0xd6);
-                r[4].ud[0] = sx(r[2].uw[0] << 1);
-                DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-                if (r[1].ud[0] != 0)
+                else
                 {
-                    r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.length = static_cast<uint16_t>(r[2].uw[0]);
+                    if (w.nameSelect.cursor != 10)
+                    {
+                        if (w.nameSelect.cursor != 5)
+                            w.nameSelect.cursor++;
+                        else if (!w.nameEnterKana)
+                            w.nameSelect.cursor = 2;
+                        else
+                            w.nameSelect.cursor = 6;
+                    }
+                    else
+                        w.nameSelect.cursor = 5;
                 }
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[4].uw[0])));
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29f690;
-                if (call.callGuest(8, 0x104698, 0x23bc8c)) // printf
-                    return;
-            L23bc8c:
+            }
+            if (CGamePad_Down(GamePad, 32))
+                cursor2 = 250;
+            else if (CGamePad_Down(GamePad, 64))
+            {
+                w.nameSelect.lastCursor = w.nameSelect.cursor;
+                if (w.nameSelect.cursor < 4)
+                {
+                    if (w.nameSelect.table != w.nameSelect.cursor)
+                        w.nameSelect.table = w.nameSelect.cursor;
+                }
+                else
+                {
+                    w.nameSelect.state = 6;
+                    w.nameSelect.frames = 0;
+                    uint64_t pair = nameEnterSelInit().pair;
+                    Float scale = nameEnterSelInit().scale;
+                    copyBytes(values2, 0x295b30, 16);
+                    *Pointer<uint64_t>(values2.address + 16) = pair;
+                    values2[6] = scale;
+                    cursor2 = values[w.nameSelect.cursor];
+                }
+            }
+            break;
+        }
+        case 6:
+            mesId = chara + 100;
+            if (CGamePad_Down(GamePad, 64) || CGamePad_Down(GamePad, 32))
+            {
+                w.nameSelect.focus = 5;
+                w.nameSelect.state = 0;
+            }
+            break;
+        case 7:
+        case 8:
+            if (w.nameSelect.focus == 7)
+                mesId = 91;
+            if (w.nameSelect.focus == 8)
+                mesId = 95;
+            if (CGamePad_Down(GamePad, 64))
+            {
+                w.nameSelect.state = 0;
+                cursor2 = 50;
+            }
+            else if (CGamePad_Down(GamePad, 32))
+            {
+                w.nameSelect.focus = 4;
+                w.nameSelect.state = 0;
+            }
+            break;
+        }
+        if (CGamePad_Down(GamePad, 2048) && w.nameSelect.focus < 6)
+            cursor2 = 49;
+        CGamePad_Down(GamePad, 16);
+        if (CGamePad_Down(GamePad, 4))
+            cursor2 = 500;
+        if (CGamePad_Down(GamePad, 8))
+            cursor2 = 600;
+        if (w.nameSelect.focus < 6)
+        {
+            if (CGamePad_Down(GamePad, 2))
+                cursor2 = 400;
+            if (CGamePad_Down(GamePad, 1))
+                cursor2 = 450;
+        }
+        int table = w.nameSelect.table;
+        switch (cursor2)
+        {
+        case 49:
+        {
+            int name = CheckName();
+            switch (name)
+            {
+            case 0:
+                for (int i = 0; turn(i < 10); i++)
+                    w.nameEnterName->text[i] = 0;
+                w.nameSelect.length = 0;
+                break;
+            case 1:
+            {
+                w.nameSelect.focus = 7;
+                int i;
+                for (i = 10; turn(i > 0); i--)
+                {
+                    int text = w.nameEnterName->text[i - 1];
+                    if (text && text != 230)
+                        break;
+                }
+                for (int i2 = 0; turn(i2 < i); i2++)
+                {
+                    if (!w.nameEnterName->text[i2])
+                        w.nameEnterName->text[i2] = 230;
+                }
+                for (; turn(i < 32); i++)
+                    w.nameEnterName->text[i] = 0;
+                break;
+            }
+            case 2:
+                NameDefaultSet(w.nameSelect.chara);
+                mesId = 95;
+                w.nameSelect.focus = 8;
+                break;
+            }
+            break;
+        }
+        case 50:
+            for (int i = 0; turn(i < 10); i++)
+                printf("CharaName[%d][%d] = %d\n", chara, i, w.nameEnterName->text[i]);
+            CGamePad_AutoRepeatOff(GamePad);
+            CGamePad_MenuModeOff(GamePad);
+            w.nameSelect.focus = 4;
+            w.nameSelect.state = 2;
+            w.nameSelect.frames = 0;
+            break;
+        case 100:
+        {
+            int cursor3 = w.nameSelect.cursor;
+            int length2 = w.nameSelect.length;
+            switch (table)
+            {
+            case 0:
+            case 1:
+            {
+                int firstNo = 1;
+                if (table == 1)
+                    firstNo = 82;
+                switch (w.nameSelect.row)
+                {
+                case 0:
+                {
+                    int column = cursor3 % 10;
+                    int i;
+                    if (column < 5)
+                    {
+                        i = column + (cursor3 / 10) * 5;
+                    }
+                    else
+                    {
+                        i = column + 25 + (cursor3 / 10) * 5;
+                    }
+                    if (i >= 36)
+                    {
+                        if (i >= 40 && i < 46)
+                            i -= 2;
+                        else if (i >= 50 && i < 54)
+                            i -= 4;
+                        else if (i >= 55 && i < 60)
+                            i -= 5;
+                        else if (i != 37)
+                        {
+                            if (i != 39 && i != 45)
+                            {
+                                switch (i)
+                                {
+                                case 49:
+                                    i--;
+                                    [[fallthrough]];
+                                case 47:
+                                    i--;
+                                    i--;
+                                    i--;
+                                    break;
+                                default:
+                                    i = 230 - firstNo;
+                                    break;
+                                }
+                            }
+                            else
+                            {
+                                i--;
+                                i--;
+                            }
+                        }
+                        else
+                            i--;
+                    }
+                    if (length2 >= 10)
+                        length2--;
+                    w.nameEnterName->text[length2] = i + firstNo;
+                    if (w.nameSelect.length < 10)
+                        w.nameSelect.length++;
+                    break;
+                }
+                case 1:
+                    if (length2 > 0)
+                    {
+                        int text = w.nameEnterName->text[length2 - 1];
+                        if ((text < 6 || text >= 21) && (text < 26 || text >= 31) && (text < 87 || text >= 102) && (text < 107 || text >= 112))
+                        {
+                            if (text == 3)
+                                *Pointer<uint16_t>(length2 * 2 + w.nameEnterName.address - 2) = 81;
+                        }
+                        else
+                            *Pointer<uint16_t>(length2 * 2 + w.nameEnterName.address - 2) += 50;
+                    }
+                    break;
+                case 2:
+                    if (length2 > 0)
+                    {
+                        int text = w.nameEnterName->text[length2 - 1];
+                        if ((text >= 26 && text < 31) || (text >= 107 && text < 112))
+                            *Pointer<uint16_t>(length2 * 2 + w.nameEnterName.address - 2) += 45;
+                    }
+                    break;
+                case 3:
+                {
+                    if (length2 >= 10)
+                        length2--;
+                    w.nameEnterName->text[length2] = (222 - firstNo) + firstNo;
+                    if (w.nameSelect.length < 10)
+                        w.nameSelect.length++;
+                    break;
+                }
+                default:
+                    w.nameEnterName->text[length2] = 230;
+                    break;
+                }
+                break;
+            }
+            case 2:
+            {
+                if (cursor3 >= 52)
+                {
+                    if (cursor3 < 62)
+                        cursor3 += 28;
+                    else
+                        cursor3 = 68;
+                }
+                if (length2 >= 10)
+                    length2--;
+                w.nameEnterName->text[length2] = cursor3 + 162;
+                if (w.nameSelect.length < 10)
+                    w.nameSelect.length++;
+                break;
+            }
+            case 3:
+            {
+                if (cursor3 >= 12)
+                {
+                    if (cursor3 >= 12 && cursor3 < 15)
+                        cursor3++;
+                    else if (cursor3 >= 15 && cursor3 < 20)
+                        cursor3 += 2;
+                    else if (cursor3 >= 20 && cursor3 < 25)
+                        cursor3 += 21;
+                    else
+                        cursor3 = 16;
+                }
+                if (length2 >= 10)
+                    length2--;
+                w.nameEnterName->text[length2] = cursor3 + 214;
+                if (w.nameSelect.length < 10)
+                    w.nameSelect.length++;
+                printf("now Input CHaraID = %d\n", w.nameEnterName->text[length2]);
+                break;
+            }
+            }
+            break;
+        }
+        case 200:
+            for (int i = w.nameSelect.length + 1; turn(i < 12); i++)
+            {
+                w.nameEnterName->text[i - 1] = uint16_t(w.nameEnterName->text[i]);
+            }
+            break;
+        case 250:
+        {
+            int length2 = w.nameSelect.length;
+            if (length2 >= 10)
+            {
+                w.nameSelect.length = length2 - 1;
+                w.nameEnterName->text[w.nameSelect.length] = 230;
+            }
+            else if (length2 > 0)
+            {
+                w.nameEnterName->text[length2] = 230;
+                w.nameSelect.length--;
+            }
+            else
+                w.nameEnterName->text[0] = 230;
+            break;
+        }
+        case 300:
+        {
+            int length2 = w.nameSelect.length;
+            int i;
+            for (i = 9; turn(i >= length2); i--)
+            {
+                w.nameEnterName->text[i + 1] = uint16_t(w.nameEnterName->text[i]);
+            }
+            w.nameEnterName->text[i + 1] = 230;
+            for (int i2 = 10; turn(i2 < 32); i2++)
+                w.nameEnterName->text[i2] = 230;
+            break;
+        }
+        case 400:
+            if (lang != 1 && !lang)
+            {
+                if (table < 3)
+                    w.nameSelect.table = table + 1;
+                else
+                    w.nameSelect.table = 0;
+            }
+            else if (table < 3)
+                w.nameSelect.table++;
+            else
+                w.nameSelect.table = 2;
+            break;
+        case 450:
+            if (lang != 1 && !lang)
+            {
+                if (table > 0)
+                    w.nameSelect.table = table - 1;
+                else
+                    w.nameSelect.table = 3;
+            }
+            else if (table >= 3)
+                w.nameSelect.table--;
+            else
+                w.nameSelect.table = 3;
+            break;
+        case 500:
+        {
+            int length2 = w.nameSelect.length;
+            if (length2 > 0)
+            {
+                if (length2 >= 10)
+                    w.nameSelect.length = length2 - 1;
+                w.nameSelect.length--;
+            }
+            break;
+        }
+        case 600:
+        {
+            if (w.nameSelect.length < 10)
+                w.nameSelect.length++;
+            break;
+        }
+        case 700:
+            NameDefaultSet(w.nameSelect.chara);
+            break;
+        case 800:
+            w.nameSelect.focus = 6;
+            w.nameSelect.state = 8;
+            break;
+        case 900:
+        {
+            int length2 = w.nameSelect.length;
+            if (length2 <= 0)
+                length2 = 0;
+            int text = w.nameEnterName->text[length2];
+            if ((text < 36 || text >= 39) && (text < 117 || text >= 120))
+            {
+                if ((text >= 47 && text < 50) || (text >= 128 && text < 131))
+                    w.nameEnterName->text[length2] -= 11;
+            }
+            else
+                w.nameEnterName->text[length2] += 11;
+            switch (text)
+            {
+            case 18:
+                w.nameEnterName->text[length2] = 50;
+                break;
+            case 50:
+                w.nameEnterName->text[length2] = 68;
+                break;
+            case 68:
+                w.nameEnterName->text[length2] = 18;
+                break;
+            default:
+                if ((text < 6 || text >= 21) && (text < 26 || text >= 31) && (text < 87 || text >= 102) && (text < 107 || text >= 112))
+                {
+                    if ((text >= 56 && text < 71) || (text >= 76 && text < 81) || (text >= 137 && text < 152) || (text >= 157 && text < 162))
+                    {
+                        w.nameEnterName->text[length2] -= 50;
+                    }
+                }
+                else
+                {
+                    w.nameEnterName->text[length2] += 50;
+                }
+                break;
+            }
+            if (text >= 162 && text < 188)
+            {
+                w.nameEnterName->text[length2] += 26;
+            }
+            else if (text >= 188 && text < 214)
+            {
+                w.nameEnterName->text[length2] -= 26;
+            }
+            break;
+        }
+        }
+        int table2 = w.nameSelect.table;
+        if (table != table2 && w.nameSelect.focus != 5)
+        {
+            if (table2 != 2)
+            {
+                if ((table2 == 3 || table2 == 1) && table == 2)
+                {
+                    int row2 = w.nameSelect.cursor / 13;
+                    int i = w.nameSelect.cursor % 13;
+                    if (table2 == 1 && i == 12)
+                        w.nameSelect.row = row2 + 1;
+                    else
+                    {
+                        if (i >= 5)
+                            i--;
+                        if (table2 == 3)
+                        {
+                            while (turn(i >= 10))
+                                i--;
+                            if (w.nameSelect.lang > 0)
+                            {
+                                while (turn(row2 >= 3))
+                                    row2--;
+                            }
+                        }
+                        w.nameSelect.cursor = i + row2 * 10;
+                    }
+                }
             }
             else
             {
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                if (sd(r[2].ud[0]) <= 0)
-                {
-                    r[2] = {};
-                }
-                r[3].ud[0] = sx(r[2].uw[0] << 1);
-                r[5].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0])));
-                r[4].ud[0] = sd(r[2].ud[0]) < 36 ? 1 : 0;
-                if (r[4].ud[0] == 0)
-                {
-                    r[4].ud[0] = sd(r[2].ud[0]) < 39 ? 1 : 0;
-                    if (r[4].ud[0] != 0)
-                        goto L23bce8;
-                }
-                r[4].ud[0] = sd(r[2].ud[0]) < 117 ? 1 : 0;
-                if (r[4].ud[0] == 0)
-                {
-                    r[1].ud[0] = sd(r[2].ud[0]) < 120 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                    L23bce8:
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0])));
-                        r[4].ud[0] = sx(r[4].uw[0] + 0xb);
-                        DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                        goto L23bd38;
-                    }
-                }
-                r[4].ud[0] = sd(r[2].ud[0]) < 47 ? 1 : 0;
-                if (r[4].ud[0] == 0)
-                {
-                    r[4].ud[0] = sd(r[2].ud[0]) < 50 ? 1 : 0;
-                    if (r[4].ud[0] != 0)
-                        goto L23bd2c;
-                }
-                r[4].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
-                if (r[4].ud[0] == 0)
-                {
-                    r[1].ud[0] = sd(r[2].ud[0]) < 131 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                    L23bd2c:
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0])));
-                        r[4].ud[0] = sx(r[4].uw[0] - 0xb);
-                        DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                    }
-                }
-            L23bd38:
-                r[5].ud[0] = 0x12;
-                if (r[2].ud[0] == r[5].ud[0])
-                {
-                    r[5].ud[0] = 0x32;
-                    r[4].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                    DC_ELEMENT(SaveCharaName, text, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
-                }
+                int column2 = w.nameSelect.cursor / 10;
+                int column = w.nameSelect.cursor % 10;
+                int row2 = w.nameSelect.row;
+                if (row2 > 0)
+                    w.nameSelect.cursor = row2 * 13 - 1;
                 else
                 {
-                    r[4].ud[0] = 0x32;
-                    if (r[2].ud[0] == r[4].ud[0])
-                    {
-                        r[5].ud[0] = 0x44;
-                        r[4].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                        DC_ELEMENT(SaveCharaName, text, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
-                        goto L23be90;
-                    }
-                    r[4].ud[0] = 0x44;
-                    if (r[2].ud[0] == r[4].ud[0])
-                    {
-                        r[4].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                        DC_ELEMENT(SaveCharaName, text, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
-                        goto L23be90;
-                    }
-                    r[4].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-                    if (r[4].ud[0] == 0)
-                    {
-                        r[4].ud[0] = sd(r[2].ud[0]) < 21 ? 1 : 0;
-                        if (r[4].ud[0] != 0)
-                            goto L23be00;
-                    }
-                    r[4].ud[0] = sd(r[2].ud[0]) < 26 ? 1 : 0;
-                    if (r[4].ud[0] == 0)
-                    {
-                        r[4].ud[0] = sd(r[2].ud[0]) < 31 ? 1 : 0;
-                        if (r[4].ud[0] != 0)
-                            goto L23be00;
-                    }
-                    r[4].ud[0] = sd(r[2].ud[0]) < 87 ? 1 : 0;
-                    if (r[4].ud[0] == 0)
-                    {
-                        r[4].ud[0] = sd(r[2].ud[0]) < 102 ? 1 : 0;
-                        if (r[4].ud[0] != 0)
-                            goto L23be00;
-                    }
-                    r[4].ud[0] = sd(r[2].ud[0]) < 107 ? 1 : 0;
-                    if (r[4].ud[0] == 0)
-                    {
-                        r[1].ud[0] = sd(r[2].ud[0]) < 112 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                        L23be00:
-                            r[5].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0])));
-                            r[4].ud[0] = sx(r[4].uw[0] + 0x32);
-                            DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                            goto L23be90;
-                        }
-                    }
-                    r[4].ud[0] = sd(r[2].ud[0]) < 56 ? 1 : 0;
-                    if (r[4].ud[0] == 0)
-                    {
-                        r[4].ud[0] = sd(r[2].ud[0]) < 71 ? 1 : 0;
-                        if (r[4].ud[0] != 0)
-                            goto L23be7c;
-                    }
-                    r[4].ud[0] = sd(r[2].ud[0]) < 76 ? 1 : 0;
-                    if (r[4].ud[0] == 0)
-                    {
-                        r[4].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
-                        if (r[4].ud[0] != 0)
-                            goto L23be7c;
-                    }
-                    r[4].ud[0] = sd(r[2].ud[0]) < 137 ? 1 : 0;
-                    if (r[4].ud[0] == 0)
-                    {
-                        r[4].ud[0] = sd(r[2].ud[0]) < 152 ? 1 : 0;
-                        if (r[4].ud[0] != 0)
-                            goto L23be7c;
-                    }
-                    r[4].ud[0] = sd(r[2].ud[0]) < 157 ? 1 : 0;
-                    if (r[4].ud[0] == 0)
-                    {
-                        r[1].ud[0] = sd(r[2].ud[0]) < 162 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                        L23be7c:
-                            r[5].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0])));
-                            r[4].ud[0] = sx(r[4].uw[0] - 0x32);
-                            DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                        }
-                    }
-                }
-            L23be90:
-                r[4].ud[0] = sd(r[2].ud[0]) < 162 ? 1 : 0;
-                if (r[4].ud[0] == 0)
-                {
-                    r[1].ud[0] = sd(r[2].ud[0]) < 188 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[3].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0])));
-                        r[2].ud[0] = sx(r[2].uw[0] + 0x1a);
-                        DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                        goto L23c3d8;
-                    }
-                }
-                r[4].ud[0] = sd(r[2].ud[0]) < 188 ? 1 : 0;
-                if (r[4].ud[0] == 0)
-                {
-                    r[1].ud[0] = sd(r[2].ud[0]) < 214 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[3].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0])));
-                        r[2].ud[0] = sx(r[2].uw[0] - 0x1a);
-                        DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                        goto L23c3d8;
-                    L23bef8:
-                        r[1].ud[0] = 0x1db0000;
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                        r[4].ud[0] = sx(r[2].uw[0] + 0x1);
-                        goto L23bf24;
-                        for (;;)
-                        {
-                        L23bf0c:
-                            r[3].ud[0] = sx(w.nameEnterName + (r[4].uw[0] << 1));
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0])));
-                            DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0] - 0x2) = static_cast<uint16_t>(r[2].uw[0]);
-                            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                        L23bf24:
-                            r[1].ud[0] = sd(r[4].ud[0]) < 12 ? 1 : 0;
-                            if (r[1].ud[0] == 0)
-                                break;
-                            if (call.checkpoint(32, 0x23bf0c))
-                                return;
-                        }
-                        goto L23c3d8;
-                    L23bf38:
-                        r[1].ud[0] = 0x1db0000;
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                        r[2].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.length = static_cast<uint16_t>(r[3].uw[0] - 0x1);
-                            r[4].ud[0] = 0xe6;
-                            r[1].ud[0] = 0x1db0000;
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                            r[3].ud[0] = sx(r[2].uw[0] << 1);
-                            r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                            DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                            goto L23c3d8;
-                        }
-                        r[1].ud[0] = sd(r[0].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[4].ud[0] = 0xe6;
-                            r[3].ud[0] = sx(r[3].uw[0] << 1);
-                            DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                            r[1].ud[0] = 0x1db0000;
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                            r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.length = static_cast<uint16_t>(r[2].uw[0]);
-                            goto L23c3d8;
-                        }
-                        r[3].ud[0] = 0xe6;
-                        r[2].ud[0] = sx(w.nameEnterName);
-                        DC_FIELD(SaveCharaName, text[0], call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                        goto L23c3d8;
-                    L23bfcc:
-                        r[1].ud[0] = 0x1db0000;
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                        r[5].ud[0] = 9;
-                        goto L23bff8;
-                        for (;;)
-                        {
-                        L23bfe0:
-                            r[3].ud[0] = sx(w.nameEnterName + (r[5].uw[0] << 1));
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0])));
-                            DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
-                            r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        L23bff8:
-                            r[1].ud[0] = sd(r[5].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                                break;
-                            if (call.checkpoint(32, 0x23bfe0))
-                                return;
-                        }
-                        r[4].ud[0] = 0xe6;
-                        r[3].ud[0] = sx(w.nameEnterName);
-                        r[2].ud[0] = sx((r[5].uw[0] << 1) + r[3].uw[0]);
-                        DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0] + 0x2) = static_cast<uint16_t>(r[4].uw[0]);
-                        r[5].ud[0] = 0xa;
-                        goto L23c03c;
-                        for (;;)
-                        {
-                        L23c024:
-                            r[4].ud[0] = 0xe6;
-                            r[3].ud[0] = sx(r[5].uw[0] << 1);
-                            r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                            DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-                        L23c03c:
-                            r[2].ud[0] = sd(r[5].ud[0]) < 32 ? 1 : 0;
-                            if (r[2].ud[0] == 0)
-                                break;
-                            if (call.checkpoint(32, 0x23c024))
-                                return;
-                        }
-                        goto L23c3d8;
-                    L23c050:
-                        r[2].ud[0] = 1;
-                        if (r[16].ud[0] != r[2].ud[0])
-                        {
-                            if (r[16].ud[0] != 0)
-                            {
-                                goto L23c09c;
-                            }
-                            r[1].ud[0] = sd(r[22].ud[0]) < 3 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[2].ud[0] = sx(r[22].uw[0] + 0x1);
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.table = static_cast<uint16_t>(r[2].uw[0]);
-                                goto L23c3d8;
-                            }
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.table = static_cast<uint16_t>(0);
-                            goto L23c3d8;
-                        }
-                    L23c09c:
-                        r[1].ud[0] = sd(r[22].ud[0]) < 3 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[1].ud[0] = 0x1db0000;
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-                            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.table = static_cast<uint16_t>(r[2].uw[0]);
-                            goto L23c3d8;
-                        }
-                        r[2].ud[0] = 2;
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.table = static_cast<uint16_t>(r[2].uw[0]);
-                        goto L23c3d8;
-                    L23c0d8:
-                        r[2].ud[0] = 1;
-                        if (r[16].ud[0] != r[2].ud[0])
-                        {
-                            if (r[16].ud[0] != 0)
-                            {
-                                goto L23c128;
-                            }
-                            r[1].ud[0] = sd(r[0].ud[0]) < sd(r[22].ud[0]) ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[2].ud[0] = sx(r[22].uw[0] - 0x1);
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.table = static_cast<uint16_t>(r[2].uw[0]);
-                                goto L23c3d8;
-                            }
-                            r[2].ud[0] = 3;
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.table = static_cast<uint16_t>(r[2].uw[0]);
-                            goto L23c3d8;
-                        }
-                    L23c128:
-                        r[1].ud[0] = sd(r[22].ud[0]) < 3 ? 1 : 0;
-                        if (r[1].ud[0] == 0)
-                        {
-                            r[1].ud[0] = 0x1db0000;
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-                            r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.table = static_cast<uint16_t>(r[2].uw[0]);
-                            goto L23c3d8;
-                        }
-                        r[2].ud[0] = 3;
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.table = static_cast<uint16_t>(r[2].uw[0]);
-                        goto L23c3d8;
-                    L23c164:
-                        r[1].ud[0] = 0x1db0000;
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                        r[1].ud[0] = sd(r[0].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[2].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[2].ud[0] = sx(r[3].uw[0] - 0x1);
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.length = static_cast<uint16_t>(r[2].uw[0]);
-                            }
-                            r[1].ud[0] = 0x1db0000;
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                            r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                            r[1].ud[0] = 0x1db0000;
-                            world().nameSelect.length = static_cast<uint16_t>(r[2].uw[0]);
-                            goto L23c3d8;
-                        L23c1ac:
-                            r[1].ud[0] = 0x1db0000;
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-                            r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.length = static_cast<uint16_t>(r[2].uw[0]);
-                                goto L23c3d8;
-                            L23c1d4:
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.focus = static_cast<uint16_t>(6);
-                                r[2].ud[0] = 8;
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.state = static_cast<uint16_t>(r[2].uw[0]);
-                                goto L23c3d8;
-                            L23c1f4:
-                                r[1].ud[0] = 0x1db0000;
-                                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-                                if (call.callGuest(8, 0x23c770, 0x23c204)) // NameDefaultSet
-                                    return;
-                            L23c204:
-                                goto L23c3d8;
-                            L23c20c:
-                                if (call.callGuest(8, 0x239a40, 0x23c214)) // CheckName
-                                    return;
-                            L23c214:
-                                r[3].ud[0] = 2;
-                                if (r[2].ud[0] != r[3].ud[0])
-                                {
-                                    if (r[2].ud[0] != 0)
-                                    {
-                                        r[3].ud[0] = 1;
-                                        if (r[2].ud[0] != r[3].ud[0])
-                                        {
-                                            goto L23c3d8;
-                                        }
-                                        r[2].ud[0] = 7;
-                                        r[1].ud[0] = 0x1db0000;
-                                        world().nameSelect.focus = static_cast<uint16_t>(r[2].uw[0]);
-                                        r[4].ud[0] = 0xa;
-                                        goto L23c27c;
-                                        for (;;)
-                                        {
-                                        L23c254:
-                                            r[2].ud[0] = sx((r[4].uw[0] << 1) + w.nameEnterName);
-                                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0] - 0x2)));
-                                            if (r[3].ud[0] != 0)
-                                            {
-                                                r[2].ud[0] = 0xe6;
-                                                if (r[3].ud[0] != r[2].ud[0])
-                                                    goto L23c284;
-                                            }
-                                            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                                        L23c27c:
-                                            if (sd(r[4].ud[0]) <= 0)
-                                                break;
-                                            if (call.checkpoint(32, 0x23c254))
-                                                return;
-                                        }
-                                    L23c284:
-                                        r[5] = {};
-                                        goto L23c2b4;
-                                        for (;;)
-                                        {
-                                        L23c290:
-                                            r[3].ud[0] = sx(w.nameEnterName + (r[5].uw[0] << 1));
-                                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0])));
-                                            if (r[2].ud[0] == 0)
-                                            {
-                                                r[2].ud[0] = 0xe6;
-                                                DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                                            }
-                                            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-                                        L23c2b4:
-                                            r[2].ud[0] = sd(r[5].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-                                            if (r[2].ud[0] == 0)
-                                                break;
-                                            if (call.checkpoint(32, 0x23c290))
-                                                return;
-                                        }
-                                        goto L23c2dc;
-                                        for (;;)
-                                        {
-                                        L23c2c8:
-                                            r[3].ud[0] = sx(r[4].uw[0] << 1);
-                                            r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                                            DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0]) = static_cast<uint16_t>(0);
-                                            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                                        L23c2dc:
-                                            r[2].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
-                                            if (r[2].ud[0] == 0)
-                                                break;
-                                            if (call.checkpoint(32, 0x23c2c8))
-                                                return;
-                                        }
-                                        goto L23c3d8;
-                                    }
-                                    r[4] = {};
-                                    goto L23c310;
-                                    for (;;)
-                                    {
-                                    L23c2fc:
-                                        r[3].ud[0] = sx(r[4].uw[0] << 1);
-                                        r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                                        DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0]) = static_cast<uint16_t>(0);
-                                        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                                    L23c310:
-                                        r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-                                        if (r[2].ud[0] == 0)
-                                            break;
-                                        if (call.checkpoint(32, 0x23c2fc))
-                                            return;
-                                    }
-                                    r[1].ud[0] = 0x1db0000;
-                                    world().nameSelect.length = static_cast<uint16_t>(0);
-                                    goto L23c3d8;
-                                }
-                                r[1].ud[0] = 0x1db0000;
-                                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-                                if (call.callGuest(8, 0x23c770, 0x23c33c)) // NameDefaultSet
-                                    return;
-                            L23c33c:
-                                r[21].ud[0] = 0x5f;
-                                r[2].ud[0] = 8;
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.focus = static_cast<uint16_t>(r[2].uw[0]);
-                                goto L23c3d8;
-                            L23c354:
-                                r[16] = {};
-                                goto L23c38c;
-                                for (;;)
-                                {
-                                L23c360:
-                                    r[3].ud[0] = sx(r[16].uw[0] << 1);
-                                    r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[3].uw[0])));
-                                    r[2].ud[0] = 0x2a0000;
-                                    r[4].ud[0] = 0x29f6b0;
-                                    r[5] = r[17];
-                                    r[6] = r[16];
-                                    if (call.callGuest(8, 0x104698, 0x23c388)) // printf
-                                        return;
-                                L23c388:
-                                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                                L23c38c:
-                                    r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                                    if (r[2].ud[0] == 0)
-                                        break;
-                                    if (call.checkpoint(32, 0x23c360))
-                                        return;
-                                }
-                                r[2].ud[0] = 0x1cc0000;
-                                r[4].ud[0] = 0x1cbc540;
-                                if (call.callGuest(8, 0x12b8f0, 0x23c3a8)) // CGamePad::AutoRepeatOff
-                                    return;
-                            L23c3a8:
-                                r[2].ud[0] = 0x1cc0000;
-                                r[4].ud[0] = 0x1cbc540;
-                                if (call.callGuest(8, 0x12b930, 0x23c3b8)) // CGamePad::MenuModeOff
-                                    return;
-                            L23c3b8:
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.focus = static_cast<uint16_t>(4);
-                                r[2].ud[0] = 2;
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.state = static_cast<uint16_t>(r[2].uw[0]);
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.frames = 0;
-                            }
-                        }
-                    }
+                    if (column >= 5)
+                        column++;
+                    if (column2 >= 4)
+                        column2 = 4;
+                    w.nameSelect.cursor = column + column2 * 13;
                 }
             }
-        L23c3d8:
-            r[1].ud[0] = 0x1db0000;
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-            if (r[22].ud[0] != r[6].ud[0])
-            {
-                r[1].ud[0] = 0x1db0000;
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-                r[2].ud[0] = 5;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 2;
-                    if (r[6].ud[0] != r[2].ud[0])
-                    {
-                        r[2].ud[0] = 3;
-                        if (r[6].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = 1;
-                            if (r[6].ud[0] != r[2].ud[0])
-                            {
-                                goto L23c5b4;
-                            }
-                        }
-                        r[2].ud[0] = 2;
-                        if (r[22].ud[0] != r[2].ud[0])
-                            goto L23c5b4;
-                        r[1].ud[0] = 0x1db0000;
-                        r[3].ud[0] = sx(world().nameSelect.cursor);
-                        r[2].ud[0] = 0xd;
-                        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                        if (r[2].ud[0] == 0)
-                        {
-                            call.ctx->pc = 0x23c44c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                        }
-                        r[4].ud[0] = call.ctx->lo;
-                        r[2].ud[0] = 0xd;
-                        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                        r[5].ud[0] = call.ctx->hi;
-                        r[2].ud[0] = 1;
-                        if (r[6].ud[0] == r[2].ud[0])
-                        {
-                            r[2].ud[0] = 0xc;
-                            if (r[5].ud[0] == r[2].ud[0])
-                            {
-                                r[2].ud[0] = sx(r[4].uw[0] + 0x1);
-                                r[1].ud[0] = 0x1db0000;
-                                world().nameSelect.row = static_cast<uint16_t>(r[2].uw[0]);
-                                goto L23c5b4;
-                            }
-                        }
-                        r[2].ud[0] = sd(r[5].ud[0]) < 5 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        }
-                        r[2].ud[0] = 3;
-                        if (r[6].ud[0] == r[2].ud[0])
-                        {
-                            goto L23c4bc;
-                            for (;;)
-                            {
-                            L23c4b8:
-                                r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                            L23c4bc:
-                                r[1].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
-                                if (r[1].ud[0] != 0)
-                                    break;
-                                if (call.checkpoint(32, 0x23c4b8))
-                                    return;
-                            }
-                            r[1].ud[0] = 0x1db0000;
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.lang));
-                            if (sd(r[2].ud[0]) > 0)
-                            {
-                                goto L23c4e4;
-                                for (;;)
-                                {
-                                L23c4e0:
-                                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                                L23c4e4:
-                                    r[1].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
-                                    if (r[1].ud[0] != 0)
-                                        break;
-                                    if (call.checkpoint(32, 0x23c4e0))
-                                        return;
-                                }
-                            }
-                        }
-                        r[2].ud[0] = sx(r[5].uw[0] + (((r[4].uw[0] << 2) + r[4].uw[0]) << 1));
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.cursor = r[2].uw[0];
-                        goto L23c5b4;
-                    }
-                    r[1].ud[0] = 0x1db0000;
-                    r[3].ud[0] = sx(world().nameSelect.cursor);
-                    r[2].ud[0] = 0xa;
-                    bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                    if (r[2].ud[0] == 0)
-                    {
-                        call.ctx->pc = 0x23c528; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                    }
-                    r[4].ud[0] = call.ctx->lo;
-                    r[2].ud[0] = 0xa;
-                    bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                    r[5].ud[0] = call.ctx->hi;
-                    r[1].ud[0] = 0x1db0000;
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.row));
-                    if (sd(r[3].ud[0]) > 0)
-                    {
-                        r[2].ud[0] = sx(((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]) - 0x1);
-                        r[1].ud[0] = 0x1db0000;
-                        world().nameSelect.cursor = r[2].uw[0];
-                        goto L23c5b4;
-                    }
-                    r[2].ud[0] = sd(r[5].ud[0]) < 5 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-                    }
-                    r[2].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[4].ud[0] = 4;
-                    }
-                    r[2].ud[0] = sx(r[5].uw[0] + ((((r[4].uw[0] << 1) + r[4].uw[0]) << 2) + r[4].uw[0]));
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.cursor = r[2].uw[0];
-                }
-            }
-        L23c5b4:
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-            r[2].ud[0] = 3;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                goto L23c5e4;
-                for (;;)
-                {
-                L23c5d0:
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().nameSelect.cursor);
-                    r[2].ud[0] = sx(r[2].uw[0] - 0xa);
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.cursor = r[2].uw[0];
-                L23c5e4:
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().nameSelect.cursor);
-                    r[1].ud[0] = sd(r[2].ud[0]) < 40 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                        break;
-                    if (call.checkpoint(32, 0x23c5d0))
-                        return;
-                }
-            }
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-            r[2].ud[0] = 2;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                goto L23c628;
-                for (;;)
-                {
-                L23c614:
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().nameSelect.cursor);
-                    r[2].ud[0] = sx(r[2].uw[0] - 0xd);
-                    r[1].ud[0] = 0x1db0000;
-                    world().nameSelect.cursor = r[2].uw[0];
-                L23c628:
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().nameSelect.cursor);
-                    r[1].ud[0] = sd(r[2].ud[0]) < 66 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                        break;
-                    if (call.checkpoint(32, 0x23c614))
-                        return;
-                }
-            }
-            r[16].ud[0] = sx(0xffffffff);
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(world().nameSelect.cursor);
-            if (r[23].ud[0] != r[2].ud[0])
-                goto L23c660;
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.row));
-            if (r[18].ud[0] != r[2].ud[0])
-            {
-            L23c660:
-                r[16] = {};
-            }
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-            if (r[19].ud[0] != r[2].ud[0])
-                goto L23c684;
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.table));
-            if (r[22].ud[0] != r[2].ud[0])
-            {
-            L23c684:
-                r[16].ud[0] = 1;
-            }
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 0x40;
-            if (call.callGuest(8, 0x12b870, 0x23c69c)) // CGamePad::Down
-                return;
-        L23c69c:
-            if (r[2].ud[0] != 0)
-            {
-                r[16].ud[0] = 1;
-            }
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 0x20;
-            if (call.callGuest(8, 0x12b870, 0x23c6bc)) // CGamePad::Down
-                return;
-        L23c6bc:
-            if (r[2].ud[0] != 0)
-                goto L23c6dc;
-            r[2].ud[0] = 0xc8;
-            if (r[20].ud[0] == r[2].ud[0])
-                goto L23c6dc;
-            r[2].ud[0] = 0xfa;
-            if (r[20].ud[0] == r[2].ud[0])
-            {
-            L23c6dc:
-                r[16].ud[0] = 2;
-            }
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(commonMenuMes3(call.ram).mesId);
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = 0x1da3b10;
-                r[5] = {};
-                if (call.callGuest(8, 0x150550, 0x23c704)) // ClsMes::MakeMesWin
-                    return;
-            }
-        L23c704:
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(commonMenuMes2(call.ram).mesId);
-            if (r[2].ud[0] != r[21].ud[0])
-            {
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = 0x1da2350;
-                r[5] = r[21];
-                if (call.callGuest(8, 0x150550, 0x23c728)) // ClsMes::MakeMesWin
-                    return;
-            }
-        L23c728:
-            r[4] = r[16];
-            if (call.callGuest(8, 0x22cef0, 0x23c734)) // ComMenuSePlay
-                return;
-        L23c734:
-            r[2] = {};
         }
-    L23c738:
-        call.close(0xc0, saves);
+        if (w.nameSelect.table == 3)
+        {
+            while (turn(w.nameSelect.cursor >= 40))
+                w.nameSelect.cursor -= 10;
+        }
+        if (w.nameSelect.table == 2)
+        {
+            while (turn(w.nameSelect.cursor >= 66))
+                w.nameSelect.cursor -= 13;
+        }
+        int se = -1;
+        if (cursor != w.nameSelect.cursor || row != w.nameSelect.row)
+            se = 0;
+        if (length != w.nameSelect.length || table != w.nameSelect.table)
+            se = 1;
+        if (CGamePad_Down(GamePad, 64))
+            se = 1;
+        if (CGamePad_Down(GamePad, 32) || cursor2 == 200 || cursor2 == 250)
+            se = 2;
+        if (commonMenuMes3().mesId)
+            ClsMes_MakeMesWin(CommonMenuMes3, 0);
+        if (commonMenuMes2().mesId != mesId)
+            ClsMes_MakeMesWin(CommonMenuMes2, mesId);
+        ComMenuSePlay(se);
+        return 0;
     }
-    DC_RESUMES(0x23a840, 0x23a8e0, 0x23a8f0, 0x23a9b4, 0x23a9d0, 0x23aa28, 0x23aa58, 0x23aadc, 0x23ab70, 0x23ac28,
-               0x23ace4, 0x23adc4, 0x23ae2c, 0x23ae70, 0x23ae98, 0x23aef8, 0x23af20, 0x23af64, 0x23b07c, 0x23b28c,
-               0x23b3e0, 0x23b514, 0x23b53c, 0x23b5f4, 0x23b628, 0x23b63c, 0x23b65c, 0x23b690, 0x23b6b0, 0x23bc8c,
-               0x23bf0c, 0x23bfe0, 0x23c024, 0x23c204, 0x23c214, 0x23c254, 0x23c290, 0x23c2c8, 0x23c2fc, 0x23c33c,
-               0x23c388, 0x23c360, 0x23c3a8, 0x23c3b8, 0x23c4b8, 0x23c4e0, 0x23c5d0, 0x23c614, 0x23c69c, 0x23c6bc,
-               0x23c704, 0x23c728, 0x23c734);
 
     // CMenuIconAutoGet::IconMoveTarSet(int, int, int, int, float, float): a leaf (no calls).
-    DC_ROUTINE(0x238360, "IconMoveTarSet__16CMenuIconAutoGetFiiiiff", leaf, v0)
+    DC_FUNCTION(0x238360, "IconMoveTarSet__16CMenuIconAutoGetFiiiiff", void, CMenuIconAutoGet_IconMoveTarSet, (Pointer<CMenuIconAutoGet> self, int icon, int target, int item, int uses, Float x, Float y))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        r[3].ud[0] = sx((r[5].uw[0] << 4) + r[4].uw[0]);
-        DC_MEMBER(MenuIconMove, target, call.ram, r[3].uw[0] + 0xa) = static_cast<uint16_t>(r[6].uw[0]);
-        DC_MEMBER(MenuIconMove, item, call.ram, r[3].uw[0] + 0x8) = static_cast<uint16_t>(r[7].uw[0]);
-        DC_MEMBER(MenuIconMove, uses, call.ram, r[3].uw[0] + 0xc) = static_cast<uint16_t>(r[8].uw[0]);
-        DC_MEMBER(MenuIconMove, x, call.ram, r[3].uw[0]) = f[12];
-        DC_MEMBER(MenuIconMove, y, call.ram, r[3].uw[0] + 0x4) = f[13];
-        return;
+        self->icons[icon].target = target;
+        self->icons[icon].item = item;
+        self->icons[icon].uses = uses;
+        self->icons[icon].x = x;
+        self->icons[icon].y = y;
     }
 
     // CMenuIconAutoGet::IconAutoMoveDraw(): it calls fptosi, DrawIconParts.
-    DC_ROUTINE(0x238390, "IconAutoMoveDraw__16CMenuIconAutoGetFv", calls, v0)
+    DC_FUNCTION(0x238390, "IconAutoMoveDraw__16CMenuIconAutoGetFv", void, CMenuIconAutoGet_IconAutoMoveDraw, (Pointer<CMenuIconAutoGet> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        for (int icon = 0; turn(icon < 3); icon++)
         {
-        case 0x2383e0: goto L2383e0;
-        case 0x2383f4: goto L2383f4;
-        case 0x238418: goto L238418;
-        case 0x2383bc: goto L2383bc;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[16] = r[4];
-        r[18] = {};
-        goto L23841c;
-        for (;;)
-        {
-        L2383bc:
-            r[19].ud[0] = sx(r[18].uw[0] << 4);
-            r[6].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-            r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MenuIconMove, item, call.ram, r[6].uw[0] + 0x8)));
-            r[3].ud[0] = sd(r[20].ud[0]) < 132 ? 1 : 0;
-            if (r[3].ud[0] == 0)
+            int item = self->icons[icon].item;
+            if (item >= 132)
             {
-                f[12] = DC_MEMBER(MenuIconMove, x, call.ram, r[6].uw[0]);
-                if (call.callGuest(8, 0x1110b0, 0x2383e0)) // fptosi
-                    return;
-            L2383e0:
-                r[17] = r[2];
-                r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-                f[12] = DC_MEMBER(MenuIconMove, y, call.ram, r[2].uw[0] + 0x4);
-                if (call.callGuest(8, 0x1110b0, 0x2383f4)) // fptosi
-                    return;
-            L2383f4:
-                r[4] = r[20];
-                r[5] = r[17];
-                r[6] = r[2];
-                r[7] = {};
-                r[8].ud[0] = 0x280;
-                r[9].ud[0] = 0x80;
-                r[10] = {};
-                if (call.callGuest(8, 0x22d5a0, 0x238418)) // DrawIconParts
-                    return;
+                int x = fptosi(self->icons[icon].x);
+                DrawIconParts(item, x, fptosi(self->icons[icon].y), 0, 640, 128, 0);
             }
-        L238418:
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-        L23841c:
-            r[3].ud[0] = sd(r[18].ud[0]) < 3 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2383bc))
-                return;
         }
-        call.close(0x60, saves);
     }
-    DC_RESUMES(0x238390, 0x2383e0, 0x2383f4, 0x238418, 0x2383bc);
 
     // GlobalNameInit(): it calls NameDefaultSet.
-    DC_ROUTINE(0x238450, "GlobalNameInit__Fv", calls, v0)
+    DC_FUNCTION(0x238450, "GlobalNameInit__Fv", void, GlobalNameInit, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x238474: goto L238474;
-        case 0x238468: goto L238468;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = {};
-        goto L238478;
-        for (;;)
-        {
-        L238468:
-            r[4] = r[16];
-            if (call.callGuest(8, 0x23c770, 0x238474)) // NameDefaultSet
-                return;
-        L238474:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L238478:
-            r[3].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x238468))
-                return;
-        }
-        call.close(0x20, saves);
+        for (int i = 0; turn(i < 6); i++)
+            NameDefaultSet(i);
     }
-    DC_RESUMES(0x238450, 0x238474, 0x238468);
 
     // ExitNameEnterFunc(): it calls MenuTextureDelete, CTextureManager::CleanUpTextureList, CGamePad::AutoRepeatOff,
     // CGamePad::MenuModeOff.
-    DC_ROUTINE(0x238630, "ExitNameEnterFunc__Fv", calls, v0)
+    DC_FUNCTION(0x238630, "ExitNameEnterFunc__Fv", void, ExitNameEnterFunc, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x238658: goto L238658;
-        case 0x238668: goto L238668;
-        case 0x238678: goto L238678;
-        case 0x238688: goto L238688;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[4].ud[0] = sx(call.sp() + 0x18);
-        dword(call, r[4].uw[0]) = dword(call, call.gpRelative(-0x75f8));
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.textureBlock));
-        word(call, call.sp() + 0x18) = r[2].uw[0];
-        if (call.callGuest(8, 0x22d130, 0x238658)) // MenuTextureDelete
-            return;
-    L238658:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x133a60, 0x238668)) // CTextureManager::CleanUpTextureList
-            return;
-    L238668:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        if (call.callGuest(8, 0x12b8f0, 0x238678)) // CGamePad::AutoRepeatOff
-            return;
-    L238678:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        if (call.callGuest(8, 0x12b930, 0x238688)) // CGamePad::MenuModeOff
-            return;
-    L238688:
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        Pointer<int> textures(frame + 0x18);
+        setAll(textures, {0, -1});
+        textures[0] = world().nameSelect.textureBlock;
+        MenuTextureDelete(textures);
+        CTextureManager_CleanUpTextureList(TexManager);
+        CGamePad_AutoRepeatOff(GamePad);
+        CGamePad_MenuModeOff(GamePad);
     }
-    DC_RESUMES(0x238630, 0x238658, 0x238668, 0x238678, 0x238688);
 
     // GetNameTextureInfo(CTexture **, int, int &, int &): a leaf (no calls).
-    DC_ROUTINE(0x2386a0, "GetNameTextureInfo__FPP8CTextureiRiRi", leaf, v0)
+    DC_FUNCTION(0x2386a0, "GetNameTextureInfo__FPP8CTextureiRiRi", Pointer<CTexture>, GetNameTextureInfo, (Pointer<int> values, int language, Pointer<int> out, Pointer<int> out2))
     {
-        auto &r = call.ctx->r;
-        if (r[5].ud[0] == 0)
+        int picture;
+        int address;
+        if (!language)
         {
-            r[5].ud[0] = 0xe6;
-            r[2].ud[0] = sx(word(call, r[4].uw[0]));
+            picture = 230;
+            address = *values;
+        }
+        else if (language < 82)
+        {
+            picture = language - 1;
+            address = values[1];
+        }
+        else if (language < 162)
+        {
+            picture = language - 82;
+            address = values[2];
         }
         else
         {
-            r[1].ud[0] = sd(r[5].ud[0]) < 82 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-                goto L2386fc;
-            }
-            r[1].ud[0] = sd(r[5].ud[0]) < 162 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[5].ud[0] = sx(r[5].uw[0] - 0x52);
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
-                goto L2386fc;
-            }
-            r[5].ud[0] = sx(r[5].uw[0] - 0xa2);
-            r[2].ud[0] = sx(word(call, r[4].uw[0]));
+            picture = language - 162;
+            address = *values;
         }
-    L2386fc:
-        r[8].ud[0] = 0xa;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[8].uw[0]);
-        r[4].ud[0] = call.ctx->hi;
-        r[3].ud[0] = sx(((((r[4].uw[0] << 2) + r[4].uw[0]) << 1) + r[4].uw[0]) << 1);
-        word(call, r[6].uw[0]) = r[3].uw[0];
-        bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[8].uw[0]);
-        if (r[8].ud[0] == 0)
-        {
-            call.ctx->pc = 0x238734; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        }
-        r[4].ud[0] = call.ctx->lo;
-        r[3].ud[0] = sx(((((r[4].uw[0] << 2) + r[4].uw[0]) << 1) + r[4].uw[0]) << 1);
-        word(call, r[7].uw[0]) = r[3].uw[0];
-        return;
+        *out = (picture % 10) * 22;
+        *out2 = (picture / 10) * 22;
+        return Pointer<CTexture>(address);
     }
 
     // NameCompare(short *, short *): a leaf (no calls).
-    DC_ROUTINE(0x2399d0, "NameCompare__FPsPs", leaf, v0)
+    DC_FUNCTION(0x2399d0, "NameCompare__FPsPs", int, NameCompare, (Pointer<int16_t> nameEnterName, Pointer<int16_t> charaName))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        int count = 0;
+        for (int i = 0; turn(i < 10); i++)
         {
-        case 0x2399e0: goto L2399e0;
-        default: break;
+            if (nameEnterName[i] == charaName[i])
+                count++;
         }
-        r[6] = {};
-        r[7] = {};
-        goto L239a0c;
-        for (;;)
-        {
-        L2399e0:
-            r[8].ud[0] = sx(r[7].uw[0] << 1);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + r[8].uw[0])));
-            r[2].ud[0] = (r[3].ud[0] ^ static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + r[8].uw[0])))) < 0x1 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
-                r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-            }
-            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-        L239a0c:
-            r[2].ud[0] = sd(r[7].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2399e0))
-                return;
-        }
-        r[2].ud[0] = sd(r[6].ud[0]) < 10 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[2].ud[0] = 1;
-        }
-        return;
+        if (count >= 10)
+            return 0;
+        return 1;
     }
-    DC_RESUMES(0x2399d0, 0x2399e0);
 }

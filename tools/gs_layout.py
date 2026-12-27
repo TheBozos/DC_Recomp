@@ -2,7 +2,12 @@
 
 DC's IM2 archives keep 8-bit pictures in GS memory order: the data is the PSMCT32 image (half the width and height)
 whose bytes, read as PSMT8, are the picture (EnterTexture copies them unchanged; IMG pictures it swizzles itself with
-Conv8to32). untwiddle8 lays that CT32 image out in a GS memory model and reads the PSMT8 picture back, linear.
+Conv8to32). untwiddle8 gives the PSMT8 picture back, linear, and twiddled8 does the opposite.
+
+Both work a byte at a time in GS memory order for odd sizes only (the *_by_address functions, which define the result).
+For the sizes the game uses they move whole columns of bytes with strided slices, some 100 times faster in plain Python:
+the CT32 and T8 pages place their blocks alike, so the byte order repeats in every cell of 16 x 8 texels (one even and
+one odd GS column), which 8 x 4 CT32 pixels hold.
 """
 
 BLOCK32 = [[0, 1, 4, 5, 16, 17, 20, 21], [2, 3, 6, 7, 18, 19, 22, 23],
@@ -46,7 +51,7 @@ def addr8(x, y, bw):
     return (page << 13) + (block << 8) + COLUMN8[((y & 15) << 4) | (x & 15)]
 
 
-def untwiddle8(data, width, height):
+def untwiddle8_by_address(data, width, height):
     """The linear PSMT8 picture (width x height bytes) from its GS-order data: the PSMCT32 image of width / 2 x
     height / 2 pixels the game sends, laid out in GS memory and read back as PSMT8."""
     bw8 = max(2, (width + 127) // 128 * 2)
@@ -69,10 +74,10 @@ def untwiddle8(data, width, height):
 _orders = {}
 
 
-def twiddled8(indices, width, height):
+def twiddled8_by_address(indices, width, height):
     """The GS-order data the game makes of a linear PSMT8 picture (Conv8to32: the PSMCT32 image of width / 2 x
-    height / 2 pixels whose bytes, read as PSMT8, are the picture), as it keeps them in main memory: what untwiddle8
-    undoes. The byte order is worked out once per size."""
+    height / 2 pixels whose bytes, read as PSMT8, are the picture), as it keeps them in main memory: what
+    untwiddle8 undoes. The byte order is worked out once per size."""
     order = _orders.get((width, height))
     if order is None:
         bw8 = max(2, (width + 127) // 128 * 2)
@@ -92,3 +97,53 @@ def twiddled8(indices, width, height):
                 order[i * 4 + b] = y * width + x if x < width and y < height else -1
         _orders[(width, height)] = order
     return bytes(indices[i] if i >= 0 else 0 for i in order)
+
+
+def _cell():
+    """The 128 bytes of a cell, as (x, y) of the texel -> (byte in the row, row) of the CT32 image."""
+    texel = {addr8(x, y, 2): (x, y) for y in range(8) for x in range(16)}
+    return [(*texel[addr32(cx, cy, 1) + b], cx * 4 + b, cy) for cy in range(4) for cx in range(8) for b in range(4)]
+
+
+CELL = _cell()
+
+
+def whole_cells(width, height):
+    """Whether a picture is made of whole GS columns (16 x 4 texels), which the strided copies need."""
+    return width % 16 == 0 and height % 4 == 0
+
+
+def _split(data, pitch, period):
+    """The rows of data dealt into period groups: the rows 0, period, 2 * period... end to end, then 1, period + 1..."""
+    view = memoryview(data)
+    return [b''.join([view[row:row + pitch] for row in range(first * pitch, len(data), period * pitch)])
+            for first in range(period)]
+
+
+def _merge(groups, pitch, rows):
+    """The opposite of _split."""
+    views = [memoryview(g) for g in groups]
+    period = len(groups)
+    return b''.join([views[y % period][y // period * pitch:(y // period + 1) * pitch] for y in range(rows)])
+
+
+def untwiddle8(data, width, height):
+    """The linear PSMT8 picture (width x height bytes) from its GS-order data."""
+    if not whole_cells(width, height):
+        return untwiddle8_by_address(data, width, height)
+    source = _split(data, width * 2, 4)
+    out = [bytearray(width * len(range(y, height, 8))) for y in range(8)]
+    for x, y, byte, row in CELL:
+        out[y][x::16] = source[row][byte::32]
+    return _merge(out, width, height)
+
+
+def twiddled8(indices, width, height):
+    """The GS-order data the game makes of a linear PSMT8 picture, as it keeps them in main memory."""
+    if not whole_cells(width, height):
+        return twiddled8_by_address(indices, width, height)
+    source = _split(indices, width, 8)
+    out = [bytearray(width * 2 * len(range(row, height // 2, 4))) for row in range(4)]
+    for x, y, byte, row in CELL:
+        out[row][byte::32] = source[y][x::16]
+    return _merge(out, width * 2, height // 2)

@@ -1,5 +1,6 @@
 // The native world (dc/decomp/world.h).
 #include "dc/decomp/world.h"
+#include "dc/decomp/routine.h"
 #include "dc/decomp/guest.h" // at(): the world's guest home, wherever its native block has it
 
 #include "bozo/state.h"
@@ -1279,7 +1280,7 @@ namespace dc::decomp
         {0x1da8ae0, 4, offsetof(World, saveMenu.scrolled)},
         {0x1da8ae4, 1, offsetof(World, saveMenu.result)},
         {0x1da8ae8, 4, offsetof(World, saveMenu.newFile)},
-        {0x1da8aec, 4, offsetof(World, saveMenu.word1C)},
+        {0x1da8aec, 4, offsetof(World, saveMenu.action)},
         {0x1da8af0, 4, offsetof(World, saveMenu.message)},
         {0x1da8af8, 4, offsetof(World, saveMenu.timer)},
         {0x1da8afc, 4, offsetof(World, saveMenu.textureId)},
@@ -1287,24 +1288,24 @@ namespace dc::decomp
         {0x1d56460, 4, offsetof(World, debugStatus.page)},
         {0x1d56464, 4, offsetof(World, debugStatus.setting04)},
         {0x1d56468, 4, offsetof(World, debugStatus.setting08)},
-        {0x1d5646c, 4, offsetof(World, debugStatus.setting0C)},
-        {0x1d56470, 4, offsetof(World, debugStatus.setting10)},
-        {0x1d56474, 4, offsetof(World, debugStatus.setting14)},
-        {0x1d56478, 4, offsetof(World, debugStatus.setting18)},
+        {0x1d5646c, 4, offsetof(World, debugStatus.miniMapView)},
+        {0x1d56470, 4, offsetof(World, debugStatus.viewInfo)},
+        {0x1d56474, 4, offsetof(World, debugStatus.collision)},
+        {0x1d56478, 4, offsetof(World, debugStatus.itemPutZone)},
         {0x1d5647c, 4, offsetof(World, debugStatus.setting1C)},
         {0x1d56480, 4, offsetof(World, debugStatus.setting20)},
-        {0x1d56484, 4, offsetof(World, debugStatus.setting24)},
-        {0x1d56488, 4, offsetof(World, debugStatus.setting28)},
-        {0x1d5648c, 4, offsetof(World, debugStatus.setting2C)},
-        {0x1d56490, 4, offsetof(World, debugStatus.setting30)},
-        {0x1d56494, 4, offsetof(World, debugStatus.setting34)},
-        {0x1d56498, 4, offsetof(World, debugStatus.setting38)},
-        {0x1d5649c, 4, offsetof(World, debugStatus.setting3C)},
-        {0x1d564a0, 4, offsetof(World, debugStatus.setting40)},
-        {0x1d564a4, 4, offsetof(World, debugStatus.setting44)},
-        {0x1d564a8, 4, offsetof(World, debugStatus.setting48)},
-        {0x1d564ac, 4, offsetof(World, debugStatus.setting4C)},
-        {0x1d564b0, 4, offsetof(World, debugStatus.setting50)},
+        {0x1d56484, 4, offsetof(World, debugStatus.bgm)},
+        {0x1d56488, 4, offsetof(World, debugStatus.parameter)},
+        {0x1d5648c, 4, offsetof(World, debugStatus.eventTest)},
+        {0x1d56490, 4, offsetof(World, debugStatus.eventReload)},
+        {0x1d56494, 4, offsetof(World, debugStatus.enemyNum)},
+        {0x1d56498, 4, offsetof(World, debugStatus.reloadEnemyId)},
+        {0x1d5649c, 4, offsetof(World, debugStatus.reloadEnemyNum)},
+        {0x1d564a0, 4, offsetof(World, debugStatus.lightMode)},
+        {0x1d564a4, 4, offsetof(World, debugStatus.setStatus)},
+        {0x1d564a8, 4, offsetof(World, debugStatus.sePlay)},
+        {0x1d564ac, 4, offsetof(World, debugStatus.charaKey)},
+        {0x1d564b0, 4, offsetof(World, debugStatus.ultraMan)},
         {0x1d564b8, 4, offsetof(World, statusColor.r)},
         {0x1d564bc, 4, offsetof(World, statusColor.g)},
         {0x1d564c0, 4, offsetof(World, statusColor.b)},
@@ -1331,10 +1332,10 @@ namespace dc::decomp
         {0x1d19bd4, 4, offsetof(World, editMenuStatus.part)},
         {0x1d19be0, 4, offsetof(World, editMenuStatus.atla)},
         {0x1d19bb0, 4, offsetof(World, edExchangeInfo.chara)},
-        {0x1d19bbc, 4, offsetof(World, edExchangeInfo.word0C)},
-        {0x1d19bc0, 4, offsetof(World, edExchangeInfo.word10)},
-        {0x1d19bc4, 4, offsetof(World, edExchangeInfo.word14)},
-        {0x1d19bc8, 4, offsetof(World, edExchangeInfo.word18)},
+        {0x1d19bbc, 4, offsetof(World, edExchangeInfo.ground)},
+        {0x1d19bc0, 4, offsetof(World, edExchangeInfo.itemBoxModel)},
+        {0x1d19bc4, 4, offsetof(World, edExchangeInfo.effect)},
+        {0x1d19bc8, 4, offsetof(World, edExchangeInfo.talkCamera)},
         {0x1d90470, 2, offsetof(World, menuCharaRing.chara)},
         {0x1d90472, 1, offsetof(World, menuCharaRing.count)},
         {0x1d90473, 1, offsetof(World, menuCharaRing.state)},
@@ -1353,15 +1354,15 @@ namespace dc::decomp
         {0x1d90390, 2, offsetof(World, fishMenu.textureBlock)},
         {0x1d90392, 2, offsetof(World, fishMenu.half02)},
         {0x1d90394, 2, offsetof(World, fishMenu.loaded)},
-        {0x1d90396, 2, offsetof(World, fishMenu.half06)},
-        {0x1d90398, 4, offsetof(World, fishMenu.word08)},
-        {0x1d9039c, 4, offsetof(World, fishMenu.word0C)},
+        {0x1d90396, 2, offsetof(World, fishMenu.refusal)},
+        {0x1d90398, 4, offsetof(World, fishMenu.points)},
+        {0x1d9039c, 4, offsetof(World, fishMenu.cursorY)},
         {0x1d903a0, 2, offsetof(World, fishMenu.half10)},
-        {0x1d903a2, 2, offsetof(World, fishMenu.half12)},
-        {0x1d903a4, 2, offsetof(World, fishMenu.half14)},
-        {0x1d903a6, 2, offsetof(World, fishMenu.half16)},
-        {0x1d903a8, 2, offsetof(World, fishMenu.half18)},
-        {0x1d903b0, 4, offsetof(World, fishMenu.word20)},
+        {0x1d903a2, 2, offsetof(World, fishMenu.answer)},
+        {0x1d903a4, 2, offsetof(World, fishMenu.cursor)},
+        {0x1d903a6, 2, offsetof(World, fishMenu.state)},
+        {0x1d903a8, 2, offsetof(World, fishMenu.top)},
+        {0x1d903b0, 4, offsetof(World, fishMenu.frames)},
         {0x1d903b4, 4, offsetof(World, fishMenu.buffer)},
     };
     const size_t kHomeCount = sizeof kHomes / sizeof kHomes[0];
@@ -1384,12 +1385,16 @@ namespace dc::decomp
         // Each field with its guest home's address and size, so a state stays loadable as fields are added anywhere
         // in kHomes: a field the state lacks is taken from its guest home there, one this build lacks is skipped.
         // A state written before (a count, then the fields in kHomes' order of then) loads by position.
-        constexpr uint32_t kByAddress = 0xFFFFFFFFu;
+        if (a.loading())
+            dropStacks();
+        // The two markers of this form; the second is a state saved where the native routines can go on (every older
+        // state, and one saved while the originals run, may have stopped inside any routine).
+        constexpr uint32_t kByAddress = 0xFFFFFFFFu, kRestartable = 0xFFFFFFFEu;
         auto *w = reinterpret_cast<uint8_t *>(&world());
         if (!a.loading())
         {
             worldLeaving(ram);
-            uint32_t marker = kByAddress, count = static_cast<uint32_t>(kHomeCount);
+            uint32_t marker = worldRestartable() ? kRestartable : kByAddress, count = static_cast<uint32_t>(kHomeCount);
             bozo::state::io(a, marker);
             bozo::state::io(a, count);
             for (const Home &h : kHomes)
@@ -1405,7 +1410,7 @@ namespace dc::decomp
         uint32_t first = 0;
         bozo::state::io(a, first);
         std::vector<bool> loaded(kHomeCount, false);
-        if (first == kByAddress)
+        if (first == kByAddress || first == kRestartable)
         {
             std::unordered_map<uint32_t, size_t> byGuest;
             for (size_t i = 0; i < kHomeCount; ++i)
@@ -1456,7 +1461,7 @@ namespace dc::decomp
                 std::memcpy(w + kHomes[i].field, at(ram, kHomes[i].guest, kHomes[i].size), kHomes[i].size);
                 std::memset(at(ram, kHomes[i].guest, kHomes[i].size), 0, kHomes[i].size);
             }
-        worldArrived(ram);
+        worldArrived(ram, first == kRestartable);
     }
 
     void adoptWorld(uint8_t *ram)
@@ -1464,6 +1469,6 @@ namespace dc::decomp
         fromGuest(ram);
         for (const Home &h : kHomes)
             std::memset(at(ram, h.guest, h.size), 0, h.size);
-        worldArrived(ram);
+        worldArrived(ram, false);
     }
 }

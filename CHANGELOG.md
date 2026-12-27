@@ -20,6 +20,8 @@
   plays the same as in 0.9.0.
 
 ### Fixed
+- **Travel** works from a dungeon's back floor. It waited two minutes there and gave up, and so did **Next monster** and
+  the other Travel rows.
 - Linux without a graphics driver (Mesa's software renderer): parts of the picture close to the camera are no longer
   drawn too dark.
 

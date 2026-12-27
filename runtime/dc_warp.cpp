@@ -192,12 +192,15 @@ namespace dc::warp
                    rd<int32_t>(ram, kFadeInOut) == 0;
         }
         uint32_t userStatus(const uint8_t *ram) { return rd<uint32_t>(ram, kUserStatus) & bozo::kRamMask; }
+        // Free play in a dungeon, on a floor or on its back floor (kBtUra): the dungeon's exit is the same from both, the
+        // stairs' event builds the next floor on the main map again (BtCleatRandomMap, BtCleatFreeMap), and the monsters',
+        // boxes' and dropped items' pointers follow the floor the party is on.
         bool dungeonIdle(const uint8_t *ram, Runtime *rt)
         {
             const uint32_t s = userStatus(ram);
             return mainMode(ram) == 3 && rt->functions.generated(kDunResident) && s != 0u && s < bozo::kRamSize &&
                    rd<int32_t>(ram, kBtGameMode) == 1 && rd<int32_t>(ram, kGameTask) == 0 && rd<int32_t>(ram, kBtEventMode) == 0 &&
-                   rd<int32_t>(ram, kExistFlag) == 0 && rd<int32_t>(ram, kFadeInOut) == 0 && rd<int32_t>(ram, kBtUra) == 0 &&
+                   rd<int32_t>(ram, kExistFlag) == 0 && rd<int32_t>(ram, kFadeInOut) == 0 &&
                    rd<int32_t>(ram, kBtMapJumpFloor) == -1 && rd<int32_t>(ram, kBtActBusy) == 0;
         }
         int currentDungeon(const uint8_t *ram) { return rd<int8_t>(ram, userStatus(ram)); }

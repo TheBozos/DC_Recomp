@@ -139,8 +139,8 @@ original's.
 | `off` | Bound, but each routine calls its original. |
 | `check` | Each routine's calls are sampled: both versions run from the same state and are compared. |
 
-**Whole runs.** `tools/coverage.sh <dc-headless> <tag> [frames] [jobs] [scenario...]` plays 81 scenarios in none and on: every
-dungeon and town, the menus, shops, fishing, the georama, bosses, the story's scenes, the opening, a save and its load, a
+**Whole runs.** `tools/coverage.sh <dc-headless> <tag> [frames] [jobs] [scenario...]` plays 82 scenarios in none and on: every
+dungeon and town, the menus, a locked gate, shops, fishing, the georama, bosses, the story's scenes, the opening, a save and its load, a
 new game, the cheats, and library routines called directly (`tools/coverage/`: a cheat script and a pad script each).
 It prints both RAM hashes and the frames whose clock differs. `DC_COVERAGE_NONE=<tag>` takes the none side of an earlier
 run. The game's stack is masked, and the variables' old homes.

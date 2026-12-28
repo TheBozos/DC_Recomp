@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.10.1] - Unreleased
+
+### Fixed
+- The game no longer stops when a dungeon asks for an item to use, such as the key of a locked door. The fault was new
+  in 0.10.0.
+
 ## [0.10.0] - 2026-12-27
 
 ### Added

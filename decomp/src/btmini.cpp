@@ -32,7 +32,6 @@ namespace dc::game
         constexpr uint32_t kQuickChangePlace = kGp - 0x7808; // where the quick change opens
         constexpr uint32_t kItemChoice = kGp - 0x6298;       // the item select's answer, -1 for none
         constexpr uint32_t kItemSelectTitle = 0x1d5677c;
-        constexpr uint32_t kItemPack = 0x4360; // in the dungeon's status: the items carried
 
     }
 
@@ -126,7 +125,7 @@ namespace dc::game
             w.dunMenuOpen = 0;
             w.dunPaused = 0;
             *Pointer<int>(kItemChoice) = -1;
-            InitEventItemSelect(0x18, Pointer<char>(kItemSelectTitle), w.dunStatus + kItemPack, 180, 210, event.itemListed, 0);
+            InitEventItemSelect(0x18, Pointer<char>(kItemSelectTitle), AddressOf(w.dunStatus, packSize), 180, 210, event.itemListed, 0);
             w.dunMenuMode = 3;
             w.btMiniItemStep++;
             return 0;

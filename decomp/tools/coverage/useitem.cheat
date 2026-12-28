@@ -1,0 +1,22 @@
+# The dungeon's "use an item" menu, as a locked gate opens it: event 161 of Divine Beast Cave started by the item
+# button (btEventInfo.actionMode 2), three times. The pad moves the cursor over both rows, sorts the bag and backs out;
+# then gives a wrong item (the script says so); then the gate's key (195, fifth once sorted), which is taken.
+54010 dungeon 0 2
+54020 cheat nodamage 1
+54510 item 195
+54520 item 151
+54530 item 132
+54540 item 153
+54550 item 135
+54560 item 152
+54570 item 136
+54650 poke 1d56764 2
+54651 event 161 0
+54850 peek 2a35ec
+55050 poke 1d56764 2
+55051 event 161 0
+55090 peek 2a35ec
+55350 poke 1d56764 2
+55351 event 161 0
+55390 peek 2a35ec
+56300 where

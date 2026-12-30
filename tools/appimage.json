@@ -4,5 +4,5 @@
   "launcher": "dc-launcher",
   "play": "game/play_dc.sh",
   "icon": "source/launcher/dc.ico",
-  "engine_commit": "ef1eddf192093410ac4e11f72fc43aeb937e82d9"
+  "engine_commit": "a7d1aafbcd18ec60fa70a7e318a2b30c64fb3b57"
 }

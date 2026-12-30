@@ -11,6 +11,9 @@
 6. Prepare from an unmodified SCUS-97111 version 1.02 disc with the bundled tools. Test Play, copied saves, gameplay,
    native textures/audio/overlays, settings and in-game Quit. Move the installation and recheck Play and preparation.
    Preserve the original saves and checkpoint; use isolated copies for automated runs.
+   The AppImage (`tools/appimage.json`; BozoEngine's `docs/appimage.md`): on a Linux without compiler, Python or headers
+   it unpacks, builds from the disc and plays; `--play` starts the game; a newer one updates the folder. Its
+   `-sources.tar` is attached beside it: GCC, binutils and others in it are GPL.
 7. Push the scoped branch, open a PR, wait for all checks, review and merge. Tag the merged version on main.
 8. Wait for the version-tag release workflow; check the draft's player ZIP, checksum and toolchain source ZIP/checksum.
    Publish after the player checks pass. Download the published artifacts, verify hashes and install outside the checkout.

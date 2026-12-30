@@ -5,8 +5,11 @@
 ### Added
 - **An AppImage for the Steam Deck** and other Linux systems, `DC_Recomp-<version>-x86_64.AppImage`: the Linux version
   with the compiler and everything else the build needs inside, so nothing has to be installed. It unpacks beside
-  itself once, then opens the launcher; with `--play` it starts the game, for Steam's Gaming Mode. Not yet tried on a
-  real Steam Deck. After an AppImage of VP2S by SylphiaWindy.
+  itself once, then opens the launcher; with `--play` it starts the game, for Steam's Gaming Mode. RecompLauncher can set
+  the game up from it too. Not yet tried on a real Steam Deck. After an AppImage of VP2S by SylphiaWindy.
+
+### Changed
+- On SteamOS, the plain Linux archive says to use the AppImage instead of naming packages that cannot be installed there.
 
 ## [0.10.2] - 2026-12-30
 

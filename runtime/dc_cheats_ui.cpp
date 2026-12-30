@@ -5,6 +5,7 @@
 #include "imgui.h"
 #include <algorithm>
 #include <cstdio>
+#include <string>
 
 // The Cheats and Travel tabs of the settings window (F2), in its look (bozo/app/settings_tabs.h): each setting a row,
 // its label and what it does on the left, its control on the right.
@@ -61,16 +62,16 @@ namespace dc::cheats
         }
 
         // One of a list too long for side by side choices (a drop-down), with an optional button at its right: true
-        // when the button is pressed.
-        template <class Name>
-        bool listRow(const char *label, const char *description, int *index, int count, Name name, const char *button)
+        // when the button is pressed. The names are strings, not pointers: an item's (spawnItem) is in a copy that ends
+        // with the call.
+        bool listRow(const char *label, const char *description, int *index, int count, std::string (*name)(int), const char *button)
         {
             ui::beginRow(label, description);
             ImGui::SetNextItemWidth(controlWidth(button));
-            if (ImGui::BeginCombo("##list", name(*index)))
+            if (ImGui::BeginCombo("##list", name(*index).c_str()))
             {
                 for (int i = 0; i < count; ++i)
-                    if (ImGui::Selectable(name(i), i == *index))
+                    if (ImGui::Selectable(name(i).c_str(), i == *index))
                         *index = i;
                 ImGui::EndCombo();
             }
@@ -161,7 +162,7 @@ namespace dc::cheats
             if (items)
             {
                 spawn = std::clamp(spawn, 0, items - 1);
-                listRow("Spawn item", "Story and key items are excluded.", &spawn, items, [](int i) { return spawnItem(i).name; }, nullptr);
+                listRow("Spawn item", "Story and key items are excluded.", &spawn, items, [](int i) -> std::string { return spawnItem(i).name; }, nullptr);
                 ui::beginRow("Spawn count", "Given when gameplay resumes, while there is room.");
                 ImGui::SetNextItemWidth(controlWidth("Give item"));
                 ImGui::SliderInt("##count", &spawnCount, 1, 10);
@@ -202,10 +203,10 @@ namespace dc::cheats
             ui::heading("Places");
             static int place = 0;
             if (listRow("Town or area", "At its default entrance.", &place, dc::warp::placeCount(),
-                        [](int i) { return dc::warp::place(i).name; }, "Warp there"))
+                        [](int i) -> std::string { return dc::warp::place(i).name; }, "Warp there"))
                 dc::warp::requestPlace(dc::warp::place(place).map);
             static int dungeon = 0, floor = 1;
-            listRow("Dungeon", nullptr, &dungeon, dc::warp::dungeonCount(), [](int i) { return dc::warp::dungeon(i).name; }, nullptr);
+            listRow("Dungeon", nullptr, &dungeon, dc::warp::dungeonCount(), [](int i) -> std::string { return dc::warp::dungeon(i).name; }, nullptr);
             const int floors = dc::warp::dungeon(dungeon).floors;
             floor = std::clamp(floor, 1, floors);
             ui::beginRow("Floor", "The last floor is the boss's. A floor reached by warp counts as reached on the entrance menu.");
@@ -233,7 +234,7 @@ namespace dc::cheats
                                          "Sets the story state a playthrough has when that chapter starts (allies and their weapons, the "
                                          "dungeons before it cleared, the places visited). It never moves the story back. Save first: "
                                          "it is meant for testing, and skipped key items and house events are not all recreated.",
-                                         &index, dc::warp::chapterCount(), [](int i) { return dc::warp::chapterName(i + 1); }, "Advance");
+                                         &index, dc::warp::chapterCount(), [](int i) -> std::string { return dc::warp::chapterName(i + 1); }, "Advance");
             chapter = index + 1;
             if (advance)
                 dc::warp::requestChapter(chapter);

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.10.2] - 2026-12-30
+
+### Fixed
+- **F2 → Cheats → Spawn item**: opening the list of items no longer stops the game. The fault was there since 0.8.5, the
+  settings window's new look.
+
+### Save states
+- States made with 0.8.6 to 0.10.1 load in this version.
+
 ## [0.10.1] - 2026-12-28
 
 ### Fixed

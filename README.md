@@ -64,6 +64,12 @@ with about 10 GB free, run `DC_Recomp_Bozo/dc-launcher`, select your disc image,
 The disc picker is your desktop's file dialog (xdg-desktop-portal) or zenity. Saves and settings are in
 `~/.local/share/dc_recomp`; Update installs the next Linux release. RecompLauncher installs the Linux download too.
 
+**Steam Deck, or Linux without installing packages.** From the release after 0.10.2, download
+`DC_Recomp-<version>-x86_64.AppImage` instead: the same Linux version with the compiler and every library the build needs
+inside. Put it in a folder with about 10 GB free (on a Steam Deck, in Desktop Mode), make it executable (`chmod +x`, or
+its Properties) and open it: it unpacks `DC_Recomp_Bozo/` beside itself, once, and starts the launcher. For Gaming Mode,
+add the AppImage to Steam as a non-Steam game with `--play` as its launch options. Not yet tried on a real Steam Deck.
+
 ## Status
 
 **Playable Windows port, under active gameplay testing.** Checked routes include Norune,

@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **An AppImage for the Steam Deck** and other Linux systems, `DC_Recomp-<version>-x86_64.AppImage`: the Linux version
+  with the compiler and everything else the build needs inside, so nothing has to be installed. It unpacks beside
+  itself once, then opens the launcher; with `--play` it starts the game, for Steam's Gaming Mode. Not yet tried on a
+  real Steam Deck. After an AppImage of VP2S by SylphiaWindy.
+
 ## [0.10.2] - 2026-12-30
 
 ### Fixed

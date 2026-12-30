@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.11.0] - 2026-12-30
+
+### Added
+- **An AppImage for the Steam Deck** and other Linux systems, `DC_Recomp-<version>-x86_64.AppImage`: the Linux version
+  with the compiler and everything else the build needs inside, so nothing has to be installed. It unpacks beside
+  itself once, then opens the launcher; with `--play` it starts the game, for Steam's Gaming Mode. RecompLauncher can set
+  the game up from it too. Not yet tried on a real Steam Deck. After an AppImage of VP2S by SylphiaWindy.
+
+### Changed
+- On SteamOS, the plain Linux archive says to use the AppImage instead of naming packages that cannot be installed there.
+- Online co-op: everyone in a session needs 0.11.0.
+
+### Save states
+- States made with 0.8.6 to 0.10.2 load in this version.
+
 ## [0.10.2] - 2026-12-30
 
 ### Fixed

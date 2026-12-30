@@ -1,0 +1,8 @@
+{
+  "name": "DC_Recomp",
+  "title": "Dark Cloud",
+  "launcher": "dc-launcher",
+  "play": "game/play_dc.sh",
+  "icon": "source/launcher/dc.ico",
+  "engine_commit": "a7d1aafbcd18ec60fa70a7e318a2b30c64fb3b57"
+}

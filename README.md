@@ -28,7 +28,7 @@ BozoEngine replaces the PS2Recomp fork completely; there is no emulation fallbac
 
 ## For players (Windows and Linux)
 
-Download **`DC_Recomp-0.10.2-bozo.zip`** from [Releases](https://github.com/TheBozos/DC_Recomp/releases/latest),
+Download **`DC_Recomp-0.11.0-bozo.zip`** from [Releases](https://github.com/TheBozos/DC_Recomp/releases/latest),
 check its `.sha256`, and extract it to a writable folder such as `D:\Games\DC_Recomp_Bozo`.
 Open **DC Launcher.exe**, select your own USA disc image (`.iso` or `.bin`/`.cue`), click **Prepare the game**,
 then **Play**. Preparation runs locally with the bundled offline tools; no developer software is needed.
@@ -50,7 +50,7 @@ same build (its setup step), show the language and video settings on the game's 
 set up there keeps its saves, settings and logs in its own `recompdata` folder, not in `%APPDATA%\DC_Recomp`:
 copy `mc0` across to bring saves from DC Launcher.
 
-**Linux.** Download `DC_Recomp-0.10.2-linux.tar.gz` and check it (`sha256sum`). It holds the same launcher
+**Linux.** Download `DC_Recomp-0.11.0-linux.tar.gz` and check it (`sha256sum`). It holds the same launcher
 (`dc-launcher`), our code and the SDL3 and Dear ImGui sources, but no compiler: the game is built with your system's.
 Install GCC, CMake, Ninja, pkg-config, Python 3 and the FFmpeg (`libavcodec`, `libavutil`), X11 or Wayland, OpenGL
 and audio development files; on Debian or Ubuntu:
@@ -63,6 +63,12 @@ On Fedora, Arch or openSUSE, **Prepare the game** names the packages when one is
 with about 10 GB free, run `DC_Recomp_Bozo/dc-launcher`, select your disc image, **Prepare the game** and **Play**.
 The disc picker is your desktop's file dialog (xdg-desktop-portal) or zenity. Saves and settings are in
 `~/.local/share/dc_recomp`; Update installs the next Linux release. RecompLauncher installs the Linux download too.
+
+**Steam Deck, or Linux without installing packages.** Download `DC_Recomp-0.11.0-x86_64.AppImage` instead: the same
+Linux version with the compiler and every library the build needs inside. Put it in a folder with about 10 GB free (on a
+Steam Deck, in Desktop Mode), make it executable (`chmod +x`, or its Properties) and open it: it unpacks
+`DC_Recomp_Bozo/` beside itself, once, and starts the launcher. For Gaming Mode, add the AppImage to Steam as a
+non-Steam game with `--play` as its launch options. Not yet tried on a real Steam Deck.
 
 ## Status
 
@@ -238,7 +244,7 @@ pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,pkgconf,ffmpeg,libarch
 with VSync enabled. **F8** captures a frame when a capture directory is configured.
 
 **Save states:** **F5** saves the whole game at that moment into the selected slot, **F7** loads it back, **F6** /
-**Shift+F6** choose the slot (0–9); **F2 → Save states** shows them. States made by 0.8.6 to 0.10.1 load in 0.10.2; a newer
+**Shift+F6** choose the slot (0–9); **F2 → Save states** shows them. States made by 0.8.6 to 0.10.2 load in 0.11.0; a newer
 version's state does not load in an older one (the game says so and carries on). For progress you want to keep, use the
 game's own memory-card saves. `--save-state FILE --save-state-at FRAME` and
 `--load-state FILE [--load-state-at FRAME]` do the same from the command line.
@@ -369,7 +375,7 @@ licences and corresponding toolchain sources, and audits the archives for game d
 ```bash
 python tools/make_build_kit.py --out D:/dc_kit/kit
 scripts/bench_run.sh --alone 20 "release package" python tools/make_release.py \
-    --version 0.10.2 --kit D:/dc_kit/kit --out D:/dc_release --with-sources
+    --version 0.11.0 --kit D:/dc_kit/kit --out D:/dc_release --with-sources
 ```
 
 Only committed source is exported. Follow [the release checklist](docs/RELEASE_CHECKLIST.md) before publishing;

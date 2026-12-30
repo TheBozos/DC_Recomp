@@ -350,6 +350,10 @@ class LinuxBuildTests(unittest.TestCase):
             self.assertIn('sudo dnf install', dc_build.linux_missing_message(missing))
         with patch.object(dc_build, 'linux_family', lambda: None):
             self.assertIn('sudo apt install', dc_build.linux_missing_message(missing))
+        with patch.object(dc_build, 'steamos', lambda: True):  # nothing can be installed there
+            message = dc_build.linux_missing_message(missing)
+            self.assertIn('x86_64.AppImage', message)
+            self.assertNotIn('pacman', message)
 
     def test_a_linux_kit_gives_the_libraries_sources_and_keeps_the_system_toolchain(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -364,6 +368,24 @@ class LinuxBuildTests(unittest.TestCase):
             self.assertIsNone(build.ffmpeg_root)
             self.assertEqual(args.fetch_cache, str(kit / 'deps'))
 
+    @unittest.skipIf(sys.platform == 'win32', 'the AppImage is for Linux')
+    def test_a_linux_kit_with_a_compiler_uses_it_and_nothing_of_the_players(self):
+        with tempfile.TemporaryDirectory() as folder:
+            kit = Path(folder) / 'kit'
+            (kit / 'deps').mkdir(parents=True)
+            (kit / 'ffmpeg').mkdir()
+            (kit / 'toolchain' / 'bin').mkdir(parents=True)
+            (kit / 'toolchain' / dc_build.LINUX_KIT_CMAKE).write_text('')
+            (kit / 'kit_manifest.json').write_text('{"platform": "linux"}')
+            args = SimpleNamespace(out=str(Path(folder) / 'out'), game=None, toolchain=None, fetch_cache=None,
+                                   debug_info=None, kit=str(kit), no_kit=False)
+            with patch.dict(dc_build.os.environ, {'CXXFLAGS': '-O0', 'CPATH': '/x', 'PKG_CONFIG_PATH': '/y'}):
+                build = dc_build.Build(args)
+            self.assertEqual(build.linux_kit, str(kit / 'toolchain'))
+            self.assertEqual(args.toolchain, build.linux_kit)
+            self.assertEqual(build.ffmpeg_root, str(kit / 'ffmpeg'))
+            for name in ('CXXFLAGS', 'CPATH', 'PKG_CONFIG_PATH'):
+                self.assertNotIn(name, build.env)
 
 
 class DiscBuildTests(unittest.TestCase):

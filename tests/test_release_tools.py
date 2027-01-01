@@ -309,6 +309,22 @@ class ReleaseTests(unittest.TestCase):
             self.assertTrue(any('source/tool: an ELF file' in p for p in problems), problems)
             self.assertTrue(any('SCUS_971.11' in p for p in problems), problems)
 
+    def test_engine_objects_are_the_only_elf_in_the_source(self):
+        # BozoEngine's release carries itself compiled; the game's programs are 32-bit MIPS, whatever their name.
+        engine = b'\x7fELF\x02\x01\x01' + b'\0' * 9 + b'\x01\x00\x3e\x00' + b'\0' * 44
+        game = b'\x7fELF\x01\x01\x01' + b'\0' * 9 + b'\x02\x00\x08\x00' + b'\0' * 44
+        place = 'source/BozoEngine/compiled/linux-x64/bozo_render/renderer.cpp.o'
+        cases = [(place, engine, True), (place, game, False), ('source/runtime/renderer.cpp.o', engine, False),
+                 ('source/BozoEngine/compiled/linux-x64/bozo_render/tool', engine, False)]
+        for name, data, allowed in cases:
+            with self.subTest(name=name, allowed=allowed), tempfile.TemporaryDirectory() as folder:
+                tar = self.linux_release(folder, [(name, data)])
+                self.assertEqual(any('an ELF file' in p for p in make_release.verify_tar(str(tar))), not allowed)
+                found = make_release.audit_tree(str(Path(folder) / 'stage' / 'source'), rel_prefix='source/')
+                self.assertEqual(any(name[7:] in p and 'an ELF file' in p for p in found), not allowed)
+        self.assertEqual(make_release.Release.engine_compiled, 'windows-x64')
+        self.assertEqual(make_release.LinuxRelease.engine_compiled, 'linux-x64')
+
     def test_linux_release_is_reproducible(self):
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
             self.assertEqual(self.linux_release(a).read_bytes(), self.linux_release(b).read_bytes())

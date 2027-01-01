@@ -249,6 +249,10 @@ version's state does not load in an older one (the game says so and carries on).
 game's own memory-card saves. `--save-state FILE --save-state-at FRAME` and
 `--load-state FILE [--load-state-at FRAME]` do the same from the command line.
 
+**F2 → Dungeon controls** gives each action in a dungeon its own button (attack, interact, block, lock on, use item, the
+camera...): Cross attacks and opens chests in the game, here they can be two buttons. Menus, messages and towns keep the
+game's buttons, which **F2 → Controls** maps to your keys and controller. Saved in `dungeon_controls.ini`.
+
 The game's **Options** entry page offers **Game Options** (the original settings), **Graphics**, **Cheats**,
 **Travel**, **Language** and **Quit Game**. Up/Down selects rows, Cross confirms and Circle goes back. **Graphics** sets the display
 mode, resolution, render scale, frame rate, widescreen, anti-aliasing and texture smoothing; **Apply and save** writes

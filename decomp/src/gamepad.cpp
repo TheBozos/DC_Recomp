@@ -280,7 +280,8 @@ namespace dc::game
     // CGamePad::GetRY2, CGamePad::GetLX2, CGamePad::GetLY2.
     DC_FUNCTION(0x12b430, "AllOn__8CGamePadFv", int, CGamePad_AllOn, (Pointer<CGamePad> self))
     {
-        int held = self->pads[1].buttons | self->pads[0].buttons | CGamePad_GetRX(self);
+        int held = ((self->pads[1].buttons | self->pads[0].buttons) & 65535) | // (the port's action bits are above: dc_actions.h)
+                    CGamePad_GetRX(self);
         int rY = held | CGamePad_GetRY(self);
         int lX = CGamePad_GetLX(self) | rY;
         int lY = CGamePad_GetLY(self) | lX;
@@ -348,7 +349,7 @@ namespace dc::game
     {
         if (self->keyLock)
             return 0;
-        return self->pads[0].buttons;
+        return self->pads[0].buttons & 65535;
     }
 
     // CGamePad::GetPadDown(): a leaf (no calls).
@@ -356,7 +357,7 @@ namespace dc::game
     {
         if (self->keyLock)
             return 0;
-        return self->pads[0].buttons & ~int(self->padsBefore[0].buttons);
+        return self->pads[0].buttons & ~int(self->padsBefore[0].buttons) & 65535;
     }
 
     // CGamePad::GetPadUp(): a leaf (no calls).
@@ -364,7 +365,7 @@ namespace dc::game
     {
         if (self->keyLock)
             return 0;
-        return ~int(self->pads[0].buttons) & self->padsBefore[0].buttons;
+        return ~int(self->pads[0].buttons) & self->padsBefore[0].buttons & 65535;
     }
 
     // CGamePad::GetLXf2(): it calls CGamePad::GetLX2.

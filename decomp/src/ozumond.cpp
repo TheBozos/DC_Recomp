@@ -5,6 +5,7 @@
 // guest RAM for the native world (world.h: ozumondWait); nothing else reads it. BattleActionPlay_Ozumond runs the
 // normal attack's frames, BattleActionPlay_Ozumond_H the machine gun's and _F the flame's (their frame counters,
 // function statics, native too: world.h: ozumondHTimer, ozumondF...; BattleActionOn_Ozumond_F clears the flame's).
+#include "dc/decomp/actions.h"
 #include "dc/decomp/functions.h"
 #include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
@@ -96,7 +97,7 @@ namespace dc::game
         Float drain = 1.5f - 0.01f * Float(w.nowWeaponHave->speed);
         if (btActStatus().attackKind != 11)
             return;
-        if (!CGamePad_On(GamePad, w.dunActionButton))
+        if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
             btActStatus().buttonReleased = 1;
         SndSeSeqPlayStop(400, 5, 0);
         Float gauge = btActStatus().gauge - drain;
@@ -196,7 +197,7 @@ namespace dc::game
             attack = attack << 1;
         if (btActStatus().attackKind != 11)
             return;
-        if (!CGamePad_On(GamePad, w.dunActionButton))
+        if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
         {
             btActStatus().buttonReleased = 1;
             w.ozumondHTimer = 10;
@@ -297,7 +298,7 @@ namespace dc::game
                 }
                 CSHOT_FIREBAR_Init(g_OzumondFire, position, direction, 0, 0);
             }
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
             {
                 btActStatus().effectState = 0;
                 btActStatus().motion = 0;
@@ -341,7 +342,7 @@ namespace dc::game
             SwordDmgCheck1(2.2f, 0);
             btActStatus().sinceAttack = 0;
         }
-        if (CGamePad_On(GamePad, w.dunActionButton))
+        if (CGamePad_On(GamePad, actionButtons(actions::Attack)))
             return;
         btActStatus().effectState = 0;
         btActStatus().motion = 0;

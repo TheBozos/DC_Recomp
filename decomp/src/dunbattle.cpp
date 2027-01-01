@@ -1,5 +1,6 @@
 // The dungeon's damage checks (BtCheckDamageProc) and motions (motionDrive): their statics left guest RAM for the
 // native world (world.h: btDamage..., motion...).
+#include "dc/decomp/actions.h"
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
 #include "dc/decomp/globals.h"
@@ -845,7 +846,7 @@ namespace dc::game
             attack = attack << 1;
         if (btActStatus().attackKind == 11)
         {
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 11;
             Float endFrame = Float(c->motion.motionInfo[11].endFrame);
@@ -951,7 +952,7 @@ namespace dc::game
         }
         if (btActStatus().attackKind != 12)
             return;
-        if (!CGamePad_On(GamePad, w.dunActionButton))
+        if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
             btActStatus().buttonReleased = 1;
         btActStatus().motion = 12;
         w.dunBattleTold = 1;
@@ -1092,7 +1093,7 @@ namespace dc::game
         {
             if (bombInfo().aiming)
             {
-                if (CGamePad_On(GamePad, 128))
+                if (CGamePad_On(GamePad, actionButtons(actions::UseItem)))
                 {
                     Float lXf = CGamePad_GetLXf(GamePad);
                     Float lYf = CGamePad_GetLYf(GamePad);
@@ -1205,7 +1206,7 @@ namespace dc::game
         int element = w.nowWeaponHave->element;
         if (btActStatus().attackKind == 11)
         {
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 11;
             w.dunRubyShot = -1;
@@ -1261,7 +1262,7 @@ namespace dc::game
         }
         if (btActStatus().attackKind == 14)
         {
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 14;
             SndSeSeqPlayStop(403, 5, 0);

@@ -1,5 +1,6 @@
 // The dungeon's play (MoveChara): the pad, the main character's move, the camera, the traps, the deaths, the map
 // jumps, the floor's script. Its words left guest RAM for the native world (world.h).
+#include "dc/decomp/actions.h"
 #include "dc/decomp/functions.h"
 #include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
@@ -195,7 +196,7 @@ namespace dc::game
                 }
                 else
                 {
-                    if (CGamePad_Down(GamePad, 16))
+                    if (CGamePad_Down(GamePad, actionButtons(actions::Menu)))
                     {
                         int flag = 0;
                         if (0.0f == velX && 0.0f == velZ && !btActStatus().attackRunning)
@@ -236,7 +237,7 @@ namespace dc::game
                     int attackGuard = btActStatus().attackGuard;
                     if (attackGuard > 0)
                         btActStatus().attackGuard = attackGuard - 1;
-                    if (CGamePad_Down(GamePad, 256) && w.dunStatus->partySize >= 2 && !btActStatus().attackRunning)
+                    if (CGamePad_Down(GamePad, actionButtons(actions::ChangeCharacter)) && w.dunStatus->partySize >= 2 && !btActStatus().attackRunning)
                     {
                         dngMessMan().pending = 0;
                         dngMessMan().messageId = -1;
@@ -286,7 +287,7 @@ namespace dc::game
                                 activeItem().selectedSlot = w.dunItemSlot;
                             }
                         }
-                        if (CGamePad_Down(GamePad, w.dunMenuButton))
+                        if (CGamePad_Down(GamePad, actionButtons(actions::LockOn)))
                         {
                             if (w.dunLockOnIndex == -1)
                             {
@@ -308,7 +309,7 @@ namespace dc::game
                                 SndSePlay(2, -1, 0);
                             }
                         }
-                        if (CGamePad_Down(GamePad, 4) && !btActStatus().frozen && w.dunTarget)
+                        if (CGamePad_Down(GamePad, actionButtons(actions::NextTarget)) && !btActStatus().frozen && w.dunTarget)
                         {
                             int dunCursorTarget = w.dunCursorTarget;
                             if (dunCursorTarget >= w.dunCursorStep - 1)
@@ -374,7 +375,7 @@ namespace dc::game
                             Float facing = unitRotation(w.dunMainChara, angle);
                             CFrame_SetRotation(w.dunMainChara, 0.0f, facing, 0.0f);
                         }
-                        if (CGamePad_On(GamePad, 8) && w.dunTarget && !btActStatus().frozen && !btActStatus().inHealZone && !btActStatus().attackRunning)
+                        if (CGamePad_On(GamePad, actionButtons(actions::Block)) && w.dunTarget && !btActStatus().frozen && !btActStatus().inHealZone && !btActStatus().attackRunning)
                         {
                             btActStatus().attackRunning = 6;
                             btActStatus().attackKind = 8;
@@ -403,7 +404,7 @@ namespace dc::game
                             {
                                 btActStatus().motion = 9;
                                 btActStatus().word60 = 5;
-                                if (!CGamePad_On(GamePad, 8))
+                                if (!CGamePad_On(GamePad, actionButtons(actions::Block)))
                                 {
                                     btActStatus().attackKind = 10;
                                     btActStatus().motion = 10;
@@ -535,7 +536,7 @@ namespace dc::game
                                 }
                                 if (btEventInfo().nextEvent != -1)
                                 {
-                                    if (dataSlotPos2->event->hitKind != -1 && CGamePad_Down(GamePad, w.dunActionButton))
+                                    if (dataSlotPos2->event->hitKind != -1 && CGamePad_Down(GamePad, actionButtons(actions::Interact)))
                                     {
                                         int chara = w.dunStatus->chara;
                                         if (chara == dataSlotPos2->event->hitKind)
@@ -552,13 +553,13 @@ namespace dc::game
                                         w.dunMode = 500;
                                         break;
                                     }
-                                    if (dataSlotPos2->word30 && CGamePad_Down(GamePad, 128))
+                                    if (dataSlotPos2->word30 && CGamePad_Down(GamePad, actionButtons(actions::UseItem)))
                                     {
                                         w.dunMode = 400;
                                         btEventInfo().actionMode = 2;
                                         break;
                                     }
-                                    if (CGamePad_Down(GamePad, w.dunActionButton))
+                                    if (CGamePad_Down(GamePad, actionButtons(actions::Interact)))
                                     {
                                         w.dunMode = 400;
                                         btEventInfo().actionMode = 1;
@@ -578,7 +579,7 @@ namespace dc::game
                                 btActStatus().ozumondPending = 0;
                                 ResetMovePower();
                             }
-                            if (CGamePad_Down(GamePad, w.dunActionButton | 128) && !btActStatus().frozen && btActStatus().inHealZone)
+                            if (CGamePad_Down(GamePad, actionButtons(actions::Attack) | actionButtons(actions::Interact) | actionButtons(actions::UseItem)) && !btActStatus().frozen && btActStatus().inHealZone)
                             {
                                 SetSystemMes(71, 90, 8, 0, 0, 0);
                                 dngMessMan().holdFrames = 90;
@@ -592,7 +593,7 @@ namespace dc::game
                                 btActStatus().ozumondPending = 0;
                                 ResetMovePower();
                             }
-                            else if (CGamePad_Down(GamePad, w.dunActionButton) && btActStatus().floorAttrA == 10 && !btActStatus().frozen && w.dunStatus->chara == 5)
+                            else if (CGamePad_Down(GamePad, actionButtons(actions::Attack) | actionButtons(actions::Interact)) && btActStatus().floorAttrA == 10 && !btActStatus().frozen && w.dunStatus->chara == 5)
                             {
                                 SetSystemMes(80, 90, 8, 0, 0, 0);
                                 dngMessMan().holdFrames = 90;
@@ -615,10 +616,10 @@ namespace dc::game
                                     w.dunLockOn = -1;
                                     w.dunLockOn2 = 0;
                                 }
-                                if (CGamePad_Down(GamePad, w.dunActionButton) && !btActStatus().frozen && !btActStatus().bombWait)
+                                if (CGamePad_Down(GamePad, actionButtons(actions::Attack) | actionButtons(actions::Interact)) && !btActStatus().frozen && !btActStatus().bombWait)
                                 {
                                     int btBoxIndex = w.btBoxIndex;
-                                    if (btBoxIndex != -1 && !btActStatus().hitRecover)
+                                    if (btBoxIndex != -1 && !btActStatus().hitRecover && CGamePad_Down(GamePad, actionButtons(actions::Interact)))
                                     {
                                         int flag = 0;
                                         Pointer<DngMap> nowDngMap = w.nowDngMap;
@@ -704,7 +705,7 @@ namespace dc::game
                                         if (flag)
                                             break;
                                     }
-                                    else
+                                    else if (CGamePad_Down(GamePad, actionButtons(actions::Attack)))
                                     {
                                         int chara = w.dunStatus->chara;
                                         if (uint32_t(chara) < 6)
@@ -774,7 +775,7 @@ namespace dc::game
                                     }
                                 }
                                 w.dunPulseOn = 0;
-                                if (CGamePad_On(GamePad, 128) && !btActStatus().frozen && !w.dunTarget)
+                                if (CGamePad_On(GamePad, actionButtons(actions::UseItem)) && !btActStatus().frozen && !w.dunTarget)
                                 {
                                     if (!w.debugStatus.collision)
                                         w.dunPulseOn = 1;
@@ -800,7 +801,7 @@ namespace dc::game
                                         }
                                     }
                                 }
-                                if (CGamePad_Down(GamePad, 128) && !btActStatus().frozen && !btActStatus().attackRunning && w.dunMode != 240 && btActStatus().padOn)
+                                if (CGamePad_Down(GamePad, actionButtons(actions::UseItem)) && !btActStatus().frozen && !btActStatus().attackRunning && w.dunMode != 240 && btActStatus().padOn)
                                 {
                                     dunStatus = w.dunStatus;
                                     int itemUsed = checkItemUsed(w.dunItemSlot - 1);
@@ -1277,18 +1278,18 @@ namespace dc::game
                                         CCameraFollow_AddAngle(w.dunCamera, 0.04f * -rXf);
                                         if (!w.dunTarget)
                                         {
-                                            if (CGamePad_On(GamePad, 8))
+                                            if (CGamePad_On(GamePad, actionButtons(actions::CameraRight)))
                                                 CCameraFollow_AddAngle(w.dunCamera, -0.034906585f);
-                                            if (CGamePad_On(GamePad, 4))
+                                            if (CGamePad_On(GamePad, actionButtons(actions::CameraLeft)))
                                                 CCameraFollow_AddAngle(w.dunCamera, 0.034906585f);
                                         }
-                                        if (CGamePad_On(GamePad, 1))
+                                        if (CGamePad_On(GamePad, actionButtons(actions::CameraBehind)))
                                         {
                                             CFrame_GetLWMatrix(w.dunMainChara, lWMatrix2);
                                             Float facing = Float(Double(atan2f(lWMatrix2->m20, lWMatrix2->m22)) - 3.141592653589793);
                                             CCameraFollow_SetAngle(w.dunCamera, facing);
                                         }
-                                        if (CGamePad_Down(GamePad, 2) && !btActStatus().hitRecover && !btActStatus().attackProtect)
+                                        if (CGamePad_Down(GamePad, actionButtons(actions::FirstPerson)) && !btActStatus().hitRecover && !btActStatus().attackProtect)
                                         {
                                             w.dunCamHeight = CCameraFollow_GetAngle(w.dunCamera);
                                             w.dunCamDistance = CCameraFollow_GetHeight(w.dunCamera);
@@ -1443,13 +1444,13 @@ namespace dc::game
                     if (dataSlotPos->y <= -30.0f)
                         flag2 = 1;
                 }
-                if (CGamePad_Down(GamePad, w.dunActionButton) && !btActStatus().frozen && btActStatus().inHealZone)
+                if (CGamePad_Down(GamePad, actionButtons(actions::Attack)) && !btActStatus().frozen && btActStatus().inHealZone)
                 {
                     SetSystemMes(71, 90, 8, 0, 0, 0);
                     dngMessMan().holdFrames = 90;
                     flag = 0;
                 }
-                if (CGamePad_Down(GamePad, w.dunActionButton) && btActStatus().floorAttrA == 10 && !btActStatus().frozen && w.dunStatus->chara == 5)
+                if (CGamePad_Down(GamePad, actionButtons(actions::Attack)) && btActStatus().floorAttrA == 10 && !btActStatus().frozen && w.dunStatus->chara == 5)
                 {
                     SetSystemMes(80, 90, 8, 0, 0, 0);
                     dngMessMan().holdFrames = 90;
@@ -1465,13 +1466,13 @@ namespace dc::game
                     {
                         if (chara != 3)
                         {
-                            if (chara == 1 && CGamePad_Down(GamePad, w.dunActionButton))
+                            if (chara == 1 && CGamePad_Down(GamePad, actionButtons(actions::Attack)))
                                 BattleActionOn_Jinn();
                         }
-                        else if (CGamePad_Down(GamePad, w.dunActionButton))
+                        else if (CGamePad_Down(GamePad, actionButtons(actions::Attack)))
                             BattleActionOn_Ruby();
                     }
-                    else if (CGamePad_Down(GamePad, w.dunActionButton))
+                    else if (CGamePad_Down(GamePad, actionButtons(actions::Attack)))
                     {
                         if (!btActStatus().weaponEffectKind)
                             BattleActionOn_Ozumond();
@@ -1502,7 +1503,7 @@ namespace dc::game
                     }
                 }
                 SetBattleStyle(w.dunNumber, 0);
-                if (CGamePad_Down(GamePad, 16))
+                if (CGamePad_Down(GamePad, actionButtons(actions::Menu)))
                 {
                     flag = 1;
                     if (btActStatus().attackRunning)
@@ -1608,7 +1609,7 @@ namespace dc::game
                 int btCheckDamageProc = BtCheckDamageProc();
                 if (btCheckDamageProc)
                     flag2 = 1;
-                if (CGamePad_Down(GamePad, 2) || CGamePad_Down(GamePad, 4) || CGamePad_Down(GamePad, w.dunMenuButton) || flag2)
+                if (CGamePad_Down(GamePad, actionButtons(actions::FirstPerson)) || CGamePad_Down(GamePad, actionButtons(actions::NextTarget)) || CGamePad_Down(GamePad, actionButtons(actions::LockOn)) || flag2)
                 {
                     w.dunWeaponFlag = 0;
                     CCameraFollow_FollowOn(w.dunCamera);

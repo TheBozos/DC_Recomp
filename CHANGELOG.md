@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **Dungeon controls** (F2): each thing you do in a dungeon has a button of its own: attack, block, lock on, next target,
+  use item, interact (chests, doors), change character, the battle menu, the camera's turns and the first-person view.
+  Attack with Square and keep Cross for chests, for instance. Menus, messages and towns keep the game's buttons, and
+  nothing changes until you change it. Online, each player has their own.
+- **Pixelated textures** (F2, Video): the 3D's textures unfiltered, as on a PS1. Light effects and the 2D stay as they are.
+
 ## [0.11.0] - 2026-12-30
 
 ### Added

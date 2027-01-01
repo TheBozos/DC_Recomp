@@ -7,6 +7,7 @@
 // engine's PadInput (the window's devices, or a script in checks) and its rumble goes back to it. CGamePad::Init's
 // scePadInit and scePadPortOpen calls are retired by guarded patches (recomp/dc_native.patches).
 #include "dc_pad.h"
+#include "dc_actions.h"
 #include "bozo/ram_size.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/port.h"
@@ -46,7 +47,7 @@ void readPad(uint8_t *ram,R5900Context *c,Runtime *rt)
     }
     // scePadRead's halfword arrives byte-swapped in DC's word: Cross is 0x40, Up 0x1000.
     const uint16_t buttons=static_cast<uint16_t>(((input.buttons<<8)|(input.buttons>>8))|(port==0?g_extraButtons:0u));
-    wr32(ram,status,buttons);
+    wr32(ram,status,buttons|dc::actions::held(input)); // the dungeon's actions above the buttons (dc_actions.h)
     wr32(ram,status+4,input.ly);wr32(ram,status+8,input.lx);wr32(ram,status+12,input.ry);wr32(ram,status+16,input.rx);
     wr32(ram,status+20,kReady);wr32(ram,status+24,kStable);wr32(ram,status+28,kDualShock);
     wr32(ram,status+32,kDualShock);wr32(ram,status+36,kDualShock);

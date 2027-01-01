@@ -1,4 +1,5 @@
 // The characters' attacks by the keys (UngagaKey_Play): their state left guest RAM for the native world (world.h).
+#include "dc/decomp/actions.h"
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
 #include "dc/decomp/globals.h"
@@ -89,7 +90,7 @@ namespace dc::game
         sceVu0ApplyMatrix(AddressOf(g_BtActStatus, lungeX), rotation2, vector);
         if (btActStatus().attackKind == 37)
         {
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 37;
             Float endFrame = Float(charaMain().motion.motionInfo[37].endFrame);
@@ -137,7 +138,7 @@ namespace dc::game
                 btActStatus().lungeSpeed = 0.25f;
                 btActStatus().lungeDecay = 0.0f;
             }
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 38;
             Float endFrame = Float(charaMain().motion.motionInfo[38].endFrame);
@@ -176,7 +177,7 @@ namespace dc::game
                 btActStatus().lungeSpeed = 0.0f;
                 btActStatus().lungeDecay = 0.0f;
             }
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 39;
             Float endFrame = Float(charaMain().motion.motionInfo[39].endFrame);
@@ -194,7 +195,7 @@ namespace dc::game
         }
         if (btActStatus().attackKind == 13)
         {
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 13;
             if (btActStatus().buttonReleased)
@@ -215,7 +216,7 @@ namespace dc::game
         }
         if (btActStatus().attackKind == 14)
         {
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 14;
             if (!w.ungagaStateSet)
@@ -412,7 +413,7 @@ namespace dc::game
                 btActStatus().lungeDecay = 0.0f;
             }
             btActStatus().motion = 36;
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
                 btActStatus().buttonReleased = 1;
             Float endFrame = Float(charaMain().motion.motionInfo[36].endFrame);
             if (motionFrame >= 824.0f && motionFrame <= Float(825))
@@ -603,7 +604,7 @@ namespace dc::game
         }
         if (btActStatus().attackKind == 14)
         {
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 14;
             Float attackScale = btActStatus().attackScale + 0.016666668f;
@@ -914,7 +915,7 @@ namespace dc::game
                 btActStatus().lungeDecay = 0.01f;
             }
             btActStatus().motion = 36;
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
                 btActStatus().buttonReleased = 1;
             Float endFrame = Float(charaMain().motion.motionInfo[36].endFrame);
             btActStatus().comboWindow = 1;
@@ -951,7 +952,7 @@ namespace dc::game
                 btActStatus().buttonReleased = 46;
             }
             btActStatus().motion = 13;
-            if (!CGamePad_On(GamePad, w.dunActionButton))
+            if (!CGamePad_On(GamePad, actionButtons(actions::Attack)))
             {
                 if (btActStatus().buttonReleased < 45)
                 {

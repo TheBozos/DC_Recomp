@@ -7,7 +7,10 @@ GAME_DIR="$ROOT/game"
 ELF="$GAME_DIR/SCUS_971.11"
 TOOLS_BUILD="${TOOLS_BUILD:-$ROOT/build/bozo-tools}"
 GAME_BUILD="${GAME_BUILD:-$ROOT/build/bozo}"
+# The PC is shared with other ports' builds: at most 8 jobs, below normal priority (what this shell starts inherits it).
 JOBS="${JOBS:-6}"
+[ -r "/proc/$$/winpid" ] && powershell.exe -NoProfile -Command \
+    "(Get-Process -Id $(cat "/proc/$$/winpid")).PriorityClass='BelowNormal'" </dev/null >/dev/null 2>&1 || true
 
 # Native executables carry .exe on Windows (MSYS2).
 EXE=""

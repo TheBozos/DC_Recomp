@@ -613,7 +613,7 @@ class RecompLauncherTests(unittest.TestCase):
         m = self.manifest()
         self.assertEqual(m['config'], [{'format': 'ini', 'file': [{'path': '{data}/video.ini'}]},
                                        {'id': 'game', 'format': 'ini', 'file': [{'path': '{data}/game.ini'}]}])
-        source = (ROOT / 'BozoEngine' / 'runtime' / 'app' / 'video_settings.cpp').read_text(encoding='utf-8')
+        source = (ROOT / 'BozoEngine' / 'runtime' / 'app' / 'video_config.cpp').read_text(encoding='utf-8')
         written = set(re.findall(r'<< "([a-z_]+) = "', source))
         self.assertIn('widescreen', written)
         # game.ini (the game's language): the keys runtime/dc_language.cpp reads, the values it accepts.

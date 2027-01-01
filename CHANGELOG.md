@@ -8,6 +8,13 @@
   Attack with Square and keep Cross for chests, for instance. Menus, messages and towns keep the game's buttons, and
   nothing changes until you change it. Online, each player has their own.
 - **Pixelated textures** (F2, Video): the 3D's textures unfiltered, as on a PS1. Light effects and the 2D stay as they are.
+- **Texture packs made for PCSX2** load as they are.
+- The settings window can be moved and resized, and save states can be deleted from it.
+
+### Changed
+- BozoEngine 0.7.100 -> 0.7.131. Among its changes: the scenery no longer flickers at more than the game's own frame rate,
+  the sound recovers faster after a long frame, and joining an online session works while a movie plays.
+- Online co-op: everyone in a session needs this version.
 
 ## [0.11.0] - 2026-12-30
 

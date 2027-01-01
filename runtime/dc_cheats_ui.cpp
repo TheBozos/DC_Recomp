@@ -1,6 +1,7 @@
 #include "dc_cheats.h"
 #include "dc_warp.h"
 #include "dc_camera.h"
+#include "dc_actions.h"
 #include "bozo/app/settings_tabs.h"
 #include "imgui.h"
 #include <algorithm>
@@ -241,8 +242,55 @@ namespace dc::cheats
         }
     }
 
+    // The Dungeon controls tab (dc_actions.h): a button for each thing done in a dungeon.
+    namespace
+    {
+        void drawDungeonControls()
+        {
+            namespace actions = dc::actions;
+            ImGui::TextWrapped("The button of each action in the dungeons. Menus, messages and towns keep the game's buttons. "
+                               "They are the PS2 pad's: the Controls tab says which key or button of yours each one is.");
+            actions::Map map = actions::current();
+            const char *names[actions::kChoices];
+            for (int i = 0; i < actions::kChoices; ++i)
+                names[i] = actions::choiceName(i);
+            const auto row = [&](actions::Action action) {
+                uint16_t &button = map[static_cast<size_t>(action)];
+                int index = 0;
+                for (int i = 0; i < actions::kChoices; ++i)
+                    if (actions::choice(i) == button)
+                        index = i;
+                std::string text = actions::describe(action) ? actions::describe(action) : "";
+                std::string others; // the actions this button does too, the game's own pairs aside
+                for (int other = 0; other < actions::Count; ++other)
+                    if (other != action && map[static_cast<size_t>(other)] == button &&
+                        !actions::mayShare(action, static_cast<actions::Action>(other)))
+                        others += (others.empty() ? "" : ", ") + std::string(actions::name(static_cast<actions::Action>(other)));
+                if (!others.empty())
+                    text += (text.empty() ? "" : " ") + std::string(names[index]) + " is also: " + others + ".";
+                if (ui::choiceRow(actions::name(action), text.empty() ? nullptr : text.c_str(), &index, names, actions::kChoices))
+                    button = actions::choice(index);
+            };
+            ui::heading("Fighting");
+            for (const actions::Action a : {actions::Attack, actions::Block, actions::LockOn, actions::NextTarget, actions::UseItem})
+                row(a);
+            ui::heading("Exploring");
+            for (const actions::Action a : {actions::Interact, actions::ChangeCharacter, actions::Menu})
+                row(a);
+            ui::heading("Camera");
+            for (const actions::Action a : {actions::CameraLeft, actions::CameraRight, actions::CameraBehind, actions::FirstPerson})
+                row(a);
+            ImGui::BeginDisabled(map == actions::defaults());
+            if (ui::button("Back to the game's controls"))
+                map = actions::defaults();
+            ImGui::EndDisabled();
+            actions::set(map);
+        }
+    }
+
     void registerMenu()
     {
+        ui::registerTab("Dungeon controls", drawDungeonControls);
         ui::registerTab("Cheats", drawCheats);
         ui::registerTab("Travel", drawTravel);
         // After the Video tab's picture options: the dungeon camera (dc_camera.h).

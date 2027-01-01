@@ -1,6 +1,7 @@
 // The Cheats and Travel tabs of the settings window (F2), drawn with ImGui and no window: every control is clicked, and
 // each drop-down that opens must list its entries by name (a list opened on names that no longer exist stopped the
 // game: 0.8.5 to 0.10.1, the spawn item list).
+#include "../runtime/dc_actions.h"
 #include "../runtime/dc_cheats.h"
 #include "../runtime/dc_warp.h"
 #include "bozo/app/settings_tabs.h"
@@ -150,6 +151,16 @@ int main()
         std::printf("%s: %zu list(s) opened\n", tab.name.c_str(), drawn.size());
         if (tab.name == "Cheats")
             check(drawn.size() == 1 && lists(drawn, {"Bread", "Cheese", "Attack"}), "the spawn item list names its items");
+        if (tab.name == "Dungeon controls") // no list: a choice each, clicked through
+        {
+            check(dc::actions::current() != dc::actions::defaults(), "the dungeon controls change with a click");
+            dc::actions::Map shared = dc::actions::defaults();
+            shared[dc::actions::Attack] = shared[dc::actions::UseItem];
+            dc::actions::set(shared);
+            check(frame(tab, true).find("Square is also: Use item.") != std::string::npos, "a button with two actions says so");
+            dc::actions::set(dc::actions::defaults());
+            check(frame(tab, true).find("is also") == std::string::npos, "the game's own controls have nothing to say");
+        }
         if (tab.name == "Travel")
         {
             std::vector<std::string> places, dungeons, chapters;

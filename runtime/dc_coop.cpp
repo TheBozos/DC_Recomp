@@ -83,6 +83,7 @@
 // the picture, eased; out again once player 2 is gone.
 // Only for that step: the game's auto camera (autoCamTrial) works from its own values each frame, so they are put back.
 #include "dc_coop.h"
+#include "dc_actions.h"
 #include "dc_caller.h"
 #include "dc_native_api.h"
 #include "dc_camera.h"
@@ -1481,7 +1482,7 @@ namespace dc::coop
                 return;
             }
             auto &libraries = rt->port->libraries();
-            const bozo::libs::PadInputState pad = libraries.pad.peek(static_cast<int>(g_player), static_cast<uint32_t>(libraries.framesEnded));
+            bozo::libs::PadInputState pad = libraries.pad.peek(static_cast<int>(g_player), static_cast<uint32_t>(libraries.framesEnded));
             float ax = 0.0f, ay = 0.0f; // right, up
             if (pad.buttons & (1u << 4)) ay += 1.0f;
             if (pad.buttons & (1u << 6)) ay -= 1.0f;
@@ -1494,6 +1495,17 @@ namespace dc::coop
             // The attack button: the game's masks are the pad's bytes swapped (0x40: Cross, 0x800: Start).
             const uint32_t okMask = rd32(ram, kPadInputOk) & 0xFFFFu;
             const uint32_t attack = ((okMask & 0xFFu) << 8) | (okMask >> 8);
+            // Their own dungeon controls (dc_actions.h): each action they hold stands as the button read for it below.
+            if (const uint32_t actions = dc::actions::held(pad))
+            {
+                pad.buttons = static_cast<uint16_t>(pad.buttons & ~(attack | kSquare | kSelect));
+                if (actions & dc::actions::bit(dc::actions::Attack))
+                    pad.buttons = static_cast<uint16_t>(pad.buttons | attack);
+                if (actions & dc::actions::bit(dc::actions::UseItem))
+                    pad.buttons = static_cast<uint16_t>(pad.buttons | kSquare);
+                if (actions & dc::actions::bit(dc::actions::ChangeCharacter))
+                    pad.buttons = static_cast<uint16_t>(pad.buttons | kSelect);
+            }
             bool pressed = (pad.buttons & attack) && !(s.buttons & attack);
             const bool item = (pad.buttons & kSquare) && !(s.buttons & kSquare);
             const uint32_t previous = s.buttons;

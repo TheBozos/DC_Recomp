@@ -12,6 +12,7 @@
 #include "dc_text.h"
 #include "bozo/text/translation.h"
 #include "bozo/libs/libraries.h"
+#include "dc_actions.h"
 #include "dc_pad.h"
 #include "dc_state.h"
 #include "dc_warp.h"
@@ -34,6 +35,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <stdexcept>
 #ifdef DC_WITH_WINDOW
 #include "bozo/app/app.h"
@@ -493,6 +495,14 @@ int main(int argc, char **argv)
         if (window && !mute)
             audio.open();
 #endif
+        // The player's own dungeon controls (dc_actions.h), around whatever gives this PC's controllers; an online
+        // session reads them through it.
+        auto *const controllers = host.libraries().pad.input;
+        dc::actions::Input controls(controllers);
+        if (controllers)
+            host.libraries().pad.input = &controls;
+        const auto putBack = [&](void *) { host.libraries().pad.input = controllers; };
+        const std::unique_ptr<void, decltype(putBack)> restore(&controls, putBack);
         uint64_t frames = 0;
         // DC_WATCH=lo-hi: the census of a guest block's readers and writers (decomp/include/dc/decomp/watch.h).
         dc::decomp::watch::start(d.runtime().memory.ram(), [&d]
@@ -587,6 +597,8 @@ int main(int argc, char **argv)
             dc::cheats::setLanguageFile(bozo::app::userDirectory() / "game.ini");
         if (!bozo::app::userDirectory().empty()) // the Video tab's Camera (dc_camera.h)
             dc::camera::setSettingsFile(bozo::app::userDirectory() / "camera.ini");
+        if (!bozo::app::userDirectory().empty()) // F2's Dungeon controls tab (dc_actions.h)
+            dc::actions::setSettingsFile(bozo::app::userDirectory() / "dungeon_controls.ini");
         bozo::app::Game game;
         game.run = run;
         game.stop = [&] { host.requestStop(); };

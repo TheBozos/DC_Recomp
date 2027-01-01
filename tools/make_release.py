@@ -104,6 +104,17 @@ def game_name(rel):
     return bool(DISC_NAME_RE.search(rel) or (not rel.startswith('kit/') and GAME_DIR_RE.search(rel)))
 
 
+# BozoEngine's releases carry the engine and SDL3 compiled (BozoEngine/compiled/<platform>/: docs/compiled-libraries.md
+# there); the Linux ones are ELF objects. Those only: relocatable files for x86-64, where the game's executable and IRX
+# modules are 32-bit MIPS.
+ENGINE_OBJECT_RE = re.compile(r'^(source/)?BozoEngine/compiled/linux-x64/[^/]+/[^/]+\.o$')
+
+
+def engine_object(rel, head):
+    """True for one of BozoEngine's compiled Linux objects: its place and its ELF header (the file's first 20 bytes)."""
+    return bool(ENGINE_OBJECT_RE.match(rel)) and head[:6] == b'\x7fELF\x02\x01' and head[16:20] == b'\x01\x00\x3e\x00'
+
+
 class ReleaseError(Exception):
     pass
 
@@ -252,8 +263,8 @@ def audit_tree(folder, allow_pe=False, rel_prefix=''):
             if game_name(rel_prefix + rel):
                 problems.append('%s: a disc file name or a generated / game folder' % rel)
             with open(p, 'rb') as f:
-                head = f.read(4)
-                if head == b'\x7fELF':
+                head = f.read(20)
+                if head[:4] == b'\x7fELF' and not engine_object(rel, head):
                     problems.append('%s: an ELF file' % rel)
                 if not allow_pe and head[:2] == b'MZ':
                     problems.append('%s: an executable' % rel)
@@ -379,6 +390,8 @@ def write_text(path, text, crlf=False, bom=False):
 # ---- the release ----
 
 class Release:
+    engine_compiled = 'windows-x64'  # the part of BozoEngine's compiled/ this download takes
+
     def __init__(self, args):
         self.args = args
         self.out = os.path.abspath(args.out)
@@ -435,6 +448,11 @@ class Release:
         os.makedirs(self.downloads, exist_ok=True)
         run([cmake, '-DBOZO_ENGINE_DOWNLOADS=' + self.downloads, '-P',
              os.path.join(self.source, 'cmake', 'bozo_engine_fetch.cmake')])
+        # The engine compiled for the other system stays out of this download.
+        compiled = os.path.join(self.source, ENGINE_DIR, 'compiled')
+        for name in os.listdir(compiled) if os.path.isdir(compiled) else ():
+            if name != self.engine_compiled:
+                rmtree(os.path.join(compiled, name))
         # The list of the source's files: dc_build removes the ones a newer release unzipped over this one no longer
         # has (CMake globs runtime/*.cpp: a deleted file left behind would still be compiled).
         files = sorted(os.path.relpath(os.path.join(d, n), self.source).replace('\\', '/')
@@ -1022,6 +1040,8 @@ class LinuxRelease(Release):
     the libraries' sources (deps/: SDL3, Dear ImGui; the compiler, Python and FFmpeg are the system's), the launcher
     built for Linux (dc-launcher), the licences and a README. No GPL binary is redistributed: no sources zip."""
 
+    engine_compiled = 'linux-x64'
+
     def __init__(self, args):
         super().__init__(args)
         self.archive = os.path.join(self.out, linux_archive_name(self.version))
@@ -1294,7 +1314,7 @@ def verify_zip(path, top=TOP):
                 problems.append('%s: a Python bytecode cache (it holds the build machine paths)' % n)
             with zf.open(info) as f:
                 head = f.read(0x8006)
-            if head[:4] == b'\x7fELF':
+            if head[:4] == b'\x7fELF' and not engine_object(rel, head):
                 problems.append('%s: an ELF file' % n)
             if len(head) >= 0x8006 and head[0x8001:0x8006] == b'CD001':
                 problems.append('%s: an ISO9660 volume' % n)
@@ -1329,7 +1349,7 @@ LINUX_REQUIRED = (LINUX_LAUNCHER, 'README.txt', 'CHANGELOG.md', RECOMPLAUNCHER_J
 
 def verify_tar(path, top=TOP):
     """The Linux release audited as verify_zip audits the zip: one top folder, only files and folders, no game file,
-    no ELF but LINUX_PROGRAMS, the files a Linux release must have."""
+    no ELF but LINUX_PROGRAMS and the engine's objects, the files a Linux release must have."""
     problems = []
     with tarfile.open(path) as tf:
         members = tf.getmembers()
@@ -1357,7 +1377,7 @@ def verify_tar(path, top=TOP):
             if rel.startswith('source/') and ('/__pycache__/' in rel or rel.endswith('.pyc')):
                 problems.append('%s: a Python bytecode cache (it holds the build machine paths)' % n)
             head = tf.extractfile(m).read(0x8006)
-            if head[:4] == b'\x7fELF' and rel not in LINUX_PROGRAMS:
+            if head[:4] == b'\x7fELF' and rel not in LINUX_PROGRAMS and not engine_object(rel, head):
                 problems.append('%s: an ELF file' % n)
             if len(head) >= 0x8006 and head[0x8001:0x8006] == b'CD001':
                 problems.append('%s: an ISO9660 volume' % n)
